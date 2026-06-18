@@ -997,7 +997,8 @@
 
     .scan-page .premium-glass-panel {
       border-radius: 16px !important;
-      background: var(--bg-card) !important;
+      background: #ffffff !important;
+      border: 1px solid #e5e7eb !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       box-shadow: none !important;
@@ -2228,4 +2229,27 @@
       grid-template-columns: 1fr;
     }
   }
+}
+
+/* Ensure premium-glass-panel has white background, light gray border, and high-contrast text under all conditions */
+.premium-glass-panel {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --text-primary: #111827 !important;
+  --text-secondary: #374151 !important;
+  --text-muted: #6b7280 !important;
+  --border: #e5e7eb !important;
+  --border-subtle: #f3f4f6 !important;
+  --bg-card: #ffffff !important;
+  --bg-card-hover: #f9fafb !important;
+  --accent-glow: rgba(124, 58, 237, 0.08) !important;
+}
+
+.premium-glass-panel:hover {
+  border-color: #2dd4bf !important;
+  box-shadow: 0 4px 20px rgba(45, 212, 191, 0.1) !important;
 }
