@@ -1,16 +1,20 @@
 .git
 .github
+scratch
+docs
+k8s
+docker
+
+node_modules
 .next
 .next-build
 .next-dev
 .next-karobar-build
 .next-translation-check
 .next-verify
-node_modules
 coverage
 playwright-report
 test-results
-scratch
 
 backend/.env
 backend/data
@@ -25,6 +29,8 @@ mobile/build
 mobile/.flutter-plugins
 mobile/.flutter-plugins-dependencies
 mobile/.idea
+mobile/ios
+mobile/android
 
 *.log
 *.pem

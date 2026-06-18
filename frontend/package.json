@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "backend": "python backend/server.py",
+    "backend": "python ../backend/server.py",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",

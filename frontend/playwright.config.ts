@@ -48,7 +48,8 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: [
     {
-      command: 'python backend/server.py',
+      command: 'python ../backend/server.py',
+      cwd: '../backend',
       url: 'http://127.0.0.1:8000/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,

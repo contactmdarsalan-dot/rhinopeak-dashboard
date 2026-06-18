@@ -1,20 +1,22 @@
 # RhinoPeak Next.js frontend image.
+# Build context is the repository root.
+# The frontend/ directory contains all Next.js source.
 
 FROM node:20-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 FROM deps AS development
 WORKDIR /app
-COPY . .
+COPY frontend/ .
 ENV NEXT_TELEMETRY_DISABLED=1
 EXPOSE 3000
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
 FROM deps AS builder
 WORKDIR /app
-COPY . .
+COPY frontend/ .
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_DIST_DIR=.next
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api
