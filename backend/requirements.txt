@@ -3,7 +3,7 @@
 
 # Django with MongoDB support
 Django>=4.2,<5.0
-django-mongodb-backend>=2.2
+django-mongodb-backend>=4.2.0,<4.3.0
 
 # Database driver
 pymongo>=4.6,<5.0
