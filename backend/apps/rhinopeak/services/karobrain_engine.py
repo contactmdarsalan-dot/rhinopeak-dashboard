@@ -340,7 +340,7 @@ def _gemini_ocr(image_bytes: bytes, mime_type: str = "image/jpeg") -> str:
     Only called when local OCR confidence is low or in 'gemini' mode.
     """
     local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
-    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "qwen2-vl:2b").strip()
+    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "qwen3-vl:2b").strip()
 
     if not GEMINI_API_KEY and not local_ai_url:
         return ""

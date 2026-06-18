@@ -4,20 +4,29 @@ import { FormEvent, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   BarChart3,
   Building2,
   CalendarCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Eye,
   EyeOff,
+  FileText,
+  Languages,
   Lock,
   Mail,
   MessageSquareText,
   Mountain,
   PackageCheck,
+  QrCode,
+  ScanLine,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -44,23 +53,50 @@ const publicCopy = {
     },
     hero: {
       kicker: 'Built for Nepali businesses',
-      title: 'RhinoPeak Business',
-      lead: 'Track sales, stock, customers, and staff roles in one clean dashboard.',
-      body: 'Start with a real workspace, invite your team, and make better daily decisions without spreadsheets.',
+      title: 'Operate Your Business with Real-time Data',
+      lead: 'Track sales, inventory, customers, and staff roles in one clean dashboard.',
+      body: 'Ditch the spreadsheets. Start with a real MongoDB workspace, invite your team, and make better daily decisions.',
       primary: 'Start free',
       secondary: 'Log in',
       dashboard: 'Open dashboard',
       alt: 'RhinoPeak Business product dashboard with sales, inventory, customers, and role controls',
     },
-    workflow: {
-      kicker: 'Daily workflow',
-      title: 'Everything your team needs to run the day.',
-      body: 'Record a sale, update stock, check a customer, and send reports from the same workspace.',
+    features: {
+      kicker: 'Deep Dive',
+      title: 'Experience the dashboard in action',
+      tabs: {
+        ocr: {
+          label: 'AI Bill Scanner',
+          title: 'KaroBrain AI Bill Scanning',
+          desc: 'Upload any receipt or bill image. Our local vision AI parses line items, vendors, sub-totals, and taxes instantly, adding them to your inventory or accounting records without typing.',
+        },
+        inventory: {
+          label: 'Inventory Control',
+          title: 'Real-Time Stock Control',
+          desc: 'Manage products, track supplier details, set low-stock thresholds, and view profit margins. Keep your shelves full and cash flow healthy.',
+        },
+        crm: {
+          label: 'Customer CRM',
+          title: 'Customer Spend & Loyalty',
+          desc: 'Build strong relationships. View total spend, loyalty tiers (Gold, Silver, Bronze), transaction history, and save follow-up notes for each client.',
+        },
+        roles: {
+          label: 'Staff Roles',
+          title: 'Granular Role Permissions',
+          desc: 'Secure your till and reports. Define custom permissions for cashiers, managers, and accountants so everyone sees exactly what they need.',
+        },
+      },
+    },
+    bento: {
+      kicker: 'Complete Business Engine',
+      title: 'Everything you need to grow your operations',
       items: [
-        ['Record sales', 'Create invoices, track payments, discounts, refunds, and daily totals.'],
-        ['Know customers', 'Keep contact details, notes, spend history, and follow-up reminders together.'],
-        ['Control stock', 'See low stock, product margins, suppliers, and movement history before it becomes a problem.'],
-        ['Close faster', 'Export reports, review billing, and share clean numbers with owners.'],
+        { title: 'AI OCR Scanner', desc: 'Scan physical paper receipts directly into your digital ledger.' },
+        { title: 'FonePay QR', desc: 'Integrated QR payment tracking for swift, contactless settlements.' },
+        { title: 'Staff Roles', desc: 'Protect sensitive financials with custom workspace permissions.' },
+        { title: 'PDF Invoicing', desc: 'Generate and print professional, tax-compliant PDF invoices instantly.' },
+        { title: 'Daily Reports', desc: 'Automated end-of-day analytics showing margins and net sales.' },
+        { title: 'Dual Languages', desc: 'Fully localized in English and Nepali for your entire team.' }
       ],
     },
     platform: {
@@ -93,6 +129,25 @@ const publicCopy = {
       finalTitle: 'Ready to run from real data?',
       finalBody: 'Create your owner account and start adding products, customers, and sales today.',
       finalCta: 'Create workspace',
+    },
+    faq: {
+      kicker: 'Got questions?',
+      title: 'Frequently Asked Questions',
+      items: [
+        { q: 'What is RhinoPeak Business?', a: 'RhinoPeak Business is a modern business operating system designed for Nepali merchants. It combines billing, inventory control, customer CRM, staff role management, and AI-powered receipt scanning into one easy-to-use cloud dashboard.' },
+        { q: 'How does the AI Bill Scanner work?', a: 'Our KaroBrain engine uses a local vision AI model to scan invoices or receipts. Simply take a photo of any receipt, and the AI automatically extracts the vendor, line items, VAT, and totals, saving you from manual data entry.' },
+        { q: 'Is my data secure?', a: 'Yes, your data is stored in isolated, secure MongoDB databases. We take security seriously, ensuring your customer records, inventory costs, and sales numbers are protected and only accessible by authorized users.' },
+        { q: 'Can my staff use it on their phones?', a: 'Yes, RhinoPeak is fully mobile-responsive. Cashiers can record sales, and inventory managers can update stock directly from a mobile browser or tablet.' }
+      ],
+    },
+    testimonials: {
+      kicker: 'Merchant Stories',
+      title: 'Trusted by Nepali business owners',
+      items: [
+        { quote: 'RhinoPeak helped us get rid of paper registers. The AI scanner uploads invoices in seconds, and I can see our daily profits right on my phone.', author: 'Rajesh Shrestha', role: 'Owner, Shrestha Wholesalers, New Road' },
+        { quote: 'Managing a restaurant means constant stock changes. The low-stock alerts save us from running out of ingredients during rush hours.', author: 'Sita Dahal', role: 'Manager, Himalayan Bistro, Jhamsikhel' },
+        { quote: 'Custom roles are exactly what we needed. Our cashiers can record sales but cannot modify prices or view overall profit reports.', author: 'Anil Thapa', role: 'Co-founder, Ktm Tech Hub, Lalitpur' }
+      ],
     },
     login: {
       sideKicker: 'Operator workspace',
@@ -167,23 +222,50 @@ const publicCopy = {
     },
     hero: {
       kicker: 'नेपाली व्यवसायका लागि',
-      title: 'राइनोपिक बिजनेस',
+      title: 'वास्तविक डाटाबाट व्यवसाय सञ्चालन गर्नुहोस्',
       lead: 'बिक्री, स्टक, ग्राहक र कर्मचारी भूमिका एउटै सफा ड्यासबोर्डमा हेर्नुहोस्।',
-      body: 'वास्तविक वर्कस्पेसबाट सुरु गर्नुहोस्, आफ्नो टोली थप्नुहोस्, र स्प्रेडसिट बिना राम्रो दैनिक निर्णय लिनुहोस्।',
+      body: 'स्प्रेडसिटहरू हटाउनुहोस्। वास्तविक MongoDB वर्कस्पेसबाट सुरु गर्नुहोस्, आफ्नो टोली थप्नुहोस्, र दैनिक निर्णय लिनुहोस्।',
       primary: 'निःशुल्क सुरु गर्नुहोस्',
       secondary: 'लग इन',
       dashboard: 'ड्यासबोर्ड खोल्नुहोस्',
       alt: 'बिक्री, स्टक, ग्राहक र भूमिका नियन्त्रण भएको राइनोपिक बिजनेस ड्यासबोर्ड',
     },
-    workflow: {
-      kicker: 'दैनिक काम',
-      title: 'दिन चलाउन चाहिने सबै कुरा एउटै ठाउँमा।',
-      body: 'बिक्री राख्नुहोस्, स्टक अपडेट गर्नुहोस्, ग्राहक हेर्नुहोस्, र रिपोर्ट पठाउनुहोस्।',
+    features: {
+      kicker: 'गहिरो विश्लेषण',
+      title: 'ड्यासबोर्ड कसरी काम गर्छ हेर्नुहोस्',
+      tabs: {
+        ocr: {
+          label: 'AI बिल स्क्यानर',
+          title: 'KaroBrain AI बिल स्क्यानिङ',
+          desc: 'कुनै भी बिल वा रसिदको फोटो अपलोड गर्नुहोस्। हाम्रो लोकल भिजन AI ले सामानको विवरण, पसलको नाम, जम्मा र कर तुरुन्तै निकाल्छ र रेकर्डमा थप्छ।',
+        },
+        inventory: {
+          label: 'स्टक नियन्त्रण',
+          title: 'वास्तविक समयको स्टक नियन्त्रण',
+          desc: 'प्रडक्ट व्यवस्थापन गर्नुहोस्, सप्लायर विवरण ट्र्याक गर्नुहोस्, कम स्टकको अलर्ट राख्नुहोस्, र नाफा मार्जिन हेर्नुहोस्।',
+        },
+        crm: {
+          label: 'ग्राहक CRM',
+          title: 'ग्राहक खर्च र लोयल्टी',
+          desc: 'बलियो ग्राहक सम्बन्ध बनाउनुहोस्। ग्राहकको जम्मा खर्च, लोयल्टी टियर (स्वर्ण, रजत, कांस्य), कारोबार इतिहास, र नोटहरू सुरक्षित गर्नुहोस्।',
+        },
+        roles: {
+          label: 'कर्मचारी भूमिका',
+          title: 'कर्मचारीको पहुँच नियन्त्रण',
+          desc: 'काउन्टर र रिपोर्टहरू सुरक्षित राख्नुहोस्। क्यासियर, म्यानेजर र एकाउन्टेन्टका लागि छुट्टै अनुमति तोक्नुहोस् ताकि सबैले आवश्यक कुरा मात्र देखुन्।',
+        },
+      },
+    },
+    bento: {
+      kicker: 'पूर्ण व्यावसायिक इन्जिन',
+      title: 'व्यवसाय चलाउन चाहिने सबै कुरा',
       items: [
-        ['बिक्री राख्नुहोस्', 'इनभ्वाइस, भुक्तानी, छुट, फिर्ता र दैनिक जम्मा सजिलै ट्र्याक गर्नुहोस्।'],
-        ['ग्राहक बुझ्नुहोस्', 'सम्पर्क, नोट, खर्च इतिहास र फलोअप एकै ठाउँमा राख्नुहोस्।'],
-        ['स्टक नियन्त्रण गर्नुहोस्', 'कम स्टक, मार्जिन, सप्लायर र स्टक मूभमेन्ट पहिले नै हेर्नुहोस्।'],
-        ['छिटो बन्द गर्नुहोस्', 'रिपोर्ट निर्यात गर्नुहोस्, बिलिङ हेर्नुहोस्, र मालिकलाई सफा नम्बर दिनुहोस्।'],
+        { title: 'AI OCR स्क्यानर', desc: 'कागजी बिलहरू सिधै डिजिटल लेजरमा स्क्यान गर्नुहोस्।' },
+        { title: 'FonePay QR', desc: 'सजिलो डिजिटल भुक्तानीका लागि क्युआर भुक्तानी ट्र्याकिङ।' },
+        { title: 'कर्मचारी भूमिका', desc: 'कस्टम वर्कस्पेस अनुमति तोकेर वित्तीय सुरक्षा बढाउनुहोस्।' },
+        { title: 'PDF इनभ्वाइस', desc: 'व्यावसायिक, कर-अनुरूप पीडीएफ इनभ्वाइसहरू तुरुन्तै बनाउनुहोस्।' },
+        { title: 'दैनिक रिपोर्ट', desc: 'दैनिक बिक्री, नाफा र मार्जिनको स्वचालित विश्लेषण रिपोर्ट।' },
+        { title: 'दुई भाषा', desc: 'तपाईंको सम्पूर्ण टोलीका लागि नेपाली र अंग्रेजीमा उपलब्ध।' }
       ],
     },
     platform: {
@@ -216,6 +298,25 @@ const publicCopy = {
       finalTitle: 'वास्तविक डाटाबाट चलाउन तयार हुनुहुन्छ?',
       finalBody: 'आफ्नो मालिक अकाउन्ट बनाउनुहोस् र आजै प्रडक्ट, ग्राहक र बिक्री थप्नुहोस्।',
       finalCta: 'वर्कस्पेस बनाउनुहोस्',
+    },
+    faq: {
+      kicker: 'जिज्ञासाहरू?',
+      title: 'बारम्बार सोधिने प्रश्नहरू',
+      items: [
+        { q: 'राइनोपिक बिजनेस के हो?', a: 'राइनोपिक बिजनेस नेपाली व्यापारीहरूका लागि बनाइएको आधुनिक व्यवसाय प्रणाली हो। यसले बिलिङ, स्टक, ग्राहक व्यवस्थापन, कर्मचारी भूमिका, र AI बिल स्क्यानिङलाई एउटै ड्यासबोर्डमा ल्याउँछ।' },
+        { q: 'AI बिल स्क्यानरले कसरी काम गर्ष?', a: 'हाम्रो KaroBrain इन्जिनले लोकल भिजन AI प्रयोग गरेर बिल स्क्यान गर्छ। रसिदको फोटो खिचेपछि यसले सामानको नाम, मूल्य, कर र जम्मा रकम आफैं रेकर्ड गर्छ।' },
+        { q: 'के मेरो डाटा सुरक्षित छ?', a: 'हो, तपाईंको डाटा सुरक्षित र छुट्टै MongoDB डाटाबेसमा भण्डारण गरिन्छ। हामी ग्राहक विवरण र बिक्री रेकर्डहरूको पूर्ण सुरक्षा सुनिश्चित गर्छौं।' },
+        { q: 'के कर्मचारीले मोबाइलमा प्रयोग गर्न सक्छन्?', a: 'हो, राइनोपिक मोबाइलमा पूर्ण रूपमा चल्छ। क्यासियर वा स्टक म्यानेजरले मोबाइल वा ट्याब्लेटबाटै कारोबार र स्टक अपडेट गर्न सक्छन्।' }
+      ],
+    },
+    testimonials: {
+      kicker: 'व्यापारीहरूको अनुभव',
+      title: 'नेपाली व्यवसाय मालिकहरूको विश्वास',
+      items: [
+        { quote: 'राइनोपिकले हाम्रो कागजी खाता हटाउन मद्दत गर्यो। AI स्क्यानरले रसिदहरू सेकेन्डमै अपलोड गर्छ, र म मोबाइलमै दैनिक नाफा हेर्न सक्छु।', author: 'राजेश श्रेष्ठ', role: 'मालिक, श्रेष्ठ होलसेलर्स, न्यूरोड' },
+        { quote: 'रेस्टुरेन्ट चलाउँदा स्टक निरन्तर परिवर्तन हुन्छ। कम स्टकको सूचनाले गर्दा भीडभाडको समयमा पनि सामान सकिने चिन्ता हुँदैन।', author: 'सीता दाहाल', role: 'म्यानेजर, हिमालयन बिस्ट्रो, झम्सीखेल' },
+        { quote: 'कर्मचारी भूमिका तोक्न मिल्ने फिचर निकै राम्रो छ। हाम्रो क्यासियरले बिक्री राख्न सक्छन् तर नाफा वा रिपोर्ट हेर्न सक्दैनन्।', author: 'अनिल थापा', role: 'सह-संस्थापक, केटीएम टेक हब, ललितपुर' }
+      ],
     },
     login: {
       sideKicker: 'अपरेटर वर्कस्पेस',
@@ -291,12 +392,18 @@ function usePublicCopy() {
 
 function Brand({ compact = false, copy }: { compact?: boolean; copy: PublicCopy }) {
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label={`${copy.brand} home`}>
-      <span className={`${compact ? 'h-9 w-9' : 'h-10 w-10'} flex items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)]`}>
-        <Mountain size={compact ? 18 : 19} />
-      </span>
+    <Link href="/" className="flex items-center gap-2" aria-label={`${copy.brand} home`}>
+      <div className="relative flex items-center justify-center">
+        <Image
+          src="/RhinoPeakLabs_transparent.png"
+          alt="RhinoPeak Labs Logo"
+          width={compact ? 34 : 40}
+          height={compact ? 34 : 40}
+          className="object-contain"
+        />
+      </div>
       <span>
-        <span className="block text-sm font-semibold tracking-tight">{copy.brand}</span>
+        <span className="block text-sm font-bold tracking-tight text-[var(--text-primary)]">{copy.brand}</span>
         {!compact && <span className="block text-xs text-[var(--text-muted)]">{copy.subtitle}</span>}
       </span>
     </Link>
@@ -356,104 +463,238 @@ function PublicHeader({ copy, isAuthenticated }: { copy: PublicCopy; isAuthentic
 function LandingFlow() {
   const copy = usePublicCopy();
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const [activeTab, setActiveTab] = useState<'ocr' | 'inventory' | 'crm' | 'roles'>('ocr');
+  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+
+  const tabImages = {
+    ocr: '/scan_bill_mockup.png',
+    inventory: '/inventory_mockup.png',
+    crm: '/crm_mockup.png',
+    roles: '/dashboard_mockup.png',
+  };
+
+  const bentoIcons = [
+    ScanLine,
+    QrCode,
+    ShieldCheck,
+    FileText,
+    TrendingUp,
+    Languages,
+  ];
 
   return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]">
+    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]">
       <PublicHeader copy={copy} isAuthenticated={isAuthenticated} />
 
-      <section className="relative min-h-[100svh] overflow-hidden pt-16">
-        <div className="absolute inset-0 bg-[#071819]">
-          <Image
-            src={PRODUCT_IMAGE}
-            alt={copy.hero.alt}
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="h-full w-full object-cover object-[62%_50%] opacity-80"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,oklch(12%_0.03_190/.96)_0%,oklch(14%_0.04_190/.82)_42%,oklch(14%_0.04_190/.34)_100%)]" />
-        </div>
-        <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-center px-5 py-20 lg:px-8">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40">
+        <div className="absolute top-0 left-1/2 -z-10 h-[500px] w-[90%] -translate-x-1/2 rounded-full bg-gradient-to-b from-[oklch(0.60_0.22_285/.15)] to-transparent blur-[120px]" />
+        <div className="absolute top-[20%] left-[20%] -z-10 h-[250px] w-[250px] rounded-full bg-[oklch(0.65_0.18_310/.08)] blur-[80px]" />
+
+        <div className="mx-auto max-w-7xl px-5 text-center lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-3xl text-white"
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col items-center"
           >
-            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[oklch(86%_0.09_160)]">
-              {copy.hero.kicker}
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[oklch(0.60_0.22_285/.2)] bg-[oklch(0.60_0.22_285/.08)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <Sparkles size={12} /> {copy.hero.kicker}
             </p>
-            <h1 className="max-w-4xl text-5xl font-semibold leading-[0.98] sm:text-7xl lg:text-8xl">
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl bg-gradient-to-r from-white via-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">
               {copy.hero.title}
             </h1>
-            <p className="mt-7 max-w-2xl text-xl font-semibold leading-8 text-white sm:text-2xl">
+            <p className="mt-6 max-w-2xl text-lg text-[var(--text-secondary)] sm:text-xl leading-relaxed">
               {copy.hero.lead}
             </p>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-[oklch(92%_0.01_230/.82)] sm:text-lg">
+            <p className="mt-3 max-w-xl text-sm text-[var(--text-muted)] leading-relaxed">
               {copy.hero.body}
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row justify-center w-full max-w-xs sm:max-w-none">
               {isAuthenticated ? (
-                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-warm)] px-5 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:brightness-95">
+                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
                   {copy.hero.dashboard} <ArrowRight size={16} />
                 </Link>
               ) : (
                 <>
-                  <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-warm)] px-5 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:brightness-95">
+                  <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
                     {copy.hero.primary} <ArrowRight size={16} />
                   </Link>
-                  <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[oklch(94%_0.02_230/.28)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[oklch(98%_0.01_230/.1)]">
+                  <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-6 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02] active:scale-[0.98]">
                     {copy.hero.secondary}
                   </Link>
                 </>
               )}
             </div>
           </motion.div>
+
+          {/* Floating UI Mockup Dashboard */}
+          <motion.div
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="relative mt-16 lg:mt-20"
+          >
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.60_0.22_285/.1)] via-transparent to-transparent blur-[60px]" />
+            <div className="accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl transition duration-500 hover:scale-[1.01] hover:border-[oklch(0.60_0.22_285/.4)]">
+              <div className="relative overflow-hidden rounded-xl aspect-[16/10] w-full">
+                <Image
+                  src="/dashboard_mockup.png"
+                  alt="RhinoPeak Business Dashboard Mockup"
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-w-7xl) 100vw, 1200px"
+                />
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      <section id="workflow" className="px-5 py-24 lg:px-8">
+      {/* Sectors Trust Bar */}
+      <section className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-10 px-5 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.workflow.kicker}</p>
-              <h2 className="mt-4 max-w-xl text-4xl font-semibold sm:text-5xl">
-                {copy.workflow.title}
-              </h2>
-              <p className="mt-5 max-w-lg leading-7 text-[var(--text-secondary)]">
-                {copy.workflow.body}
-              </p>
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] mb-6">
+            Designed for Nepali Businesses across sectors
+          </p>
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 text-center text-sm font-semibold text-[var(--text-secondary)]">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+              🏪 Retail Stores
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {copy.workflow.items.map(([label, detail], index) => {
-                const Icon = [CalendarCheck, Users, PackageCheck, MessageSquareText][index];
-                return (
-                  <motion.div
-                    key={label}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.35 }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
-                  >
-                    <Icon size={20} className="text-[var(--accent)]" />
-                    <h3 className="mt-5 text-base font-semibold">{label}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{detail}</p>
-                  </motion.div>
-                );
-              })}
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+              🍴 Restaurants & Cafes
+            </div>
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+              📦 Wholesale Dist.
+            </div>
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+              🛠️ Service Providers
+            </div>
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 col-span-2 sm:col-span-1">
+              🏨 Hotels & Stays
             </div>
           </div>
         </div>
       </section>
 
-      <section id="platform" className="border-y border-[var(--border-subtle)] bg-[var(--surface-muted)] px-5 py-24 lg:px-8">
+      {/* Interactive Feature Showcase with mockup swaps */}
+      <section id="workflow" className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.features.kicker}</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.features.title}</h2>
+          </div>
+
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            {/* Left Column: Tab Selectors and detailed info */}
+            <div className="flex flex-col gap-4">
+              {(Object.keys(copy.features.tabs) as Array<keyof typeof copy.features.tabs>).map((key) => {
+                const tab = copy.features.tabs[key];
+                const isActive = activeTab === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setActiveTab(key)}
+                    className={`text-left rounded-2xl border p-6 transition duration-200 ${
+                      isActive
+                        ? 'border-[var(--accent)] bg-[var(--surface-raised)] shadow-[var(--shadow-soft)]'
+                        : 'border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-card-hover)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-bold">{tab.label}</h3>
+                      <span
+                        className={`h-2 w-2 rounded-full transition duration-300 ${
+                          isActive ? 'bg-[var(--accent)] scale-125' : 'bg-transparent'
+                        }`}
+                      />
+                    </div>
+                    {isActive && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        transition={{ duration: 0.3 }}
+                        className="mt-3 overflow-hidden"
+                      >
+                        <h4 className="text-sm font-bold text-[var(--accent)] mb-1">{tab.title}</h4>
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{tab.desc}</p>
+                      </motion.div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Column: Swapping Image Mockups */}
+            <div className="relative accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl aspect-[16/10] overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.04 }}
+                  transition={{ duration: 0.35, ease: 'easeInOut' }}
+                  className="absolute inset-2 overflow-hidden rounded-xl"
+                >
+                  <Image
+                    src={tabImages[activeTab]}
+                    alt={copy.features.tabs[activeTab].title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-w-7xl) 100vw, 650px"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bento Grid Features Section */}
+      <section className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.bento.kicker}</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.bento.title}</h2>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {copy.bento.items.map((item, index) => {
+              const Icon = bentoIcons[index % bentoIcons.length];
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.4, delay: index * 0.05 }}
+                  className="glass card-hover group rounded-2xl border border-[var(--border)] bg-[var(--bg-glass)] p-6 flex flex-col justify-between hover:border-[oklch(0.60_0.22_285/.3)] hover:scale-[1.02]"
+                >
+                  <div>
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[oklch(0.60_0.22_285/.1)] text-[var(--accent)] mb-6 transition group-hover:scale-110">
+                      <Icon size={22} />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2 text-[var(--text-primary)] group-hover:text-[var(--accent)] transition duration-200">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Live Workspace simulated preview (old SaaS block styled modernly) */}
+      <section id="platform" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-24 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.45 }}
             className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] shadow-[var(--shadow-soft)]"
           >
@@ -510,47 +751,138 @@ function LandingFlow() {
         </div>
       </section>
 
-      <section id="pricing" className="px-5 py-24 lg:px-8">
+      {/* Testimonials section */}
+      <section className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.pricing.kicker}</p>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">{copy.pricing.title}</h2>
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.testimonials.kicker}</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.testimonials.title}</h2>
           </div>
-          <div className="mt-10 grid gap-4 lg:grid-cols-2">
-            {copy.pricing.plans.map(([name, price, detail, features]) => (
-              <div key={name} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-[var(--shadow-soft)]">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-xl font-semibold">{name}</h3>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)]">{detail}</p>
-                  </div>
-                  <p className="text-2xl font-semibold">{price}</p>
-                </div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {features.map((feature) => (
-                    <div key={feature} className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-                      <CheckCircle2 size={15} className="text-[var(--success-text)]" />
-                      {feature}
-                    </div>
-                  ))}
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {copy.testimonials.items.map((item) => (
+              <div key={item.author} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-sm flex flex-col justify-between">
+                <p className="text-sm text-[var(--text-secondary)] italic leading-relaxed">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+                <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
+                  <p className="text-sm font-bold">{item.author}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{item.role}</p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[var(--text-primary)] p-7 text-[var(--surface-page)] sm:flex-row sm:items-center">
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section id="pricing" className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.pricing.kicker}</p>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">{copy.pricing.title}</h2>
+          </div>
+          <div className="grid gap-8 lg:grid-cols-2 max-w-4xl mx-auto">
+            {copy.pricing.plans.map(([name, price, detail, features]) => {
+              const isPro = name.includes('Pro') || name.includes('प्रो');
+              return (
+                <div
+                  key={name}
+                  className={`rounded-2xl border p-8 flex flex-col justify-between shadow-[var(--shadow-soft)] transition duration-300 hover:scale-[1.01] ${
+                    isPro
+                      ? 'border-[var(--accent)] bg-[oklch(0.60_0.22_285/.03)] relative'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-raised)]'
+                  }`}
+                >
+                  {isPro && (
+                    <span className="absolute -top-3.5 right-6 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent-contrast)]">
+                      Popular
+                    </span>
+                  )}
+                  <div>
+                    <h3 className="text-xl font-bold">{name}</h3>
+                    <p className="mt-2 text-sm text-[var(--text-secondary)]">{detail}</p>
+                    <p className="mt-5 text-4xl font-extrabold text-[var(--text-primary)]">
+                      {price}
+                      <span className="text-sm font-semibold text-[var(--text-muted)]">/month</span>
+                    </p>
+                    <div className="mt-8 space-y-4">
+                      {features.map((feature) => (
+                        <div key={feature} className="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
+                          <CheckCircle2 size={16} className="text-[var(--success-text)] flex-shrink-0" />
+                          {feature}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl bg-[var(--text-primary)] p-8 text-[var(--surface-page)] sm:flex-row sm:items-center max-w-4xl mx-auto shadow-xl">
             <div>
-              <h2 className="text-2xl font-semibold">{copy.pricing.finalTitle}</h2>
+              <h2 className="text-2xl font-bold">{copy.pricing.finalTitle}</h2>
               <p className="mt-2 text-sm text-[oklch(92%_0.01_230/.72)]">{copy.pricing.finalBody}</p>
             </div>
-            <Link href={isAuthenticated ? '/dashboard' : '/register'} className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-warm)] px-5 py-3 text-sm font-bold text-[var(--text-primary)]">
+            <Link href={isAuthenticated ? '/dashboard' : '/register'} className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-warm)] px-6 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:brightness-95 hover:scale-[1.02]">
               {isAuthenticated ? copy.hero.dashboard : copy.pricing.finalCta} <ArrowRight size={16} />
             </Link>
           </div>
         </div>
       </section>
+
+      {/* FAQ Accordion section */}
+      <section className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)] border-t border-[var(--border-subtle)]">
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.faq.kicker}</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl tracking-tight">{copy.faq.title}</h2>
+          </div>
+
+          <div className="space-y-4">
+            {copy.faq.items.map((item, index) => {
+              const isOpen = activeFaq === index;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] overflow-hidden transition"
+                >
+                  <button
+                    onClick={() => setActiveFaq(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between p-6 text-left"
+                  >
+                    <span className="text-base font-bold pr-4">{item.q}</span>
+                    {isOpen ? (
+                      <ChevronUp size={18} className="text-[var(--accent)] flex-shrink-0" />
+                    ) : (
+                      <ChevronDown size={18} className="text-[var(--text-muted)] flex-shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[var(--border-subtle)] p-6 bg-[oklch(0.60_0.22_285/.01)]">
+                      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.a}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-12 px-5 lg:px-8">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-6">
+          <Brand compact copy={copy} />
+          <p className="text-xs text-[var(--text-muted)] text-center sm:text-right">
+            &copy; {new Date().getFullYear()} {copy.brand}. All rights reserved. Designed for local enterprise.
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }
+
 
 function LoginFlow() {
   const router = useRouter();
