@@ -415,13 +415,17 @@ def parse_assistant_command(payload: dict[str, Any], user: dict[str, Any] | None
         if gemini_result and gemini_result.get("intent") != "unknown":
             intent = gemini_result["intent"]
             slots = gemini_result.get("slots", {})
-            warnings = validation_warnings(intent, slots)
-            confidence = gemini_result.get("confidence", 0.85)
-            can_execute = intent in SAFE_EXECUTION_INTENTS and not warnings
 
             if user:
                 from apps.rhinopeak.services.mongo_service import save_learning_memory
                 save_learning_memory(user["workspaceId"], normalized, intent, slots, "assistant")
+
+            if intent == "business_question":
+                return business_question_command(transcript, normalized, language, user)
+
+            warnings = validation_warnings(intent, slots)
+            confidence = gemini_result.get("confidence", 0.85)
+            can_execute = intent in SAFE_EXECUTION_INTENTS and not warnings
 
             return {
                 "id": make_id("ASST"),
@@ -501,6 +505,17 @@ def build_guided_command(
     }
 
 
+def _clean_and_parse_json(text: str) -> dict[str, Any]:
+    text = text.strip()
+    if text.startswith("```"):
+        start = text.find("{")
+        end = text.rfind("}")
+        if start >= 0 and end >= 0:
+            text = text[start:end+1]
+    import json
+    return json.loads(text)
+
+
 def _gemini_intent_fallback(transcript: str) -> dict[str, Any]:
     import os
     import json
@@ -558,7 +573,7 @@ Return the structured output as a JSON object matching this schema:
                 body = res.read().decode('utf-8')
                 result = json.loads(body)
                 text = result['response']
-                parsed = json.loads(text.strip())
+                parsed = _clean_and_parse_json(text)
                 return parsed
         except Exception as e:
             print(f"[Local AI Fallback] Error calling Ollama: {e}")
@@ -585,7 +600,7 @@ Return the structured output as a JSON object matching this schema:
             body = res.read().decode('utf-8')
             result = json.loads(body)
             text = result['candidates'][0]['content']['parts'][0]['text']
-            parsed = json.loads(text.strip())
+            parsed = _clean_and_parse_json(text)
             return parsed
     except Exception as e:
         print(f"[Gemini Fallback] Error: {e}")
