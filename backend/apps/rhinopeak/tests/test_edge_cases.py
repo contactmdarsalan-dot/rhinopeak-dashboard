@@ -195,4 +195,5 @@ class CategoryEdgeCaseTests(RhinoPeakApiTestCase):
             response = self.api("POST", "/inventory/categories", {"name": cat_name}, token=token)
             self.assertEqual(
                 response.status_code, 200,
-                f"Failed for category name: {cat_name!r
+                f"Failed for category name: {cat_name!r}"
+            )
