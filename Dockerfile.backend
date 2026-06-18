@@ -27,7 +27,9 @@ CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 FROM deps AS production
 
 RUN groupadd --system --gid 1001 appgroup \
-    && useradd --system --uid 1001 --gid appgroup --home-dir /app appuser
+    && useradd --system --uid 1001 --gid appgroup --home-dir /app appuser \
+    && mkdir -p /app/data \
+    && chown -R appuser:appgroup /app
 
 COPY --chown=appuser:appgroup backend/ /app/
 
