@@ -80,6 +80,8 @@ docker compose up --build
 
 The compose stack includes MongoDB, Redis, backend, frontend, Nginx, Prometheus, Grafana, Alertmanager, and exporters. Grafana is available at `http://localhost:3001`.
 
+For Coolify redeployment on the VPS, use `docker-compose.coolify.yml` instead of the development compose file. See `docs/coolify-redeployment.md` for the resource settings, required environment variables, and domain setup.
+
 ## Kubernetes
 
 The `k8s/` directory contains baseline manifests for backend/frontend deployments, services, HPA, ingress, network policy, config, and secret placeholders. Replace the example image names and secret values before applying:

@@ -77,6 +77,7 @@ venv/
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.coolify.example
 !*.env.example
 !**/.env.example
 /backend/scratch/
