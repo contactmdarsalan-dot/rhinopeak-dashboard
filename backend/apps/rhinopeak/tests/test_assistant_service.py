@@ -73,6 +73,7 @@ class AssistantCommandParserTests(SimpleTestCase):
     def test_english_verb_variations_business_questions(self) -> None:
         cases = [
             ("whats my today sell ?", "sales_total", "today"),
+            ("today my sell", "sales_total", "today"),
             ("how much did I spend today?", "expenses_total", "today"),
             ("what did I buy this month", "purchases_total", "this_month"),
             ("how much is my credit due?", "customer_receivable", "all_time"),

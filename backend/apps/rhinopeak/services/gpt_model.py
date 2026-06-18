@@ -378,6 +378,17 @@ def classify_category_offline(raw_text: str, categories: List[str] = None) -> st
     return best_category
 
 
+def _clean_and_parse_json(text: str) -> dict:
+    text = text.strip()
+    if text.startswith("```"):
+        start = text.find("{")
+        end = text.rfind("}")
+        if start >= 0 and end >= 0:
+            text = text[start:end+1]
+    import json
+    return json.loads(text)
+
+
 def _gemini_structure_text(raw_text: str, categories: List[str] = None) -> Dict[str, Any]:
     """
     Structure OCR text using Gemini 2.5 Flash in JSON mode.
@@ -455,7 +466,7 @@ Here is the raw OCR text:
                 body = res.read().decode('utf-8')
                 result = json.loads(body)
                 text = result['response']
-                parsed = json.loads(text.strip())
+                parsed = _clean_and_parse_json(text)
                 
                 required_keys = ["vendorName", "billNumber", "billDate", "paymentMethod", "totalAmount"]
                 if any(k not in parsed for k in required_keys):
@@ -514,7 +525,7 @@ Here is the raw OCR text:
             body = res.read().decode('utf-8')
             result = json.loads(body)
             text = result['candidates'][0]['content']['parts'][0]['text']
-            parsed = json.loads(text.strip())
+            parsed = _clean_and_parse_json(text)
             
             required_keys = ["vendorName", "billNumber", "billDate", "paymentMethod", "totalAmount"]
             if any(k not in parsed for k in required_keys):

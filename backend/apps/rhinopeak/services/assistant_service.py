@@ -1289,6 +1289,8 @@ def is_business_question(text: str) -> bool:
         return False
     if has_any(text, QUESTION_WORDS):
         return True
+    if has_any(text, ["today", "yesterday", "tomorrow", "aaja", "daily", "आज", "आजको", "महिना", "यो महिना", "यो वर्ष", "वर्ष", "month", "year", "daily", "weekly", "monthly", "yearly"]) and not is_write_action_request(text):
+        return True
     return has_any(
         text,
         [
