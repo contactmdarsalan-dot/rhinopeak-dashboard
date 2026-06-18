@@ -93,6 +93,13 @@ EXPENSE_CATEGORIES = {
 
 QUESTION_WORDS = [
     "what",
+    "whats",
+    "what's",
+    "how",
+    "who",
+    "whom",
+    "whose",
+    "which",
     "how much",
     "how many",
     "show",
@@ -133,6 +140,31 @@ QUESTION_WORDS = [
 BUSINESS_METRIC_WORDS = [
     "sale",
     "sales",
+    "sell",
+    "sells",
+    "sold",
+    "buy",
+    "buys",
+    "bought",
+    "spend",
+    "spends",
+    "spent",
+    "pay",
+    "paid",
+    "payment",
+    "payments",
+    "due",
+    "dues",
+    "credit",
+    "debt",
+    "debts",
+    "owe",
+    "owes",
+    "owed",
+    "cost",
+    "costs",
+    "value",
+    "balance",
     "revenue",
     "income",
     "expense",
@@ -1339,6 +1371,17 @@ def is_write_action_request(text: str) -> bool:
 
 
 def classify_business_question(text: str) -> str:
+    if has_any(text, ["sell", "sells", "sold"]):
+        return "sales_total"
+    if has_any(text, ["buy", "buys", "bought"]):
+        return "purchases_total"
+    if has_any(text, ["spend", "spends", "cost", "costs"]):
+        return "expenses_total"
+    if has_any(text, ["due", "dues", "debt", "debts", "owe", "owes", "owed"]):
+        if has_any(text, ["supplier", "vendor", "pay", "payable"]):
+            return "supplier_payable"
+        return "customer_receivable"
+
     if has_any(text, ["profit", "loss", "margin", "net", "earning", "नाफा", "नोक्सान", "घाटा", "फाइदा"]):
         return "profit_estimate"
     if has_any(text, ["receivable", "customer credit", "credit due", "customer balance", "udhar", "grahak", "ग्राहकको उधारो", "उठ्नुपर्ने", "उठ्न बाँकी", "उठाउन बाँकी", "उधारो", "ग्राहक उधार"]):

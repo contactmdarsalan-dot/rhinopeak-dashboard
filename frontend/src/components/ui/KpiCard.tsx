@@ -23,12 +23,10 @@ export function KpiCard({ label, value, change, format = 'currency', icon, delay
       className="animate-fade-in"
       style={{
         animationDelay: `${delay}ms`,
-        background: 'rgba(17, 24, 39, 0.45)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
+        background: '#ffffff',
         borderWidth: '1px',
         borderStyle: 'solid',
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderColor: '#e5e7eb',
         borderRadius: 12,
         padding: '20px 24px',
         display: 'flex',
@@ -36,6 +34,15 @@ export function KpiCard({ label, value, change, format = 'currency', icon, delay
         gap: 12,
         transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease',
         cursor: 'default',
+        boxShadow: '0 1px 3px 0 rgba(0,0,0,0.05), 0 1px 2px 0 rgba(0,0,0,0.03)',
+        ['--text-primary' as any]: '#111827',
+        ['--text-secondary' as any]: '#374151',
+        ['--text-muted' as any]: '#6b7280',
+        ['--border' as any]: '#e5e7eb',
+        ['--border-subtle' as any]: '#f3f4f6',
+        ['--bg-card' as any]: '#ffffff',
+        ['--bg-card-hover' as any]: '#f9fafb',
+        ['--accent-glow' as any]: 'rgba(124, 58, 237, 0.08)',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLDivElement;
@@ -46,7 +53,7 @@ export function KpiCard({ label, value, change, format = 'currency', icon, delay
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLDivElement;
         el.style.borderColor = 'var(--border)';
-        el.style.boxShadow = 'none';
+        el.style.boxShadow = '0 1px 3px 0 rgba(0,0,0,0.05), 0 1px 2px 0 rgba(0,0,0,0.03)';
         el.style.transform = 'translateY(0)';
       }}
     >

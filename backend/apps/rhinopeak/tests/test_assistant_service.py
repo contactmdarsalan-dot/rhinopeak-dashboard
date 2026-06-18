@@ -60,12 +60,30 @@ class AssistantCommandParserTests(SimpleTestCase):
         self.assertTrue(command["warnings"])
 
     def test_business_questions_are_read_only_answers(self) -> None:
-        for transcript in ["What is my total sale?", "Miro total sale kothiyo."]:
+        for transcript in ["What is my total sale?", "Miro total sale kothiyo.", "whats my today sell ?"]:
             with self.subTest(transcript=transcript):
                 command = parse_assistant_command({"transcript": transcript})
 
                 self.assertEqual(command["intent"], "business_question")
                 self.assertEqual(command["slots"]["questionType"], "sales_total")
+                self.assertFalse(command["requiresConfirmation"])
+                self.assertFalse(command["canExecute"])
+                self.assertFalse(command["warnings"])
+
+    def test_english_verb_variations_business_questions(self) -> None:
+        cases = [
+            ("whats my today sell ?", "sales_total", "today"),
+            ("how much did I spend today?", "expenses_total", "today"),
+            ("what did I buy this month", "purchases_total", "this_month"),
+            ("how much is my credit due?", "customer_receivable", "all_time"),
+            ("what do I owe to vendor?", "supplier_payable", "all_time"),
+        ]
+        for transcript, q_type, scope in cases:
+            with self.subTest(transcript=transcript):
+                command = parse_assistant_command({"transcript": transcript})
+                self.assertEqual(command["intent"], "business_question")
+                self.assertEqual(command["slots"]["questionType"], q_type)
+                self.assertEqual(command["slots"]["scope"], scope)
                 self.assertFalse(command["requiresConfirmation"])
                 self.assertFalse(command["canExecute"])
                 self.assertFalse(command["warnings"])
