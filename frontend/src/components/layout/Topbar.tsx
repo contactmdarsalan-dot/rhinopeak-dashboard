@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import { Bell, Building2, Languages, LogOut, Moon, Search, Sun, User } from 'lucide-react';
+import { Bell, Building2, Languages, LogOut, Search, User } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { planLimits } from '@/lib/domain';
 import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
@@ -38,8 +38,6 @@ const getPageTitle = (pathname: string, language: Parameters<typeof translate>[0
 
 export function Topbar() {
   const {
-    theme,
-    toggleTheme,
     inventory,
     sales,
     plan,
@@ -248,27 +246,7 @@ export function Topbar() {
         {settings.language === 'ne' ? 'NE' : 'EN'}
       </motion.button>
 
-      <motion.button
-        className="topbar-icon-button"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={toggleTheme}
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 8,
-          border: '1px solid var(--border)',
-          background: 'var(--bg-card)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          color: 'var(--text-secondary)',
-        }}
-        title={tx('Toggle theme')}
-      >
-        {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-      </motion.button>
+
 
       <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
         <motion.button

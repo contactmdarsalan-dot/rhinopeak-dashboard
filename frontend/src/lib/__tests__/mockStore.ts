@@ -17,7 +17,6 @@ export interface MockStoreOverrides {
 export function createMockStore(overrides: MockStoreOverrides = {}) {
   const today = new Date().toISOString().slice(0, 10);
   return {
-    theme: 'light' as const, toggleTheme: vi.fn(),
     activePage: 'dashboard' as const, setActivePage: vi.fn(),
     sidebarCollapsed: false, toggleSidebar: vi.fn(),
     globalSearch: '', setGlobalSearch: vi.fn(),

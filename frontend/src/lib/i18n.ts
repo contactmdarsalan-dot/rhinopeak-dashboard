@@ -47,7 +47,6 @@ type TranslationKey =
   | 'settings.defaultPayment'
   | 'settings.appearance'
   | 'settings.appearanceCopy'
-  | 'settings.darkMode'
   | 'settings.compactTables'
   | 'settings.security'
   | 'settings.securityCopy'
@@ -130,7 +129,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'settings.defaultPayment': 'Default Payment Method',
     'settings.appearance': 'Appearance & Memory',
     'settings.appearanceCopy': 'Browser preference storage and UI density',
-    'settings.darkMode': 'Dark Mode',
     'settings.compactTables': 'Compact Tables',
     'settings.security': 'Security & Notifications',
     'settings.securityCopy': '2FA, reminders, and operational alerts',
@@ -212,7 +210,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'settings.defaultPayment': 'पूर्वनिर्धारित भुक्तानी',
     'settings.appearance': 'रूप र मेमोरी',
     'settings.appearanceCopy': 'ब्राउजर प्राथमिकता र UI घनत्व',
-    'settings.darkMode': 'डार्क मोड',
     'settings.compactTables': 'कम्प्याक्ट तालिका',
     'settings.security': 'सुरक्षा र सूचना',
     'settings.securityCopy': '२FA, रिमाइन्डर र सञ्चालन अलर्ट',
@@ -539,7 +536,6 @@ const uiTextNepali: Record<string, string> = {
   More: 'थप',
   'Reports, roles, billing, and settings': 'रिपोर्ट, भूमिका, बिलिङ र सेटिङ',
   Dismiss: 'हटाउनुहोस्',
-  'Toggle theme': 'थिम बदल्नुहोस्',
   Profile: 'प्रोफाइल',
   Pro: 'प्रो',
   Free: 'निःशुल्क',
@@ -921,7 +917,6 @@ const uiTextNepali: Record<string, string> = {
   '{count} businesses connected': '{count} व्यवसाय जोडिएका छन्',
   'Add Business': 'व्यवसाय थप्नुहोस्',
   'Multiple businesses are a Pro feature.': 'धेरै व्यवसाय प्रो सुविधा हो।',
-  'Theme preference persists in local storage': 'थिम प्राथमिकता स्थानीय स्टोरेजमा सुरक्षित रहन्छ',
   'Reduce table row padding for data-heavy views': 'धेरै डाटा भएका दृश्यमा तालिका पङ्क्ति padding घटाउनुहोस्',
   'Simulated Pro 2FA enforcement toggle': 'सिमुलेटेड प्रो 2FA लागू गर्ने स्विच',
   'Show in-app notifications below threshold': 'सीमाभन्दा कम हुँदा इन-एप सूचना देखाउनुहोस्',

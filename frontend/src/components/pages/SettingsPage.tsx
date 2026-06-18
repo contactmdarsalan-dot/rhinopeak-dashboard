@@ -61,8 +61,6 @@ function SettingRow({
 
 export function SettingsPage() {
   const {
-    theme,
-    toggleTheme,
     settings,
     updateSettings,
     plan,
@@ -166,9 +164,6 @@ export function SettingsPage() {
       <Panel>
         <PanelHeader title={t('settings.appearance')} subtitle={t('settings.appearanceCopy')} />
         <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <SettingRow label={t('settings.darkMode')} desc="Theme preference persists in local storage">
-            <Toggle active={theme === 'dark'} onToggle={toggleTheme} />
-          </SettingRow>
           <SettingRow label={t('settings.compactTables')} desc="Reduce table row padding for data-heavy views">
             <Toggle active={settings.compactTables} onToggle={() => updateSettings({ compactTables: !settings.compactTables })} />
           </SettingRow>

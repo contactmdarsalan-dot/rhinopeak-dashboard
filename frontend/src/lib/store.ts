@@ -119,7 +119,6 @@ import {
 } from '@/lib/domain';
 import { daysBetween } from '@/lib/utils';
 
-export type Theme = 'dark' | 'light';
 export type BackendStatus = 'idle' | 'online' | 'offline';
 export type ActivePage =
   | 'dashboard'
@@ -342,8 +341,6 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
 };
 
 interface AppState {
-  theme: Theme;
-  toggleTheme: () => void;
   activePage: ActivePage;
   setActivePage: (page: ActivePage) => void;
   sidebarCollapsed: boolean;
@@ -729,8 +726,6 @@ const ownerUser: CurrentUser = {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      theme: 'dark',
-      toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
       activePage: 'dashboard',
       setActivePage: (page) => {
         const state = get();
@@ -3074,7 +3069,6 @@ export const useAppStore = create<AppState>()(
       name: 'rhinopeak-saas-state-v2',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        theme: state.theme,
         activePage: state.activePage,
         sidebarCollapsed: state.sidebarCollapsed,
         globalSearch: state.globalSearch,
