@@ -250,6 +250,14 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
 };
 
 const uiTextNepali: Record<string, string> = {
+  'Click to Open Camera Scanner': 'क्यामेरा स्क्यानर खोल्नुहोस्',
+  'Use your mobile camera to scan and auto-enhance bills instantly, or upload raw files.': 'तपाईंको मोबाइल क्यामेरा प्रयोग गरेर बिल स्क्यान र स्वचालित रूपमा रङ सफा गर्नुहोस्, वा फाइल अपलोड गर्नुहोस्।',
+  'KaroBrain Camera Scanner': 'KaroBrain क्यामेरा स्क्यानर',
+  'Original': 'मूल फोटो',
+  'Magic Color': 'म्याजिक कलर (रङ सफा)',
+  'B&W Doc': 'श्वेत-श्याम (कागज)',
+  'Retake': 'फेरि खिच्नुहोस्',
+  'Confirm & Scan': 'निकाल्नुहोस् र स्क्यान गर्नुहोस्',
   'Business operations': 'व्यवसाय सञ्चालन',
   'Quick Add': 'छिटो थप्नुहोस्',
   Purchases: 'खरिद',

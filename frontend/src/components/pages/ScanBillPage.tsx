@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, AlertCircle, FileSpreadsheet, Eye } from 'lucide-react';
 import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend } from '@/lib/api';
@@ -142,6 +142,106 @@ export function ScanBillPage() {
   const [scanStep, setScanStep] = useState<number>(0); // 0: Idle, 1: Uploading, 2: Extracting OCR, 3: Structuring AI, 4: Validating, 5: Done
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [selectedScan, setSelectedScan] = useState<BillScan | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showLiveScanner, setShowLiveScanner] = useState(false);
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [scannerFilter, setScannerFilter] = useState<'none' | 'magic' | 'bw'>('magic');
+
+  const startScanner = async () => {
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
+        setCameraStream(stream);
+        setCapturedImage(null);
+        setShowLiveScanner(true);
+      } catch (err) {
+        console.warn('Camera access denied or failed, falling back to system camera:', err);
+        fileInputRef.current?.click();
+      }
+    } else {
+      console.log('navigator.mediaDevices not supported, falling back to system camera');
+      fileInputRef.current?.click();
+    }
+  };
+
+  const stopScanner = () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((track) => track.stop());
+      setCameraStream(null);
+    }
+    setCapturedImage(null);
+    setShowLiveScanner(false);
+  };
+
+  const capturePhoto = () => {
+    const video = document.querySelector('video');
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    setCapturedImage(canvas.toDataURL('image/jpeg', 0.95));
+  };
+
+  const confirmScannerPhoto = () => {
+    if (!capturedImage) return;
+    const canvas = document.createElement('canvas');
+    const img = new window.Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      if (scannerFilter === 'magic') {
+        ctx.filter = 'contrast(1.3) brightness(1.1)';
+      } else if (scannerFilter === 'bw') {
+        ctx.filter = 'grayscale(1) contrast(1.8) brightness(1.1)';
+      } else {
+        ctx.filter = 'none';
+      }
+
+      ctx.drawImage(img, 0, 0, img.width, img.height);
+      
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'camera_scan.jpg', { type: 'image/jpeg' });
+        handleRealImageUpload(file);
+        stopScanner();
+      }, 'image/jpeg', 0.95);
+    };
+    img.src = capturedImage;
+  };
+
+  const applyFilterToCanvas = (canvas: HTMLCanvasElement) => {
+    if (!capturedImage) return;
+    const img = new window.Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      if (scannerFilter === 'magic') {
+        ctx.filter = 'contrast(1.3) brightness(1.1)';
+      } else if (scannerFilter === 'bw') {
+        ctx.filter = 'grayscale(1) contrast(1.8) brightness(1.1)';
+      } else {
+        ctx.filter = 'none';
+      }
+      
+      ctx.drawImage(img, 0, 0, img.width, img.height);
+    };
+    img.src = capturedImage;
+  };
 
   const savedBillScans = useMemo(() => {
     return billScans.filter(isSavedBillScan);
@@ -499,7 +599,8 @@ export function ScanBillPage() {
                   {loading && <div className="scanning-line-overlay" />}
                 </div>
               ) : (
-                <label
+                <div
+                  onClick={startScanner}
                   style={{
                     minHeight: 200,
                     display: 'grid',
@@ -511,6 +612,7 @@ export function ScanBillPage() {
                   }}
                 >
                   <input
+                    ref={fileInputRef}
                     type="file"
                     accept="image/*"
                     capture="environment"
@@ -524,9 +626,9 @@ export function ScanBillPage() {
                   <span style={{ width: 56, height: 56, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'rgba(15, 118, 110, 0.15)', color: 'var(--accent)', boxShadow: '0 0 15px rgba(15, 118, 110, 0.2)' }}>
                     <Camera size={26} />
                   </span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{tx('Drag receipt here or Click to upload')}</span>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.5, maxWidth: 260 }}>{tx('PNG, JPG, or PDF. Automatic OCR extraction & GPT-based field structures will execute immediately.')}</span>
-                </label>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{tx('Click to Open Camera Scanner')}</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.5, maxWidth: 260 }}>{tx('Use your mobile camera to scan and auto-enhance bills instantly, or upload raw files.')}</span>
+                </div>
               )}
             </div>
 
@@ -1172,6 +1274,205 @@ export function ScanBillPage() {
             </div>
           </div>
         </Modal>
+      )}
+      {/* Custom Camera Scanner Overlay */}
+      {showLiveScanner && (
+        <div className="live-scanner-overlay" style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          background: '#070a13',
+          display: 'flex',
+          flexDirection: 'column',
+          color: '#fff',
+          fontFamily: 'system-ui, sans-serif'
+        }}>
+          {/* Scanner Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{tx('KaroBrain Camera Scanner')}</h3>
+            <button onClick={stopScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 24, padding: '0 8px', outline: 'none' }}>×</button>
+          </div>
+
+          {/* Main Preview Area */}
+          <div style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {!capturedImage ? (
+              <>
+                {/* Live Camera Stream */}
+                <video
+                  ref={(video) => {
+                    if (video && cameraStream) {
+                      video.srcObject = cameraStream;
+                    }
+                  }}
+                  autoPlay
+                  playsInline
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+                {/* Laser Scanning Line */}
+                <div className="scanner-laser-line" />
+                {/* Document Guide Frame */}
+                <div className="scanner-guide-frame">
+                  <div className="corner-tl" />
+                  <div className="corner-tr" />
+                  <div className="corner-bl" />
+                  <div className="corner-br" />
+                </div>
+              </>
+            ) : (
+              /* Enhanced Canvas Preview */
+              <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                <canvas
+                  ref={(canvas) => {
+                    if (canvas) applyFilterToCanvas(canvas);
+                  }}
+                  style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Control Bar */}
+          <div style={{ background: '#0a0e1a', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {!capturedImage ? (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <button
+                  onClick={capturePhoto}
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: '50%',
+                    border: '4px solid #fff',
+                    background: 'rgba(255,255,255,0.2)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 20px rgba(255,255,255,0.2)',
+                    outline: 'none'
+                  }}
+                >
+                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#fff' }} />
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Filter Buttons */}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+                  {[
+                    { key: 'none', label: 'Original' },
+                    { key: 'magic', label: 'Magic Color' },
+                    { key: 'bw', label: 'B&W Doc' }
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setScannerFilter(f.key as any);
+                      }}
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: 20,
+                        border: '1px solid',
+                        borderColor: scannerFilter === f.key ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
+                        background: scannerFilter === f.key ? 'rgba(15,118,110,0.2)' : 'transparent',
+                        color: scannerFilter === f.key ? 'var(--accent)' : '#fff',
+                        fontWeight: 600,
+                        fontSize: 12,
+                        cursor: 'pointer',
+                        outline: 'none'
+                      }}
+                    >
+                      {tx(f.label)}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Confirm / Retake Buttons */}
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCapturedImage(null);
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      borderRadius: 12,
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      background: 'transparent',
+                      color: '#fff',
+                      fontWeight: 700,
+                      fontSize: 14,
+                      cursor: 'pointer',
+                      outline: 'none'
+                    }}
+                  >
+                    {tx('Retake')}
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      confirmScannerPhoto();
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      borderRadius: 12,
+                      border: 'none',
+                      background: 'var(--accent)',
+                      color: 'var(--accent-contrast)',
+                      fontWeight: 700,
+                      fontSize: 14,
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 15px rgba(45,212,191,0.25)',
+                      outline: 'none'
+                    }}
+                  >
+                    {tx('Confirm & Scan')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+          
+          <style>{`
+            @keyframes scanLaser {
+              0% { top: 20%; }
+              50% { top: 80%; }
+              100% { top: 20%; }
+            }
+            .scanner-laser-line {
+              position: absolute;
+              left: 15%;
+              right: 15%;
+              height: 3px;
+              background: #2dd4bf;
+              box-shadow: 0 0 10px #2dd4bf, 0 0 20px #2dd4bf;
+              animation: scanLaser 3s ease-in-out infinite;
+              z-index: 10;
+            }
+            .scanner-guide-frame {
+              position: absolute;
+              width: 75%;
+              height: 60%;
+              border: 1px dashed rgba(255, 255, 255, 0.4);
+              border-radius: 16px;
+              z-index: 5;
+              box-shadow: 0 0 0 9999px rgba(7, 10, 19, 0.65);
+            }
+            .corner-tl, .corner-tr, .corner-bl, .corner-br {
+              position: absolute;
+              width: 24px;
+              height: 24px;
+              border-color: #2dd4bf;
+              border-style: solid;
+            }
+            .corner-tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 12px; }
+            .corner-tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-top-right-radius: 12px; }
+            .corner-bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-bottom-left-radius: 12px; }
+            .corner-br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 12px; }
+          `}</style>
+        </div>
       )}
     </div>
   );
