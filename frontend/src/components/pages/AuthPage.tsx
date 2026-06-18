@@ -9,7 +9,6 @@ import {
   ArrowRight,
   BarChart3,
   Building2,
-  CalendarCheck,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -19,16 +18,12 @@ import {
   Languages,
   Lock,
   Mail,
-  MessageSquareText,
-  Mountain,
-  PackageCheck,
   QrCode,
   ScanLine,
   ShieldCheck,
   Sparkles,
   TrendingUp,
   UserRound,
-  Users,
 } from 'lucide-react';
 import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword } from '@/lib/api';
 import { languageName } from '@/lib/i18n';

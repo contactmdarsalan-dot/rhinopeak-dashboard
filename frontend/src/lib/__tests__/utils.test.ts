@@ -7,7 +7,6 @@ import {
   formatCompactCurrency,
   toTitleCase,
   toCsv,
-  downloadTextFile,
   safeDate,
   daysBetween,
 } from '../utils';
