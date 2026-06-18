@@ -481,8 +481,16 @@ function LandingFlow() {
     <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]">
       <PublicHeader copy={copy} isAuthenticated={isAuthenticated} />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40">
+      {/* Hero Section */}        {/* Announcement Bar */}
+        <div className="flex justify-center pt-28 lg:pt-32">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.60_0.22_285/.2)] bg-[oklch(0.60_0.22_285/.06)] px-4 py-1.5 text-xs font-medium text-[var(--accent)]">
+            <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">NEW</span>
+            AI Bill Scanner now in beta &mdash; scan receipts with KaroBrain AI
+            <ArrowRight size={12} className="inline-block" />
+          </div>
+        </div>
+
+        <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20">
         <div className="absolute top-0 left-1/2 -z-10 h-[500px] w-[90%] -translate-x-1/2 rounded-full bg-gradient-to-b from-[oklch(0.60_0.22_285/.15)] to-transparent blur-[120px]" />
         <div className="absolute top-[20%] left-[20%] -z-10 h-[250px] w-[250px] rounded-full bg-[oklch(0.65_0.18_310/.08)] blur-[80px]" />
 
@@ -496,7 +504,7 @@ function LandingFlow() {
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[oklch(0.60_0.22_285/.2)] bg-[oklch(0.60_0.22_285/.08)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               <Sparkles size={12} /> {copy.hero.kicker}
             </p>
-            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl bg-gradient-to-r from-white via-[var(--text-primary)] to-[var(--accent)] bg-clip-text text-transparent">
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl bg-gradient-to-r from-[var(--accent)] via-[var(--text-primary)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
               {copy.hero.title}
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-[var(--text-secondary)] sm:text-xl leading-relaxed">
@@ -529,7 +537,9 @@ function LandingFlow() {
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ y: -6 }}
             className="relative mt-16 lg:mt-20"
+            style={{ animation: 'float 6s ease-in-out infinite' }}
           >
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.60_0.22_285/.1)] via-transparent to-transparent blur-[60px]" />
             <div className="accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl transition duration-500 hover:scale-[1.01] hover:border-[oklch(0.60_0.22_285/.4)]">
@@ -555,27 +565,58 @@ function LandingFlow() {
             Designed for Nepali Businesses across sectors
           </p>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 text-center text-sm font-semibold text-[var(--text-secondary)]">
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
               🏪 Retail Stores
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
               🍴 Restaurants & Cafes
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
               📦 Wholesale Dist.
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
               🛠️ Service Providers
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 col-span-2 sm:col-span-1">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default col-span-2 sm:col-span-1">
               🏨 Hotels & Stays
             </div>
           </div>
         </div>
       </section>
 
+      {/* How It Works - 3 Simple Steps */}
+      <section className="px-5 py-24 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">How it works</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">Get started in three simple steps</h2>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3 max-w-5xl mx-auto">
+            {[
+              { num: '01', icon: '📋', title: 'Create your workspace', body: 'Set up your business profile in seconds. Add your business name, type, and invite your team members.' },
+              { num: '02', icon: '📸', title: 'Record everything', body: 'Add sales, scan receipts with AI, track inventory, and log customer data from one clean interface.' },
+              { num: '03', icon: '📊', title: 'Grow with insights', body: 'Get real-time reports, low-stock alerts, profit margin analytics, and AI-powered business recommendations.' },
+            ].map((step) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-8 text-center hover:border-[oklch(0.60_0.22_285/.3)] transition duration-300"
+              >
+                <span className="absolute -top-3 left-6 rounded-full bg-[var(--accent)] px-3 py-0.5 text-xs font-bold text-white">{step.num}</span>
+                <div className="text-5xl mb-6">{step.icon}</div>
+                <h3 className="text-lg font-bold mb-3">{step.title}</h3>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{step.body}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Interactive Feature Showcase with mockup swaps */}
-      <section id="workflow" className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]">
+      <section id="workflow" className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]" style={{ scrollMarginTop: '80px' }}>
         <div className="mx-auto max-w-7xl">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.features.kicker}</p>
@@ -684,7 +725,7 @@ function LandingFlow() {
       </section>
 
       {/* Live Workspace simulated preview (old SaaS block styled modernly) */}
-      <section id="platform" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-24 lg:px-8">
+      <section id="platform" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-24 lg:px-8" style={{ scrollMarginTop: '80px' }}>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -755,29 +796,84 @@ function LandingFlow() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {copy.testimonials.items.map((item) => (
-              <div key={item.author} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-sm flex flex-col justify-between">
-                <p className="text-sm text-[var(--text-secondary)] italic leading-relaxed">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
+            {copy.testimonials.items.map((item, ti) => (
+              <motion.div
+                key={item.author}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: ti * 0.1 }}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-sm flex flex-col justify-between hover:border-[var(--accent)] hover:shadow-md transition duration-200"
+              >
+                <div>
+                  <div className="flex gap-0.5 mb-4">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg key={star} className="w-4 h-4 text-[#f59e0b] fill-[#f59e0b]" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <p className="text-sm text-[var(--text-secondary)] italic leading-relaxed">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                </div>
                 <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
                   <p className="text-sm font-bold">{item.author}</p>
                   <p className="text-xs text-[var(--text-muted)]">{item.role}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Secondary CTA */}
+      <section className="px-5 py-20 lg:px-8 bg-[var(--surface-page)]">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mx-auto max-w-4xl text-center"
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[oklch(0.60_0.22_285/.1)] text-[var(--accent)] mb-8">
+            <Sparkles size={28} />
+          </div>
+          <h2 className="text-3xl font-extrabold sm:text-5xl tracking-tight mb-4">
+            Ready to transform your business operations?
+          </h2>
+          <p className="text-lg text-[var(--text-secondary)] max-w-2xl mx-auto mb-8">
+            Join hundreds of Nepali businesses already using RhinoPeak to manage sales, inventory, and team roles from one dashboard.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-8 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
+              {isAuthenticated ? copy.hero.dashboard : 'Start free today'} <ArrowRight size={16} />
+            </Link>
+            <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-8 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02]">
+              {copy.hero.secondary}
+            </Link>
+          </div>
+          <p className="mt-6 text-sm text-[var(--text-muted)]">
+            No credit card required &middot; Free tier includes 100 sales entries per month
+          </p>
+        </motion.div>
+      </section>
+
       {/* Pricing Section */}
-      <section id="pricing" className="px-5 py-24 lg:px-8">
+      <section id="pricing" className="px-5 py-24 lg:px-8" style={{ scrollMarginTop: '80px' }}>
         <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
           <div className="text-center max-w-3xl mx-auto mb-16">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.pricing.kicker}</p>
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">{copy.pricing.title}</h2>
           </div>
-          <div className="grid gap-8 lg:grid-cols-2 max-w-4xl mx-auto">
+        </motion.div>
+        <div className="grid gap-8 lg:grid-cols-2 max-w-4xl mx-auto">
             {copy.pricing.plans.map(([name, price, detail, features]) => {
               const isPro = name.includes('Pro') || name.includes('प्रो');
               return (
