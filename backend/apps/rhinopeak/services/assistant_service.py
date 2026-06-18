@@ -403,7 +403,7 @@ def parse_assistant_command(payload: dict[str, Any], user: dict[str, Any] | None
                 "route": INTENT_ROUTES.get(intent, "/dashboard"),
                 "slots": slots,
                 "warnings": warnings,
-                "reply": assistant_reply(intent, slots, warnings, can_execute) + " (Handled by Gemini AI)",
+                "reply": assistant_reply(intent, slots, warnings, can_execute) + " (Handled by AI)",
                 "safety": {
                     "autoExecute": False,
                     "reason": "Write actions must be reviewed and confirmed before saving business data.",
@@ -479,7 +479,10 @@ def _gemini_intent_fallback(transcript: str) -> dict[str, Any]:
     except ImportError:
         GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
-    if not GEMINI_API_KEY:
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "qwen2-vl:2b").strip()
+
+    if not GEMINI_API_KEY and not local_ai_url:
         return None
 
     allowed_intents = list(INTENT_ROUTES.keys())
@@ -500,6 +503,35 @@ Return the structured output as a JSON object matching this schema:
   "confidence": 0.90
 }}
 """
+
+    if local_ai_url:
+        url = f"{local_ai_url}/api/generate"
+        payload = {
+            "model": local_ai_model,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": 0.1
+            }
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode('utf-8'),
+            headers={'Content-Type': 'application/json'},
+            method='POST'
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as res:
+                body = res.read().decode('utf-8')
+                result = json.loads(body)
+                text = result['response']
+                parsed = json.loads(text.strip())
+                return parsed
+        except Exception as e:
+            print(f"[Local AI Fallback] Error calling Ollama: {e}")
+            if not GEMINI_API_KEY:
+                return None
 
     payload = {
         'contents': [{'parts': [{'text': prompt}]}],

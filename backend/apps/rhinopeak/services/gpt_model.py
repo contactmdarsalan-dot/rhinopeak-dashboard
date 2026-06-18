@@ -388,8 +388,11 @@ def _gemini_structure_text(raw_text: str, categories: List[str] = None) -> Dict[
     except ImportError:
         GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
         
-    if not GEMINI_API_KEY:
-        print("[KaroBrain™] Gemini API key not found. Skipping Gemini structuring.")
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "qwen2-vl:2b").strip()
+
+    if not GEMINI_API_KEY and not local_ai_url:
+        print("[KaroBrain™] AI service not configured (no GEMINI_API_KEY or LOCAL_AI_URL).")
         return None
         
     allowed_categories = categories or ["Rent", "Salary", "Transport", "Utilities", "Marketing", "Repair", "Jewellery", "Miscellaneous"]
@@ -429,6 +432,67 @@ Here is the raw OCR text:
     import urllib.error
     import json
     
+    if local_ai_url:
+        url = f"{local_ai_url}/api/generate"
+        payload = {
+            "model": local_ai_model,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": 0.1
+            }
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode('utf-8'),
+            headers={'Content-Type': 'application/json'},
+            method='POST'
+        )
+        try:
+            print("[KaroBrain™] Requesting local AI for structured parsing...")
+            with urllib.request.urlopen(req, timeout=30) as res:
+                body = res.read().decode('utf-8')
+                result = json.loads(body)
+                text = result['response']
+                parsed = json.loads(text.strip())
+                
+                required_keys = ["vendorName", "billNumber", "billDate", "paymentMethod", "totalAmount"]
+                if any(k not in parsed for k in required_keys):
+                    print("[KaroBrain™] Local AI returned incomplete JSON. Falling back.")
+                    return None
+                    
+                # Convert BS date to AD if necessary
+                if "billDate" in parsed:
+                    import re
+                    date_str = str(parsed["billDate"])
+                    m = re.search(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", date_str)
+                    if m:
+                        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                        if _is_bs_year(year):
+                            year = _convert_bs_to_ad(year)
+                            parsed["billDate"] = f"{year:04d}-{month:02d}-{day:02d}"
+
+                if "category" in parsed and parsed["category"] not in allowed_categories:
+                    matched = False
+                    for cat in allowed_categories:
+                        if cat.lower() == parsed["category"].lower():
+                            parsed["category"] = cat
+                            matched = True
+                            break
+                    if not matched:
+                        parsed["category"] = classify_category_offline(raw_text, allowed_categories)
+                elif "category" not in parsed:
+                    parsed["category"] = classify_category_offline(raw_text, allowed_categories)
+                    
+                parsed["confidence"] = 0.95
+                parsed["notes"] = parsed.get("notes", "") + " Structuring by KaroBrain™ Vision Engine (Local AI)."
+                return parsed
+        except Exception as e:
+            print(f"[Local AI] Local parsing error: {e}.")
+            if not GEMINI_API_KEY:
+                return None
+
     payload = {
         'contents': [{'parts': [{'text': prompt}]}],
         'generationConfig': {

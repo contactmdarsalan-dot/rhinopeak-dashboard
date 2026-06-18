@@ -339,10 +339,43 @@ def _gemini_ocr(image_bytes: bytes, mime_type: str = "image/jpeg") -> str:
     Use Gemini Vision API for high-accuracy OCR.
     Only called when local OCR confidence is low or in 'gemini' mode.
     """
-    if not GEMINI_API_KEY:
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "qwen2-vl:2b").strip()
+
+    if not GEMINI_API_KEY and not local_ai_url:
         return ""
     try:
         b64data = base64.b64encode(image_bytes).decode("ascii")
+
+        if local_ai_url:
+            url = f"{local_ai_url}/api/generate"
+            local_payload = json.dumps({
+                "model": local_ai_vision_model,
+                "prompt": _GEMINI_PROMPT,
+                "images": [b64data],
+                "stream": False,
+                "options": {
+                    "temperature": 0.05
+                }
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                url,
+                data=local_payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    result = json.loads(resp.read().decode("utf-8"))
+                extracted = result["response"].strip()
+                print(f"[KaroBrain] Local Vision OCR: {len(extracted)} chars extracted.")
+                return extracted
+            except Exception as e:
+                print(f"[KaroBrain] Local Vision error: {e}")
+                if not GEMINI_API_KEY:
+                    return ""
+
         payload = json.dumps({
             "contents": [{
                 "parts": [
