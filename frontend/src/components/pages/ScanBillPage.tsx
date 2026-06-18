@@ -473,23 +473,29 @@ export function ScanBillPage() {
           z-index: 10;
         }
         .premium-glass-panel {
-          background: rgba(17, 24, 39, 0.45) !important;
-          backdrop-filter: blur(14px) !important;
-          -webkit-backdrop-filter: blur(14px) !important;
-          border: 1px solid rgba(255, 255, 255, 0.08) !important;
-          box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3) !important;
+          background: #ffffff !important;
+          border: 1px solid #e5e7eb !important;
+          box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05), 0 1px 2px 0 rgba(0,0,0,0.03) !important;
           border-radius: 16px !important;
           overflow: hidden;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          --text-primary: #111827;
+          --text-secondary: #374151;
+          --text-muted: #6b7280;
+          --border: #e5e7eb;
+          --border-subtle: #f3f4f6;
+          --bg-card: #ffffff;
+          --bg-card-hover: #f9fafb;
+          --accent-glow: rgba(124, 58, 237, 0.08);
         }
         .premium-glass-panel:hover {
-          border-color: rgba(15, 118, 110, 0.35) !important;
-          box-shadow: 0 10px 35px -5px rgba(15, 118, 110, 0.1) !important;
+          border-color: #2dd4bf !important;
+          box-shadow: 0 4px 20px rgba(45, 212, 191, 0.1) !important;
         }
         .template-badge {
-          background: rgba(15, 118, 110, 0.12);
+          background: rgba(15, 118, 110, 0.08);
           border: 1px solid rgba(15, 118, 110, 0.2);
-          color: #2dd4bf;
+          color: #0f766e;
           cursor: pointer;
           transition: all 0.2s ease;
         }
@@ -587,13 +593,13 @@ export function ScanBillPage() {
                 width: '100%',
                 borderRadius: 14,
                 overflow: 'hidden',
-                border: isDragging ? '1px dashed #2dd4bf' : '1px dashed rgba(255, 255, 255, 0.08)',
-                background: isDragging ? 'rgba(15, 118, 110, 0.05)' : 'rgba(0, 0, 0, 0.15)',
+                border: isDragging ? '1px dashed #2dd4bf' : '1px dashed var(--border)',
+                background: isDragging ? 'rgba(15, 118, 110, 0.05)' : 'var(--bg-card-hover)',
                 transition: 'all 0.25s ease',
               }}
             >
               {fileMeta ? (
-                <div style={{ position: 'relative', width: '100%', minHeight: 240, display: 'flex', justifyContent: 'center', background: '#080c14', padding: 12 }}>
+                <div style={{ position: 'relative', width: '100%', minHeight: 240, display: 'flex', justifyContent: 'center', background: 'var(--border-subtle)', padding: 12 }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={fileMeta.dataUrl} alt="Receipt preview" style={{ maxWidth: '100%', maxHeight: 280, objectFit: 'contain', borderRadius: 8 }} />
                   {loading && <div className="scanning-line-overlay" />}
@@ -633,13 +639,13 @@ export function ScanBillPage() {
             </div>
 
             {/* OCR Text Input fallback accordion */}
-            <details style={{ border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: 10, padding: '8px 12px', background: 'rgba(0, 0, 0, 0.1)' }}>
+            <details style={{ border: '1px solid var(--border-subtle)', borderRadius: 10, padding: '8px 12px', background: 'var(--bg-card-hover)' }}>
               <summary style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', cursor: 'pointer', outline: 'none' }}>
                 {tx('View extracted raw text')}
               </summary>
               <div style={{ marginTop: 10 }}>
                 <textarea
-                  style={{ ...controlStyle, minHeight: 140, fontSize: 12, fontFamily: 'monospace', background: '#090d16' }}
+                  style={{ ...controlStyle, minHeight: 140, fontSize: 12, fontFamily: 'monospace', background: 'var(--bg-card)' }}
                   value={rawText}
                   onChange={(event) => setRawText(event.target.value)}
                   placeholder={tx('Paste OCR text if manual scan is required...')}
@@ -656,8 +662,8 @@ export function ScanBillPage() {
 
             {/* Dynamic AI Timeline Progress */}
             {(loading || scanStep > 0) && (
-              <div style={{ display: 'grid', gap: 10, padding: 14, background: 'rgba(17, 24, 39, 0.5)', borderRadius: 12, border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: 8, marginBottom: 4 }}>
+              <div style={{ display: 'grid', gap: 10, padding: 14, background: 'var(--bg-card-hover)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 8, marginBottom: 4 }}>
                   <BrainCircuit size={16} style={{ color: '#2dd4bf' }} />
                   <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-primary)' }}>{tx('KaroBrain Vision Engine')}</span>
                 </div>
@@ -697,7 +703,7 @@ export function ScanBillPage() {
               action={<Badge tone={scan.status === 'Approved' ? 'success' : 'warning'}>{tx(scan.status)}</Badge>}
             />
             <div style={{ padding: 18, display: 'grid', gap: 18 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '16px 0', borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' }}>
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)', display: 'grid', placeItems: 'center', color: 'var(--success)', boxShadow: '0 0 20px rgba(16, 185, 129, 0.2)' }}>
                   <CheckCircle2 size={32} />
                 </div>
@@ -708,23 +714,23 @@ export function ScanBillPage() {
               </div>
 
               <div style={{ display: 'grid', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Shop or vendor')}</span>
                   <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tv(approved.vendorName) || tx('Unknown')}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill number')}</span>
                   <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tid(approved.billNumber || tx('N/A'))}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill date')}</span>
                   <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{td(approved.billDate)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Payment method')}</span>
                   <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}><Badge tone="info">{tx(approved.paymentMethod)}</Badge></span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Confidence score')}</span>
                   <span style={{ color: isLowConfidence ? '#eab308' : '#2dd4bf', fontWeight: 750, fontSize: 13 }}>
                     {tp((scan.confidence ?? 0.95) * 100)}
@@ -842,7 +848,7 @@ export function ScanBillPage() {
                 </span>
               </div>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, borderTop: '1px solid rgba(255, 255, 255, 0.05)', paddingTop: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
               <Field label="Subtotal">
                 <input
                   style={controlStyle}
@@ -926,7 +932,7 @@ export function ScanBillPage() {
             </div>
 
             {/* Footer actions */}
-            <div style={{ display: 'flex', alignItems: 'center', justifySelf: 'stretch', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: 16, marginTop: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifySelf: 'stretch', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 16, marginTop: 4 }}>
               <div>
                 <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('Final total')}</p>
                 <p style={{ color: '#2dd4bf', fontSize: 26, fontWeight: 900, textShadow: '0 0 10px rgba(45, 212, 191, 0.2)' }}>{tc(reviewedTotal)}</p>
@@ -1062,8 +1068,8 @@ export function ScanBillPage() {
                 width: '100%',
                 borderRadius: 14,
                 overflow: 'hidden',
-                background: '#080c14',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--border-subtle)',
+                border: '1px solid var(--border)',
                 minHeight: 320,
                 maxHeight: 520,
                 display: 'flex',
@@ -1088,7 +1094,7 @@ export function ScanBillPage() {
               </div>
 
               {selectedScan.rawText && (
-                <details style={{ border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: 10, padding: '10px 14px', background: 'rgba(0, 0, 0, 0.15)' }}>
+                <details style={{ border: '1px solid var(--border-subtle)', borderRadius: 10, padding: '10px 14px', background: 'var(--bg-card-hover)' }}>
                   <summary style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', cursor: 'pointer', outline: 'none' }}>
                     {tx('Show Extracted Raw OCR Text')}
                   </summary>
@@ -1103,7 +1109,7 @@ export function ScanBillPage() {
                     fontSize: 11,
                     color: 'var(--text-secondary)',
                     whiteSpace: 'pre-wrap',
-                    border: '1px solid rgba(255, 255, 255, 0.03)'
+                    border: '1px solid var(--border-subtle)'
                   }}>
                     {selectedScan.rawText}
                   </div>
@@ -1112,9 +1118,9 @@ export function ScanBillPage() {
             </div>
 
             {/* Right Column: Extracted Metadata & Values */}
-            <div className="scan-detail-side" style={{ display: 'flex', flexDirection: 'column', gap: 16, borderLeft: '1px solid rgba(255, 255, 255, 0.06)', paddingLeft: 24 }}>
+            <div className="scan-detail-side" style={{ display: 'flex', flexDirection: 'column', gap: 16, borderLeft: '1px solid var(--border-subtle)', paddingLeft: 24 }}>
               {/* Status Banner */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(255, 255, 255, 0.04)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-card-hover)', padding: '10px 14px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                 <div>
                   <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase', fontWeight: 650 }}>{tx('Pipeline Confidence')}</span>
                   <span style={{ fontSize: 15, fontWeight: 800, color: (selectedScan.confidence ?? 0) < 0.80 ? '#eab308' : '#2dd4bf' }}>
@@ -1161,7 +1167,7 @@ export function ScanBillPage() {
                         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           {tx('Extracted Line Items')}
                         </span>
-                        <div style={{ maxHeight: 200, overflowY: 'auto', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: 10, background: 'rgba(0,0,0,0.1)' }}>
+                        <div style={{ maxHeight: 200, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg-card-hover)' }}>
                           <table className="responsive-card-table scan-line-items-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                             <thead>
                               <tr style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)', textAlign: 'left' }}>
@@ -1185,7 +1191,7 @@ export function ScanBillPage() {
                         </div>
                       </div>
                     ) : (
-                      <div style={{ padding: 12, border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, textAlign: 'center', background: 'rgba(0,0,0,0.1)' }}>
+                      <div style={{ padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, textAlign: 'center', background: 'var(--bg-card-hover)' }}>
                         {tx('No individual line items parsed.')}
                       </div>
                     )}
@@ -1234,13 +1240,13 @@ export function ScanBillPage() {
               })()}
 
               {/* Metadata log */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'rgba(0,0,0,0.1)', padding: 10, borderRadius: 8, fontSize: 11, border: '1px solid rgba(255,255,255,0.03)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'var(--bg-card-hover)', padding: 10, borderRadius: 8, fontSize: 11, border: '1px solid rgba(255,255,255,0.03)' }}>
                 <span style={{ color: 'var(--text-muted)' }}>{tx('Scan Source')}: <strong style={{ color: 'var(--text-secondary)', textTransform: 'capitalize' }}>{tx(selectedScan.sourceType)}</strong></span>
                 <span style={{ color: 'var(--text-muted)' }}>{tx('Created At')}: <strong style={{ color: 'var(--text-secondary)' }}>{tdt(selectedScan.createdAt)}</strong></span>
               </div>
 
               {/* Action buttons */}
-              <div style={{ display: 'flex', gap: 12, marginTop: 'auto', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: 16 }}>
+              <div style={{ display: 'flex', gap: 12, marginTop: 'auto', borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
                 <Button variant="secondary" onClick={() => setSelectedScan(null)} style={{ flex: 1, minHeight: 40 }}>
                   {tx('Close')}
                 </Button>
