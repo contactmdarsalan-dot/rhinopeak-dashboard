@@ -23,7 +23,6 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# ── JWT RS256 Configuration ────────────────────────────────────────────────
 # RSA key pair for JWT signing (RS256 algorithm)
 # In production, use proper key management (HSM, AWS KMS, HashiCorp Vault)
 RSA_PRIVATE_KEY_PATH = os.environ.get("RHINOPEAK_RSA_PRIVATE_KEY_PATH", str(BASE_DIR / "keys" / "private.pem"))
@@ -34,6 +33,14 @@ JWT_ALGORITHM = os.environ.get("RHINOPEAK_JWT_ALGORITHM", "HS256")  # Default to
 REDIS_URL = os.environ.get("RHINOPEAK_REDIS_URL", "redis://localhost:6379/0")
 REDIS_CACHE_TTL_SECONDS = int(os.environ.get("RHINOPEAK_REDIS_CACHE_TTL", "300"))  # 5 minutes default
 REDIS_ENABLED = os.environ.get("RHINOPEAK_REDIS_ENABLED", "1") == "1"
+
+# ── Celery Configuration ───────────────────────────────────────────────────
+CELERY_BROKER_URL = os.environ.get("RHINOPEAK_CELERY_BROKER_URL", REDIS_URL)
+CELERY_RESULT_BACKEND = os.environ.get("RHINOPEAK_CELERY_RESULT_BACKEND", REDIS_URL)
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "UTC"
 
 # ── API Versioning ───────────────────────────────────────────────────────────
 API_VERSION = os.environ.get("RHINOPEAK_API_VERSION", "v1")

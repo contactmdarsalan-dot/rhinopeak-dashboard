@@ -67,6 +67,50 @@ services:
       redis:
         condition: service_healthy
 
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      target: production
+    command: ["celery", "-A", "rhinopeak_backend", "worker", "--loglevel=info"]
+    restart: unless-stopped
+    environment:
+      RHINOPEAK_SECRET_KEY: ${RHINOPEAK_SECRET_KEY:?set_RHINOPEAK_SECRET_KEY}
+      RHINOPEAK_DEBUG: "0"
+      RHINOPEAK_PRODUCTION: "1"
+      RHINOPEAK_ENVIRONMENT: ${RHINOPEAK_ENVIRONMENT:-production}
+      RHINOPEAK_LOG_LEVEL: ${RHINOPEAK_LOG_LEVEL:-INFO}
+      RHINOPEAK_MONGO_URI: mongodb://mongodb:27017
+      RHINOPEAK_MONGO_DB_NAME: ${RHINOPEAK_MONGO_DB_NAME:-rhinopeak_dashboard}
+      RHINOPEAK_MONGO_TIMEOUT_MS: ${RHINOPEAK_MONGO_TIMEOUT_MS:-5000}
+      RHINOPEAK_REDIS_ENABLED: "1"
+      RHINOPEAK_REDIS_URL: redis://redis:6379/0
+      RHINOPEAK_ALLOWED_HOSTS: 127.0.0.1,localhost,backend,nginx,${RHINOPEAK_ALLOWED_HOSTS:?set_RHINOPEAK_ALLOWED_HOSTS}
+      RHINOPEAK_CORS_ORIGINS: ${RHINOPEAK_CORS_ORIGINS:?set_RHINOPEAK_CORS_ORIGINS}
+      RHINOPEAK_FRONTEND_URL: ${RHINOPEAK_APP_URL:?set_RHINOPEAK_APP_URL}
+      RHINOPEAK_BACKEND_URL: ${RHINOPEAK_APP_URL:?set_RHINOPEAK_APP_URL}
+      RHINOPEAK_EXPOSE_RESET_TOKEN: "0"
+      RHINOPEAK_ENABLE_METRICS: ${RHINOPEAK_ENABLE_METRICS:-1}
+      RHINOPEAK_ENABLE_AUDIT_LOGGING: ${RHINOPEAK_ENABLE_AUDIT_LOGGING:-1}
+      RHINOPEAK_PLATFORM_SETUP_TOKEN: ${RHINOPEAK_PLATFORM_SETUP_TOKEN:-}
+      BREVO_SMTP_HOST: ${BREVO_SMTP_HOST:-smtp-relay.brevo.com}
+      BREVO_SMTP_PORT: ${BREVO_SMTP_PORT:-587}
+      BREVO_SMTP_USER: ${BREVO_SMTP_USER:-}
+      BREVO_SMTP_PASS: ${BREVO_SMTP_PASS:-}
+      RHINOPEAK_FROM_EMAIL: ${RHINOPEAK_FROM_EMAIL:-}
+      RHINOPEAK_FROM_NAME: ${RHINOPEAK_FROM_NAME:-RhinoPeak Business}
+      ESEWA_MERCHANT_CODE: ${ESEWA_MERCHANT_CODE:-}
+      ESEWA_SECRET_KEY: ${ESEWA_SECRET_KEY:-}
+      ESEWA_BASE_URL: ${ESEWA_BASE_URL:-https://rc-epay.esewa.com.np}
+      KHALTI_PUBLIC_KEY: ${KHALTI_PUBLIC_KEY:-}
+      KHALTI_SECRET_KEY: ${KHALTI_SECRET_KEY:-}
+      KHALTI_BASE_URL: ${KHALTI_BASE_URL:-https://a.khalti.com}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   frontend:
     build:
       context: .

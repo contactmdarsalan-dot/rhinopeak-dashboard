@@ -54,6 +54,33 @@ services:
       redis:
         condition: service_healthy
 
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      target: development
+    command: ["celery", "-A", "rhinopeak_backend", "worker", "--loglevel=info"]
+    restart: unless-stopped
+    environment:
+      RHINOPEAK_SECRET_KEY: dev-secret-key-change-before-production-123456
+      RHINOPEAK_DEBUG: "1"
+      RHINOPEAK_PRODUCTION: "0"
+      RHINOPEAK_MONGO_URI: mongodb://mongodb:27017
+      RHINOPEAK_MONGO_DB_NAME: rhinopeak_dashboard
+      RHINOPEAK_REDIS_URL: redis://redis:6379/0
+      RHINOPEAK_REDIS_ENABLED: "1"
+      RHINOPEAK_ALLOWED_HOSTS: localhost,127.0.0.1,backend,0.0.0.0
+      RHINOPEAK_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080
+      RHINOPEAK_EXPOSE_RESET_TOKEN: "0"
+      RHINOPEAK_ENABLE_METRICS: "1"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   frontend:
     build:
       context: .

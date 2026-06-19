@@ -18,6 +18,7 @@ urllib3>=2.0,<3.0
 
 # Redis for rate limiting (optional — app falls back to in-memory if unavailable)
 redis>=5.0,<6.0
+celery>=5.3,<6.0
 
 # Server
 gunicorn>=21.0,<23.0
