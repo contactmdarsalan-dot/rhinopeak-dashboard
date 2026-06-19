@@ -71,7 +71,7 @@ def _make_id(prefix="ACC"):
     return f"{prefix}-{uuid.uuid4().hex[:12]}"
 
 def _ensure_indexes(ws):
-    from pymongo import ASCENDING
+    from pymongo import ASCENDING, DESCENDING
     a = collection("accounts")
     a.create_index([("workspaceId", ASCENDING), ("code", ASCENDING)], unique=True)
     a.create_index([("workspaceId", ASCENDING), ("active", ASCENDING)])
@@ -83,7 +83,7 @@ def seed_accounts(ws):
     _ensure_indexes(ws)
     created = []
     a = collection("accounts")
-    ]:
+    for s in SYSTEM_ACCOUNTS:
         if a.find_one({"workspaceId": ws, "code": s["code"]}):
             continue
         g = ACCOUNT_GROUPS.get(s["slug"], {})
