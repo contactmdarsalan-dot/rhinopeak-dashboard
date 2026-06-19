@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle, BookOpen, Calculator, ChevronDown,
   ChevronRight, FileText, Filter, Hash, LayoutDashboard, Loader2,
-  MinusCircle, Plus, PlusCircle, RefreshCw, Trash2,
+  MinusCircle, Plus, PlusCircle, Receipt, RefreshCw, Trash2,
 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { uiText } from '@/lib/i18n';
@@ -16,6 +16,8 @@ import {
   type BalanceSheetResponse,
   type ProfitLossResponse,
   type TrialBalanceResponse,
+  type VoucherTypeMeta,
+  type VoucherType,
 } from '@/lib/domain';
 import {
   seedAccountsInBackend,
@@ -32,14 +34,19 @@ import {
   getProfitLossInBackend,
   getBalanceSheetInBackend,
   getAccountLedgerInBackend,
+  listVoucherTypesInBackend,
+  createVoucherInBackend,
+  listVouchersInBackend,
+  deleteVoucherInBackend,
 } from '@/lib/api';
 
-type AccountingTab = 'overview' | 'coa' | 'journal' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger';
+type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger';
 
 const TABS: { id: AccountingTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'coa', label: 'Chart of Accounts', icon: BookOpen },
-  { id: 'journal', label: 'Journal Voucher', icon: FileText },
+  { id: 'vouchers', label: 'Vouchers', icon: Receipt },
+  { id: 'journal', label: 'Journal', icon: FileText },
   { id: 'trial-balance', label: 'Trial Balance', icon: Calculator },
   { id: 'profit-loss', label: 'P&L', icon: Hash },
   { id: 'balance-sheet', label: 'Balance Sheet', icon: FileText },
@@ -1172,11 +1179,329 @@ function LedgerTab() {
   );
 }
 
+// ─── Vouchers Tab ────────────────────────────────────────────────────
+
+const VOUCHER_TYPE_ICONS: Record<string, string> = {
+  payment: '→', receipt: '←', contra: '⇄',
+  credit_note: 'CN', debit_note: 'DN', sales: 'S', purchase: 'P', journal: 'J',
+};
+
+const VOUCHER_COLORS: Record<string, string> = {
+  payment: '#ef4444', receipt: '#22c55e', contra: '#f59e0b',
+  credit_note: '#a855f7', debit_note: '#f97316', sales: '#3b82f6',
+  purchase: '#ec4899', journal: '#06b6d4',
+};
+
+function VouchersTab() {
+  const language = useAppStore((s) => s.settings.language);
+  const tx = useCallback((v: string) => uiText(language, v), [language]);
+  const [types, setTypes] = useState<VoucherTypeMeta[]>([]);
+  const [accounts, setAccounts] = useState<Record<string, unknown>[]>([]);
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState<'create'|'list'>('list');
+
+  // Form state
+  const [selType, setSelType] = useState<VoucherType|''>('');
+  const [fDate, setFDate] = useState(todayStr());
+  const [fMemo, setFMemo] = useState('');
+  const [fAmt, setFAmt] = useState('');
+  const [fFrom, setFFrom] = useState('');
+  const [fTo, setFTo] = useState('');
+  const [fDebit, setFDebit] = useState('');
+  const [fCredit, setFCredit] = useState('');
+  const [fSales, setFSales] = useState('');
+  const [fPurchase, setFPurchase] = useState('');
+  const [fSalesRet, setFSalesRet] = useState('');
+  const [fPurchaseRet, setFPurchaseRet] = useState('');
+  const [fReceivable, setFReceivable] = useState('');
+  const [fPayable, setFPayable] = useState('');
+  const [fVat, setFVat] = useState('');
+  const [fTax, setFTax] = useState('');
+  const [fPartyName, setFPartyName] = useState('');
+  const [fPmtMethod, setFPmtMethod] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  // List state
+  const [vouchers, setVouchers] = useState<Record<string, unknown>[]>([]);
+  const [pg, setPg] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [listLoading, setListLoading] = useState(false);
+  const [lType, setLType] = useState('');
+  const [lFrom, setLFrom] = useState('');
+  const [lTo, setLTo] = useState('');
+
+  // Load types and accounts on mount
+  useEffect(() => {
+    listVoucherTypesInBackend().then(r => setTypes(r.types)).catch(() => {});
+    listAccountsInBackend().then(r => setAccounts(r.accounts)).catch(() => {});
+  }, []);
+
+  const fetchList = useCallback(async (page = 1) => {
+    setListLoading(true); setError('');
+    try {
+      const res = await listVouchersInBackend({ page, pageSize: 25, fromDate: lFrom || undefined, toDate: lTo || undefined, voucherType: lType || undefined });
+      setVouchers(res.entries);
+      setPg(prev => ({ ...prev, ...res.pagination, page }));
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed'); }
+    finally { setListLoading(false); }
+  }, [lFrom, lTo, lType]);
+
+  useEffect(() => { if (mode === 'list') fetchList(); }, [mode, fetchList]);
+
+  const reset = () => { setSelType(''); setFDate(todayStr()); setFMemo(''); setFAmt(''); setFFrom(''); setFTo(''); setFDebit(''); setFCredit(''); setFSales(''); setFPurchase(''); setFSalesRet(''); setFPurchaseRet(''); setFReceivable(''); setFPayable(''); setFVat(''); setFTax(''); setFPartyName(''); setFPmtMethod(''); };
+
+  const handleCreate = async () => {
+    if (!selType) return;
+    setSaving(true); setError('');
+    try {
+      const p: Record<string,unknown> = { voucherType: selType, date: fDate, memo: fMemo, amount: parseFloat(fAmt)||0, fromAccountId: fFrom, toAccountId: fTo, debitAccountId: fDebit, creditAccountId: fCredit, salesAccountId: fSales, purchaseAccountId: fPurchase, salesReturnAccountId: fSalesRet, purchaseReturnAccountId: fPurchaseRet, receivableAccountId: fReceivable, payableAccountId: fPayable, vatAccountId: fVat, taxAmount: parseFloat(fTax)||0, partyName: fPartyName, paymentMethod: fPmtMethod };
+      Object.keys(p).forEach(k => { if (!p[k] || p[k] === 0) delete p[k]; });
+      await createVoucherInBackend(p);
+      reset(); setMode('list'); fetchList();
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed'); }
+    finally { setSaving(false); }
+  };
+
+  const handleDelete = async (vid: string) => {
+    try { await deleteVoucherInBackend(vid); fetchList(pg.page); } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed'); }
+  };
+
+  const accOpts = useMemo(() => accounts.filter(a => a.active !== false).sort((a,b) => String(a.code??'').localeCompare(String(b.code??''))).map(a => ({ id: String(a.accountId??a.id??''), label: `${a.code??''} - ${a.name??''}` })), [accounts]);
+
+  const sel = (v: string, onChange: (v:string)=>void, label: string) => (
+    <Field label={tx(label)}>
+      <select value={v} onChange={e => onChange(e.target.value)}
+        style={{ width:'100%', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'8px 12px', color:'var(--text-primary)', fontSize:13, outline:'none' }}>
+        <option value="">{tx('Select...')}</option>
+        {accOpts.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}
+      </select>
+    </Field>
+  );
+
+  const inp = (v: string, onChange: (v:string)=>void, label: string, type = 'text', ph = '') => (
+    <Field label={tx(label)}>
+      <input type={type} value={v} onChange={e => onChange(e.target.value)} placeholder={ph || tx(label)}
+        style={{ width:'100%', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'8px 12px', color:'var(--text-primary)', fontSize:13, outline:'none' }} />
+    </Field>
+  );
+
+  if (mode === 'create') {
+    return (
+      <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+        {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(239,68,68,0.1)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
+
+        <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
+          <Button onClick={() => { reset(); setMode('list'); }} variant="ghost"><ChevronRight size={15} /> {tx('Back to list')}</Button>
+        </div>
+
+        {!selType ? (
+          <Panel>
+            <PanelHeader title={tx('Select Voucher Type')} subtitle={tx('Choose the type of transaction to record')} />
+            <div style={{ padding:16, display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(140px,1fr))', gap:10 }}>
+              {(types.length > 0 ? types : [
+                { slug:'payment', name:'Payment', prefix:'PMT', description:'Outgoing payments' },
+                { slug:'receipt', name:'Receipt', prefix:'RCT', description:'Incoming payments' },
+                { slug:'contra', name:'Contra', prefix:'CTR', description:'Cash/bank transfer' },
+                { slug:'credit_note', name:'Credit Note', prefix:'CN', description:'Sales return' },
+                { slug:'debit_note', name:'Debit Note', prefix:'DN', description:'Purchase return' },
+                { slug:'sales', name:'Sales', prefix:'SAL', description:'Goods/services sold' },
+                { slug:'purchase', name:'Purchase', prefix:'PUR', description:'Goods/services bought' },
+                { slug:'journal', name:'Journal', prefix:'JRN', description:'Adjustment entries' },
+              ]).map(t => {
+                const isSel = selType === t.slug;
+                const color = VOUCHER_COLORS[t.slug] || 'var(--accent)';
+                return (
+                  <button key={t.slug} onClick={() => setSelType(t.slug as VoucherType)}
+                    style={{
+                      display:'flex', flexDirection:'column', alignItems:'center', gap:6,
+                      padding:'14px 10px', borderRadius:12, cursor:'pointer',
+                      background: isSel ? color+'18' : 'var(--bg-card)',
+                      border: isSel ? `2px solid ${color}` : '1px solid var(--border)',
+                      color: 'var(--text-primary)', fontSize:12, fontWeight:600,
+                      transition:'all 0.15s',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.background = color+'0a'; }}
+                    onMouseLeave={e => { if (!isSel) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-card)'; } }}
+                  >
+                    <div style={{ width:36, height:36, borderRadius:'50%', background:color+'20', color, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:14 }}>
+                      {VOUCHER_TYPE_ICONS[t.slug] || t.slug[0].toUpperCase()}
+                    </div>
+                    <span>{tx(t.name)}</span>
+                    <span style={{ color:'var(--text-muted)', fontSize:10, fontWeight:400, textAlign:'center', lineHeight:1.3 }}>{tx(t.description)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Panel>
+        ) : (
+          <Panel style={{ padding:16 }}>
+            <PanelHeader
+              title={`${tx('New')}: ${tx(types.find(t => t.slug === selType)?.name || selType)} ${tx('Voucher')}`}
+              subtitle={tx('Fill in the details below')}
+            />
+            <div style={{ display:'grid', gap:12, marginTop:12 }}>
+              {/* Common fields */}
+              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+                {inp(fDate, setFDate, 'Date', 'date')}
+                {inp(fPartyName, setFPartyName, 'Party name')}
+              </div>
+              {inp(fMemo, setFMemo, 'Narration / Memo', 'text', 'Description of transaction')}
+
+              {/* Amount (shown for all except journal) */}
+              {selType !== 'journal' && inp(fAmt, setFAmt, 'Amount', 'number', '0')}
+
+              {/* Tax amount (sales/purchase only) */}
+              {(selType === 'sales' || selType === 'purchase') && (
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+                  {inp(fTax, setFTax, 'Tax Amount', 'number', '0')}
+                  {sel(fVat, setFVat, 'VAT Account')}
+                </div>
+              )}
+
+              {/* Payment method (sales/purchase only) */}
+              {(selType === 'sales' || selType === 'purchase') && (
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+                  {inp(fPmtMethod, setFPmtMethod, 'Payment method', 'text', 'Cash/Card/Bank')}
+                  <div />
+                </div>
+              )}
+
+              {/* Type-specific account fields */}
+              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+                {selType === 'payment' && <>{sel(fFrom, setFFrom, 'Cash/Bank Account')}{sel(fTo, setFTo, 'Expense Account')}</>}
+                {selType === 'receipt' && <>{sel(fFrom, setFFrom, 'Income Account')}{sel(fTo, setFTo, 'Cash/Bank Account')}</>}
+                {selType === 'contra' && <>{sel(fFrom, setFFrom, 'From Account')}{sel(fTo, setFTo, 'To Account')}</>}
+                {selType === 'credit_note' && <>{sel(fSalesRet, setFSalesRet, 'Sales Return Account')}{sel(fReceivable, setFReceivable, 'Receivable Account')}</>}
+                {selType === 'debit_note' && <>{sel(fPayable, setFPayable, 'Payable Account')}{sel(fPurchaseRet, setFPurchaseRet, 'Purchase Return Account')}</>}
+                {selType === 'sales' && <>{sel(fDebit, setFDebit, 'Debit / Receivable Account')}{sel(fSales, setFSales, 'Sales Account')}</>}
+                {selType === 'purchase' && <>{sel(fPurchase, setFPurchase, 'Purchase Account')}{sel(fCredit, setFCredit, 'Credit / Payable Account')}</>}
+                {selType === 'journal' && <>
+                  <Field label={tx('Debit Account')}>{sel(fDebit, setFDebit, '')}</Field>
+                  <Field label={tx('Credit Account')}>{sel(fCredit, setFCredit, '')}</Field>
+                </>}
+              </div>
+
+              <div style={{ display:'flex', gap:8, marginTop:4 }}>
+                <Button onClick={handleCreate} disabled={saving || (!fAmt && selType !== 'journal') || (selType === 'journal' && (!fDebit || !fCredit))}>
+                  {saving ? tx('Posting...') : tx('Post Voucher')}
+                </Button>
+                <Button variant="ghost" onClick={() => { setSelType(''); }}>{tx('Change type')}</Button>
+                <Button variant="ghost" onClick={() => { reset(); setMode('list'); }}>{tx('Cancel')}</Button>
+              </div>
+            </div>
+          </Panel>
+        )}
+      </div>
+    );
+  }
+
+  // ── List mode ────────────────────────────────────────────────────────
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+      {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(239,68,68,0.1)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
+
+      <div style={{ display:'flex', gap:10, flexWrap:'wrap', alignItems:'flex-end' }}>
+        <Button onClick={() => { reset(); setMode('create'); }}><PlusCircle size={15} /> {tx('New Voucher')}</Button>
+
+        <div style={{ flex:1, display:'flex', gap:10, justifyContent:'flex-end', flexWrap:'wrap' }}>
+          <select value={lType} onChange={e => setLType(e.target.value)}
+            style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'7px 12px', color:'var(--text-primary)', fontSize:12, outline:'none' }}>
+            <option value="">{tx('All types')}</option>
+            {(types.length > 0 ? types : []).map(t => <option key={t.slug} value={t.slug}>{tx(t.name)}</option>)}
+          </select>
+          <input type="date" value={lFrom} onChange={e => setLFrom(e.target.value)} placeholder={tx('From')}
+            style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'7px 12px', color:'var(--text-primary)', fontSize:12, outline:'none', maxWidth:140 }} />
+          <input type="date" value={lTo} onChange={e => setLTo(e.target.value)} placeholder={tx('To')}
+            style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'7px 12px', color:'var(--text-primary)', fontSize:12, outline:'none', maxWidth:140 }} />
+          <Button variant="ghost" onClick={() => fetchList(1)}><Filter size={14} /> {tx('Filter')}</Button>
+        </div>
+      </div>
+
+      <Panel>
+        <PanelHeader title={tx('Voucher Entries')} subtitle={`${pg.total} ${tx('entries')}`} />
+        {listLoading ? (
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:40, gap:8 }}>
+            <Loader2 size={18} className="animate-spin" style={{ color:'var(--text-muted)' }} />
+            <span style={{ color:'var(--text-muted)', fontSize:13 }}>{tx('Loading...')}</span>
+          </div>
+        ) : vouchers.length === 0 ? (
+          <div style={{ padding:24, textAlign:'center', color:'var(--text-muted)', fontSize:13 }}>{tx('No vouchers found. Create one to get started.')}</div>
+        ) : (
+          <div style={{ overflowX:'auto' }}>
+            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
+              <thead>
+                <tr style={{ borderBottom:'1px solid var(--border)' }}>
+                  <th style={{ padding:'10px 12px', textAlign:'left', color:'var(--text-muted)', fontSize:11, fontWeight:650, textTransform:'uppercase' }}>{tx('Type')}</th>
+                  <th style={{ padding:'10px 12px', textAlign:'left', color:'var(--text-muted)', fontSize:11, fontWeight:650, textTransform:'uppercase' }}>{tx('Date')}</th>
+                  <th style={{ padding:'10px 12px', textAlign:'left', color:'var(--text-muted)', fontSize:11, fontWeight:650, textTransform:'uppercase' }}>{tx('Memo')}</th>
+                  <th style={{ padding:'10px 12px', textAlign:'right', color:'var(--text-muted)', fontSize:11, fontWeight:650, textTransform:'uppercase' }}>{tx('Amount')}</th>
+                  <th style={{ padding:'10px 12px', textAlign:'center', color:'var(--text-muted)', fontSize:11, fontWeight:650, textTransform:'uppercase' }}>{tx('Status')}</th>
+                  <th style={{ padding:'10px 12px', textAlign:'center', width:50 }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {vouchers.map((v) => {
+                  const vid = String(v.journalId ?? v.id ?? '');
+                  const vt = String(v.voucherType ?? '');
+                  const color = VOUCHER_COLORS[vt] || 'var(--accent)';
+                  const balanced = Math.abs((v.totalDebit as number||0) - (v.totalCredit as number||0)) < 0.01;
+                  return (
+                    <tr key={vid} style={{ borderBottom:'1px solid var(--border-subtle)' }}>
+                      <td style={{ padding:'8px 12px' }}>
+                        <span style={{
+                          display:'inline-flex', alignItems:'center', gap:4,
+                          padding:'2px 8px', borderRadius:6, fontSize:11, fontWeight:700,
+                          background: color+'15', color,
+                        }}>
+                          {vt.replace('_',' ').toUpperCase()}
+                        </span>
+                      </td>
+                      <td style={{ padding:'8px 12px', color:'var(--text-muted)', fontSize:12 }}>{(v.date as string||'').slice(0,10)}</td>
+                      <td style={{ padding:'8px 12px', color:'var(--text-primary)', fontWeight:600, maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{String(v.memo ?? '')}</td>
+                      <td style={{ padding:'8px 12px', textAlign:'right', fontWeight:700, color:'var(--text-primary)', fontFamily:'monospace', fontSize:13 }}>{cg(v.totalDebit as number||0)}</td>
+                      <td style={{ padding:'8px 12px', textAlign:'center' }}>
+                        <Badge tone={balanced ? 'success' : 'danger'}>{balanced ? tx('OK') : tx('Unbalanced')}</Badge>
+                      </td>
+                      <td style={{ padding:'8px 12px', textAlign:'center' }}>
+                        {!v.locked && (
+                          <button onClick={() => handleDelete(vid)}
+                            style={{ background:'transparent', border:'none', color:'var(--text-muted)', cursor:'pointer', padding:4, borderRadius:6 }}
+                            onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
+                            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
+                          ><Trash2 size={13} /></button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {pg.totalPages > 1 && (
+              <div style={{ padding:'10px 12px', borderTop:'1px solid var(--border)', display:'flex', justifyContent:'center', gap:8 }}>
+                {Array.from({ length: pg.totalPages }, (_, i) => i + 1).map(p => (
+                  <button key={p} onClick={() => fetchList(p)}
+                    style={{
+                      width:32, height:32, borderRadius:8, border:'1px solid var(--border)', cursor:'pointer',
+                      background: pg.page === p ? 'var(--accent)' : 'var(--bg-card)',
+                      color: pg.page === p ? '#fff' : 'var(--text-secondary)',
+                      fontSize:12, fontWeight:700,
+                    }}
+                  >{p}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────
 
 const TAB_COMPONENTS: Record<AccountingTab, React.ElementType> = {
   overview: OverviewTab,
   coa: COATab,
+  vouchers: VouchersTab,
   journal: JournalTab,
   'trial-balance': TrialBalanceTab,
   'profit-loss': ProfitLossTab,

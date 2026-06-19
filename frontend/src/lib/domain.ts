@@ -447,6 +447,53 @@ export interface AccountLedgerResponse {
 
 export type AccountType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
 
+export type VoucherType = 'payment' | 'receipt' | 'contra' | 'credit_note' | 'debit_note' | 'sales' | 'purchase' | 'journal';
+
+export interface VoucherTypeMeta {
+  slug: string;
+  name: string;
+  prefix: string;
+  description: string;
+}
+
+export interface Voucher {
+  journalId: string;
+  voucherType: VoucherType;
+  date: string;
+  memo: string;
+  lines: JournalLine[];
+  totalDebit: number;
+  totalCredit: number;
+  locked: boolean;
+  createdBy: string;
+  createdAt: string;
+  partyId?: string;
+  partyName?: string;
+  paymentMethod?: string;
+}
+
+export interface VoucherCreatePayload {
+  voucherType: VoucherType;
+  date?: string;
+  memo?: string;
+  amount?: number;
+  fromAccountId?: string;
+  toAccountId?: string;
+  debitAccountId?: string;
+  creditAccountId?: string;
+  salesAccountId?: string;
+  purchaseAccountId?: string;
+  salesReturnAccountId?: string;
+  purchaseReturnAccountId?: string;
+  receivableAccountId?: string;
+  payableAccountId?: string;
+  vatAccountId?: string;
+  taxAmount?: number;
+  partyId?: string;
+  partyName?: string;
+  paymentMethod?: string;
+}
+
 export interface Account {
   id: string;
   code: string;

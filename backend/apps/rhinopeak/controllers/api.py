@@ -224,6 +224,14 @@ from apps.rhinopeak.services.accounting_service import (
     balance_sheet,
     account_ledger,
 )
+from apps.rhinopeak.services.voucher_service import (
+    create_voucher,
+    list_vouchers,
+    get_voucher,
+    delete_voucher,
+    VOUCHER_TYPE_META,
+)
+from apps.rhinopeak.domain.voucher_validation import VoucherCreateRequest
 from apps.rhinopeak.services.assistant_service import handle_assistant_command
 from apps.rhinopeak.services.bill_scan_service import (
     approve_bill_scan,
@@ -837,6 +845,28 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
             page=_query_int(request, "page", 1),
             page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
         )
+
+    # ------------------------------------------------------------------
+    # Voucher routes (all 8 Tally Prime 9 voucher types)
+    # ------------------------------------------------------------------
+    if method == "GET" and segments == ["accounting", "voucher-types"]:
+        return {"types": [{"slug": k, **v} for k, v in VOUCHER_TYPE_META.items()]}
+
+    if method == "POST" and segments == ["accounting", "vouchers"]:
+        return {"voucher": create_voucher(user["workspaceId"], user["id"], user["name"], _validated_payload(VoucherCreateRequest, body))}
+    if method == "GET" and segments == ["accounting", "vouchers"]:
+        return list_vouchers(
+            user["workspaceId"],
+            page=_query_int(request, "page", 1),
+            page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+            voucher_type=str(request.GET.get("voucherType", "")) or None,
+        )
+    if method == "GET" and len(segments) == 3 and segments[:2] == ["accounting", "vouchers"]:
+        return {"voucher": get_voucher(user["workspaceId"], segments[2])}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "vouchers"]:
+        return delete_voucher(user["workspaceId"], segments[2])
 
     # ------------------------------------------------------------------
     # Payment routes

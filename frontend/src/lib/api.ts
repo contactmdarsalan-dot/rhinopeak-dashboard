@@ -1147,6 +1147,48 @@ export async function getBalanceSheetInBackend() {
   return request<BalanceSheetResponse>('/accounting/balance-sheet');
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Voucher API (8 Tally Prime 9 voucher types)
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listVoucherTypesInBackend() {
+  return request<{ types: Array<{ slug: string; name: string; prefix: string; description: string }> }>('/accounting/voucher-types');
+}
+
+export async function createVoucherInBackend(payload: Record<string, unknown>) {
+  return request<{ voucher: Record<string, unknown> }>('/accounting/vouchers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listVouchersInBackend(params?: {
+  page?: number;
+  pageSize?: number;
+  fromDate?: string;
+  toDate?: string;
+  voucherType?: string;
+}) {
+  const search = new URLSearchParams();
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  if (params?.fromDate) search.set('fromDate', params.fromDate);
+  if (params?.toDate) search.set('toDate', params.toDate);
+  if (params?.voucherType) search.set('voucherType', params.voucherType);
+  const qs = search.toString();
+  return request<{ entries: Record<string, unknown>[]; pagination: Record<string, unknown> }>(
+    `/accounting/vouchers${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function getVoucherInBackend(voucherId: string) {
+  return request<{ voucher: Record<string, unknown> }>(`/accounting/vouchers/${voucherId}`);
+}
+
+export async function deleteVoucherInBackend(voucherId: string) {
+  return request<{ ok: boolean }>(`/accounting/vouchers/${voucherId}`, { method: 'DELETE' });
+}
+
 export async function getAccountLedgerInBackend(accountId: string, params?: { fromDate?: string; toDate?: string; page?: number; pageSize?: number }) {
   const search = new URLSearchParams();
   if (params?.fromDate) search.set('fromDate', params.fromDate);
