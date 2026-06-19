@@ -232,6 +232,69 @@ from apps.rhinopeak.services.voucher_service import (
     VOUCHER_TYPE_META,
 )
 from apps.rhinopeak.domain.voucher_validation import VoucherCreateRequest
+from apps.rhinopeak.services.advanced_accounting_service import (
+    cash_flow_statement,
+    fund_flow_statement,
+    ratio_analysis,
+    ageing_analysis,
+    comparative_balance_sheet,
+    list_cost_centers,
+    create_cost_center,
+    update_cost_center,
+    delete_cost_center,
+    cost_center_report,
+    list_budgets,
+    create_budget,
+    update_budget,
+    delete_budget,
+    budget_variance,
+)
+from apps.rhinopeak.services.inventory_management_service import (
+    create_godown,
+    list_godowns,
+    update_godown,
+    delete_godown,
+    create_stock_group,
+    list_stock_groups,
+    delete_stock_group,
+    create_batch,
+    list_batches,
+    update_batch,
+    delete_batch,
+    batch_expiry_report,
+    stock_valuation_report,
+    create_purchase_order,
+    list_purchase_orders,
+    update_purchase_order,
+    delete_purchase_order,
+    create_sales_order,
+    list_sales_orders,
+    update_sales_order,
+    delete_sales_order,
+    create_stock_transfer,
+    list_stock_transfers,
+    delete_stock_transfer,
+    reorder_analysis,
+)
+from apps.rhinopeak.services.bank_reconciliation_service import (
+    import_bank_statement,
+    list_bank_statements,
+    get_bank_statement,
+    delete_bank_statement,
+    reconcile_statement,
+    manual_match,
+    reconciliation_summary,
+)
+from apps.rhinopeak.services.tax_compliance_service import (
+    vat_summary,
+    vat_filing_report,
+    create_tds_entry,
+    list_tds_entries,
+    update_tds_entry,
+    delete_tds_entry,
+    tds_summary,
+    tax_liability,
+)
 from apps.rhinopeak.services.assistant_service import handle_assistant_command
 from apps.rhinopeak.services.bill_scan_service import (
     approve_bill_scan,
@@ -867,6 +930,188 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         return {"voucher": get_voucher(user["workspaceId"], segments[2])}
     if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "vouchers"]:
         return delete_voucher(user["workspaceId"], segments[2])
+
+    # ------------------------------------------------------------------
+    # Tally Prime - Advanced Accounting routes (Cash Flow, Ratios, etc.)
+    # ------------------------------------------------------------------
+    if method == "GET" and segments == ["accounting", "cash-flow"]:
+        return cash_flow_statement(
+            user["workspaceId"],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+        )
+    if method == "GET" and segments == ["accounting", "fund-flow"]:
+        return fund_flow_statement(
+            user["workspaceId"],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+        )
+    if method == "GET" and segments == ["accounting", "ratios"]:
+        return ratio_analysis(user["workspaceId"])
+    if method == "GET" and segments == ["accounting", "ageing"]:
+        return ageing_analysis(
+            user["workspaceId"],
+            ageing_type=str(request.GET.get("type", "Receivables")),
+        )
+    if method == "GET" and segments == ["accounting", "comparative-balance-sheet"]:
+        return comparative_balance_sheet(
+            user["workspaceId"],
+            previous_period=str(request.GET.get("previousPeriod", "")) or None,
+            current_period=str(request.GET.get("currentPeriod", "")) or None,
+        )
+
+    # Cost Centers
+    if method == "GET" and segments == ["accounting", "cost-centers", "report"]:
+        return {"report": cost_center_report(user["workspaceId"])}
+    if method == "GET" and segments == ["accounting", "cost-centers"]:
+        return {"costCenters": list_cost_centers(user["workspaceId"])}
+    if method == "POST" and segments == ["accounting", "cost-centers"]:
+        return {"costCenter": create_cost_center(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["accounting", "cost-centers"]:
+        return {"costCenter": update_cost_center(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "cost-centers"]:
+        return delete_cost_center(user["workspaceId"], segments[2])
+
+    # Budgets
+    if method == "GET" and segments == ["accounting", "budgets", "variance"]:
+        return {"report": budget_variance(user["workspaceId"])}
+    if method == "GET" and segments == ["accounting", "budgets"]:
+        return {"budgets": list_budgets(user["workspaceId"])}
+    if method == "POST" and segments == ["accounting", "budgets"]:
+        return {"budget": create_budget(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["accounting", "budgets"]:
+        return {"budget": update_budget(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "budgets"]:
+        return delete_budget(user["workspaceId"], segments[2])
+
+    # ------------------------------------------------------------------
+    # Tally Prime - Inventory Management routes
+    # ------------------------------------------------------------------
+    # Godowns
+    if method == "GET" and segments == ["inventory", "godowns"]:
+        return {"godowns": list_godowns(user["workspaceId"])}
+    if method == "POST" and segments == ["inventory", "godowns"]:
+        return {"godown": create_godown(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["inventory", "godowns"]:
+        return {"godown": update_godown(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "godowns"]:
+        return delete_godown(user["workspaceId"], segments[2])
+
+    # Stock Groups
+    if method == "GET" and segments == ["inventory", "stock-groups"]:
+        return {"stockGroups": list_stock_groups(user["workspaceId"])}
+    if method == "POST" and segments == ["inventory", "stock-groups"]:
+        return {"stockGroup": create_stock_group(user["workspaceId"], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "stock-groups"]:
+        return delete_stock_group(user["workspaceId"], segments[2])
+
+    # Batches
+    if method == "GET" and segments == ["inventory", "batches", "expiring"]:
+        days = str(request.GET.get("days", "30"))
+        return batch_expiry_report(user["workspaceId"], days=int(days) if days.isdigit() else 30)
+    if method == "GET" and segments == ["inventory", "batches"]:
+        product_id = str(request.GET.get("productId", "")) or None
+        return {"batches": list_batches(user["workspaceId"], product_id=product_id)}
+    if method == "POST" and segments == ["inventory", "batches"]:
+        return {"batch": create_batch(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["inventory", "batches"]:
+        return {"batch": update_batch(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "batches"]:
+        return delete_batch(user["workspaceId"], segments[2])
+
+    # Stock Valuation
+    if method == "GET" and segments == ["inventory", "valuation"]:
+        method = str(request.GET.get("method", "fifo"))
+        return stock_valuation_report(user["workspaceId"], method=method)
+
+    # Purchase Orders
+    if method == "GET" and segments == ["inventory", "purchase-orders"]:
+        return {"purchaseOrders": list_purchase_orders(user["workspaceId"])}
+    if method == "POST" and segments == ["inventory", "purchase-orders"]:
+        return {"purchaseOrder": create_purchase_order(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["inventory", "purchase-orders"]:
+        return {"purchaseOrder": update_purchase_order(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "purchase-orders"]:
+        return delete_purchase_order(user["workspaceId"], segments[2])
+
+    # Sales Orders
+    if method == "GET" and segments == ["inventory", "sales-orders"]:
+        return {"salesOrders": list_sales_orders(user["workspaceId"])}
+    if method == "POST" and segments == ["inventory", "sales-orders"]:
+        return {"salesOrder": create_sales_order(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["inventory", "sales-orders"]:
+        return {"salesOrder": update_sales_order(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "sales-orders"]:
+        return delete_sales_order(user["workspaceId"], segments[2])
+
+    # Stock Transfers
+    if method == "GET" and segments == ["inventory", "stock-transfers"]:
+        return {"transfers": list_stock_transfers(user["workspaceId"])}
+    if method == "POST" and segments == ["inventory", "stock-transfers"]:
+        return {"transfer": create_stock_transfer(user["workspaceId"], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["inventory", "stock-transfers"]:
+        return delete_stock_transfer(user["workspaceId"], segments[2])
+
+    # Reorder Analysis
+    if method == "GET" and segments == ["inventory", "reorder"]:
+        return reorder_analysis(user["workspaceId"])
+
+    # ------------------------------------------------------------------
+    # Tally Prime - Bank Reconciliation routes
+    # ------------------------------------------------------------------
+    if method == "GET" and segments == ["bank-reconciliation", "summary"]:
+        return reconciliation_summary(user["workspaceId"])
+    if method == "GET" and segments == ["bank-reconciliation", "statements"]:
+        return {"statements": list_bank_statements(user["workspaceId"])}
+    if method == "POST" and segments == ["bank-reconciliation", "statements"]:
+        return {"statement": import_bank_statement(user["workspaceId"], body)}
+    if method == "GET" and len(segments) == 3 and segments[:2] == ["bank-reconciliation", "statements"]:
+        return {"statement": get_bank_statement(user["workspaceId"], segments[2])}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["bank-reconciliation", "statements"]:
+        return delete_bank_statement(user["workspaceId"], segments[2])
+    if method == "POST" and len(segments) == 4 and segments[:2] == ["bank-reconciliation", "statements"] and segments[3] == "reconcile":
+        return reconcile_statement(user["workspaceId"], segments[2])
+    if method == "POST" and len(segments) == 4 and segments[:2] == ["bank-reconciliation", "statements"] and segments[3] == "match":
+        return manual_match(
+            user["workspaceId"],
+            segments[2],
+            int(body.get("statementEntryIdx", 0)),
+            str(body.get("journalId", "")),
+        )
+
+    # ------------------------------------------------------------------
+    # Tally Prime - Tax Compliance routes
+    # ------------------------------------------------------------------
+    if method == "GET" and segments == ["tax", "vat-summary"]:
+        return vat_summary(
+            user["workspaceId"],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+        )
+    if method == "GET" and segments == ["tax", "vat-filing-report"]:
+        return vat_filing_report(
+            user["workspaceId"],
+            period=str(request.GET.get("period", "")),
+            from_date=str(request.GET.get("fromDate", "")),
+            to_date=str(request.GET.get("toDate", "")),
+        )
+    if method == "GET" and segments == ["tax", "tds-summary"]:
+        return tds_summary(
+            user["workspaceId"],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+        )
+    if method == "GET" and segments == ["tax", "tds"]:
+        status = str(request.GET.get("status", "")) or None
+        return {"tdsEntries": list_tds_entries(user["workspaceId"], status=status)}
+    if method == "POST" and segments == ["tax", "tds"]:
+        return {"tdsEntry": create_tds_entry(user["workspaceId"], body)}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["tax", "tds"]:
+        return {"tdsEntry": update_tds_entry(user["workspaceId"], segments[2], body)}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["tax", "tds"]:
+        return delete_tds_entry(user["workspaceId"], segments[2])
+    if method == "GET" and segments == ["tax", "liability"]:
+        return tax_liability(user["workspaceId"])
 
     # ------------------------------------------------------------------
     # Payment routes

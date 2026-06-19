@@ -22,6 +22,10 @@ type TranslationKey =
   | 'nav.billing'
   | 'nav.settings'
   | 'nav.scanBill'
+  | 'nav.advancedAccounting'
+  | 'nav.bankReconciliation'
+  | 'nav.taxCompliance'
+  | 'nav.auditTrail'
   | 'nav.collapse'
   | 'topbar.noWorkspace'
   | 'topbar.search'
@@ -104,6 +108,10 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.billing': 'Billing',
     'nav.settings': 'Settings',
     'nav.scanBill': 'Scan Bill',
+    'nav.advancedAccounting': 'Advanced Accounting',
+    'nav.bankReconciliation': 'Bank Recon',
+    'nav.taxCompliance': 'Tax Compliance',
+    'nav.auditTrail': 'Audit Trail',
     'nav.collapse': 'Collapse',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -185,6 +193,10 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.billing': 'बिलिङ',
     'nav.settings': 'सेटिङ',
     'nav.scanBill': 'बिल स्क्यान',
+    'nav.advancedAccounting': 'उन्नत लेखा',
+    'nav.bankReconciliation': 'बैंक मिलान',
+    'nav.taxCompliance': 'कर अनुपालन',
+    'nav.auditTrail': 'अडिट ट्रेल',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',

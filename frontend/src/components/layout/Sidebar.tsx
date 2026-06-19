@@ -3,7 +3,7 @@ import {
   LayoutDashboard, ShoppingCart, BarChart2, Users, Calculator,
   Package, FileText, Settings, ChevronLeft, Zap, CreditCard, ShieldCheck,
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
-  BrainCircuit,
+  BrainCircuit, TrendingUp, DollarSign, Percent, FileSpreadsheet,
 } from 'lucide-react';
 import { type ActivePage, useAppStore } from '@/lib/store';
 import { translate } from '@/lib/i18n';
@@ -36,6 +36,10 @@ const NAV_GROUPS: NavCategory[] = [
       { id: 'expenses', href: '/expenses', labelKey: 'nav.expenses', icon: WalletCards },
       { id: 'cash-bank', href: '/cash-bank', labelKey: 'nav.cashBank', icon: CreditCard },
       { id: 'accounting', href: '/accounting', labelKey: 'nav.accounting', icon: Calculator },
+      { id: 'advanced-accounting', href: '/advanced-accounting', labelKey: 'nav.advancedAccounting', icon: TrendingUp },
+      { id: 'bank-reconciliation', href: '/bank-reconciliation', labelKey: 'nav.bankReconciliation', icon: DollarSign },
+      { id: 'tax-compliance', href: '/tax-compliance', labelKey: 'nav.taxCompliance', icon: Percent },
+      { id: 'audit-trail', href: '/audit-trail', labelKey: 'nav.auditTrail', icon: FileSpreadsheet },
     ],
   },
   {

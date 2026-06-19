@@ -1,7 +1,5 @@
-'use client';
+import { LandingPage } from '@/components/landing/LandingPage';
 
-import { AuthPage } from '@/components/pages/AuthPage';
-
-export default function LandingPage() {
-  return <AuthPage initialMode="landing" />;
+export default function LandingRoute() {
+  return <LandingPage />;
 }

@@ -469,6 +469,8 @@ def normalize_record_payload(kind: str, payload: dict[str, Any], existing_payloa
         record.setdefault("location", "")
         record.setdefault("status", stock_status(float(record.get("stock", 0)), float(record.get("reorderLevel", 0))))
         record.setdefault("active", True)
+        record.setdefault("productImage", "")
+        record.setdefault("maxStock", float(record.get("maxStock") if record.get("maxStock") is not None else 100.0))
 
     if kind == "inventory_movements":
         record.setdefault("businessId", "")
@@ -2381,6 +2383,8 @@ def create_product(user: dict[str, Any], payload: dict[str, Any]) -> dict[str, A
         "supplier": str(payload.get("supplier", "")).strip(),
         "location": str(payload.get("location", "")).strip(),
         "active": bool(payload.get("active", True)),
+        "productImage": str(payload.get("productImage", "")).strip(),
+        "maxStock": float(payload.get("maxStock") if payload.get("maxStock") is not None else 100.0),
     }
     product["status"] = stock_status(product["stock"], product["reorderLevel"])
     product = put_record(user["workspaceId"], "inventory", product)

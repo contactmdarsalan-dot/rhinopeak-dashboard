@@ -217,6 +217,8 @@ export interface InventoryProduct {
   active?: boolean;
   createdAt?: string;
   updatedAt?: string;
+  productImage?: string;
+  maxStock?: number;
 }
 
 export interface SaleLineItem {
@@ -891,6 +893,372 @@ export const systemWorkspaceRoles: WorkspaceRole[] = [
     createdAt: '',
   },
 ];
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Advanced Accounting Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface CashFlowRow {
+  name: string;
+  amount: number;
+}
+
+export interface CashFlowResponse {
+  fromDate: string | null;
+  toDate: string;
+  operatingActivities: {
+    netProfit: number;
+    adjustments: {
+      depreciation: number;
+      changesInReceivables: number;
+      changesInPayables: number;
+      changesInInventory: number;
+    };
+    netCashFromOperations: number;
+  };
+  investingActivities: { netCashFromInvesting: number };
+  financingActivities: { netCashFromFinancing: number };
+  netCashChange: number;
+  openingCash: number;
+  closingCash: number;
+  isBalanced: boolean;
+}
+
+export interface FundFlowResponse {
+  fromDate: string | null;
+  toDate: string;
+  sources: { items: { name: string; amount: number }[]; total: number };
+  applications: { items: { name: string; amount: number }[]; total: number };
+  isBalanced: boolean;
+}
+
+export interface RatioItem {
+  value: number;
+  benchmark: string;
+  formula: string;
+}
+
+export interface RatioAnalysisResponse {
+  asAt: string;
+  ratios: {
+    liquidity: { currentRatio: RatioItem; quickRatio: RatioItem };
+    profitability: { grossProfitMargin: RatioItem; netProfitMargin: RatioItem; returnOnEquity: RatioItem; returnOnAssets: RatioItem };
+    leverage: { debtEquityRatio: RatioItem };
+    efficiency: { assetTurnover: RatioItem; debtorDays: RatioItem; creditorDays: RatioItem };
+  };
+}
+
+export interface CostCenter {
+  costCenterId: string;
+  name: string;
+  description: string;
+  department: string;
+  budgetAmount: number;
+  actualAmount: number;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface CostCenterReport {
+  costCenterId: string;
+  name: string;
+  department: string;
+  budgetAmount: number;
+  actualAmount: number;
+  variance: number;
+  variancePercent: number;
+}
+
+export interface Budget {
+  budgetId: string;
+  name: string;
+  fiscalYear: string;
+  period: string;
+  category: string;
+  budgetedAmount: number;
+  actualAmount: number;
+  notes: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface BudgetVarianceReport {
+  budgets: {
+    budgetId: string;
+    name: string;
+    category: string;
+    budgetedAmount: number;
+    actualAmount: number;
+    variance: number;
+    variancePercent: number;
+    status: 'Under Budget' | 'Over Budget' | 'On Track';
+  }[];
+  totalBudgeted: number;
+  totalActual: number;
+  totalVariance: number;
+}
+
+export interface AgeingBucket {
+  label: string;
+  fromDays: number;
+  toDays: number;
+  amount: number;
+  count: number;
+}
+
+export interface AgeingAnalysisResponse {
+  type: 'Receivables' | 'Payables';
+  asAt: string;
+  buckets: AgeingBucket[];
+  totalAmount: number;
+}
+
+export interface ComparativeBalanceSheetResponse {
+  currentPeriod: string;
+  previousPeriod: string;
+  accounts: {
+    name: string;
+    groupName: string;
+    currentAmount: number;
+    previousAmount: number;
+    change: number;
+    changePercent: number;
+  }[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Inventory Management Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface Godown {
+  godownId: string;
+  name: string;
+  address: string;
+  parentId: string | null;
+  inCharge: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface StockGroup {
+  stockGroupId: string;
+  name: string;
+  description: string;
+  parentId: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface Batch {
+  batchId: string;
+  productId: string;
+  productName: string;
+  batchNo: string;
+  manufacturingDate: string;
+  expiryDate: string;
+  quantity: number;
+  costPrice: number;
+  godownId: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface StockValuationRow {
+  productId: string;
+  productName: string;
+  sku: string;
+  stock: number;
+  unit: string;
+  costPrice: number;
+  salePrice: number;
+  valuationMethod: string;
+  valuation: number;
+  potentialRevenue: number;
+  expectedProfit: number;
+}
+
+export interface StockValuationResponse {
+  method: string;
+  items: StockValuationRow[];
+  totalValuation: number;
+  totalRevenue: number;
+  totalProfit: number;
+}
+
+export type OrderStatus = 'Draft' | 'Pending' | 'Confirmed' | 'Approved' | 'Shipped' | 'Delivered' | 'Received' | 'Cancelled';
+
+export interface PurchaseOrder {
+  orderId: string;
+  orderNo: string;
+  supplierName: string;
+  orderDate: string;
+  expectedDate: string;
+  items: { productId: string; productName: string; quantity: number; unit: string; rate: number; amount: number }[];
+  totalAmount: number;
+  status: OrderStatus;
+  notes: string;
+  createdAt: string;
+}
+
+export interface SalesOrder {
+  orderId: string;
+  orderNo: string;
+  customerName: string;
+  orderDate: string;
+  deliveryDate: string;
+  items: { productId: string; productName: string; quantity: number; unit: string; rate: number; amount: number }[];
+  totalAmount: number;
+  status: OrderStatus;
+  notes: string;
+  createdAt: string;
+}
+
+export interface StockTransfer {
+  transferId: string;
+  referenceNo: string;
+  fromGodown: string;
+  toGodown: string;
+  items: { productId: string; productName: string; quantity: number; unit: string }[];
+  totalItems: number;
+  status: 'Draft' | 'Transferred' | 'Received';
+  notes: string;
+  createdAt: string;
+}
+
+export interface ReorderItem {
+  productId: string;
+  productName: string;
+  sku: string;
+  currentStock: number;
+  reorderLevel: number;
+  suggestedOrder: number;
+  unit: string;
+  priority: 'High' | 'Medium' | 'Low';
+}
+
+export interface ReorderAnalysisResponse {
+  items: ReorderItem[];
+  totalItems: number;
+  highPriorityCount: number;
+}
+
+export interface BatchExpiryReport {
+  batches: Batch[];
+  expiringCount: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Bank Reconciliation Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface BankStatement {
+  statementId: string;
+  bankAccountId: string;
+  bankAccountName: string;
+  statementPeriod: string;
+  openingBalance: number;
+  closingBalance: number;
+  entries: { date: string; description: string; amount: number; type: string; reference: string }[];
+  status: 'Imported' | 'Partially Reconciled' | 'Reconciled';
+  matchedCount: number;
+  unmatchedCount: number;
+  difference: number;
+  importedAt: string;
+}
+
+export interface BankReconciliationResponse {
+  statementId: string;
+  statementPeriod: string;
+  bankAccountName: string;
+  bookBalance: number;
+  statementBalance: number;
+  difference: number;
+  matchedCount: number;
+  unmatchedBankCount: number;
+  unmatchedBookCount: number;
+  matched: { statementEntry: Record<string, unknown>; journalEntry: Record<string, unknown>; journalId: string }[];
+  unmatchedBankEntries: Record<string, unknown>[];
+  unmatchedBookEntries: Record<string, unknown>[];
+  isReconciled: boolean;
+  reconciledAt: string;
+}
+
+export interface ReconciliationSummary {
+  totalStatements: number;
+  reconciled: number;
+  partiallyReconciled: number;
+  pending: number;
+  recentStatements: BankStatement[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Tax Compliance Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface VATSummary {
+  fromDate: string | null;
+  toDate: string;
+  outputVAT: number;
+  inputVAT: number;
+  netVATPayable: number;
+  taxableSales: number;
+  taxablePurchases: number;
+  salesCount: number;
+  purchaseCount: number;
+  vatRate: number;
+  complianceStatus: string;
+}
+
+export interface VATFilingReport {
+  period: string;
+  fromDate: string;
+  toDate: string;
+  summary: VATSummary;
+  sales: { date: string; memo: string; amount: number; vat: number }[];
+  purchases: { date: string; memo: string; amount: number; vat: number }[];
+  totalSales: number;
+  totalPurchases: number;
+  filingReady: boolean;
+}
+
+export type TDSStatus = 'Pending' | 'Filed' | 'Paid';
+
+export interface TDSRecord {
+  tdsId: string;
+  partyName: string;
+  partyPan: string;
+  section: string;
+  nature: string;
+  invoiceAmount: number;
+  tdsRate: number;
+  tdsAmount: number;
+  netAmount: number;
+  date: string;
+  dueDate: string;
+  filedDate: string;
+  status: TDSStatus;
+  remarks: string;
+  createdAt: string;
+}
+
+export interface TDSSummary {
+  fromDate: string | null;
+  toDate: string;
+  totalEntries: number;
+  totalTDSDeducted: number;
+  totalTDSFiled: number;
+  pendingTDS: number;
+  filingRate: number;
+}
+
+export interface TaxLiabilityResponse {
+  asAt: string;
+  vatPayable: number;
+  tdsPayable: number;
+  totalTaxLiability: number;
+  vatCompliance: string;
+  tdsCompliance: string;
+}
 
 export const emptySettings: AppSettings = {
   businessName: '',

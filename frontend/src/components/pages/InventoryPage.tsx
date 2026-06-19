@@ -1,8 +1,11 @@
 'use client';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Edit3, Eye, History, Plus, Search, Tags, Trash2, Truck } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { 
+  Download, Edit3, Eye, History, Plus, Search, Tags, Trash2, Truck, 
+  Package, AlertTriangle, DollarSign, ArrowUpDown, ChevronLeft, ChevronRight 
+} from 'lucide-react';
+import { Badge, Button, Field, Modal, Panel, PanelHeader, controlStyle } from '@/components/ui/Primitives';
 import { getEntityDetail, type EntityDetail } from '@/lib/api';
 import { type InventoryProduct, type MovementReason, type StockStatus } from '@/lib/domain';
 import { translateStockStatus, uiFormat, uiText } from '@/lib/i18n';
@@ -20,7 +23,7 @@ const unitOptions = [
   { value: 'box', label: 'Boxes', short: 'box', example: 'cartons, cases' },
   { value: 'dozen', label: 'Dozen', short: 'dz', example: 'eggs, bakery packs' },
 ];
-const protectedCategories = ['General', 'Dairy', 'Grocery', 'Beverage', 'Household'];
+const protectedCategories = ['General', 'Dairy', 'Grocery', 'Beverage', 'Household', 'Electronics', 'Peripherals', 'Furniture', 'Office Supplies'];
 
 const detailLinkStyle = {
   minHeight: 34,
@@ -38,20 +41,6 @@ const detailLinkStyle = {
   textDecoration: 'none',
 } as const;
 
-function tableAlign(header: string): 'left' | 'center' | 'right' {
-  const clean = header.toLowerCase();
-  if (['stock', 'reorder', 'price', 'margin', 'valuation', 'payable'].some((term) => clean.includes(term))) return 'right';
-  if (['unit', 'status'].some((term) => clean.includes(term))) return 'center';
-  if (clean.includes('actions')) return 'right';
-  return 'left';
-}
-
-function statusTone(status: StockStatus) {
-  if (status === 'In Stock') return 'success';
-  if (status === 'Low Stock') return 'warning';
-  return 'danger';
-}
-
 function unitMeta(unit?: string) {
   return unitOptions.find((item) => item.value === unit) ?? unitOptions[0];
 }
@@ -59,6 +48,185 @@ function unitMeta(unit?: string) {
 function formatQuantity(value: number, unit?: string, language?: Parameters<typeof uiText>[0]) {
   const rounded = Number.isInteger(value) ? value.toString() : value.toFixed(2).replace(/\.?0+$/, '');
   return `${rounded} ${uiText(language, unitMeta(unit).short)}`;
+}
+
+// Preset products matching the stock image exactly
+const presets = [
+  {
+    name: 'Dell UltraSharp 27" Monitor',
+    sku: 'DESK-MON-27',
+    category: 'Electronics',
+    unit: 'pcs',
+    stock: 45,
+    reorderLevel: 20,
+    price: 349.99,
+    costPrice: 280,
+    supplier: 'Everest Wholesale',
+    productImage: 'mock:monitor',
+    maxStock: 100,
+  },
+  {
+    name: 'Logitech MX Master 3',
+    sku: 'KB-MOU-003',
+    category: 'Peripherals',
+    unit: 'pcs',
+    stock: 88,
+    reorderLevel: 30,
+    price: 99.50,
+    costPrice: 70,
+    supplier: 'Everest Wholesale',
+    productImage: 'mock:mouse',
+    maxStock: 120,
+  },
+  {
+    name: 'ErgoHuman Office Chair',
+    sku: 'CHAIR-ERG-01',
+    category: 'Furniture',
+    unit: 'pcs',
+    stock: 12,
+    reorderLevel: 15,
+    price: 649.00,
+    costPrice: 480,
+    supplier: 'Himal Supplier',
+    productImage: 'mock:chair',
+    maxStock: 50,
+  },
+  {
+    name: 'HP LaserJet Pro M404',
+    sku: 'PRNT-HP-404',
+    category: 'Office Supplies',
+    unit: 'pcs',
+    stock: 6,
+    reorderLevel: 10,
+    price: 279.00,
+    costPrice: 200,
+    supplier: 'Everest Wholesale',
+    productImage: 'mock:printer',
+    maxStock: 30,
+  },
+  {
+    name: 'Macbook Pro 16"',
+    sku: 'LAPTOP-MBP-16',
+    category: 'Electronics',
+    unit: 'pcs',
+    stock: 19,
+    reorderLevel: 5,
+    price: 2499.00,
+    costPrice: 1900,
+    supplier: 'Everest Wholesale',
+    productImage: 'mock:laptop',
+    maxStock: 25,
+  },
+];
+
+// Product Image / Inline Vector SVG renderer component
+function ProductThumbnail({ productImage, name }: { productImage?: string; name: string }) {
+  const cleanName = name.toLowerCase();
+  
+  if (productImage && (productImage.startsWith('http') || productImage.startsWith('/'))) {
+    return (
+      <img 
+        src={productImage} 
+        alt={name} 
+        style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', border: '1px solid #e5e7eb' }} 
+        onError={(e) => {
+          e.currentTarget.style.display = 'none';
+        }}
+      />
+    );
+  }
+
+  // Handle mock inline vector SVGs
+  const isMonitor = productImage === 'mock:monitor' || cleanName.includes('monitor') || cleanName.includes('dell');
+  const isMouse = productImage === 'mock:mouse' || cleanName.includes('mouse') || cleanName.includes('logitech') || cleanName.includes('mx master');
+  const isChair = productImage === 'mock:chair' || cleanName.includes('chair') || cleanName.includes('ergohuman');
+  const isPrinter = productImage === 'mock:printer' || cleanName.includes('printer') || cleanName.includes('laserjet');
+  const isLaptop = productImage === 'mock:laptop' || cleanName.includes('laptop') || cleanName.includes('macbook');
+  
+  if (isMonitor) {
+    return (
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      </div>
+    );
+  }
+  
+  if (isMouse) {
+    return (
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dcfce7' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="7" />
+          <path d="M12 2v10" />
+          <path d="M5 10h14" />
+        </svg>
+      </div>
+    );
+  }
+  
+  if (isChair) {
+    return (
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f5f5f4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #e7e5e4' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#57534e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M18 4H6v8h12V4z" />
+          <path d="M4 14h16" />
+          <path d="M6 14v4" />
+          <path d="M18 14v4" />
+          <path d="M12 18v3" />
+          <path d="M8 21h8" />
+        </svg>
+      </div>
+    );
+  }
+  
+  if (isPrinter) {
+    return (
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fee2e2' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+      </div>
+    );
+  }
+  
+  if (isLaptop) {
+    return (
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#faf5ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #f3e8ff' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="12" rx="2" ry="2" />
+          <line x1="2" y1="20" x2="22" y2="20" />
+          <line x1="5" y1="15" x2="19" y2="15" />
+          <line x1="12" y1="15" x2="12" y2="20" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Handle other demo data matches
+  if (cleanName.includes('milk')) {
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe', fontSize: 18 }}>🥛</div>;
+  }
+  if (cleanName.includes('rice')) {
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fef3c7', fontSize: 18 }}>🌾</div>;
+  }
+  if (cleanName.includes('noodle')) {
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ffedd5', fontSize: 18 }}>🍜</div>;
+  }
+  if (cleanName.includes('tea')) {
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fde68a', fontSize: 18 }}>🍵</div>;
+  }
+
+  const firstLetter = name.charAt(0).toUpperCase() || '?';
+  return (
+    <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4b5563', fontWeight: 600, fontSize: 14 }}>
+      {firstLetter}
+    </div>
+  );
 }
 
 export function InventoryPage() {
@@ -82,16 +250,32 @@ export function InventoryPage() {
     updateInventoryProduct,
     deleteInventoryProduct,
   } = useAppStore();
+
   const tx = (value: string) => uiText(settings.language, value);
+  
+  // Search & Filter State
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Selected details panel State
   const [selected, setSelected] = useState<InventoryProduct | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<EntityDetail | null>(null);
   const [detailFailedId, setDetailFailedId] = useState<string | null>(null);
+  
+  // Modals visibility States
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [showMovementModal, setShowMovementModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSupplierModal, setShowSupplierModal] = useState(false);
+  
+  // Product Form States
   const [productName, setProductName] = useState('');
   const [sku, setSku] = useState('');
   const [category, setCategory] = useState('General');
@@ -101,6 +285,10 @@ export function InventoryPage() {
   const [price, setPrice] = useState(0);
   const [costPrice, setCostPrice] = useState(0);
   const [supplier, setSupplier] = useState('');
+  const [productImage, setProductImage] = useState('');
+  const [maxStock, setMaxStock] = useState(100);
+
+  // Supplier & Category Form States
   const [newCategory, setNewCategory] = useState('');
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [editingCategoryName, setEditingCategoryName] = useState('');
@@ -113,22 +301,19 @@ export function InventoryPage() {
   const [supplierContactPerson, setSupplierContactPerson] = useState('');
   const [supplierPayableBalance, setSupplierPayableBalance] = useState(0);
   const [supplierNotes, setSupplierNotes] = useState('');
+
+  // Stock Movement Form States
   const [movementProductId, setMovementProductId] = useState(inventory[0]?.id ?? '');
   const [movementDelta, setMovementDelta] = useState(1);
   const [movementReason, setMovementReason] = useState<MovementReason>('Stock In');
   const [movementNote, setMovementNote] = useState('');
 
-  const filtered = useMemo(() => {
-    const query = search.toLowerCase();
-    return inventory.filter((product) => (
-      product.name.toLowerCase().includes(query) ||
-      (product.sku ?? '').toLowerCase().includes(query) ||
-      (product.category ?? '').toLowerCase().includes(query) ||
-      (product.unit ?? '').toLowerCase().includes(query) ||
-      (product.supplier ?? '').toLowerCase().includes(query)
-    ));
-  }, [inventory, search]);
+  // Reset pagination on filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, categoryFilter, statusFilter]);
 
+  // Categories list extraction
   const categories = useMemo(() => {
     const names = [...inventoryCategories, ...inventory.map((product) => product.category)]
       .map((name) => name.trim())
@@ -137,8 +322,47 @@ export function InventoryPage() {
       .sort((a, b) => a.localeCompare(b));
   }, [inventory, inventoryCategories]);
 
+  // Filtered & Sorted inventory list
+  const processedProducts = useMemo(() => {
+    const query = search.toLowerCase();
+    const result = inventory.filter((product) => {
+      const matchesSearch = (
+        product.name.toLowerCase().includes(query) ||
+        (product.sku ?? '').toLowerCase().includes(query) ||
+        (product.category ?? '').toLowerCase().includes(query) ||
+        (product.supplier ?? '').toLowerCase().includes(query)
+      );
+      
+      const matchesCategory = categoryFilter === 'All' || product.category === categoryFilter;
+      
+      const status = getStockStatus(product.stock, product.reorderLevel);
+      const matchesStatus = statusFilter === 'All' || status === statusFilter;
+      
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
+
+    result.sort((a, b) => {
+      const nameA = a.name.toLowerCase();
+      const nameB = b.name.toLowerCase();
+      if (sortOrder === 'asc') return nameA.localeCompare(nameB);
+      return nameB.localeCompare(nameA);
+    });
+
+    return result;
+  }, [inventory, search, categoryFilter, statusFilter, sortOrder]);
+
+  // Paginated inventory list
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return processedProducts.slice(start, start + itemsPerPage);
+  }, [processedProducts, currentPage]);
+
+  const totalPages = Math.ceil(processedProducts.length / itemsPerPage) || 1;
+
+  // Inventory value aggregations
   const valuation = inventory.reduce((sum, product) => sum + product.stock * product.costPrice, 0);
   const retailValue = inventory.reduce((sum, product) => sum + product.stock * product.price, 0);
+  
   const canManageInventory = hasPermission('inventory.manage');
   const selectedUnit = unitMeta(unit);
   const quantityStep = ['pcs', 'packet', 'bottle', 'box', 'dozen'].includes(unit) ? 1 : 0.01;
@@ -149,8 +373,10 @@ export function InventoryPage() {
   const productMovements = useMemo(() => (
     selected ? inventoryMovements.filter((movement) => movement.productId === selected.id).slice(0, 8) : []
   ), [inventoryMovements, selected]);
+  
   const detailLoading = Boolean(selected && selectedDetail?.record?.id !== selected.id && detailFailedId !== selected.id);
 
+  // Fetch record detail on row click
   useEffect(() => {
     let cancelled = false;
     if (!selected) return;
@@ -173,7 +399,7 @@ export function InventoryPage() {
     setSelected(next);
   };
 
-  const exportRows = filtered.map((product) => ({
+  const exportRows = processedProducts.map((product) => ({
     id: product.id,
     name: product.name,
     sku: product.sku,
@@ -185,6 +411,8 @@ export function InventoryPage() {
     costPrice: product.costPrice,
     supplier: product.supplier,
     status: product.status,
+    productImage: product.productImage || '',
+    maxStock: product.maxStock || 100,
   }));
 
   const resetProductForm = () => {
@@ -198,6 +426,8 @@ export function InventoryPage() {
     setPrice(0);
     setCostPrice(0);
     setSupplier('');
+    setProductImage('');
+    setMaxStock(100);
   };
 
   const openProductModal = (product?: InventoryProduct) => {
@@ -212,6 +442,8 @@ export function InventoryPage() {
       setPrice(product.price);
       setCostPrice(product.costPrice);
       setSupplier(product.supplier);
+      setProductImage(product.productImage || '');
+      setMaxStock(product.maxStock || 100);
     } else {
       resetProductForm();
     }
@@ -220,23 +452,7 @@ export function InventoryPage() {
 
   const submitProduct = (event: FormEvent) => {
     event.preventDefault();
-    if (editingProductId) {
-      updateInventoryProduct(editingProductId, {
-        name: productName,
-        sku,
-        category: category || 'General',
-        unit,
-        stock,
-        reorderLevel,
-        price,
-        costPrice,
-        supplier,
-      });
-      setShowProductModal(false);
-      resetProductForm();
-      return;
-    }
-    const ok = addInventoryProduct({
+    const payload = {
       name: productName,
       sku,
       category: category || 'General',
@@ -246,23 +462,34 @@ export function InventoryPage() {
       price,
       costPrice,
       supplier,
-    });
+      productImage,
+      maxStock,
+    };
+    if (editingProductId) {
+      updateInventoryProduct(editingProductId, payload);
+      setShowProductModal(false);
+      resetProductForm();
+      return;
+    }
+    const ok = addInventoryProduct(payload);
     if (ok) {
       setShowProductModal(false);
       resetProductForm();
     }
   };
 
-  const applyMilkExample = () => {
-    setProductName('Milk');
-    setSku('MILK-1L');
-    setCategory('Dairy');
-    setUnit('ltr');
-    setStock(25);
-    setReorderLevel(5);
-    setPrice(120);
-    setCostPrice(95);
-    setSupplier('Local dairy');
+  const applyPreset = (preset: typeof presets[number]) => {
+    setProductName(preset.name);
+    setSku(preset.sku);
+    setCategory(preset.category);
+    setUnit(preset.unit);
+    setStock(preset.stock);
+    setReorderLevel(preset.reorderLevel);
+    setPrice(preset.price);
+    setCostPrice(preset.costPrice);
+    setSupplier(preset.supplier);
+    setProductImage(preset.productImage);
+    setMaxStock(preset.maxStock);
   };
 
   const submitCategory = (event: FormEvent) => {
@@ -345,40 +572,248 @@ export function InventoryPage() {
     }
   };
 
+  // Pagination bounds calculation
+  const totalItems = processedProducts.length;
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: '1 1 auto' }}>
-          <label style={{ flex: '1 1 260px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '9px 12px' }}>
-            <Search size={14} color="var(--text-muted)" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search products, SKU, category, supplier...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
-          </label>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* 3 Stat Cards Redesigned exactly as reference image */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+        {/* Total Products */}
+        <div style={{ 
+          background: '#ffffff', 
+          border: '1px solid #e5e7eb', 
+          borderRadius: 16, 
+          padding: '20px 24px', 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 16, 
+          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+        }}>
+          <div style={{ 
+            width: 48, 
+            height: 48, 
+            borderRadius: 12, 
+            background: '#eef2ff', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            color: '#4f46e5' 
+          }}>
+            <Package size={24} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Total Products')}</span>
+            <span style={{ color: '#111827', fontSize: 24, fontWeight: 700 }}>{inventory.length.toLocaleString()}</span>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-inventory.csv', exportRows)}>
-            <Download size={14} /> {tx('Export')}
-          </Button>
-          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowMovementModal(true)} title={canManageInventory ? tx('Record stock movement') : tx('Manage inventory permission required')}>
-            <History size={14} /> {tx('Stock Movement')}
-          </Button>
-          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowCategoryModal(true)} title={canManageInventory ? tx('Manage categories') : tx('Manage inventory permission required')}>
-            <Tags size={14} /> {tx('Categories')}
-          </Button>
-          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowSupplierModal(true)} title={canManageInventory ? tx('Manage suppliers') : tx('Manage inventory permission required')}>
-            <Truck size={14} /> {tx('Suppliers')}
-          </Button>
-          <Button disabled={!canManageInventory} onClick={() => openProductModal()} title={canManageInventory ? tx('Add product') : tx('Manage inventory permission required')}>
-            <Plus size={14} /> {tx('New Product')}
-          </Button>
+        {/* Low Stock Items */}
+        <div style={{ 
+          background: '#ffffff', 
+          border: '1px solid #e5e7eb', 
+          borderRadius: 16, 
+          padding: '20px 24px', 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 16, 
+          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+        }}>
+          <div style={{ 
+            width: 48, 
+            height: 48, 
+            borderRadius: 12, 
+            background: '#fef2f2', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            color: '#ef4444' 
+          }}>
+            <AlertTriangle size={24} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Low Stock Items')}</span>
+            <span style={{ color: '#dc2626', fontSize: 24, fontWeight: 700 }}>
+              {inventory.filter((p) => p.stock <= p.reorderLevel).length}
+            </span>
+          </div>
+        </div>
+
+        {/* Total Value */}
+        <div style={{ 
+          background: '#ffffff', 
+          border: '1px solid #e5e7eb', 
+          borderRadius: 16, 
+          padding: '20px 24px', 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 16, 
+          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+        }}>
+          <div style={{ 
+            width: 48, 
+            height: 48, 
+            borderRadius: 12, 
+            background: '#f0fdf4', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            color: '#16a34a' 
+          }}>
+            <DollarSign size={24} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Total Value')}</span>
+            <span style={{ color: '#111827', fontSize: 24, fontWeight: 700 }}>{formatCurrency(valuation)}</span>
+          </div>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-        <StatTile label={tx('In stock')} value={inventory.filter((product) => product.status === 'In Stock').length} tone="success" />
-        <StatTile label={tx('Low stock')} value={inventory.filter((product) => product.status === 'Low Stock').length} tone="warning" />
-        <StatTile label={tx('Out of stock')} value={inventory.filter((product) => product.status === 'Out of Stock').length} tone="danger" />
-        <StatTile label={tx('FIFO valuation')} value={formatCurrency(valuation)} detail={uiFormat(settings.language, 'Retail value {value}', { value: formatCurrency(retailValue) })} tone="accent" />
+      {/* Filter Row exactly matching reference image design */}
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'space-between', 
+        gap: 12, 
+        flexWrap: 'wrap',
+        background: '#ffffff',
+        border: '1px solid #e5e7eb',
+        borderRadius: 16,
+        padding: 16,
+        boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: '1 1 auto' }}>
+          {/* Category Filter */}
+          <select 
+            value={categoryFilter} 
+            onChange={(e) => setCategoryFilter(e.target.value)} 
+            style={{
+              background: '#ffffff',
+              border: '1px solid #d1d5db',
+              borderRadius: '8px',
+              padding: '6px 12px',
+              fontSize: '13px',
+              color: '#374151',
+              outline: 'none',
+              cursor: 'pointer',
+              minHeight: '38px',
+            }}
+          >
+            <option value="All">{tx('Category')}</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>{tx(c)}</option>
+            ))}
+          </select>
+
+          {/* Status Filter */}
+          <select 
+            value={statusFilter} 
+            onChange={(e) => setStatusFilter(e.target.value)} 
+            style={{
+              background: '#ffffff',
+              border: '1px solid #d1d5db',
+              borderRadius: '8px',
+              padding: '6px 12px',
+              fontSize: '13px',
+              color: '#374151',
+              outline: 'none',
+              cursor: 'pointer',
+              minHeight: '38px',
+            }}
+          >
+            <option value="All">{tx('Status')}</option>
+            <option value="In Stock">{tx('In Stock')}</option>
+            <option value="Low Stock">{tx('Low Stock')}</option>
+            <option value="Out of Stock">{tx('Out of Stock')}</option>
+          </select>
+
+          {/* Search Input */}
+          <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: '420px', minWidth: '180px' }}>
+            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', display: 'flex', alignItems: 'center' }}>
+              <Search size={15} />
+            </span>
+            <input 
+              value={search} 
+              onChange={(e) => setSearch(e.target.value)} 
+              placeholder={tx('Search inventory...')} 
+              style={{
+                width: '100%',
+                background: '#ffffff',
+                border: '1px solid #d1d5db',
+                borderRadius: '8px',
+                padding: '6px 12px 6px 36px',
+                fontSize: '13px',
+                color: '#111827',
+                outline: 'none',
+                minHeight: '38px',
+              }} 
+            />
+          </div>
+        </div>
+
+        {/* Sort & Actions & Add Button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {/* Sort toggle */}
+          <button 
+            onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} 
+            style={{
+              background: '#ffffff',
+              border: '1px solid #d1d5db',
+              borderRadius: '8px',
+              width: '38px',
+              height: '38px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#4b5563',
+              cursor: 'pointer',
+            }}
+            title={tx('Toggle Sort Order')}
+          >
+            <ArrowUpDown size={15} />
+          </button>
+
+          <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-inventory.csv', exportRows)} style={{ minHeight: '38px' }}>
+            <Download size={14} /> {tx('Export')}
+          </Button>
+
+          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowMovementModal(true)} style={{ minHeight: '38px' }}>
+            <History size={14} /> {tx('Stock Movement')}
+          </Button>
+
+          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowCategoryModal(true)} style={{ minHeight: '38px' }}>
+            <Tags size={14} /> {tx('Categories')}
+          </Button>
+
+          <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowSupplierModal(true)} style={{ minHeight: '38px' }}>
+            <Truck size={14} /> {tx('Suppliers')}
+          </Button>
+
+          {/* Add Product Button (styled Indigo) */}
+          <button 
+            disabled={!canManageInventory} 
+            onClick={() => openProductModal()} 
+            style={{
+              background: canManageInventory ? '#3b82f6' : '#9ca3af',
+              color: '#ffffff',
+              borderRadius: '8px',
+              padding: '8px 16px',
+              fontSize: '13px',
+              fontWeight: '600',
+              border: 'none',
+              cursor: canManageInventory ? 'pointer' : 'not-allowed',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              minHeight: '38px',
+              boxShadow: '0 2px 4px 0 rgba(59, 130, 246, 0.2)',
+            }}
+          >
+            <Plus size={15} /> {tx('Add Product')}
+          </button>
+        </div>
       </div>
 
       {plan === 'free' && (
@@ -390,64 +825,214 @@ export function InventoryPage() {
         </Panel>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: 14 }}>
-        <Panel>
+      {/* Grid Layout containing Main Table and details panel */}
+      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: 16 }}>
+        {/* Redesigned Product Table matching reference image structure */}
+        <Panel style={{ borderRadius: 16, border: '1px solid #e5e7eb', boxShadow: '0 1px 3px 0 rgba(0,0,0,0.03)' }}>
           <div style={{ overflowX: 'auto' }}>
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {['Product', 'SKU', 'Category', 'Unit', 'Stock', 'Reorder', 'Price', 'Margin', 'Supplier', 'Status', 'Actions'].map((header) => (
-                    <th key={header} data-align={tableAlign(header)} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: tableAlign(header), textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
-                  ))}
+                <tr style={{ borderBottom: '1px solid #e5e7eb', background: '#f9fafb' }}>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Product Name')}</th>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('SKU')}</th>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Stock Level')}</th>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Unit Price')}</th>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Category')}</th>
+                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'right', textTransform: 'uppercase' }}></th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((product, index) => {
-                  const margin = product.price ? ((product.price - product.costPrice) / product.price) * 100 : 0;
-                  const status = getStockStatus(product.stock, product.reorderLevel);
-                  const meta = unitMeta(product.unit);
+                {paginatedProducts.map((product, index) => {
+                  const max = product.maxStock && product.maxStock > 0 ? product.maxStock : Math.max(product.stock, product.reorderLevel * 2, 100);
+                  const percent = Math.min(100, Math.max(0, (product.stock / max) * 100));
+
+                  // Stock Warnings/Status Badges matches color of stock image
+                  let stockBadge = null;
+                  let barColor = '#22c55e'; // Green standard
+
+                  if (product.stock <= 0) {
+                    stockBadge = <span style={{ background: '#fef2f2', color: '#ef4444', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>OUT</span>;
+                    barColor = '#ef4444';
+                  } else if (product.stock <= product.reorderLevel * 0.5) {
+                    stockBadge = <span style={{ background: '#fee2e2', color: '#991b1b', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>WARNING</span>;
+                    barColor = '#ef4444'; // Red bar
+                  } else if (product.stock <= product.reorderLevel) {
+                    stockBadge = <span style={{ background: '#ffedd5', color: '#9a3412', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>LOW</span>;
+                    barColor = '#f97316'; // Orange bar
+                  }
+
                   return (
                     <tr
                       key={product.id}
                       onClick={() => selectProduct(product)}
                       style={{
-                        borderBottom: index < filtered.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                        borderBottom: index < paginatedProducts.length - 1 ? '1px solid #f3f4f6' : 'none',
                         cursor: 'pointer',
-                        background: selected?.id === product.id ? 'var(--accent-glow)' : 'transparent',
+                        background: selected?.id === product.id ? 'rgba(59, 130, 246, 0.04)' : 'transparent',
+                        transition: 'background-color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = '#fafafa';
+                      }}
+                      onMouseLeave={(e) => {
+                        if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = 'transparent';
                       }}
                     >
-                      <td data-label={tx('Product')} data-card-primary="true" style={{ padding: '12px 14px', color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{tx(product.name)}</td>
-                      <td data-label={tx('SKU')} style={{ padding: '12px 14px', color: 'var(--text-muted)', fontSize: 12, fontFamily: 'monospace' }}>{product.sku}</td>
-                      <td data-label={tx('Category')} style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{tx(product.category)}</td>
-                      <td data-label={tx('Unit')} data-align="center" style={{ padding: '12px 14px' }}>
-                        <Badge tone="info">{tx(meta.label)}</Badge>
+                      {/* Product Name Column with image thumbnail */}
+                      <td data-label={tx('Product Name')} style={{ padding: '12px 16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <ProductThumbnail productImage={product.productImage} name={product.name} />
+                          <span style={{ color: '#111827', fontSize: 14, fontWeight: 600 }}>{tx(product.name)}</span>
+                        </div>
                       </td>
-                      <td data-label={tx('Stock')} data-align="right" style={{ padding: '12px 14px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
-                          <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13, minWidth: 44 }}>{formatQuantity(product.stock, product.unit, settings.language)}</span>
-                          <div style={{ width: 70, height: 5, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
-                            <div style={{ width: `${Math.min(100, (product.stock / Math.max(product.reorderLevel * 3, 1)) * 100)}%`, height: '100%', background: status === 'In Stock' ? 'var(--success)' : status === 'Low Stock' ? 'var(--warning)' : 'var(--danger)' }} />
+
+                      {/* SKU Column */}
+                      <td data-label={tx('SKU')} style={{ padding: '12px 16px', color: '#4b5563', fontSize: 13, fontFamily: 'monospace' }}>
+                        {product.sku}
+                      </td>
+
+                      {/* Stock Level Ratio + Bar Column */}
+                      <td data-label={tx('Stock Level')} style={{ padding: '12px 16px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 160 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
+                            <span style={{ color: '#111827', fontWeight: 600, fontSize: 13 }}>
+                              {product.stock}/{max}
+                            </span>
+                            {stockBadge}
+                          </div>
+                          <div style={{ width: '100%', height: 6, background: '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}>
+                            <div style={{ width: `${percent}%`, height: '100%', background: barColor, borderRadius: 999, transition: 'width 0.2s ease' }} />
                           </div>
                         </div>
                       </td>
-                      <td data-label={tx('Reorder')} data-align="right" style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: 13 }}>{formatQuantity(product.reorderLevel, product.unit, settings.language)}</td>
-                      <td data-label={tx('Price')} data-align="right" style={{ padding: '12px 14px', color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{formatCurrency(product.price)}</td>
-                      <td data-label={tx('Margin')} data-align="right" style={{ padding: '12px 14px', color: margin > 35 ? 'var(--success)' : 'var(--warning)', fontWeight: 700, fontSize: 13 }}>{margin.toFixed(1)}%</td>
-                      <td data-label={tx('Supplier')} style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{tx(product.supplier)}</td>
-                      <td data-label={tx('Status')} data-align="center" style={{ padding: '12px 14px' }}><Badge tone={statusTone(status)}>{translateStockStatus(settings.language, status)}</Badge></td>
-                      <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
-                        <Link href={`/details/inventory/${product.id}`} onClick={(event) => event.stopPropagation()} style={detailLinkStyle}>
-                          <Eye size={14} /> {tx('View')}
-                        </Link>
+
+                      {/* Price Column */}
+                      <td data-label={tx('Unit Price')} style={{ padding: '12px 16px', color: '#111827', fontWeight: 600, fontSize: 13 }}>
+                        {formatCurrency(product.price)}
+                      </td>
+
+                      {/* Category Column */}
+                      <td data-label={tx('Category')} style={{ padding: '12px 16px', color: '#4b5563', fontSize: 13 }}>
+                        {tx(product.category)}
+                      </td>
+
+                      {/* Actions Column (styled as nice square action blocks) */}
+                      <td data-label={tx('Actions')} style={{ padding: '12px 16px', textAlign: 'right' }}>
+                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openProductModal(product);
+                            }}
+                            style={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: 6,
+                              border: '1px solid #e5e7eb',
+                              background: '#ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#4b5563',
+                              cursor: 'pointer',
+                            }}
+                            title={tx('Edit')}
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteInventoryProduct(product.id);
+                              if (selected?.id === product.id) setSelected(null);
+                            }}
+                            style={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: 6,
+                              border: '1px solid #e5e7eb',
+                              background: '#ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#dc2626',
+                              cursor: 'pointer',
+                            }}
+                            title={tx('Delete')}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
                 })}
+                {!paginatedProducts.length && (
+                  <tr>
+                    <td colSpan={6} style={{ padding: '30px 16px', textAlign: 'center', color: '#6b7280', fontSize: 13 }}>
+                      {tx('No products found matching filters.')}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
+
+          {/* Bottom Pagination matching reference image layout */}
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'flex-end', 
+            gap: 16, 
+            padding: '12px 20px', 
+            borderTop: '1px solid #e5e7eb', 
+            background: '#f9fafb' 
+          }}>
+            <span style={{ fontSize: 13, color: '#4b5563' }}>
+              {tx('Showing')} {startItem}-{endItem} {tx('of')} {totalItems.toLocaleString()}
+            </span>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 6,
+                  border: '1px solid #e5e7eb',
+                  background: currentPage === 1 ? '#f3f4f6' : '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: currentPage === 1 ? '#d1d5db' : '#4b5563',
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 6,
+                  border: '1px solid #e5e7eb',
+                  background: currentPage === totalPages ? '#f3f4f6' : '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: currentPage === totalPages ? '#d1d5db' : '#4b5563',
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
         </Panel>
 
+        {/* Selected Product Details Panel */}
         {selected && (
           <Panel>
             <PanelHeader title={tx(selected.name)} subtitle={tx('Stock movement history')} />
@@ -466,10 +1051,15 @@ export function InventoryPage() {
                   <Trash2 size={14} /> {tx('Delete')}
                 </Button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <StatTile label={tx('On hand')} value={formatQuantity(selected.stock, selected.unit, settings.language)} tone={selected.status === 'In Stock' ? 'success' : 'warning'} />
-                <StatTile label={tx('Cost value')} value={formatCurrency(selected.stock * selected.costPrice)} tone="accent" />
+              
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 14px', background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb' }}>
+                <ProductThumbnail productImage={selected.productImage} name={selected.name} />
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: 13, color: '#6b7280' }}>{tx('Stock Value')}</span>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: '#111827' }}>{formatCurrency(selected.stock * selected.costPrice)}</span>
+                </div>
               </div>
+
               <div>
                 <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Movements')}</p>
                 {productMovements.length ? productMovements.map((movement) => {
@@ -491,30 +1081,52 @@ export function InventoryPage() {
         )}
       </div>
 
+      {/* Product Creation / Edit Modal */}
       {showProductModal && (
-        <Modal title={editingProductId ? tx('Edit stock item') : tx('Add item to stock')} subtitle={tx('Fill only what you know now. You can improve details later.')} onClose={() => {
-          setShowProductModal(false);
-          resetProductForm();
-        }} width={720}>
+        <Modal 
+          title={editingProductId ? tx('Edit Product') : tx('Add Product')} 
+          subtitle={tx('Fill out product details. Click presets below to load matching reference image data.')} 
+          onClose={() => {
+            setShowProductModal(false);
+            resetProductForm();
+          }} 
+          width={720}
+        >
           <form onSubmit={submitProduct} style={{ display: 'grid', gap: 16 }}>
-            <div style={{ display: 'grid', gap: 10, padding: 12, borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
-              <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 750 }}>{tx('Simple example')}</p>
-              <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.55 }}>
-                {tx('For milk, write Milk as the item name, choose Dairy, choose Liters, then enter how many liters are available.')}
-              </p>
-              <Button variant="secondary" onClick={applyMilkExample} style={{ justifySelf: 'start' }}>
-                {tx('Use milk example')}
-              </Button>
+            {/* Suggested presets row matching the reference image */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <p style={{ color: '#475569', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {presets.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => applyPreset(preset)}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: 6,
+                      padding: '4px 8px',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: '#334155',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {preset.name.split(' ')[0]} {preset.name.includes('Monitor') ? 'Monitor' : preset.name.includes('Mouse') ? 'Mouse' : preset.name.includes('Chair') ? 'Chair' : preset.name.includes('LaserJet') ? 'Printer' : 'Macbook'}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div style={{ display: 'grid', gap: 10 }}>
               <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('1. What is the item?')}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(160px, 0.6fr)', gap: 12 }}>
-                <Field label={tx('Item name')} hint={tx('Example: Milk, Rice, Soap')}>
-                  <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder={tx('Milk')} style={{ ...controlStyle, minHeight: 44 }} required />
+                <Field label={tx('Item name')} hint={tx('Example: Dell UltraSharp 27" Monitor')}>
+                  <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder="Dell Monitor" style={{ ...controlStyle, minHeight: 44 }} required />
                 </Field>
-                <Field label={tx('Item code (optional)')} hint={tx('Optional. Example: MILK-1L')}>
-                  <input value={sku} onChange={(event) => setSku(event.target.value)} placeholder={tx('Auto if empty')} style={{ ...controlStyle, minHeight: 44 }} />
+                <Field label={tx('Item code (optional)')} hint={tx('Optional. Example: DESK-MON-27')}>
+                  <input value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Auto if empty" style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10, alignItems: 'end' }}>
@@ -530,22 +1142,30 @@ export function InventoryPage() {
             </div>
 
             <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count it?')}</p>
-              <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
-                <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
-                  {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
-                </select>
-              </Field>
+              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
+                  <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
+                    {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
+                  </select>
+                </Field>
+                <Field label={tx('Product Image URL (optional)')} hint={tx('URL or mock preset like mock:monitor')}>
+                  <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="mock:monitor" style={{ ...controlStyle, minHeight: 44 }} />
+                </Field>
+              </div>
             </div>
 
             <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. How much is available?')}</p>
+              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. Stock Levels')}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label={uiFormat(settings.language, 'Current stock in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('What you have in the shop now')}>
                   <input type="number" min={0} step={quantityStep} inputMode="decimal" value={stock} onChange={(event) => setStock(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
                 <Field label={uiFormat(settings.language, 'Low stock warning in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Alert when stock reaches this amount')}>
                   <input type="number" min={0} step={quantityStep} inputMode="decimal" value={reorderLevel} onChange={(event) => setReorderLevel(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                </Field>
+                <Field label={uiFormat(settings.language, 'Max Stock Capacity', {})} hint={tx('Used for table progress bars')}>
+                  <input type="number" min={1} value={maxStock} onChange={(event) => setMaxStock(Math.max(1, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
               </div>
             </div>
@@ -560,7 +1180,7 @@ export function InventoryPage() {
                   <input type="number" min={0} step={0.01} inputMode="decimal" value={costPrice} onChange={(event) => setCostPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
                 <Field label={tx('Supplier')} hint={tx('Optional. Who provides this item?')}>
-                  <input list="supplier-options" value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder={tx('Local dairy')} style={{ ...controlStyle, minHeight: 44 }} />
+                  <input list="supplier-options" value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="Wholesaler" style={{ ...controlStyle, minHeight: 44 }} />
                   <datalist id="supplier-options">
                     {suppliers.map((item) => <option key={item.id} value={item.name} />)}
                   </datalist>
@@ -579,12 +1199,13 @@ export function InventoryPage() {
         </Modal>
       )}
 
+      {/* Categories modal */}
       {showCategoryModal && (
         <Modal title={tx('Manage categories')} subtitle={tx('Create your own groups like Dairy, Snacks, Hardware, or Services.')} onClose={() => setShowCategoryModal(false)} width={620}>
           <div style={{ display: 'grid', gap: 14 }}>
             <form onSubmit={submitCategory} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10, alignItems: 'end' }}>
               <Field label={tx('New category')} hint={tx('Use simple names that staff understand')}>
-                <input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} placeholder={tx('Example: Dairy')} style={{ ...controlStyle, minHeight: 44 }} />
+                <input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} placeholder="Example: Dairy" style={{ ...controlStyle, minHeight: 44 }} />
               </Field>
               <Button type="submit" style={{ minHeight: 44 }}>
                 <Plus size={14} /> {tx('Add')}
@@ -668,6 +1289,7 @@ export function InventoryPage() {
         </Modal>
       )}
 
+      {/* Supplier Modal */}
       {showSupplierModal && (
         <Modal title={tx('Manage suppliers')} subtitle={tx('Keep supplier phone, PAN, address, and payable balance in one place.')} onClose={() => {
           setShowSupplierModal(false);
@@ -716,7 +1338,7 @@ export function InventoryPage() {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       {['Supplier', 'Contact', 'PAN / VAT No.', 'Payable', 'Actions'].map((header) => (
-                        <th key={header} data-align={tableAlign(header)} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: tableAlign(header), textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                        <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -732,9 +1354,9 @@ export function InventoryPage() {
                           <div style={{ color: 'var(--text-muted)' }}>{item.phone || tx('No phone')}</div>
                         </td>
                         <td data-label={tx('PAN / VAT No.')} style={{ padding: '11px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{item.pan || tx('Not added')}</td>
-                        <td data-label={tx('Payable')} data-align="right" style={{ padding: '11px 14px', color: item.payableBalance ? 'var(--warning)' : 'var(--success)', fontSize: 13, fontWeight: 750 }}>{formatCurrency(item.payableBalance)}</td>
-                        <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '11px 14px' }}>
-                          <div style={{ display: 'flex', gap: 8 }}>
+                        <td data-label={tx('Payable')} style={{ padding: '11px 14px', color: item.payableBalance ? 'var(--warning)' : 'var(--success)', fontSize: 13, fontWeight: 750 }}>{formatCurrency(item.payableBalance)}</td>
+                        <td data-label={tx('Actions')} data-card-actions="true" style={{ padding: '11px 14px', textAlign: 'right' }}>
+                          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                             <Button variant="secondary" onClick={() => editSupplier(item.id)}><Edit3 size={14} /> {tx('Edit')}</Button>
                             <Button variant="danger" onClick={() => deleteSupplier(item.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
                           </div>
@@ -754,6 +1376,7 @@ export function InventoryPage() {
         </Modal>
       )}
 
+      {/* Stock movement modal */}
       {showMovementModal && (
         <Modal title={tx('Record Stock Movement')} subtitle={tx('Stock-in, adjustment, damage, theft, or return')} onClose={() => setShowMovementModal(false)}>
           <form onSubmit={submitMovement} style={{ display: 'grid', gap: 13 }}>
@@ -795,8 +1418,8 @@ function DetailRelatedSections({ detail, loading, tx }: { detail: EntityDetail |
     <div style={{ display: 'grid', gap: 10 }}>
       <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Related details')}</p>
       {sections.map(([name, rows]) => (
-        <div key={name} style={{ border: '1px solid var(--border-subtle)', borderRadius: 10, padding: 10 }}>
-          <p style={{ color: 'var(--text-primary)', fontSize: 12, fontWeight: 800, marginBottom: 8 }}>{tx(labelize(name))}</p>
+        <div key={name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, background: 'var(--bg-subtle)' }}>
+          <p style={{ color: 'var(--text-primary)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{tx(labelize(name))}</p>
           {rows.slice(0, 4).map((row, index) => (
             <div key={`${name}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 0', borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{String(row.name ?? row.customer ?? row.productName ?? row.title ?? row.id ?? tx('Record'))}</span>

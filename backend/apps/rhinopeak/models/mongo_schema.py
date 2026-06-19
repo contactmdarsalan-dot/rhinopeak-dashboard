@@ -306,7 +306,7 @@ ENTITY_SCHEMAS: dict[str, EntitySchema] = {
             "createdAt",
             "updatedAt",
         ],
-        "optional": [],
+        "optional": ["productImage", "maxStock"],
     },
     "inventoryMovement": {
         "collection": "records",

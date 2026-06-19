@@ -133,6 +133,10 @@ export type ActivePage =
   | 'inventory'
   | 'cash-bank'
   | 'accounting'
+  | 'advanced-accounting'
+  | 'bank-reconciliation'
+  | 'tax-compliance'
+  | 'audit-trail'
   | 'documents'
   | 'reminders'
   | 'reports'
@@ -215,6 +219,8 @@ export interface NewInventoryInput {
   price: number;
   costPrice: number;
   supplier: string;
+  productImage?: string;
+  maxStock?: number;
 }
 
 export interface StockMovementInput {
@@ -332,6 +338,10 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   inventory: 'inventory.view',
   'cash-bank': 'cashbank.view',
   accounting: 'accounting.view',
+  'advanced-accounting': 'accounting.view',
+  'bank-reconciliation': 'accounting.view',
+  'tax-compliance': 'accounting.view',
+  'audit-trail': 'accounting.view',
   documents: 'documents.view',
   reminders: 'reminders.manage',
   reports: 'reports.view',
@@ -2433,6 +2443,8 @@ export const useAppStore = create<AppState>()(
           id: makeId('PRD'),
           ...input,
           status: getStockStatus(input.stock, input.reorderLevel),
+          productImage: input.productImage ?? '',
+          maxStock: input.maxStock ?? 100,
         };
 
         set((current) => ({

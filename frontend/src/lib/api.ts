@@ -1198,3 +1198,328 @@ export async function getAccountLedgerInBackend(accountId: string, params?: { fr
   const qs = search.toString();
   return request<AccountLedgerResponse>(`/accounting/accounts/${accountId}/ledger${qs ? `?${qs}` : ''}`);
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Advanced Accounting API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getCashFlowInBackend(fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  const qs = search.toString();
+  return request<import('@/lib/domain').CashFlowResponse>(`/accounting/cash-flow${qs ? `?${qs}` : ''}`);
+}
+
+export async function getFundFlowInBackend(fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  const qs = search.toString();
+  return request<import('@/lib/domain').FundFlowResponse>(`/accounting/fund-flow${qs ? `?${qs}` : ''}`);
+}
+
+export async function getRatioAnalysisInBackend() {
+  return request<import('@/lib/domain').RatioAnalysisResponse>('/accounting/ratios');
+}
+
+export async function getAgeingAnalysisInBackend(type: 'Receivables' | 'Payables') {
+  return request<import('@/lib/domain').AgeingAnalysisResponse>(`/accounting/ageing?type=${type}`);
+}
+
+export async function getComparativeBalanceSheetInBackend(previousPeriod?: string, currentPeriod?: string) {
+  const search = new URLSearchParams();
+  if (previousPeriod) search.set('previousPeriod', previousPeriod);
+  if (currentPeriod) search.set('currentPeriod', currentPeriod);
+  const qs = search.toString();
+  return request<import('@/lib/domain').ComparativeBalanceSheetResponse>(`/accounting/comparative-balance-sheet${qs ? `?${qs}` : ''}`);
+}
+
+// Cost Centers
+export async function listCostCentersInBackend() {
+  return request<{ costCenters: import('@/lib/domain').CostCenter[] }>('/accounting/cost-centers');
+}
+
+export async function createCostCenterInBackend(payload: { name: string; description?: string; department?: string; budgetAmount?: number }) {
+  return request<{ costCenter: import('@/lib/domain').CostCenter }>('/accounting/cost-centers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateCostCenterInBackend(ccId: string, payload: Record<string, unknown>) {
+  return request<{ costCenter: import('@/lib/domain').CostCenter }>(`/accounting/cost-centers/${ccId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCostCenterInBackend(ccId: string) {
+  return request<{ ok: boolean }>(`/accounting/cost-centers/${ccId}`, { method: 'DELETE' });
+}
+
+export async function getCostCenterReportInBackend() {
+  return request<{ report: import('@/lib/domain').CostCenterReport[] }>('/accounting/cost-centers/report');
+}
+
+// Budgets
+export async function listBudgetsInBackend() {
+  return request<{ budgets: import('@/lib/domain').Budget[] }>('/accounting/budgets');
+}
+
+export async function createBudgetInBackend(payload: { name: string; fiscalYear: string; category: string; budgetedAmount: number; notes?: string }) {
+  return request<{ budget: import('@/lib/domain').Budget }>('/accounting/budgets', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateBudgetInBackend(budgetId: string, payload: Record<string, unknown>) {
+  return request<{ budget: import('@/lib/domain').Budget }>(`/accounting/budgets/${budgetId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteBudgetInBackend(budgetId: string) {
+  return request<{ ok: boolean }>(`/accounting/budgets/${budgetId}`, { method: 'DELETE' });
+}
+
+export async function getBudgetVarianceInBackend() {
+  return request<{ report: import('@/lib/domain').BudgetVarianceReport }>('/accounting/budgets/variance');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Inventory Management API
+// ═══════════════════════════════════════════════════════════════════════
+
+// Godowns
+export async function listGodownsInBackend() {
+  return request<{ godowns: import('@/lib/domain').Godown[] }>('/inventory/godowns');
+}
+
+export async function createGodownInBackend(payload: { name: string; address?: string; inCharge?: string }) {
+  return request<{ godown: import('@/lib/domain').Godown }>('/inventory/godowns', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteGodownInBackend(godownId: string) {
+  return request<{ ok: boolean }>(`/inventory/godowns/${godownId}`, { method: 'DELETE' });
+}
+
+// Stock Groups
+export async function listStockGroupsInBackend() {
+  return request<{ stockGroups: import('@/lib/domain').StockGroup[] }>('/inventory/stock-groups');
+}
+
+export async function createStockGroupInBackend(payload: { name: string; description?: string }) {
+  return request<{ stockGroup: import('@/lib/domain').StockGroup }>('/inventory/stock-groups', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteStockGroupInBackend(sgId: string) {
+  return request<{ ok: boolean }>(`/inventory/stock-groups/${sgId}`, { method: 'DELETE' });
+}
+
+// Batches
+export async function listBatchesInBackend(productId?: string) {
+  const qs = productId ? `?productId=${encodeURIComponent(productId)}` : '';
+  return request<{ batches: import('@/lib/domain').Batch[] }>(`/inventory/batches${qs}`);
+}
+
+export async function createBatchInBackend(payload: { productId: string; batchNo?: string; manufacturingDate?: string; expiryDate?: string; quantity?: number; costPrice?: number; godownId?: string }) {
+  return request<{ batch: import('@/lib/domain').Batch }>('/inventory/batches', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteBatchInBackend(batchId: string) {
+  return request<{ ok: boolean }>(`/inventory/batches/${batchId}`, { method: 'DELETE' });
+}
+
+export async function getBatchExpiryReportInBackend(days?: number) {
+  const qs = days ? `?days=${days}` : '';
+  return request<import('@/lib/domain').BatchExpiryReport>(`/inventory/batches/expiring${qs}`);
+}
+
+// Stock Valuation
+export async function getStockValuationInBackend(method?: 'fifo' | 'lifo' | 'wac') {
+  const qs = method ? `?method=${method}` : '';
+  return request<import('@/lib/domain').StockValuationResponse>(`/inventory/valuation${qs}`);
+}
+
+// Purchase Orders
+export async function listPurchaseOrdersInBackend() {
+  return request<{ purchaseOrders: import('@/lib/domain').PurchaseOrder[] }>('/inventory/purchase-orders');
+}
+
+export async function createPurchaseOrderInBackend(payload: Partial<import('@/lib/domain').PurchaseOrder>) {
+  return request<{ purchaseOrder: import('@/lib/domain').PurchaseOrder }>('/inventory/purchase-orders', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updatePurchaseOrderInBackend(orderId: string, payload: Record<string, unknown>) {
+  return request<{ purchaseOrder: import('@/lib/domain').PurchaseOrder }>(`/inventory/purchase-orders/${orderId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deletePurchaseOrderInBackend(orderId: string) {
+  return request<{ ok: boolean }>(`/inventory/purchase-orders/${orderId}`, { method: 'DELETE' });
+}
+
+// Sales Orders
+export async function listSalesOrdersInBackend() {
+  return request<{ salesOrders: import('@/lib/domain').SalesOrder[] }>('/inventory/sales-orders');
+}
+
+export async function createSalesOrderInBackend(payload: Partial<import('@/lib/domain').SalesOrder>) {
+  return request<{ salesOrder: import('@/lib/domain').SalesOrder }>('/inventory/sales-orders', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSalesOrderInBackend(orderId: string, payload: Record<string, unknown>) {
+  return request<{ salesOrder: import('@/lib/domain').SalesOrder }>(`/inventory/sales-orders/${orderId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteSalesOrderInBackend(orderId: string) {
+  return request<{ ok: boolean }>(`/inventory/sales-orders/${orderId}`, { method: 'DELETE' });
+}
+
+// Stock Transfers
+export async function listStockTransfersInBackend() {
+  return request<{ transfers: import('@/lib/domain').StockTransfer[] }>('/inventory/stock-transfers');
+}
+
+export async function createStockTransferInBackend(payload: Partial<import('@/lib/domain').StockTransfer>) {
+  return request<{ transfer: import('@/lib/domain').StockTransfer }>('/inventory/stock-transfers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteStockTransferInBackend(transferId: string) {
+  return request<{ ok: boolean }>(`/inventory/stock-transfers/${transferId}`, { method: 'DELETE' });
+}
+
+// Reorder Analysis
+export async function getReorderAnalysisInBackend() {
+  return request<import('@/lib/domain').ReorderAnalysisResponse>('/inventory/reorder');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Bank Reconciliation API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listBankStatementsInBackend() {
+  return request<{ statements: import('@/lib/domain').BankStatement[] }>('/bank-reconciliation/statements');
+}
+
+export async function importBankStatementInBackend(payload: {
+  bankAccountId: string;
+  bankAccountName: string;
+  statementPeriod: string;
+  openingBalance: number;
+  closingBalance: number;
+  entries: { date: string; description: string; amount: number; type: string; reference: string }[];
+}) {
+  return request<{ statement: import('@/lib/domain').BankStatement }>('/bank-reconciliation/statements', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getBankStatementInBackend(statementId: string) {
+  return request<{ statement: import('@/lib/domain').BankStatement }>(`/bank-reconciliation/statements/${statementId}`);
+}
+
+export async function deleteBankStatementInBackend(statementId: string) {
+  return request<{ ok: boolean }>(`/bank-reconciliation/statements/${statementId}`, { method: 'DELETE' });
+}
+
+export async function reconcileStatementInBackend(statementId: string) {
+  return request<import('@/lib/domain').BankReconciliationResponse>(`/bank-reconciliation/statements/${statementId}/reconcile`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export async function manualMatchInBackend(statementId: string, statementEntryIdx: number, journalId: string) {
+  return request<{ ok: boolean; message: string }>(`/bank-reconciliation/statements/${statementId}/match`, {
+    method: 'POST',
+    body: JSON.stringify({ statementEntryIdx, journalId }),
+  });
+}
+
+export async function getReconciliationSummaryInBackend() {
+  return request<import('@/lib/domain').ReconciliationSummary>('/bank-reconciliation/summary');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tally Prime - Tax Compliance API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getVATSummaryInBackend(fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  const qs = search.toString();
+  return request<import('@/lib/domain').VATSummary>(`/tax/vat-summary${qs ? `?${qs}` : ''}`);
+}
+
+export async function getVATFilingReportInBackend(period: string, fromDate: string, toDate: string) {
+  const search = new URLSearchParams();
+  search.set('period', period);
+  search.set('fromDate', fromDate);
+  search.set('toDate', toDate);
+  return request<import('@/lib/domain').VATFilingReport>(`/tax/vat-filing-report?${search.toString()}`);
+}
+
+// TDS
+export async function listTDSEntriesInBackend(status?: string) {
+  const qs = status ? `?status=${status}` : '';
+  return request<{ tdsEntries: import('@/lib/domain').TDSRecord[] }>(`/tax/tds${qs}`);
+}
+
+export async function createTDSEntryInBackend(payload: Partial<import('@/lib/domain').TDSRecord>) {
+  return request<{ tdsEntry: import('@/lib/domain').TDSRecord }>('/tax/tds', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateTDSEntryInBackend(tdsId: string, payload: Record<string, unknown>) {
+  return request<{ tdsEntry: import('@/lib/domain').TDSRecord }>(`/tax/tds/${tdsId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteTDSEntryInBackend(tdsId: string) {
+  return request<{ ok: boolean }>(`/tax/tds/${tdsId}`, { method: 'DELETE' });
+}
+
+export async function getTDSSummaryInBackend(fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  const qs = search.toString();
+  return request<import('@/lib/domain').TDSSummary>(`/tax/tds-summary${qs ? `?${qs}` : ''}`);
+}
+
+export async function getTaxLiabilityInBackend() {
+  return request<import('@/lib/domain').TaxLiabilityResponse>('/tax/liability');
+}
