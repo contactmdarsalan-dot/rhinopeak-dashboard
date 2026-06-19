@@ -345,6 +345,106 @@ export interface MoneyMovement {
   createdAt: string;
 }
 
+export type AccountGroupSlug =
+  | 'current_assets'
+  | 'fixed_assets'
+  | 'investments'
+  | 'current_liabilities'
+  | 'long_term_liabilities'
+  | 'capital_account'
+  | 'direct_income'
+  | 'indirect_income'
+  | 'direct_expenses'
+  | 'indirect_expenses';
+
+export interface AccountGroup {
+  slug: string;
+  name: string;
+  parent: string | null;
+  nature: AccountType;
+  affectsGrossProfit: boolean;
+  description: string;
+}
+
+export interface TrialBalanceRow {
+  accountId: string;
+  code: string;
+  name: string;
+  groupName: string;
+  nature: AccountType;
+  debit: number;
+  credit: number;
+}
+
+export interface TrialBalanceResponse {
+  rows: TrialBalanceRow[];
+  totalDebit: number;
+  totalCredit: number;
+  asAt: string;
+}
+
+export interface PLAccountRow {
+  accountId: string;
+  code: string;
+  name: string;
+  groupName: string;
+  affectsGrossProfit: boolean;
+  amount: number;
+}
+
+export interface ProfitLossResponse {
+  fromDate: string | null;
+  toDate: string;
+  income: { rows: PLAccountRow[]; total: number; grossTotal: number };
+  expense: { rows: PLAccountRow[]; total: number; grossTotal: number };
+  grossProfit: number;
+  netProfit: number;
+  isProfit: boolean;
+}
+
+export interface BalanceSheetRow {
+  accountId: string;
+  code: string;
+  name: string;
+  groupName: string;
+  amount: number;
+  isNegative?: boolean;
+}
+
+export interface BalanceSheetResponse {
+  asAt: string;
+  assets: { rows: BalanceSheetRow[]; total: number };
+  liabilities: { rows: BalanceSheetRow[]; total: number };
+  equity: { rows: BalanceSheetRow[]; total: number };
+  totalAssets: number;
+  totalLiabilitiesEquity: number;
+  isBalanced: boolean;
+}
+
+export interface LedgerTransaction {
+  journalId: string;
+  date: string;
+  memo: string;
+  source: string;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+export interface AccountLedgerResponse {
+  account: {
+    accountId: string;
+    code: string;
+    name: string;
+    groupName: string;
+    nature: AccountType;
+    openingBalance: number;
+    currentBalance: number;
+  };
+  transactions: LedgerTransaction[];
+  pagination: { page: number; pageSize: number; total: number; totalPages: number };
+}
+
 export type AccountType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
 
 export interface Account {

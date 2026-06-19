@@ -1,4 +1,9 @@
 import type {
+  AccountGroup,
+  AccountLedgerResponse,
+  BalanceSheetResponse,
+  ProfitLossResponse,
+  TrialBalanceResponse,
   AppLanguage,
   AuditLog,
   BillScan,
@@ -1048,4 +1053,106 @@ export async function logoutPlatformAdmin(accessToken?: string) {
     method: 'POST',
     body: JSON.stringify({}),
   });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Accounting API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function seedAccountsInBackend() {
+  return request<{ accounts: Record<string, unknown>[] }>('/accounting/seed', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export async function listAccountsInBackend() {
+  return request<{ accounts: Record<string, unknown>[] }>('/accounting/accounts');
+}
+
+export async function listAccountGroupsInBackend() {
+  return request<{ groups: AccountGroup[] }>('/accounting/accounts/groups');
+}
+
+export async function createAccountInBackend(payload: { name: string; groupSlug: string; openingBalance?: number }) {
+  return request<{ account: Record<string, unknown> }>('/accounting/accounts', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAccountInBackend(accountId: string, payload: Record<string, unknown>) {
+  return request<{ account: Record<string, unknown> }>(`/accounting/accounts/${accountId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAccountInBackend(accountId: string) {
+  return request<{ ok: boolean }>(`/accounting/accounts/${accountId}`, { method: 'DELETE' });
+}
+
+export async function createJournalEntryInBackend(payload: {
+  date?: string;
+  memo?: string;
+  source?: string;
+  lines: Array<{ accountId: string; debit?: number; credit?: number }>;
+}) {
+  return request<{ journalEntry: Record<string, unknown> }>('/accounting/journal-entries', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listJournalEntriesInBackend(params?: {
+  page?: number;
+  pageSize?: number;
+  fromDate?: string;
+  toDate?: string;
+  accountId?: string;
+}) {
+  const search = new URLSearchParams();
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  if (params?.fromDate) search.set('fromDate', params.fromDate);
+  if (params?.toDate) search.set('toDate', params.toDate);
+  if (params?.accountId) search.set('accountId', params.accountId);
+  const qs = search.toString();
+  return request<{ entries: Record<string, unknown>[]; pagination: Record<string, unknown> }>(
+    `/accounting/journal-entries${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function getJournalEntryInBackend(journalId: string) {
+  return request<{ journalEntry: Record<string, unknown> }>(`/accounting/journal-entries/${journalId}`);
+}
+
+export async function deleteJournalEntryInBackend(journalId: string) {
+  return request<{ ok: boolean }>(`/accounting/journal-entries/${journalId}`, { method: 'DELETE' });
+}
+
+export async function getTrialBalanceInBackend() {
+  return request<TrialBalanceResponse>('/accounting/trial-balance');
+}
+
+export async function getProfitLossInBackend(fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  const qs = search.toString();
+  return request<ProfitLossResponse>(`/accounting/profit-loss${qs ? `?${qs}` : ''}`);
+}
+
+export async function getBalanceSheetInBackend() {
+  return request<BalanceSheetResponse>('/accounting/balance-sheet');
+}
+
+export async function getAccountLedgerInBackend(accountId: string, params?: { fromDate?: string; toDate?: string; page?: number; pageSize?: number }) {
+  const search = new URLSearchParams();
+  if (params?.fromDate) search.set('fromDate', params.fromDate);
+  if (params?.toDate) search.set('toDate', params.toDate);
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  const qs = search.toString();
+  return request<AccountLedgerResponse>(`/accounting/accounts/${accountId}/ledger${qs ? `?${qs}` : ''}`);
 }

@@ -16,6 +16,9 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.validation import (
+    AccountCreateRequest,
+    AccountUpdateRequest,
+    JournalEntryCreateRequest,
     KhaltiVerifyRequest,
     LoginRequest,
     LogoutRequest,
@@ -205,6 +208,22 @@ def _invalidate_cache_after_mutation(request: HttpRequest, route: str) -> None:
     except Exception:
         return
     _invalidate_workspace_cache(str(user.get("workspaceId", "")))
+from apps.rhinopeak.services.accounting_service import (
+    seed_accounts,
+    list_accounts,
+    list_account_groups,
+    create_account,
+    update_account,
+    delete_account,
+    create_journal_entry,
+    list_journal_entries,
+    get_journal_entry,
+    delete_journal_entry,
+    trial_balance,
+    profit_loss,
+    balance_sheet,
+    account_ledger,
+)
 from apps.rhinopeak.services.assistant_service import handle_assistant_command
 from apps.rhinopeak.services.bill_scan_service import (
     approve_bill_scan,
@@ -764,6 +783,60 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         return invite_user(user, body)
     if method == "PATCH" and len(segments) == 3 and segments[0] == "users" and segments[2] == "role":
         return update_user_role(user, segments[1], str(body.get("role", "")))
+
+    # ------------------------------------------------------------------
+    # Accounting routes (Chart of Accounts, Journal Entries, Reports)
+    # ------------------------------------------------------------------
+    if method == "POST" and segments == ["accounting", "seed"]:
+        return {"accounts": seed_accounts(user["workspaceId"])}
+
+    if method == "GET" and segments == ["accounting", "accounts"]:
+        return {"accounts": list_accounts(user["workspaceId"])}
+    if method == "GET" and segments == ["accounting", "accounts", "groups"]:
+        return {"groups": list_account_groups()}
+    if method == "POST" and segments == ["accounting", "accounts"]:
+        return {"account": create_account(user["workspaceId"], _validated_payload(AccountCreateRequest, body))}
+    if method == "PATCH" and len(segments) == 3 and segments[:2] == ["accounting", "accounts"]:
+        return {"account": update_account(user["workspaceId"], segments[2], _validated_payload(AccountUpdateRequest, body))}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "accounts"]:
+        return delete_account(user["workspaceId"], segments[2])
+
+    if method == "POST" and segments == ["accounting", "journal-entries"]:
+        return {"journalEntry": create_journal_entry(user["workspaceId"], user["id"], user["name"], _validated_payload(JournalEntryCreateRequest, body))}
+    if method == "GET" and segments == ["accounting", "journal-entries"]:
+        return list_journal_entries(
+            user["workspaceId"],
+            page=_query_int(request, "page", 1),
+            page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+            account_id=str(request.GET.get("accountId", "")) or None,
+        )
+    if method == "GET" and len(segments) == 3 and segments[:2] == ["accounting", "journal-entries"]:
+        return {"journalEntry": get_journal_entry(user["workspaceId"], segments[2])}
+    if method == "DELETE" and len(segments) == 3 and segments[:2] == ["accounting", "journal-entries"]:
+        return delete_journal_entry(user["workspaceId"], segments[2])
+
+    # Accounting reports
+    if method == "GET" and segments == ["accounting", "trial-balance"]:
+        return trial_balance(user["workspaceId"])
+    if method == "GET" and segments == ["accounting", "profit-loss"]:
+        return profit_loss(
+            user["workspaceId"],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+        )
+    if method == "GET" and segments == ["accounting", "balance-sheet"]:
+        return balance_sheet(user["workspaceId"])
+    if method == "GET" and len(segments) == 4 and segments[:2] == ["accounting", "accounts"] and segments[3] == "ledger":
+        return account_ledger(
+            user["workspaceId"],
+            segments[2],
+            from_date=str(request.GET.get("fromDate", "")) or None,
+            to_date=str(request.GET.get("toDate", "")) or None,
+            page=_query_int(request, "page", 1),
+            page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+        )
 
     # ------------------------------------------------------------------
     # Payment routes

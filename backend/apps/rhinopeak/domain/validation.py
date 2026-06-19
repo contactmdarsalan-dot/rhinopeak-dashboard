@@ -257,6 +257,45 @@ class PaginationParams(BaseModel):
     sort_order: str = Field(default="desc", pattern="^(asc|desc)$")
 
 
+# ── Accounting Schemas ──────────────────────────────────────────────────
+
+class AccountCreateRequest(BaseModel):
+    """Schema for creating an account."""
+    name: str = Field(..., min_length=1, max_length=200)
+    groupSlug: str = Field(...)
+    openingBalance: float | None = Field(default=0, ge=0)
+
+
+class AccountUpdateRequest(BaseModel):
+    """Schema for updating an account."""
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    groupSlug: str | None = None
+    active: bool | None = None
+    openingBalance: float | None = None
+
+
+class JournalLineModel(BaseModel):
+    """Single line in a journal entry."""
+    accountId: str = Field(...)
+    debit: float = Field(default=0, ge=0)
+    credit: float = Field(default=0, ge=0)
+
+
+class JournalEntryCreateRequest(BaseModel):
+    """Schema for creating a journal entry (voucher)."""
+    date: str | None = None
+    memo: str | None = None
+    source: str | None = Field(default="Adjustment")
+    sourceId: str | None = None
+    lines: list[JournalLineModel] = Field(..., min_length=1)
+
+
+class JournalEntryUpdateRequest(BaseModel):
+    """Schema for updating a journal entry."""
+    date: str | None = None
+    memo: str | None = None
+
+
 class PaginatedResponse(BaseModel):
     """Schema for paginated API responses."""
     data: list[Any]
