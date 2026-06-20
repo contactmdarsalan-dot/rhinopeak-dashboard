@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import { Bell, Building2, Languages, LogOut, Search, User } from 'lucide-react';
+import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { sp, br } from '@/lib/layout';
 import { planLimits } from '@/lib/domain';
@@ -36,6 +36,73 @@ const getPageTitle = (pathname: string, language: Parameters<typeof translate>[0
   const segment = pathname.split('/')[1];
   return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : 'Dashboard';
 };
+
+function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: () => void; t: (key: Parameters<typeof translate>[1]) => string }) {
+  const router = useRouter();
+
+  const results = useMemo(() => {
+    const items: Array<{ label: string; href: string; icon: React.ElementType; section: string }> = [
+      { label: t('nav.guide'), href: '/guide', icon: BookOpen, section: 'Getting Started' },
+      { label: t('nav.dashboard'), href: '/dashboard', icon: LayoutDashboard, section: 'Navigation' },
+      { label: t('nav.quickAdd'), href: '/quick-add', icon: PlusCircle, section: 'Navigation' },
+      { label: t('nav.sales'), href: '/sales', icon: ShoppingCart, section: 'Navigation' },
+      { label: t('nav.purchases'), href: '/purchases', icon: ReceiptText, section: 'Navigation' },
+      { label: t('nav.expenses'), href: '/expenses', icon: WalletCards, section: 'Navigation' },
+      { label: t('nav.analytics'), href: '/analytics', icon: BarChart2, section: 'Navigation' },
+      { label: t('nav.parties'), href: '/parties', icon: Building2, section: 'Navigation' },
+      { label: t('nav.customers'), href: '/customers', icon: Users, section: 'Navigation' },
+      { label: t('nav.inventory'), href: '/inventory', icon: Package, section: 'Navigation' },
+      { label: t('nav.cashBank'), href: '/cash-bank', icon: CreditCard, section: 'Navigation' },
+      { label: t('nav.accounting'), href: '/accounting', icon: Calculator, section: 'Navigation' },
+      { label: t('nav.scanBill'), href: '/scan-bill', icon: ScanLine, section: 'Navigation' },
+      { label: t('nav.reports'), href: '/reports', icon: FileText, section: 'Navigation' },
+      { label: t('nav.team'), href: '/team', icon: ShieldCheck, section: 'Navigation' },
+      { label: t('nav.settings'), href: '/settings', icon: Settings, section: 'Navigation' },
+      { label: t('nav.documents'), href: '/documents', icon: Archive, section: 'Navigation' },
+      { label: t('nav.reminders'), href: '/reminders', icon: BellRing, section: 'Navigation' },
+      { label: t('nav.invoicing'), href: '/invoicing', icon: FileText, section: 'Navigation' },
+    ];
+
+    return items
+      .filter((item) => item.label.toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [query, t]);
+
+  if (!results.length) return null;
+
+  return (
+    <div>
+      {results.map(({ label, href, icon: Icon, section }) => (
+        <button
+          key={href}
+          onClick={() => {
+            router.push(href);
+            onNavigate();
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
+          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            gap: sp.md,
+            padding: '10px 14px',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            textAlign: 'left',
+            color: 'var(--text-primary)',
+            fontSize: 13,
+            transition: 'background 0.15s ease',
+          }}
+        >
+          <Icon size={15} color="var(--text-muted)" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function Topbar() {
   const {
@@ -171,6 +238,7 @@ export function Topbar() {
       <label
         className="topbar-search"
         style={{
+          position: 'relative',
           display: 'flex',
           alignItems: 'center',
           gap: sp.md,
@@ -206,6 +274,28 @@ export function Topbar() {
             width: '100%',
           }}
         />
+        {globalSearch.trim() && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: '100%',
+              marginTop: 4,
+              background: 'var(--bg-glass)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 12,
+              boxShadow: 'var(--shadow-popover)',
+              zIndex: 100,
+              overflow: 'hidden',
+              minWidth: 240,
+            }}
+          >
+            <SearchResults query={globalSearch.trim().toLowerCase()} onNavigate={() => setGlobalSearch('')} t={t} />
+          </div>
+        )}
       </label>
 
       <span className="topbar-plan-badge">
