@@ -3,10 +3,10 @@ import { X, AlertCircle, CheckCircle, Info, AlertTriangle } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 
 const noticeStyles: Record<string, { icon: typeof AlertCircle; bg: string; border: string; color: string }> = {
-  success: { icon: CheckCircle, bg: '#f0fdf4', border: '#bbf7d0', color: '#166534' },
-  error: { icon: AlertCircle, bg: '#fef2f2', border: '#fecaca', color: '#991b1b' },
-  warning: { icon: AlertTriangle, bg: '#fffbeb', border: '#fde68a', color: '#92400e' },
-  info: { icon: Info, bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' },
+  success: { icon: CheckCircle, bg: 'color-mix(in srgb, var(--success) 8%, transparent)', border: 'color-mix(in srgb, var(--success) 25%, transparent)', color: 'var(--success)' },
+  error: { icon: AlertCircle, bg: 'color-mix(in srgb, var(--danger) 8%, transparent)', border: 'color-mix(in srgb, var(--danger) 25%, transparent)', color: 'var(--danger)' },
+  warning: { icon: AlertTriangle, bg: 'color-mix(in srgb, var(--warning) 8%, transparent)', border: 'color-mix(in srgb, var(--warning) 25%, transparent)', color: 'var(--warning)' },
+  info: { icon: Info, bg: 'color-mix(in srgb, var(--info) 8%, transparent)', border: 'color-mix(in srgb, var(--info) 25%, transparent)', color: 'var(--info)' },
 };
 
 export function NoticeBanner() {

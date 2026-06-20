@@ -27,6 +27,7 @@ type TranslationKey =
   | 'nav.taxCompliance'
   | 'nav.auditTrail'
   | 'nav.invoicing'
+  | 'nav.aiChat'
   | 'nav.guide'
   | 'nav.collapse'
   | 'topbar.noWorkspace'
@@ -222,6 +223,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.auditTrail': 'Audit Trail',
     'nav.invoicing': 'Invoicing',
     'nav.guide': 'Getting Started',
+    'nav.aiChat': 'AI Chat',
     'nav.collapse': 'Collapse',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -416,6 +418,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.auditTrail': 'अडिट ट्रेल',
     'nav.invoicing': 'इनभ्वाइसिङ',
     'nav.guide': 'सुरुवात गाइड',
+    'nav.aiChat': 'AI च्याट',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',

@@ -121,7 +121,7 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
         width={40}
         height={40}
         unoptimized
-        style={{ borderRadius: 8, objectFit: 'cover', border: '1px solid #e5e7eb' }} 
+        style={{ borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)' }} 
         onError={(e) => {
           e.currentTarget.style.display = 'none';
         }}
@@ -138,8 +138,8 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (isMonitor) {
     return (
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--accent) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
           <line x1="8" y1="21" x2="16" y2="21" />
           <line x1="12" y1="17" x2="12" y2="21" />
@@ -150,8 +150,8 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (isMouse) {
     return (
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dcfce7' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--success) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--success) 20%, transparent)' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="5" y="2" width="14" height="20" rx="7" />
           <path d="M12 2v10" />
           <path d="M5 10h14" />
@@ -162,8 +162,8 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (isChair) {
     return (
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f5f5f4', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #e7e5e4' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#57534e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 4H6v8h12V4z" />
           <path d="M4 14h16" />
           <path d="M6 14v4" />
@@ -177,8 +177,8 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (isPrinter) {
     return (
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fee2e2' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--danger) 20%, transparent)' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="6 9 6 2 18 2 18 9" />
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
           <rect x="6" y="14" width="12" height="8" />
@@ -189,8 +189,8 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (isLaptop) {
     return (
-      <div style={{ width: 40, height: 40, borderRadius: 8, background: '#faf5ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #f3e8ff' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7C66" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--accent) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="3" width="20" height="12" rx="2" ry="2" />
           <line x1="2" y1="20" x2="22" y2="20" />
           <line x1="5" y1="15" x2="19" y2="15" />
@@ -202,21 +202,21 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
 
   // Handle other demo data matches
   if (cleanName.includes('milk')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe' }}><Droplets size={20} style={{ color: '#2563eb' }} /></div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--accent) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)' }}><Droplets size={20} style={{ color: 'var(--accent)' }} /></div>;
   }
   if (cleanName.includes('rice')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fef3c7' }}><Package size={20} style={{ color: '#d97706' }} /></div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--warning) 10%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--warning) 20%, transparent)' }}><Package size={20} style={{ color: 'var(--warning)' }} /></div>;
   }
   if (cleanName.includes('noodle')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ffedd5' }}><UtensilsCrossed size={20} style={{ color: '#ea580c' }} /></div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--danger) 8%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--danger) 18%, transparent)' }}><UtensilsCrossed size={20} style={{ color: 'var(--danger)' }} /></div>;
   }
   if (cleanName.includes('tea')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fde68a' }}><Coffee size={20} style={{ color: '#d97706' }} /></div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: 'color-mix(in srgb, var(--warning) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid color-mix(in srgb, var(--warning) 25%, transparent)' }}><Coffee size={20} style={{ color: 'var(--warning)' }} /></div>;
   }
 
   const firstLetter = name.charAt(0).toUpperCase() || '?';
   return (
-    <div style={{ width: 40, height: 40, borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4b5563', fontWeight: 600, fontSize: 14 }}>
+    <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--bg-card-hover)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)', fontWeight: 600, fontSize: 14 }}>
       {firstLetter}
     </div>
   );
@@ -1195,8 +1195,8 @@ export function InventoryPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 14px', background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb' }}>
                 <ProductThumbnail productImage={selected.productImage} name={selected.name} />
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 13, color: '#6b7280' }}>{tx('Stock Value')}</span>
-                  <span style={{ fontSize: 18, fontWeight: 700, color: '#111827' }}>{formatCurrency(selected.stock * selected.costPrice)}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{tx('Stock Value')}</span>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{formatCurrency(selected.stock * selected.costPrice)}</span>
                 </div>
               </div>
 
@@ -1234,8 +1234,8 @@ export function InventoryPage() {
         >
           <form onSubmit={submitProduct} style={{ display: 'grid', gap: 16 }}>
             {/* Suggested presets row matching the reference image */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-              <p style={{ color: '#475569', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: 'var(--bg-card-hover)', border: '1px solid var(--border)' }}>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {presets.map((preset) => (
                   <button
@@ -1243,13 +1243,13 @@ export function InventoryPage() {
                     type="button"
                     onClick={() => applyPreset(preset)}
                     style={{
-                      background: '#ffffff',
-                      border: '1px solid #cbd5e1',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border)',
                       borderRadius: 6,
                       padding: '4px 8px',
                       fontSize: 11,
                       fontWeight: 600,
-                      color: '#334155',
+                      color: 'var(--text-secondary)',
                       cursor: 'pointer',
                     }}
                   >
@@ -1735,9 +1735,9 @@ export function InventoryPage() {
             {qaAiLoading && (
               <div style={{
                 padding: '24px 20px',
-                background: 'linear-gradient(135deg, #f0fdfa 0%, #f5f3ff 100%)',
+                background: 'linear-gradient(135deg, color-mix(in srgb, var(--success) 5%, transparent) 0%, color-mix(in srgb, var(--accent) 5%, transparent) 100%)',
                 borderRadius: 12,
-                border: '1px solid #ccfbf1',
+                border: '1px solid color-mix(in srgb, var(--accent) 12%, transparent)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -1770,19 +1770,19 @@ export function InventoryPage() {
                     100% { background-position: calc(200px + 100%) 0; }
                   }
                   .qa-shimmer {
-                    background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 50%, #e5e7eb 100%);
+                    background: linear-gradient(90deg, var(--border) 0%, var(--bg-card-hover) 50%, var(--border) 100%);
                     background-size: 200px 100%;
                     animation: qaShimmer 1.5s ease-in-out infinite;
                     border-radius: 6px;
                   }
                 `}</style>
                 <div>
-                  <p style={{ color: '#065f46', fontSize: 14, fontWeight: 700 }}>AI is identifying your product…</p>
-                  <p style={{ color: '#6b7280', fontSize: 12, marginTop: 4 }}>Analyzing the image with Gamma 12B</p>
+                  <p style={{ color: 'var(--success)', fontSize: 14, fontWeight: 700 }}>AI is identifying your product…</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>Analyzing the image with Gamma 12B</p>
                 </div>
                 {/* Shimmer skeleton fields */}
                 <div style={{ width: '100%', display: 'grid', gap: 10, marginTop: 8 }}>
-                  <div className="qa-shimmer" style={{ height: 44, width: '100%' }} />
+                  <div className="qa-shimmer" style={{ height: 44, width: '100%', background: 'color-mix(in srgb, var(--text-primary) 10%, var(--bg-card))' }} />
                   <div className="qa-shimmer" style={{ height: 44, width: '70%' }} />
                   <div className="qa-shimmer" style={{ height: 60, width: '100%' }} />
                 </div>
@@ -1795,18 +1795,18 @@ export function InventoryPage() {
               alignItems: 'center',
               gap: 16,
               padding: 16,
-              background: '#f9fafb',
+              background: 'var(--bg-card-hover)',
               borderRadius: 12,
-              border: '1px solid #e5e7eb'
+              border: '1px solid var(--border)'
             }}>
               <div style={{
                 width: 100,
                 height: 100,
                 borderRadius: 10,
                 overflow: 'hidden',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--border)',
                 flexShrink: 0,
-                background: '#f3f4f6',
+                background: 'var(--bg-card-hover)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -1821,8 +1821,8 @@ export function InventoryPage() {
                 />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
-                <p style={{ color: '#111827', fontSize: 13, fontWeight: 700 }}>{qaProductName || tx('New Product')}</p>
-                <p style={{ color: '#6b7280', fontSize: 12 }}>{qaDescription || tx('No description added.')}</p>
+                <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{qaProductName || tx('New Product')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{qaDescription || tx('No description added.')}</p>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
                     onClick={retakeQuickPhoto}

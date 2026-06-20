@@ -45,19 +45,19 @@ export function InvoicePreview({ sale, customer, business, template, settings, c
 
   return (
     <div style={{
-      background: '#fff', borderRadius: 12, border: '1px solid var(--border)',
+      background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border)',
       padding: template.fontSize === 'Small' ? 16 : template.fontSize === 'Large' ? 40 : 28,
       fontSize: template.fontSize === 'Large' ? 14 : template.fontSize === 'Small' ? 10 : 12,
-      fontFamily: "'Segoe UI', Arial, sans-serif", color: '#111827',
+      fontFamily: "'Segoe UI', Arial, sans-serif", color: 'var(--text-primary)',
       maxHeight: '80vh', overflowY: 'auto',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: template.fontSize === 'Large' ? 26 : template.fontSize === 'Small' ? 16 : 22, margin: 0, color }}>{docType}</h2>
-          <p style={{ color: '#6b7280', fontSize: 11, margin: '4px 0' }}>{sellerName}</p>
-          {settings.panVatNumber && <p style={{ color: '#9ca3af', fontSize: 10 }}>PAN/VAT: {settings.panVatNumber}</p>}
+          <p style={{ color: 'var(--text-muted)', fontSize: 11, margin: '4px 0' }}>{sellerName}</p>
+          {settings.panVatNumber && <p style={{ color: 'var(--text-muted)', fontSize: 10 }}>PAN/VAT: {settings.panVatNumber}</p>}
         </div>
-        <div style={{ textAlign: 'right', fontSize: 11, color: '#6b7280' }}>
+        <div style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)' }}>
           <p><strong>Invoice:</strong> {sale.invoiceNo ?? sale.id}</p>
           <p><strong>Date:</strong> {sale.date}</p>
           <p><strong>Payment:</strong> {sale.payment}</p>
@@ -68,35 +68,35 @@ export function InvoicePreview({ sale, customer, business, template, settings, c
       <hr style={{ border: 'none', borderTop: `2px solid ${color}`, opacity: 0.3, margin: '14px 0' }} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, margin: '14px 0' }}>
-        <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12, background: '#fafafa' }}>
+        <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, background: 'var(--bg-card-hover)' }}>
           <h3 style={{ margin: '0 0 6px', fontSize: 12, color, textTransform: 'uppercase' }}>Buyer</h3>
           <p style={{ margin: 0, fontWeight: 650 }}>{sale.customer}</p>
-          {buyerAddress && <p style={{ margin: '2px 0', color: '#374151', fontSize: 12 }}>{buyerAddress}</p>}
-          {customer?.phone && <p style={{ margin: '2px 0', color: '#9ca3af', fontSize: 10 }}>{customer.phone}</p>}
-          {customer?.email && <p style={{ margin: '2px 0', color: '#9ca3af', fontSize: 10 }}>{customer.email}</p>}
+          {buyerAddress && <p style={{ margin: '2px 0', color: 'var(--text-secondary)', fontSize: 12 }}>{buyerAddress}</p>}
+          {customer?.phone && <p style={{ margin: '2px 0', color: 'var(--text-muted)', fontSize: 10 }}>{customer.phone}</p>}
+          {customer?.email && <p style={{ margin: '2px 0', color: 'var(--text-muted)', fontSize: 10 }}>{customer.email}</p>}
         </div>
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', margin: '14px 0' }}>
         <thead>
           <tr>
-            <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'left' }}>#</th>
-            <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'left' }}>Description</th>
-            <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'center' }}>Qty</th>
-            <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Rate</th>
-            {showDiscount && <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Disc</th>}
-            <th style={{ background: color, color: '#fff', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Amount</th>
+            <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'left' }}>#</th>
+            <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'left' }}>Description</th>
+            <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'center' }}>Qty</th>
+            <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Rate</th>
+            {showDiscount && <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Disc</th>}
+            <th style={{ background: color, color: 'var(--accent-contrast)', padding: '10px 12px', fontSize: 11, textAlign: 'right' }}>Amount</th>
           </tr>
         </thead>
         <tbody>
           {sale.items.map((item, index) => (
             <tr key={index}>
-              <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px' }}>{index + 1}</td>
-              <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px' }}>{item.productName}</td>
-              <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px', textAlign: 'center' }}>{item.quantity} {item.unit ?? ''}</td>
-              <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px', textAlign: 'right' }}>{cs(item.unitPrice)}</td>
-              {showDiscount && <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px', textAlign: 'right' }}>{cs(item.discount)}</td>}
-              <td style={{ borderBottom: '1px solid #e5e7eb', padding: '10px 12px', textAlign: 'right', fontWeight: 650 }}>{cs(item.quantity * item.unitPrice - item.discount)}</td>
+              <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px' }}>{index + 1}</td>
+              <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px' }}>{item.productName}</td>
+              <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px', textAlign: 'center' }}>{item.quantity} {item.unit ?? ''}</td>
+              <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px', textAlign: 'right' }}>{cs(item.unitPrice)}</td>
+              {showDiscount && <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px', textAlign: 'right' }}>{cs(item.discount)}</td>}
+              <td style={{ borderBottom: '1px solid var(--border)', padding: '10px 12px', textAlign: 'right', fontWeight: 650 }}>{cs(item.quantity * item.unitPrice - item.discount)}</td>
             </tr>
           ))}
         </tbody>
@@ -114,7 +114,7 @@ export function InvoicePreview({ sale, customer, business, template, settings, c
 
       <hr style={{ border: 'none', borderTop: `2px solid ${color}`, opacity: 0.3, margin: '20px 0' }} />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 28, fontSize: 11, color: '#6b7280', marginTop: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 28, fontSize: 11, color: 'var(--text-muted)', marginTop: 20 }}>
         <div>
           {template.terms && <p><strong>Terms:</strong> {template.terms}</p>}
           {sale.notes && <p><strong>Note:</strong> {sale.notes}</p>}

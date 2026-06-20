@@ -3,12 +3,11 @@
 import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, AlertCircle, FileSpreadsheet, Eye, X } from 'lucide-react';
-import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend, aiParseBillScanInBackend } from '@/lib/api';
-import type { BillScan, ParsedBillScan, BillScanItem, AiVendorMatch } from '@/lib/domain';
+import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend } from '@/lib/api';
+import type { BillScan, ParsedBillScan, BillScanItem } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 import { uiCurrency, uiDate, uiDateTime, uiDigits, uiFormat, uiNumber, uiPercent, uiRecordText, uiText } from '@/lib/i18n';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
-import { AIEnhancementPanel } from '@/components/ui/AIEnhancementPanel';
 
 type SaveTarget = 'Expense' | 'Purchase' | 'Sale';
 
@@ -143,14 +142,6 @@ export function ScanBillPage() {
   const [scanStep, setScanStep] = useState<number>(0); // 0: Idle, 1: Uploading, 2: Extracting OCR, 3: Structuring AI, 4: Validating, 5: Done
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [selectedScan, setSelectedScan] = useState<BillScan | null>(null);
-
-  // AI Enhancement state
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiParsed, setAiParsed] = useState(false);
-  const [aiVendorMatch, setAiVendorMatch] = useState<AiVendorMatch | null>(null);
-  const [aiCategory, setAiCategory] = useState<string | null>(null);
-  const [aiItemMatches, setAiItemMatches] = useState<Record<number, { matchedProductId: string | null; matchedProductName: string | null; matchConfidence: 'high' | 'medium' | 'low' | null }>>({});
-  const [aiError, setAiError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showLiveScanner, setShowLiveScanner] = useState(false);
@@ -340,12 +331,6 @@ export function ScanBillPage() {
       await new Promise((resolve) => setTimeout(resolve, 600));
 
       setApproved({ ...emptyParsed, ...parsed.parsed, items: parsed.parsed.items ?? [] });
-      // Reset AI state for new scan
-      setAiParsed(false);
-      setAiVendorMatch(null);
-      setAiCategory(null);
-      setAiItemMatches({});
-      setAiError(null);
       setScanStep(5); // Complete
       setIsReviewOpen(true);
       if (isRealImage) {
@@ -454,45 +439,6 @@ export function ScanBillPage() {
         totalAmount,
       };
     });
-  };
-
-  // AI re-parse handler
-  const handleAiParse = async (scanId: string) => {
-    setAiLoading(true);
-    setAiError(null);
-    try {
-      const result = await aiParseBillScanInBackend(scanId);
-      // Update approved with AI-enhanced data
-      const enhancedParsed = result.parsed;
-      setApproved((current) => ({
-        ...current,
-        vendorMatch: enhancedParsed.vendorMatch,
-        aiCategory: enhancedParsed.aiCategory,
-      }));
-      // Set AI enhancement state for display
-      setAiVendorMatch(enhancedParsed.vendorMatch ?? null);
-      setAiCategory(enhancedParsed.aiCategory ?? null);
-      // Extract AI item matches from the enhanced parsed data
-      const matches: Record<number, { matchedProductId: string | null; matchedProductName: string | null; matchConfidence: 'high' | 'medium' | 'low' | null }> = {};
-      (enhancedParsed.items ?? []).forEach((item, idx) => {
-        const ext = item as typeof item & { matchedProductId?: string; matchedProductName?: string; matchConfidence?: 'high' | 'medium' | 'low' };
-        if (ext.matchedProductId || ext.matchedProductName) {
-          matches[idx] = {
-            matchedProductId: ext.matchedProductId ?? null,
-            matchedProductName: ext.matchedProductName ?? null,
-            matchConfidence: ext.matchConfidence ?? null,
-          };
-        }
-      });
-      setAiItemMatches(matches);
-      setAiParsed(true);
-      setMessage(tx('AI enhancement completed. Vendor, category, and product matches are shown below.'));
-    } catch (error) {
-      setAiError(error instanceof Error ? error.message : tx('AI enhancement failed.'));
-      setAiParsed(false);
-    } finally {
-      setAiLoading(false);
-    }
   };
 
   const removeItem = (index: number) => {
@@ -810,17 +756,6 @@ export function ScanBillPage() {
               </div>
             </Panel>
 
-            {/* AI Enhancement Panel */}
-            <AIEnhancementPanel
-              vendorMatch={aiVendorMatch}
-              aiCategory={aiCategory}
-              itemMatches={Object.keys(aiItemMatches).length > 0 ? aiItemMatches : undefined}
-              items={approved.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotal: i.lineTotal }))}
-              loading={aiLoading}
-              parsed={aiParsed}
-              error={aiError}
-              onReParse={scan && scan.status !== 'Approved' ? () => handleAiParse(scan.id) : undefined}
-            />
           </div>
         )}
       </div>

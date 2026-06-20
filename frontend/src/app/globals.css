@@ -816,9 +816,28 @@
       grid-template-columns: minmax(0, 1fr) !important;
     }
 
+    /* Preserve 2-column for segment/toggle buttons */
+    .app-main [style*="grid-template-columns"][style*="repeat(2"]:not([style*="repeat(12"]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
     .app-main [style*="repeat(12"] {
       grid-template-columns: repeat(12, minmax(28px, 1fr)) !important;
       overflow-x: auto;
+    }
+
+    /* Preserve 3-column for stat tiles in scan page */
+    .app-main [style*="grid-template-columns"][style*="repeat(3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    /* Form fields: allow 2-col grids to keep compact on mobile */
+    .app-main form [style*="grid-template-columns"] {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .app-main form [style*="grid-template-columns"][style*="1fr 1fr"] {
+      grid-template-columns: minmax(0, 1fr) !important;
     }
 
     .detail-action-bar {
@@ -1054,6 +1073,34 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
+      .app-main .scan-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .mobile-bottom-nav {
+        left: 6px;
+        right: 6px;
+        bottom: calc(6px + env(safe-area-inset-bottom));
+        min-height: 64px;
+        padding: 6px 6px 5px;
+        border-radius: 24px;
+      }
+
+      .mobile-bottom-item {
+        min-height: 46px;
+        font-size: 9px;
+      }
+
+      .mobile-bottom-item.mobile-scan-action .mobile-bottom-icon {
+        width: 48px;
+        height: 48px;
+      }
+
+      .mobile-bottom-item.mobile-scan-action {
+        min-height: 56px;
+        margin-top: -18px;
+      }
+
       .scan-history-actions button[title],
       .scan-history-actions button:last-child {
         width: 100% !important;
@@ -1134,7 +1181,7 @@
       display: block;
       position: fixed;
       inset: 0;
-      z-index: 87;
+      z-index: 38;
       border: 0;
       background: rgba(0, 0, 0, 0.42);
       backdrop-filter: blur(2px);
@@ -1146,7 +1193,7 @@
       left: 10px;
       right: 10px;
       bottom: calc(88px + env(safe-area-inset-bottom));
-      z-index: 90;
+      z-index: 45;
       max-height: min(58dvh, 420px);
       overflow-y: auto;
       border: 1px solid var(--border);
@@ -1235,7 +1282,7 @@
       left: 10px;
       right: 10px;
       bottom: calc(10px + env(safe-area-inset-bottom));
-      z-index: 86;
+      z-index: 35;
       min-height: 72px;
       padding: 8px 8px 7px;
       border: 1px solid var(--border-subtle);
@@ -1323,7 +1370,7 @@
       right: 8px;
       bottom: calc(8px + env(safe-area-inset-bottom));
       top: auto;
-      z-index: 86;
+      z-index: 35;
       width: auto;
       height: auto;
       min-height: 0;
@@ -2303,6 +2350,17 @@
   --input: var(--border-subtle);
   --ring: oklch(0.524 0.097 174.2 / 0.4);
   --chart-1: oklch(0.524 0.097 174.2);
+  --voucher-payment: #ef4444;
+  --voucher-receipt: #22c55e;
+  --voucher-contra: #f59e0b;
+  --voucher-credit-note: #a855f7;
+  --voucher-debit-note: #f97316;
+  --voucher-sales: #3b82f6;
+  --voucher-purchase: #ec4899;
+  --voucher-journal: #06b6d4;
+  --voucher-deferred-revenue: #8b5cf6;
+  --voucher-dividend: #14b8a6;
+  --voucher-inventory-writeoff: #f43f5e;
   --chart-2: oklch(0.55 0.15 160);
   --chart-3: oklch(0.65 0.18 70);
   --chart-4: oklch(0.50 0.15 250);

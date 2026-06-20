@@ -3,7 +3,7 @@ import {
   LayoutDashboard, ShoppingCart, BarChart2, Users, Calculator,
   Package, FileText, Settings, ChevronLeft, Zap, CreditCard, ShieldCheck,
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
-  BrainCircuit, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText,
+  BrainCircuit, MessageSquare, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText,
 } from 'lucide-react';
 import { sp, br } from '@/lib/layout';
 import { type ActivePage, useAppStore } from '@/lib/store';
@@ -22,6 +22,7 @@ const NAV_GROUPS: NavCategory[] = [
       { id: 'quick-add', href: '/quick-add', labelKey: 'nav.quickAdd', icon: PlusCircle },
       { id: 'scan-bill', href: '/scan-bill', labelKey: 'nav.scanBill', icon: BrainCircuit },
       { id: 'analytics', href: '/analytics', labelKey: 'nav.analytics', icon: BarChart2 },
+      { id: 'ai-chat', href: '/ai-chat', labelKey: 'nav.aiChat', icon: MessageSquare },
     ],
   },
   {

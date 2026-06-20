@@ -93,7 +93,7 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
-      {error && <div style={{padding:'10px 14px',borderRadius:10,background:'rgba(239,68,68,0.1)',color:'var(--danger)',fontSize:13,display:'flex',alignItems:'center',gap:8}}><AlertCircle size={15}/>{error}</div>}
+      {error && <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--danger) 10%, transparent)',color:'var(--danger)',fontSize:13,display:'flex',alignItems:'center',gap:8}}><AlertCircle size={15}/>{error}</div>}
 
       {summary && (
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:12}}>
@@ -209,7 +209,7 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
         <h2 style={{color:'var(--text-primary)',fontSize:18,fontWeight:800,margin:0}}>{statement.bankAccountName} ({statement.statementPeriod})</h2>
       </div>
 
-      {error && <div style={{padding:'10px 14px',borderRadius:10,background:'rgba(239,68,68,0.1)',color:'var(--danger)',fontSize:13}}>{error}</div>}
+      {error && <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--danger) 10%, transparent)',color:'var(--danger)',fontSize:13}}>{error}</div>}
 
       {loading ? <div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:60,gap:8}}><Loader2 size={18} className="animate-spin" style={{color:'var(--text-muted)'}}/></div>
       : data && (

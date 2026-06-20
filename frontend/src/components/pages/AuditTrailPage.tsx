@@ -123,7 +123,7 @@ export function AuditTrailPage() {
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
       <h2 style={{ color: 'var(--text-primary)', fontSize: 18, fontWeight: 800, margin: 0 }}>Audit Trail</h2>
-      <button onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--accent)', border: 'none', borderRadius: 8, padding: '7px 14px', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+      <button onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--accent)', border: 'none', borderRadius: 8, padding: '7px 14px', color: 'var(--accent-contrast)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
         <Download size={14} /> Export CSV
       </button>
     </div>
@@ -133,7 +133,7 @@ export function AuditTrailPage() {
         {(['all', 'financial', 'platform'] as const).map(v => (
           <button key={v} onClick={() => setView(v)} style={{
             background: view === v ? 'var(--accent)' : 'transparent',
-            color: view === v ? '#fff' : 'var(--text-muted)',
+            color: view === v ? 'var(--accent-contrast)' : 'var(--text-muted)',
             border: 'none', borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
             display: 'flex', alignItems: 'center', gap: 4,
           }}>

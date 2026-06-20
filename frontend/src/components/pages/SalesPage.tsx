@@ -1,7 +1,7 @@
 'use client';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Eye, FileDown, Plus, Printer, Search, Share2, Trash2, Upload } from 'lucide-react';
+import { Download, Eye, FileDown, Plus, Printer, Search, Share2, Trash2, Upload, Zap } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { getEntityDetail, type EntityDetail } from '@/lib/api';
 import { type Currency, type Sale, type SaleStatus } from '@/lib/domain';
@@ -94,6 +94,10 @@ export function SalesPage() {
   const [saleNotes, setSaleNotes] = useState('');
   const [salePriceLevelId, setSalePriceLevelId] = useState(settings.defaultPriceLevelId || '');
   const [saleCurrency, setSaleCurrency] = useState<Currency>(settings.currency);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [quickSaleMode, setQuickSaleMode] = useState(false);
+  const [manualProductName, setManualProductName] = useState('');
+  const [manualUnitPrice, setManualUnitPrice] = useState(0);
 
   useEffect(() => {
     if (!customerId && customers.length > 0) {
@@ -141,7 +145,11 @@ export function SalesPage() {
   const activeBusiness = businesses.find((b) => b.id === activeBusinessId) ?? businesses[0];
   const selectedCustomer = customers.find((c) => c.id === selected?.customerId);
   const quantityStep = ['pcs', 'packet', 'bottle', 'box', 'dozen'].includes(selectedProductUnit) ? 1 : 0.01;
-  const taxableLineAmount = selectedProduct ? Math.max(0, selectedProduct.price * quantity - discount) : 0;
+  const taxableLineAmount = quickSaleMode
+    ? Math.max(0, manualUnitPrice * quantity - discount)
+    : selectedProduct
+      ? Math.max(0, selectedProduct.price * quantity - discount)
+      : 0;
   const lineSubtotal = taxableLineAmount + tax;
 
   const duplicate = useMemo(() => {
@@ -174,6 +182,9 @@ export function SalesPage() {
   const submitSale = useCallback((event?: FormEvent) => {
     event?.preventDefault();
     const customer = customers.find((item) => item.id === customerId);
+    const items = quickSaleMode
+      ? [{ productId: '', quantity: 1, discount, tax }]
+      : [{ productId, quantity, discount, tax }];
     const ok = addSale({
       customerId: customerId || undefined,
       customerName: customer?.name ?? customerName,
@@ -187,7 +198,9 @@ export function SalesPage() {
       notes: saleNotes,
       currency: saleCurrency !== settings.currency ? saleCurrency : undefined,
       priceLevelId: salePriceLevelId || undefined,
-      items: [{ productId, quantity, discount, tax }],
+      items,
+      quickSaleProductName: quickSaleMode ? manualProductName : undefined,
+      quickSaleUnitPrice: quickSaleMode ? manualUnitPrice : undefined,
     });
     if (ok) {
       setShowModal(false);
@@ -198,8 +211,12 @@ export function SalesPage() {
       setBuyerPan('');
       setCreditDueDate('');
       setSaleNotes('');
+      setQuickSaleMode(false);
+      setManualProductName('');
+      setManualUnitPrice(0);
+      setShowAdvanced(false);
     }
-  }, [addSale, customerId, customerName, customerContact, customers, saleDate, salePayment, saleStatus, invoiceType, buyerPan, creditDueDate, saleNotes, saleCurrency, salePriceLevelId, settings.currency, settings.defaultPriceLevelId, productId, quantity, discount, tax]);
+  }, [addSale, customerId, customerName, customerContact, customers, saleDate, salePayment, saleStatus, invoiceType, buyerPan, creditDueDate, saleNotes, saleCurrency, salePriceLevelId, settings.currency, settings.defaultPriceLevelId, productId, quantity, discount, tax, quickSaleMode, manualProductName, manualUnitPrice]);
 
   const applyVat = useCallback(() => {
     setTax(Number((taxableLineAmount * (settings.taxRate / 100)).toFixed(2)));
@@ -471,46 +488,55 @@ export function SalesPage() {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
-              <Field label={tx('Bill type')} hint={tx('Nepal VAT bill format')}>
-                <select value={invoiceType} onChange={(e) => setInvoiceType(e.target.value as Sale['invoiceType'])} style={controlStyle}>
-                  {['Tax Invoice', 'Abbreviated Tax Invoice', 'Normal Bill'].map((item) => <option key={item} value={item}>{tx(item)}</option>)}
-                </select>
-              </Field>
-              <Field label={tx('Buyer PAN')} hint={tx('Required when buyer asks for tax invoice')}>
-                <input value={buyerPan} onChange={(e) => setBuyerPan(e.target.value)} style={controlStyle} />
-              </Field>
-              {salePayment === 'Credit' && (
-                <Field label={tx('Credit due date')} hint={tx('When customer promises to pay')}>
-                  <input type="date" value={creditDueDate} onChange={(e) => setCreditDueDate(e.target.value)} style={controlStyle} />
+            {/* Quick Sale / Inventory toggle */}
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setQuickSaleMode(false)}
+                style={{
+                  flex: 1, padding: '10px', borderRadius: 8, border: quickSaleMode ? '1px solid var(--border)' : '1px solid var(--accent)',
+                  background: quickSaleMode ? 'var(--bg-card)' : 'var(--accent-glow)',
+                  color: quickSaleMode ? 'var(--text-secondary)' : 'var(--accent)',
+                  fontWeight: 700, fontSize: 12, cursor: 'pointer', textAlign: 'center',
+                }}
+              >
+                {inventory.length ? tx('Select from Inventory') : tx('Inventory mode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickSaleMode(true)}
+                style={{
+                  flex: 1, padding: '10px', borderRadius: 8, border: quickSaleMode ? '1px solid var(--accent)' : '1px solid var(--border)',
+                  background: quickSaleMode ? 'var(--accent-glow)' : 'var(--bg-card)',
+                  color: quickSaleMode ? 'var(--accent)' : 'var(--text-secondary)',
+                  fontWeight: 700, fontSize: 12, cursor: 'pointer', textAlign: 'center',
+                }}
+              >
+                <Zap size={14} style={{ display: 'inline', marginRight: 4 }} />{tx('Quick Sale')}
+              </button>
+            </div>
+
+            {quickSaleMode ? (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label={tx('Product name')}>
+                  <input value={manualProductName} onChange={(e) => setManualProductName(e.target.value)} style={controlStyle} placeholder={tx('e.g. Rice 50kg')} />
                 </Field>
-              )}
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
-              <Field label={tx('Price level')} hint={tx('Apply pricing multiplier')}>
-                <select value={salePriceLevelId} onChange={(e) => setSalePriceLevelId(e.target.value)} style={controlStyle}>
-                  <option value="">{tx('Default (Retail)')}</option>
-                  {priceLevels.map((pl) => <option key={pl.id} value={pl.id}>{tx(pl.name)} ({pl.multiplier}x)</option>)}
-                </select>
-              </Field>
-              <Field label={tx('Currency')} hint={tx('Sale currency')}>
-                <select value={saleCurrency} onChange={(e) => setSaleCurrency(e.target.value as Currency)} style={controlStyle}>
-                  {['NPR', 'USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'BDT', 'LKR', 'AED'].map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </Field>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr', gap: 12 }}>
-              <Field label={tx('Product')}>
-                <select value={productId} onChange={(e) => setProductId(e.target.value)} style={controlStyle}>
-                  {inventory.map((product) => <option key={product.id} value={product.id}>{tx(product.name)} - {formatCurrency(product.price)} / {tx(product.unit ?? 'pcs')}</option>)}
-                </select>
-              </Field>
-              <Field label={tx('Quantity')} hint={`${tx('Available')}: ${selectedProduct?.stock ?? 0} ${tx(selectedProductUnit)}`}>
-                <input type="number" min={quantityStep} step={quantityStep} inputMode="decimal" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} style={controlStyle} />
-              </Field>
-            </div>
+                <Field label={tx('Unit price')}>
+                  <input type="number" min={0} step={0.01} inputMode="decimal" value={manualUnitPrice || ''} onChange={(e) => setManualUnitPrice(Number(e.target.value))} style={controlStyle} />
+                </Field>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr', gap: 12 }}>
+                <Field label={tx('Product')}>
+                  <select value={productId} onChange={(e) => setProductId(e.target.value)} style={controlStyle}>
+                    {inventory.map((product) => <option key={product.id} value={product.id}>{tx(product.name)} - {formatCurrency(product.price)} / {tx(product.unit ?? 'pcs')}</option>)}
+                  </select>
+                </Field>
+                <Field label={tx('Quantity')} hint={`${tx('Available')}: ${selectedProduct?.stock ?? 0} ${tx(selectedProductUnit)}`}>
+                  <input type="number" min={quantityStep} step={quantityStep} inputMode="decimal" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} style={controlStyle} />
+                </Field>
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
               <Field label={tx('Discount')}>
@@ -534,6 +560,53 @@ export function SalesPage() {
                 </select>
               </Field>
             </div>
+
+            {/* Advanced toggle */}
+            <button
+              type="button"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6, padding: '8px 0',
+                background: 'transparent', border: 'none', cursor: 'pointer',
+                color: 'var(--text-muted)', fontSize: 12, fontWeight: 650,
+              }}
+            >
+              {showAdvanced ? '▾' : '▸'} {tx('Advanced options')}
+            </button>
+
+            {showAdvanced && (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+                  <Field label={tx('Bill type')} hint={tx('Nepal VAT bill format')}>
+                    <select value={invoiceType} onChange={(e) => setInvoiceType(e.target.value as Sale['invoiceType'])} style={controlStyle}>
+                      {['Tax Invoice', 'Abbreviated Tax Invoice', 'Normal Bill'].map((item) => <option key={item} value={item}>{tx(item)}</option>)}
+                    </select>
+                  </Field>
+                  <Field label={tx('Buyer PAN')} hint={tx('Required when buyer asks for tax invoice')}>
+                    <input value={buyerPan} onChange={(e) => setBuyerPan(e.target.value)} style={controlStyle} />
+                  </Field>
+                  {salePayment === 'Credit' && (
+                    <Field label={tx('Credit due date')} hint={tx('When customer promises to pay')}>
+                      <input type="date" value={creditDueDate} onChange={(e) => setCreditDueDate(e.target.value)} style={controlStyle} />
+                    </Field>
+                  )}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+                  <Field label={tx('Price level')} hint={tx('Apply pricing multiplier')}>
+                    <select value={salePriceLevelId} onChange={(e) => setSalePriceLevelId(e.target.value)} style={controlStyle}>
+                      <option value="">{tx('Default (Retail)')}</option>
+                      {priceLevels.map((pl) => <option key={pl.id} value={pl.id}>{tx(pl.name)} ({pl.multiplier}x)</option>)}
+                    </select>
+                  </Field>
+                  <Field label={tx('Currency')} hint={tx('Sale currency')}>
+                    <select value={saleCurrency} onChange={(e) => setSaleCurrency(e.target.value as Currency)} style={controlStyle}>
+                      {['NPR', 'USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'BDT', 'LKR', 'AED'].map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </Field>
+                </div>
+              </>
+            )}
 
             {duplicate && (
               <div style={{ padding: 12, borderRadius: 8, background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.24)', color: 'var(--warning)', fontSize: 12 }}>

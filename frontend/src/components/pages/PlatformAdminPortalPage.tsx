@@ -1513,7 +1513,7 @@ export function PlatformAdminPortalPage() {
             style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', gap: 12 }}
           >
             {(message || error) && (
-              <div style={{ border: `1px solid ${error ? 'rgba(239,68,68,0.26)' : 'rgba(34,197,94,0.25)'}`, background: error ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)', borderRadius: 10, padding: '10px 12px', color: error ? 'var(--danger)' : 'var(--success)', fontSize: 13 }}>
+              <div style={{ border: `1px solid ${error ? 'color-mix(in srgb, var(--danger) 26%, transparent)' : 'color-mix(in srgb, var(--success) 25%, transparent)'}`, background: error ? 'color-mix(in srgb, var(--danger) 10%, transparent)' : 'color-mix(in srgb, var(--success) 10%, transparent)', borderRadius: 10, padding: '10px 12px', color: error ? 'var(--danger)' : 'var(--success)', fontSize: 13 }}>
                 {error || message}
               </div>
             )}

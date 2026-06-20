@@ -214,12 +214,12 @@ function OverviewTab() {
                 </div>
               </div>
               {eqValid.unbalancedCount > 0 && (
-                <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 12 }}>
+                <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 12 }}>
                   {tx(`${eqValid.unbalancedCount} unbalanced journal entries found`)}
                 </div>
               )}
               {eqValid.errors.length > 0 && eqValid.errors.map((err, i) => (
-                <div key={i} style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', color: 'var(--danger)', fontSize: 12 }}>
+                <div key={i} style={{ padding: '8px 12px', borderRadius: 8, background: 'color-mix(in srgb, var(--danger) 8%, transparent)', color: 'var(--danger)', fontSize: 12 }}>
                   {err}
                 </div>
               ))}
@@ -260,12 +260,12 @@ function OverviewTab() {
         />
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {closeError && (
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertCircle size={15} /> {closeError}
             </div>
           )}
           {closeSuccess && (
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(34,197,94,0.1)', color: 'var(--success)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
               <CheckCircle2 size={15} /> {closeSuccess}
             </div>
           )}
@@ -331,7 +331,7 @@ function OverviewTab() {
             style={{
               position: 'fixed', inset: 0, zIndex: 1000,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)',
+              background: 'color-mix(in srgb, var(--text-primary) 50%, transparent)', backdropFilter: 'blur(4px)',
               padding: 16,
             }}
             onClick={() => setShowCloseConfirm(false)}
@@ -349,7 +349,7 @@ function OverviewTab() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(245,158,11,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'color-mix(in srgb, var(--warning) 15%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Lock size={22} style={{ color: 'var(--warning)' }} />
                 </div>
                 <div>
@@ -358,7 +358,7 @@ function OverviewTab() {
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(245,158,11,0.08)', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <div style={{ padding: '12px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--warning) 8%, transparent)', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 <p style={{ fontWeight: 700, color: 'var(--warning)', marginBottom: 4 }}>{tx('What will happen:')}</p>
                 <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <li>{tx('All income accounts will be debited to zero')}</li>
@@ -523,7 +523,7 @@ function COATab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -606,7 +606,7 @@ function COATab() {
                       <div key={aid} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 14px 7px 38px', borderTop: '1px solid var(--border-subtle)' }}>
                         <span style={{ color: 'var(--text-muted)', fontSize: 11, fontFamily: 'monospace', minWidth: 50 }}>{String(a.code ?? '')}</span>
                         <span style={{ flex: 1, color: 'var(--text-primary)', fontSize: 13 }}>{String(a.name ?? '')}</span>
-                        <span style={{ display: 'inline-flex', padding: '2px 6px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: normalBal === 'D' ? 'rgba(59,130,246,0.15)' : 'rgba(245,158,11,0.15)', color: normalBal === 'D' ? '#3b82f6' : '#f59e0b' }}>{normalBal}</span>
+                        <span style={{ display: 'inline-flex', padding: '2px 6px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: normalBal === 'D' ? 'color-mix(in srgb, var(--voucher-sales) 15%, transparent)' : 'color-mix(in srgb, var(--voucher-contra) 15%, transparent)', color: normalBal === 'D' ? 'var(--voucher-sales)' : 'var(--voucher-contra)' }}>{normalBal}</span>
                         {!!a.system && <Badge tone="neutral">{tx('System')}</Badge>}
                         <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 650, minWidth: 100, textAlign: 'right' }}>{cg(bal)}</span>
                         {!a.system && (
@@ -743,7 +743,7 @@ function JournalTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -831,7 +831,7 @@ function JournalTab() {
                 </div>
 
                 {!isBalanced && totalDebit + totalCredit > 0 && (
-                  <div style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(245,158,11,0.1)', color: 'var(--warning)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ padding: '8px 12px', borderRadius: 8, background: 'color-mix(in srgb, var(--warning) 10%, transparent)', color: 'var(--warning)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <AlertCircle size={13} /> {tx('Total debit must equal total credit.')}
                   </div>
                 )}
@@ -906,7 +906,7 @@ function JournalTab() {
                     style={{
                       width: 32, height: 32, borderRadius: 8, border: '1px solid var(--border)', cursor: 'pointer',
                       background: pagination.page === p ? 'var(--accent)' : 'var(--bg-card)',
-                      color: pagination.page === p ? '#fff' : 'var(--text-secondary)',
+                      color: pagination.page === p ? 'var(--accent-contrast)' : 'var(--text-secondary)',
                       fontSize: 12, fontWeight: 700,
                     }}
                   >{p}</button>
@@ -964,7 +964,7 @@ function TrialBalanceTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -1064,7 +1064,7 @@ function ProfitLossTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -1216,7 +1216,7 @@ function BalanceSheetTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -1433,7 +1433,7 @@ function LedgerTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
@@ -1559,11 +1559,15 @@ const VOUCHER_TYPE_ICONS: Record<string, React.ReactNode> = {
   deferred_revenue: 'DR', dividend: 'DIV', inventory_writeoff: 'IWO',
 };
 
+function voucherBg(color: string, pct: number): string {
+  return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+}
+
 const VOUCHER_COLORS: Record<string, string> = {
-  payment: '#ef4444', receipt: '#22c55e', contra: '#f59e0b',
-  credit_note: '#a855f7', debit_note: '#f97316', sales: '#3b82f6',
-  purchase: '#ec4899', journal: '#06b6d4',
-  deferred_revenue: '#8b5cf6', dividend: '#14b8a6', inventory_writeoff: '#f43f5e',
+  payment: 'var(--voucher-payment)', receipt: 'var(--voucher-receipt)', contra: 'var(--voucher-contra)',
+  credit_note: 'var(--voucher-credit-note)', debit_note: 'var(--voucher-debit-note)', sales: 'var(--voucher-sales)',
+  purchase: 'var(--voucher-purchase)', journal: 'var(--voucher-journal)',
+  deferred_revenue: 'var(--voucher-deferred-revenue)', dividend: 'var(--voucher-dividend)', inventory_writeoff: 'var(--voucher-inventory-writeoff)',
 };
 
 function VouchersTab() {
@@ -1677,7 +1681,7 @@ function VouchersTab() {
   if (mode === 'create') {
     return (
       <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-        {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(239,68,68,0.1)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
+        {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'color-mix(in srgb, var(--danger) 10%, transparent)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
 
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
           <Button onClick={() => { reset(); setMode('list'); }} variant="ghost"><ChevronRight size={15} /> {tx('Back to list')}</Button>
@@ -1707,15 +1711,15 @@ function VouchersTab() {
                     style={{
                       display:'flex', flexDirection:'column', alignItems:'center', gap:6,
                       padding:'14px 10px', borderRadius:12, cursor:'pointer',
-                      background: isSel ? color+'18' : 'var(--bg-card)',
+                      background: isSel ? voucherBg(color, 10) : 'var(--bg-card)',
                       border: isSel ? `2px solid ${color}` : '1px solid var(--border)',
                       color: 'var(--text-primary)', fontSize:12, fontWeight:600,
                       transition:'all 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.background = color+'0a'; }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.background = voucherBg(color, 4); }}
                     onMouseLeave={e => { if (!isSel) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-card)'; } }}
                   >
-                    <div style={{ width:36, height:36, borderRadius:'50%', background:color+'20', color, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:14 }}>
+                    <div style={{ width:36, height:36, borderRadius:'50%', background:voucherBg(color, 13), color, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:14 }}>
                       {VOUCHER_TYPE_ICONS[t.slug] || t.slug[0].toUpperCase()}
                     </div>
                     <span>{tx(t.name)}</span>
@@ -1793,7 +1797,7 @@ function VouchersTab() {
   // ── List mode ────────────────────────────────────────────────────────
   return (
     <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-      {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(239,68,68,0.1)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
+      {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'color-mix(in srgb, var(--danger) 10%, transparent)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
 
       <div style={{ display:'flex', gap:10, flexWrap:'wrap', alignItems:'flex-end' }}>
         <Button onClick={() => { reset(); setMode('create'); }}><PlusCircle size={15} /> {tx('New Voucher')}</Button>

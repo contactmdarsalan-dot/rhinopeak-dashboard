@@ -149,6 +149,7 @@ export type ActivePage =
   | 'billing'
   | 'invoicing'
   | 'guide'
+  | 'ai-chat'
   | 'settings';
 
 export interface UserSession {
@@ -186,6 +187,10 @@ export interface NewSaleInput {
     discount: number;
     tax: number;
   }>;
+  /** For quick sales — product name entered manually (no inventory link) */
+  quickSaleProductName?: string;
+  /** For quick sales — unit price entered manually */
+  quickSaleUnitPrice?: number;
 }
 
 export interface NewCustomerInput {
@@ -363,6 +368,7 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   invoicing: 'sales.view',
   billing: 'billing.manage',
   guide: 'dashboard.view',
+  'ai-chat': 'analytics.view',
   settings: 'settings.manage',
 };
 
@@ -1219,6 +1225,20 @@ export const useAppStore = create<AppState>()(
 
         const lineItems = input.items
           .map((item) => {
+            // Quick sale mode: manual product entry
+            if (input.quickSaleProductName && !item.productId) {
+              return {
+                productId: '',
+                productName: input.quickSaleProductName.trim(),
+                quantity: Math.max(0.01, item.quantity),
+                unitPrice: Math.max(0, input.quickSaleUnitPrice ?? 0),
+                discount: Math.max(0, item.discount),
+                tax: Math.max(0, item.tax),
+                sku: '',
+                unit: 'pcs' as const,
+                costPrice: 0,
+              } satisfies SaleLineItem;
+            }
             const product = state.inventory.find((entry) => entry.id === item.productId);
             if (!product) return null;
             const basePrice = product.price * priceMultiplier;
@@ -1232,7 +1252,7 @@ export const useAppStore = create<AppState>()(
               sku: product.sku,
               unit: product.unit ?? 'pcs',
               costPrice: product.costPrice,
-            };
+            } satisfies SaleLineItem;
           })
           .filter(Boolean) as SaleLineItem[];
 

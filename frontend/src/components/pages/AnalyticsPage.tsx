@@ -9,7 +9,7 @@ import { translateCustomerSegment, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
 
-const pieColors = ['#0B7C66', '#0D9488', '#14B8A6', '#10B981', '#22C55E'];
+const pieColors = ['var(--accent)', '#0D9488', '#14B8A6', '#10B981', '#22C55E'];
 
 export function AnalyticsPage() {
   const { sales, customers, inventory, plan, settings, setActivePage } = useAppStore();
@@ -239,7 +239,7 @@ export function AnalyticsPage() {
           <Badge tone="warning">PRO</Badge>
         </div>
         {plan !== 'pro' && (
-          <div style={{ position: 'absolute', inset: 0, top: 64, zIndex: 2, backdropFilter: 'blur(6px)', background: 'rgba(10,10,15,0.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div style={{ position: 'absolute', inset: 0, top: 64, zIndex: 2, backdropFilter: 'blur(6px)', background: 'color-mix(in srgb, var(--text-primary) 58%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
             <ProGate message="Unlock hourly heatmaps and comparison analytics with Pro." onUpgrade={() => setActivePage('billing')} />
           </div>
         )}
@@ -247,7 +247,7 @@ export function AnalyticsPage() {
           {heatmap.map((cell) => {
             const opacity = cell.value ? Math.min(0.95, Math.max(0.2, cell.value / 6500)) : 0.06;
             return (
-              <div key={`${cell.day}-${cell.hour}`} title={`${cell.day} ${cell.hour}: ${formatCurrency(cell.value)}`} style={{ height: 26, borderRadius: 4, background: `rgba(99,102,241,${opacity})` }} />
+              <div key={`${cell.day}-${cell.hour}`} title={`${cell.day} ${cell.hour}: ${formatCurrency(cell.value)}`} style={{ height: 26, borderRadius: 4, background: `color-mix(in srgb, var(--accent) ${Math.round(opacity * 100)}%, transparent)` }} />
             );
           })}
         </div>
