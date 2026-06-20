@@ -19,7 +19,7 @@ export function FeaturesHeading() {
         className="flex flex-col items-center"
       >
         {/* Green pill badge */}
-        <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-green-400 text-green-800 mb-6">
+        <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-brand-green-100 text-brand-green-900 border border-brand-green-100/60 mb-6">
           Features
         </span>
 

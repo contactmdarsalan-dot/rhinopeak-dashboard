@@ -83,7 +83,7 @@ export function FAQSection() {
           viewport={{ once: true, margin: '-80px' }}
         >
           <div className="flex justify-center mb-6">
-            <span className="inline-block rounded-full bg-green-400 px-4 py-1.5 text-sm font-semibold text-green-800">
+            <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-brand-green-100 text-brand-green-900 border border-brand-green-100/60">
               FAQs
             </span>
           </div>
@@ -94,7 +94,7 @@ export function FAQSection() {
             For any unanswered questions, reach out to us via the{' '}
             <a
               href="/contact"
-              className="underline underline-offset-2 hover:text-yellow-500 transition-colors"
+              className="underline underline-offset-2 hover:text-brand-green-500 transition-colors"
             >
               contact form
             </a>
@@ -119,18 +119,22 @@ export function FAQSection() {
             return (
               <div
                 key={index}
-                className={`${isLast ? '' : 'border-b border-gray-200'}`}
+                className={`${isLast ? '' : 'border-b border-gray-200'} transition-colors duration-200 ${
+                  isOpen ? 'bg-brand-green-50/20' : ''
+                } rounded-2xl`}
               >
                 <button
                   type="button"
                   onClick={() => toggle(index)}
-                  className="flex w-full items-center justify-between py-6 text-left text-lg font-semibold text-gray-950 hover:text-gray-800 px-6 transition-colors cursor-pointer"
+                  className={`flex w-full items-center justify-between py-6 text-left text-lg font-semibold px-6 transition-colors cursor-pointer ${
+                    isOpen ? 'text-brand-green-500' : 'text-gray-950 hover:text-brand-green-500'
+                  }`}
                   aria-expanded={isOpen}
                 >
                   <span>{item.question}</span>
                   <svg
                     className={`h-6 w-6 flex-shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
+                      isOpen ? 'rotate-180 text-brand-orange-500' : 'text-gray-400'
                     }`}
                     fill="none"
                     viewBox="0 0 24 24"
@@ -163,3 +167,4 @@ export function FAQSection() {
     </>
   );
 }
+

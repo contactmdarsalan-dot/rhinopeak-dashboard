@@ -37,7 +37,7 @@ export function ShowcaseSection() {
         animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
       >
-        <div className="bg-indigo-500 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:pr-0 sm:pl-14 sm:py-14 relative overflow-hidden">
+        <div className="bg-brand-green-500 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:pr-0 sm:pl-14 sm:py-14 relative overflow-hidden">
           {/* Decorative SVG */}
           <svg
             className="absolute left-6 top-48 opacity-10"
@@ -86,7 +86,7 @@ export function ShowcaseSection() {
             </div>
 
             {/* Right column — image */}
-            <div className="bg-indigo-200/25 rounded-[2rem] sm:rounded-r-none p-4 sm:pr-0">
+            <div className="bg-brand-green-100/20 rounded-[2rem] sm:rounded-r-none p-4 sm:pr-0">
               <Image
                 src="/landing/images/showcase-dashboard.png"
                 alt="RhinoKhata Dashboard showcase"
@@ -98,21 +98,22 @@ export function ShowcaseSection() {
           </div>
 
           {/* Stats row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-6 md:mt-10 pt-6 md:pt-10 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-6 md:mt-10 pt-6 md:pt-10 border-t border-white/10 relative z-10">
             {stats.map((stat) => (
               <div key={stat.label}>
-                <h3 className="text-4xl lg:text-5xl font-bold text-white text-left">
+                <h3 className="text-4xl lg:text-5xl font-bold text-brand-orange-500 text-left">
                   {stat.value}
                 </h3>
                 <h4 className="text-xl lg:text-2xl font-semibold text-white text-left mb-2">
                   {stat.label}
                 </h4>
-                <p className="text-base text-white text-left">
+                <p className="text-base text-white/90 text-left">
                   {stat.description}
                 </p>
               </div>
             ))}
           </div>
+
         </div>
       </motion.div>
     </section>

@@ -14,11 +14,11 @@ export function CTASection() {
         initial={{ opacity: 0, y: 60 }}
         animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="max-w-7xl mx-auto p-8 sm:p-14 relative overflow-hidden rounded-[2.5rem] bg-yellow-500"
+        className="max-w-7xl mx-auto p-8 sm:p-14 relative overflow-hidden rounded-[2.5rem] bg-brand-green-500 shadow-2xl shadow-brand-green-900/20"
       >
         {/* Decorative SVG */}
         <svg
-          className="absolute -right-32 top-0 h-full scale-125 z-[-1]"
+          className="absolute -right-32 top-0 h-full scale-125 z-[-1] opacity-25"
           viewBox="0 0 400 400"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -44,24 +44,24 @@ export function CTASection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="space-y-6">
-            <div className="bg-white w-fit rounded-full px-4 py-1.5 rotate-[-15deg]">
-              <span className="text-base font-medium text-gray-900">
+            <div className="bg-brand-orange-500 w-fit rounded-full px-4 py-1.5 rotate-[-15deg] shadow-sm">
+              <span className="text-base font-semibold text-white">
                 Get Started
               </span>
             </div>
 
-            <h2 className="text-3xl md:text-4xl lg:text-5xl leading-tight font-bold text-gray-950 text-left">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl leading-tight font-bold text-white text-left">
               Ready to take control of your business?
             </h2>
 
-            <p className="text-gray-800 text-lg max-w-lg text-left">
+            <p className="text-white/90 text-lg max-w-lg text-left">
               RhinoKhata helps you run your business with less stress and more
               control — all from one simple dashboard.
             </p>
 
             <button
               type="button"
-              className="bg-black text-white hover:bg-indigo-400 rounded-full h-14 px-8 text-lg inline-flex items-center justify-center transition-colors"
+              className="bg-white text-brand-green-900 hover:bg-brand-orange-500 hover:text-white rounded-full h-14 px-8 text-lg inline-flex items-center justify-center font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
             >
               Start my free trial
             </button>
@@ -71,6 +71,7 @@ export function CTASection() {
           <div className="hidden lg:block" aria-hidden="true" />
         </div>
       </motion.div>
+
     </section>
   );
 }

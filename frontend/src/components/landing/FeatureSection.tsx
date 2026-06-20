@@ -36,13 +36,13 @@ export function FeatureSection({
         className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
       >
         {/* Column 1 — Image (always left on desktop) */}
-        <div className="mx-auto lg:mx-0 pb-0 p-10 rounded-[2rem] bg-[#F8F4F1]">
+        <div className="mx-auto lg:mx-0 pb-0 p-10 rounded-[2rem] bg-[#F8F4F1] border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.01)] hover:shadow-[0_12px_32px_rgba(11,70,53,0.04)] hover:-translate-y-1 transition-all duration-300">
           <Image
             src={imageSrc}
             alt={imageAlt}
             width={640}
             height={480}
-            className="w-full h-auto"
+            className="w-full h-auto rounded-xl shadow-sm"
           />
         </div>
 

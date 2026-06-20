@@ -5,6 +5,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --color-brand-green-50: #f0fdf4;
+  --color-brand-green-100: #dcfce7;
+  --color-brand-green-500: #0B4635;
+  --color-brand-green-600: #083528;
+  --color-brand-green-900: #03140F;
+  --color-brand-orange-50: #fff7ed;
+  --color-brand-orange-500: #F17316;
+  --color-brand-orange-600: #d85c0b;
+}
+
 @layer base {
   :root {
     --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;

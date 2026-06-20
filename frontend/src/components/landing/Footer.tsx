@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Image from 'next/image';
 
 interface FooterProps {
   className?: string;
@@ -24,9 +25,13 @@ export function Footer({ className = '' }: FooterProps) {
           {/* Column 1-2: Brand */}
           <div className="sm:col-span-2 lg:col-span-2">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xl font-bold text-white" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>
-                RhinoKhata
-              </span>
+              <Image
+                src="/rhinokhata_logo.png"
+                alt="RhinoKhata Logo"
+                width={160}
+                height={40}
+                className="h-10 w-auto brightness-0 invert opacity-90"
+              />
             </div>
             <p className="text-base text-gray-400">
               Less admin, more business.
@@ -99,7 +104,7 @@ export function Footer({ className = '' }: FooterProps) {
               Stay updated with our latest news and tips!
             </h3>
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center bg-white p-3 rounded-full max-w-md focus-within:ring-2 focus-within:ring-purple-400">
+              <div className="flex items-center bg-white p-2 rounded-full max-w-md focus-within:ring-2 focus-within:ring-brand-orange-500 transition-all duration-200">
                 <input
                   type="email"
                   value={email}
@@ -110,7 +115,7 @@ export function Footer({ className = '' }: FooterProps) {
                 />
                 <button
                   type="submit"
-                  className="bg-indigo-500 hover:bg-gray-900 text-white px-6 py-2 rounded-full whitespace-nowrap h-12 transition-colors"
+                  className="bg-brand-orange-500 hover:bg-brand-green-500 text-white px-6 py-2 rounded-full whitespace-nowrap h-12 transition-all duration-200 font-semibold cursor-pointer"
                 >
                   Subscribe
                 </button>

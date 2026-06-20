@@ -5,7 +5,7 @@ import { motion, useInView } from 'framer-motion';
 
 const benefits = [
   {
-    iconBg: 'bg-indigo-500',
+    iconBg: 'bg-brand-green-500',
     icon: (
       <svg
         width="32"
@@ -24,7 +24,7 @@ const benefits = [
       'See your revenue, sales trends, and key metrics update live. No more waiting for end-of-month reports.',
   },
   {
-    iconBg: 'bg-blue-500',
+    iconBg: 'bg-brand-orange-500',
     icon: (
       <svg
         width="32"
@@ -42,7 +42,7 @@ const benefits = [
       'Low stock warnings, payment reminders, and sales notifications — all sent automatically.',
   },
   {
-    iconBg: 'bg-yellow-500',
+    iconBg: 'bg-brand-green-600',
     icon: (
       <svg
         width="32"
@@ -99,12 +99,12 @@ export function BenefitsGrid() {
           <motion.div
             key={benefit.title}
             variants={cardVariants}
-            className="bg-white rounded-[2rem] p-8 border border-gray-100"
+            className="bg-white rounded-[2rem] p-8 border border-gray-100/80 shadow-[0_4px_20px_rgba(11,70,53,0.02)] hover:shadow-[0_16px_40px_rgba(11,70,53,0.06)] hover:-translate-y-1.5 transition-all duration-300"
           >
             <div className="flex flex-col items-center text-center space-y-6">
               {/* Icon container */}
               <div
-                className={`size-16 rounded-2xl flex items-center justify-center ${benefit.iconBg}`}
+                className={`size-16 rounded-2xl flex items-center justify-center ${benefit.iconBg} shadow-inner`}
               >
                 {benefit.icon}
               </div>

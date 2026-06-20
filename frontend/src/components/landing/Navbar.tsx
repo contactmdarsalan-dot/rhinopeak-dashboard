@@ -2,7 +2,9 @@
 
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+
 const NAV_LINKS = [
   { label: 'Home', href: '#' },
   { label: 'Features', href: '#features' },
@@ -28,8 +30,15 @@ export function Navbar() {
           shadow-[0_8px_30px_rgb(0,0,0,0.06)] xl:max-w-[83.75rem] xl:rounded-3xl"
       >
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 text-xl font-bold text-indigo-500">
-          <span style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>RhinoKhata</span>
+        <Link href="/" className="flex items-center gap-2">
+          <Image
+            src="/rhinokhata_logo.png"
+            alt="RhinoKhata Logo"
+            width={160}
+            height={40}
+            className="h-10 w-auto"
+            priority
+          />
         </Link>
 
         {/* Desktop Navigation Links */}
@@ -38,7 +47,7 @@ export function Navbar() {
             <li key={link.label}>
               <a
                 href={link.href}
-                className="text-base font-medium text-gray-700 transition-colors duration-200 hover:text-indigo-500"
+                className="text-base font-medium text-gray-700 transition-colors duration-200 hover:text-brand-green-500"
               >
                 {link.label}
               </a>
@@ -50,15 +59,14 @@ export function Navbar() {
         <div className="hidden items-center gap-4 lg:flex">
           <Link
             href="/login"
-            className="text-base font-medium text-gray-900 transition-colors duration-200 hover:text-indigo-500"
+            className="text-base font-medium text-gray-900 transition-colors duration-200 hover:text-brand-green-500"
           >
             Login
           </Link>
           <Link
             href="/register"
-            className="inline-flex h-12 items-center rounded-full bg-yellow-500 px-6 py-3 text-base
-              font-semibold text-black transition-colors duration-200 hover:bg-indigo-400
-              hover:text-white"
+            className="inline-flex h-12 items-center rounded-full bg-brand-orange-500 px-6 py-3 text-base
+              font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
           >
             Start Free Trial
           </Link>
@@ -117,7 +125,7 @@ export function Navbar() {
                   href={link.href}
                   onClick={closeMenu}
                   className="rounded-lg px-4 py-3 text-base font-medium text-gray-700
-                    transition-colors duration-200 hover:bg-gray-50 hover:text-indigo-500"
+                    transition-colors duration-200 hover:bg-gray-50 hover:text-brand-green-500"
                 >
                   {link.label}
                 </a>
@@ -129,7 +137,7 @@ export function Navbar() {
                 href="/login"
                 onClick={closeMenu}
                 className="rounded-lg px-4 py-3 text-base font-medium text-gray-900
-                  transition-colors duration-200 hover:bg-gray-50 hover:text-indigo-500"
+                  transition-colors duration-200 hover:bg-gray-50 hover:text-brand-green-500"
               >
                 Login
               </Link>
@@ -137,8 +145,8 @@ export function Navbar() {
                 href="/register"
                 onClick={closeMenu}
                 className="mt-1 inline-flex h-12 items-center justify-center rounded-full
-                  bg-yellow-500 px-6 py-3 text-base font-semibold text-black
-                  transition-colors duration-200 hover:bg-indigo-400 hover:text-white"
+                  bg-brand-orange-500 px-6 py-3 text-base font-semibold text-white
+                  transition-colors duration-200 hover:bg-brand-green-600"
               >
                 Start Free Trial
               </Link>
@@ -149,3 +157,4 @@ export function Navbar() {
     </header>
   );
 }
+
