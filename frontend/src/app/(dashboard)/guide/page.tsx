@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, BarChart2, BellRing, BookOpen, Building2, Calculator,
   CheckCircle2, ChevronDown, CreditCard, LayoutDashboard, Package,
@@ -12,6 +12,7 @@ import { sp, br, fs, grids } from '@/lib/layout';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type StepStatus = 'pending' | 'current' | 'done';
 
@@ -59,6 +60,7 @@ const FEATURE_SECTIONS = [
 ] as const;
 
 function GuidePageContent() {
+  const router = useRouter();
   const { settings, sales, expenses, inventory, purchases, parties, customers } = useAppStore();
   const tx = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
   const [activeStep, setActiveStep] = useState<string | null>(null);
@@ -80,6 +82,19 @@ function GuidePageContent() {
   };
 
   const progress = Math.round((completedSteps.size / ALL_STEPS.length) * 100);
+  const allDone = completedSteps.size === ALL_STEPS.length;
+
+  // Auto-redirect to dashboard with tour complete message when all steps are done
+  useEffect(() => {
+    if (!allDone) return;
+    const timer = setTimeout(() => {
+      useAppStore.setState({
+        lastNotice: '🎉 Tour complete! You now know how to use every feature of your business dashboard. Head to the dashboard to start running your business.'
+      });
+      router.push('/dashboard');
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [allDone, router]);
 
   const liveStats = useMemo(() => ({
     sales: sales.filter((s) => !s.deletedAt).length,
