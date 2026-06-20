@@ -46,7 +46,6 @@ import {
   patchPlatformOrganization,
   patchPlatformSupportTicket,
   revokePlatformSession,
-  setupPlatformOwner,
   type PlatformAdminUser,
   type PlatformBootstrap,
   type PlatformSecuritySession,
@@ -250,10 +249,8 @@ export function PlatformAdminPortalPage() {
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showCreateFlag, setShowCreateFlag] = useState(false);
 
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [setupToken, setSetupToken] = useState('');
 
   const [adminName, setAdminName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
@@ -406,18 +403,18 @@ export function PlatformAdminPortalPage() {
     }
   }, [session]);
 
-  const submitAccess = async (event: FormEvent) => {
+    const submitAccess = async (event: FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
     setMessage('');
     setError('');
     try {
-      const response = ownerExists
-        ? await loginPlatformAdmin(email, password)
-        : await setupPlatformOwner({ name, email, password, setupToken });
+      if (!ownerExists) {
+        throw new Error('Platform owner registration is disabled through the UI.');
+      }
+      const response = await loginPlatformAdmin(email, password);
       completePlatformAuth(response.session, response.bootstrap);
       setPassword('');
-      setSetupToken('');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Platform access failed.');
     } finally {
@@ -736,44 +733,50 @@ export function PlatformAdminPortalPage() {
               ))}
             </div>
           </section>
-          <section className="platform-auth-card">
+                    <section className="platform-auth-card">
             <section className="platform-panel" style={{ width: '100%', maxWidth: 440 }}>
               <div style={{ padding: 20, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <div>
                   <p style={{ fontWeight: 900, fontSize: 17 }}>{ownerExists ? 'Platform sign in' : 'Create platform owner'}</p>
                   <p className="platform-muted" style={{ fontSize: 12, marginTop: 3 }}>
-                    {ownerExists ? 'Use a platform admin account, not a tenant login.' : 'One-time setup for the SaaS platform owner.'}
+                    {ownerExists ? 'Use a platform admin account, not a tenant login.' : 'Registration via UI is disabled.'}
                   </p>
                 </div>
-                {ownerExists ? <LockKeyhole size={18} color="var(--accent)" /> : <ShieldCheck size={18} color="var(--accent)" />}
+                {ownerExists ? <LockKeyhole size={18} color="var(--accent)" /> : <AlertTriangle size={18} color="var(--accent)" />}
               </div>
-              <form onSubmit={submitAccess} style={{ padding: 20, display: 'grid', gap: 14 }}>
-                {!ownerExists && (
-                  <Field label="Owner name">
-                    <input value={name} onChange={(event) => setName(event.target.value)} style={controlStyle} required />
+              {ownerExists ? (
+                <form onSubmit={submitAccess} style={{ padding: 20, display: 'grid', gap: 14 }}>
+                  <Field label="Email">
+                    <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} style={controlStyle} required />
                   </Field>
-                )}
-                <Field label="Email">
-                  <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} style={controlStyle} required />
-                </Field>
-                <Field label={ownerExists ? 'Password' : 'Owner password'}>
-                  <input type="password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} style={controlStyle} required />
-                </Field>
-                {!ownerExists && setupTokenRequired && (
-                  <Field label="Setup code" hint="Configured by RHINOKHATA_PLATFORM_SETUP_TOKEN.">
-                    <input value={setupToken} onChange={(event) => setSetupToken(event.target.value)} style={controlStyle} required />
+                  <Field label="Password">
+                    <input type="password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} style={controlStyle} required />
                   </Field>
-                )}
-                <Button type="submit" disabled={isSubmitting}>
-                  {ownerExists ? <KeyRound size={14} /> : <ShieldCheck size={14} />}
-                  {isSubmitting ? 'Working...' : ownerExists ? 'Open owner console' : 'Create platform owner'}
-                </Button>
-                {(message || error) && (
-                  <p style={{ color: error ? 'var(--danger)' : 'var(--success)', fontSize: 12, lineHeight: 1.5 }}>
-                    {error || message}
-                  </p>
-                )}
-              </form>
+                  <Button type="submit" disabled={isSubmitting}>
+                    <KeyRound size={14} />
+                    {isSubmitting ? 'Working...' : 'Open owner console'}
+                  </Button>
+                  {(message || error) && (
+                    <p style={{ color: error ? 'var(--danger)' : 'var(--success)', fontSize: 12, lineHeight: 1.5 }}>
+                      {error || message}
+                    </p>
+                  )}
+                </form>
+              ) : (
+                <div style={{ padding: 20, display: 'grid', gap: 14 }}>
+                  <div className="platform-locked-notice">
+                    <p style={{ fontSize: 13, lineHeight: 1.5, textAlign: 'left', color: 'var(--text-secondary)' }}>
+                      To register the initial Platform Owner / Superadmin, run the following Django command inside your VPS terminal:
+                    </p>
+                    <code>
+                      {`python manage.py create_platform_owner \\\n  --name "Your Name" \\\n  --email "owner@example.com" \\\n  --password "super-secure-password"`}
+                    </code>
+                    <p style={{ fontSize: 12, marginTop: 12, color: 'var(--text-muted)', textAlign: 'left' }}>
+                      Once created, refresh this page to sign in to your owner account.
+                    </p>
+                  </div>
+                </div>
+              )}
             </section>
           </section>
         </div>

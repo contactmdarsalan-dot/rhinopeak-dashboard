@@ -96,35 +96,7 @@ def platform_bootstrap(admin: PlatformAdmin) -> dict[str, Any]:
 
 @transaction.atomic
 def setup_platform_owner(data: dict[str, Any]) -> dict[str, Any]:
-    if PlatformAdmin.objects.exists():
-        raise AppError(409, "Platform owner has already been created.")
-    setup_token = str(data.get("setupToken", "")).strip()
-    if settings.PLATFORM_SETUP_TOKEN and setup_token != settings.PLATFORM_SETUP_TOKEN:
-        raise AppError(403, "Invalid platform setup code.")
-    name = require_text(data, "name", "Platform owner name")
-    email = require_email(require_text(data, "email", "Email"))
-    password = require_text(data, "password", "Password")
-    if len(password) < 10:
-        raise AppError(400, "Platform password must be at least 10 characters.")
-    salt, digest = hash_password(password)
-    now = timezone.now()
-    admin = PlatformAdmin.objects.create(
-        id=make_id("padm"),
-        name=name,
-        email=email,
-        email_normalized=normalize_email(email),
-        role="Platform Owner",
-        status="Active",
-        last_active=now.isoformat(timespec="seconds"),
-        password_salt=salt,
-        password_hash=digest,
-        created_by="system",
-        created_at=now,
-    )
-    return {
-        "session": create_platform_session(admin),
-        "bootstrap": platform_bootstrap(admin),
-    }
+    raise AppError(403, "Platform owner registration is disabled via API/UI. Please register using the VPS backend command: python manage.py create_platform_owner")
 
 
 def login_platform_admin(data: dict[str, Any]) -> dict[str, Any]:
