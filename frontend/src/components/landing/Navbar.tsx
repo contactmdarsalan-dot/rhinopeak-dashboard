@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAppStore } from '@/lib/store';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#' },
@@ -14,6 +15,15 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const showDashboard = mounted && isAuthenticated;
 
   const toggleMenu = useCallback(() => {
     setMobileMenuOpen((prev) => !prev);
@@ -57,19 +67,31 @@ export function Navbar() {
 
         {/* Desktop Auth Buttons */}
         <div className="hidden items-center gap-4 lg:flex">
-          <Link
-            href="/login"
-            className="text-base font-medium text-gray-900 transition-colors duration-200 hover:text-brand-green-500"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-12 items-center rounded-full bg-brand-orange-500 px-6 py-3 text-base
-              font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
-          >
-            Start Free Trial
-          </Link>
+          {showDashboard ? (
+            <Link
+              href="/dashboard"
+              className="inline-flex h-12 items-center rounded-full bg-brand-green-500 px-6 py-3 text-base
+                font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-base font-medium text-gray-900 transition-colors duration-200 hover:text-brand-green-500"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center rounded-full bg-brand-green-500 px-6 py-3 text-base
+                  font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
+              >
+                Start Free Trial
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -133,23 +155,37 @@ export function Navbar() {
 
               <hr className="my-2 border-gray-100" />
 
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="rounded-lg px-4 py-3 text-base font-medium text-gray-900
-                  transition-colors duration-200 hover:bg-gray-50 hover:text-brand-green-500"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={closeMenu}
-                className="mt-1 inline-flex h-12 items-center justify-center rounded-full
-                  bg-brand-orange-500 px-6 py-3 text-base font-semibold text-white
-                  transition-colors duration-200 hover:bg-brand-green-600"
-              >
-                Start Free Trial
-              </Link>
+              {showDashboard ? (
+                <Link
+                  href="/dashboard"
+                  onClick={closeMenu}
+                  className="mt-1 inline-flex h-12 items-center justify-center rounded-full
+                    bg-brand-green-500 px-6 py-3 text-base font-semibold text-white
+                    transition-colors duration-200 hover:bg-brand-green-600"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={closeMenu}
+                    className="rounded-lg px-4 py-3 text-base font-medium text-gray-900
+                      transition-colors duration-200 hover:bg-gray-50 hover:text-brand-green-500"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={closeMenu}
+                    className="mt-1 inline-flex h-12 items-center justify-center rounded-full
+                      bg-brand-green-500 px-6 py-3 text-base font-semibold text-white
+                      transition-colors duration-200 hover:bg-brand-green-600"
+                  >
+                    Start Free Trial
+                  </Link>
+                </>
+              )}
             </div>
           </motion.div>
         )}
