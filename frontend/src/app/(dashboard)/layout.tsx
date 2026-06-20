@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 import { sp, br } from '@/lib/layout';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -83,6 +84,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
       <MobileBottomNav />
+      <OnboardingTour />
     </div>
   );
 }

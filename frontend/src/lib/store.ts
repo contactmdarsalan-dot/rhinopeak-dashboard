@@ -148,6 +148,7 @@ export type ActivePage =
   | 'team'
   | 'billing'
   | 'invoicing'
+  | 'guide'
   | 'settings';
 
 export interface UserSession {
@@ -361,6 +362,7 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   team: 'team.view',
   invoicing: 'sales.view',
   billing: 'billing.manage',
+  guide: 'dashboard.view',
   settings: 'settings.manage',
 };
 

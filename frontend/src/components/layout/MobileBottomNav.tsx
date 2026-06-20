@@ -28,7 +28,6 @@ import { translate, uiText } from '@/lib/i18n';
 import { type ActivePage, useAppStore } from '@/lib/store';
 
 const primaryItems = [
-  { id: 'guide', href: '/guide', labelKey: 'nav.guide', icon: BookOpen },
   { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { id: 'parties', href: '/parties', labelKey: 'nav.parties', icon: Building2 },
   { id: 'scan-bill', href: '/scan-bill', labelKey: 'nav.scanBill', icon: ScanLine },
@@ -36,6 +35,7 @@ const primaryItems = [
 ] as const;
 
 const secondaryItems = [
+  { id: 'guide', href: '/guide', labelKey: 'nav.guide', icon: BookOpen },
   { id: 'quick-add', href: '/quick-add', labelKey: 'nav.quickAdd', icon: PlusCircle },
   { id: 'sales', href: '/sales', labelKey: 'nav.sales', icon: ShoppingCart },
   { id: 'purchases', href: '/purchases', labelKey: 'nav.purchases', icon: ReceiptText },
