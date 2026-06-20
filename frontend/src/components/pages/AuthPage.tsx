@@ -1241,7 +1241,7 @@ function LoginFlow() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--accent-contrast)]">
+            <button type="submit" disabled={loading} className="btn-primary flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-bold">
               {loading ? copy.login.working : mode === 'reset' ? <>{copy.login.resetSubmit} <ArrowRight size={16} /></> : <>{copy.login.submit} <ArrowRight size={16} /></>}
             </button>
 
@@ -1426,7 +1426,7 @@ function RegisterFlow() {
             </div>
           )}
 
-          <button type="submit" disabled={loading} className="btn-primary mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--accent-contrast)]">
+          <button type="submit" disabled={loading} className="btn-primary mt-6 flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-bold">
             {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
           </button>
 

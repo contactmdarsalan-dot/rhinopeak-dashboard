@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   description: 'All-in-one business intelligence dashboard for modern Nepali businesses - built by RhinoKhata Labs.',
   keywords: ['business dashboard', 'sales analytics', 'inventory', 'RhinoKhata'],
   icons: {
-    icon: '/icon.jpg',
-    apple: '/icon.jpg',
+    icon: '/favicon.png',
+    apple: '/favicon.png',
   },
 };
 

@@ -115,7 +115,7 @@ export function Button({
       style={style}
       className={cn(
         'cursor-pointer gap-2 px-4 py-2 text-sm font-semibold',
-        variant === 'primary' && 'shadow-[0_2px_8px_var(--accent-glow)]',
+        variant === 'primary' && 'shadow-[0_4px_14px_oklch(0.63_0.21_45/0.15)]',
       )}
     >
       {translateNode(language, children)}
@@ -152,7 +152,7 @@ export const controlStyle: CSSProperties = {
   borderWidth: '1px',
   borderStyle: 'solid',
   borderColor: 'var(--border-subtle)',
-  borderRadius: 10,
+  borderRadius: 12,
   color: 'var(--text-primary)',
   minHeight: 40,
   padding: '8px 12px',
