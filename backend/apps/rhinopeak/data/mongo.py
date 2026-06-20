@@ -129,6 +129,13 @@ def ensure_indexes() -> None:
     db.platform_feature_flags.create_index([("area", ASCENDING), ("enabled", ASCENDING)])
     db.platform_feature_flags.create_index([("updatedAt", DESCENDING)])
 
+    db.products.create_index([("workspaceId", ASCENDING), ("sku", ASCENDING)], unique=True)
+    db.products.create_index([("productId", ASCENDING)], unique=True)
+    db.feature_flags.create_index([("platformId", ASCENDING), ("key", ASCENDING)], unique=True)
+    db.feature_flags.create_index([("flagId", ASCENDING)], unique=True)
+    db.bank_statements.create_index([("workspaceId", ASCENDING), ("statementId", ASCENDING)], unique=True)
+    db.bank_statements.create_index([("workspaceId", ASCENDING), ("period", ASCENDING)], unique=True)
+
     db.platform_sessions.create_index([("accessTokenHash", ASCENDING)], unique=True)
     db.platform_sessions.create_index([("adminId", ASCENDING)])
     db.platform_sessions.create_index([("expiresAt", ASCENDING)])

@@ -111,7 +111,7 @@ def seed_accounts(ws):
         }
         a.insert_one(doc)
         created.append(doc)
-    return created
+    return [strip_mongo_id(d) for d in created]
 
 
 def list_accounts(ws, active_only=True):
@@ -467,8 +467,12 @@ def validate_accounting_equation(ws):
     for a in accounts:
         bal = float(a.get("currentBalance", 0))
         nat = a.get("nature", "")
+        normal = a.get("normalBalance", "D")
         if nat == "Asset":
-            assets += bal if bal > 0 else 0
+            if normal == "D":
+                assets += bal
+            else:
+                assets += bal * -1
         elif nat == "ContraAsset":
             contra_assets += bal if bal > 0 else 0
         elif nat == "Liability":

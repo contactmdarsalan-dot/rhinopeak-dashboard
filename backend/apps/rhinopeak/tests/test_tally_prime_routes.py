@@ -907,6 +907,15 @@ class AccountingServiceApiTests(TallyPrimeApiTestCase):
     def test_close_period_twice_409(self):
         token = self.auth_token()
         self._seed_system_accounts(self.current_ws)
+        cash = self._find_acct(self.current_ws, '1000')
+        revenue = self._find_acct(self.current_ws, '4000')
+        self.api('POST', '/accounting/journal-entries', {
+            'date': '2026-06-01',
+            'lines': [
+                {'accountId': cash['accountId'], 'debit': 5000, 'credit': 0},
+                {'accountId': revenue['accountId'], 'debit': 0, 'credit': 5000},
+            ],
+        }, token=token)
         self.assert_status(self.api('POST', '/accounting/close-period', {
             'periodEndDate': '2026-06-30',
         }, token=token), 200)

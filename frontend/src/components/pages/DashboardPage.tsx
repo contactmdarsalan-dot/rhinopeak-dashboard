@@ -236,9 +236,11 @@ export function DashboardPage() {
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx('Low stock items')}</span>
               <Badge tone={lowStock.length ? 'danger' : 'success'}>{lowStock.length}</Badge>
             </div>
-            <button onClick={goToAnalytics} style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', color: 'var(--accent)', padding: '8px 12px', cursor: 'pointer', fontWeight: 650 }}>
-              {tx('Open Analytics')}
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}>
+              <button onClick={goToAnalytics} style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--accent)', padding: '8px 16px', cursor: 'pointer', fontWeight: 650, fontSize: 13 }}>
+                {tx('Open Analytics')}
+              </button>
+            </div>
           </div>
         </Panel>
       </div>

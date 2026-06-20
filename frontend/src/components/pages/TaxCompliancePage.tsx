@@ -67,7 +67,7 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       {error && <div style={{padding:'10px 14px',borderRadius:10,background:'rgba(239,68,68,0.1)',color:'var(--danger)',fontSize:13,display:'flex',alignItems:'center',gap:8}}><AlertCircle size={15}/>{error}</div>}
 
-      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end',justifyContent:'center'}}>
         <Field label={tx('From')}><input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Field label={tx('To')}><input type="date" value={toDate} onChange={e=>setToDate(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Button variant="ghost" onClick={refresh}><RefreshCw size={15}/>{tx('Refresh')}</Button>
@@ -151,9 +151,9 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
             </div>
           </Panel>
 
-          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'center',alignItems:'flex-end'}}>
             <Field label={tx('Period Name')}><input value={period} onChange={e=>setPeriod(e.target.value)} placeholder={tx('e.g. Poush 2081')} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
-            <div style={{alignSelf:'flex-end'}}><Button onClick={handleFiling} disabled={!period.trim()}><FileText size={15}/>{tx('Generate Filing Report')}</Button></div>
+            <Button onClick={handleFiling} disabled={!period.trim()}><FileText size={15}/>{tx('Generate Filing Report')}</Button>
           </div>
 
           {filing && showFiling && (
@@ -276,7 +276,9 @@ function TDSTab({ tx }: { tx: (v: string) => string }) {
         </div>
       )}
 
-      <Button onClick={()=>setShowAdd(!showAdd)}><PlusCircle size={15}/>{tx('Record TDS Entry')}</Button>
+      <div style={{display:'flex',justifyContent:'center'}}>
+        <Button onClick={()=>setShowAdd(!showAdd)}><PlusCircle size={15}/>{tx('Record TDS Entry')}</Button>
+      </div>
 
       {showAdd && (
         <Panel style={{padding:16}}>
@@ -402,7 +404,7 @@ export function TaxCompliancePage() {
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
-      <div style={{display:'flex',gap:4,borderBottom:'1px solid var(--border)',paddingBottom:4}}>
+      <div style={{display:'flex',gap:4,borderBottom:'1px solid var(--border)',paddingBottom:4,justifyContent:'center'}}>
         <button onClick={()=>setActiveTab('vat')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='vat'?700:500,color:activeTab==='vat'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='vat'?'2px solid var(--accent)':'none'}}>VAT / GST</button>
         <button onClick={()=>setActiveTab('tds')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='tds'?700:500,color:activeTab==='tds'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='tds'?'2px solid var(--accent)':'none'}}>TDS</button>
         <button onClick={()=>setActiveTab('liability')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='liability'?700:500,color:activeTab==='liability'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='liability'?'2px solid var(--accent)':'none'}}>Tax Liability</button>

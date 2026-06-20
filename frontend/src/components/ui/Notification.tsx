@@ -12,24 +12,18 @@ const noticeStyles: Record<string, { icon: typeof AlertCircle; bg: string; borde
 export function NoticeBanner() {
   const lastNotice = useAppStore((s) => s.lastNotice);
   const clearNotice = useAppStore((s) => s.clearNotice);
-  const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const visible = Boolean(lastNotice) && !dismissed;
 
   useEffect(() => {
-    if (lastNotice) {
-      setVisible(true);
-      setDismissed(false);
+    if (lastNotice && !dismissed) {
+      const timer = setTimeout(() => {
+        setDismissed(true);
+        setTimeout(() => clearNotice(), 300);
+      }, 4000);
+      return () => clearTimeout(timer);
     }
-  }, [lastNotice]);
-
-  useEffect(() => {
-    if (!visible || dismissed) return;
-    const timer = setTimeout(() => {
-      setVisible(false);
-      setTimeout(() => clearNotice(), 300);
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [visible, dismissed, clearNotice]);
+  }, [lastNotice, dismissed, clearNotice]);
 
   if (!lastNotice || !visible) return null;
 

@@ -37,8 +37,8 @@ function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) =
       const [r1, r2] = await Promise.all([listBankStatementsInBackend(), getReconciliationSummaryInBackend()]);
       setStatements(r1.statements); 
       setSummary(r2);
-    } catch (e: any) { 
-      setError(e.message); 
+    } catch (e: unknown) { 
+      setError(e instanceof Error ? e.message : String(e)); 
     } finally { 
       setLoading(false); 
     }
@@ -73,8 +73,8 @@ function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) =
       setFClose(''); 
       setFEntries('');
       await fetch();
-    } catch (e: any) { 
-      setError(e.message); 
+    } catch (e: unknown) { 
+      setError(e instanceof Error ? e.message : String(e)); 
     } finally { 
       setSaving(false); 
     }
@@ -84,8 +84,8 @@ function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) =
     try { 
       await deleteBankStatementInBackend(id); 
       await fetch(); 
-    } catch (e: any) { 
-      setError(e.message); 
+    } catch (e: unknown) { 
+      setError(e instanceof Error ? e.message : String(e)); 
     }
   };
 
@@ -102,7 +102,9 @@ function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) =
         </div>
       )}
 
-      <Button onClick={()=>setShowImport(!showImport)}><Upload size={15}/>{tx('Import Bank Statement')}</Button>
+      <div style={{display:'flex',justifyContent:'center'}}>
+        <Button onClick={()=>setShowImport(!showImport)}><Upload size={15}/>{tx('Import Bank Statement')}</Button>
+      </div>
 
       {showImport && (
         <Panel style={{padding:16}}>
@@ -173,8 +175,8 @@ function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: Bank
     try {
       const res = await reconcileStatementInBackend(statement.statementId);
       setData(res);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -191,8 +193,8 @@ function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: Bank
       setSelectedBankIdx(null);
       setSelectedBookId(null);
       await fetchDetail();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -220,7 +222,7 @@ function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: Bank
               <PanelHeader title={tx('Unmatched Bank Entries')} subtitle={`${data.unmatchedBankEntries.length} entries`}/>
               <div style={{flex:1,overflowY:'auto',padding:12}}>
                 {data.unmatchedBankEntries.length === 0 ? <p style={{color:'var(--text-muted)',fontSize:12,textAlign:'center',padding:20}}>{tx('No unmatched bank entries')}</p>
-                : data.unmatchedBankEntries.map((e: any, i: number) => {
+                : data.unmatchedBankEntries.map((e: Record<string, unknown>, i: number) => {
                   const isSelected = selectedBankIdx === i;
                   return (
                     <div key={i} onClick={()=>setSelectedBankIdx(isSelected ? null : i)}
@@ -244,7 +246,7 @@ function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: Bank
               <PanelHeader title={tx('Unmatched Book Entries')} subtitle={`${data.unmatchedBookEntries.length} entries`}/>
               <div style={{flex:1,overflowY:'auto',padding:12}}>
                 {data.unmatchedBookEntries.length === 0 ? <p style={{color:'var(--text-muted)',fontSize:12,textAlign:'center',padding:20}}>{tx('No unmatched journal entries')}</p>
-                : data.unmatchedBookEntries.map((e: any) => {
+                : data.unmatchedBookEntries.map((e: Record<string, unknown>) => {
                   const isSelected = selectedBookId === e.journalId;
                   return (
                     <div key={e.journalId} onClick={()=>setSelectedBookId(isSelected ? null : e.journalId)}
@@ -281,7 +283,7 @@ function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: Bank
                   <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>{tx('Book Detail')}</th>
                   <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Amount')}</th>
                 </tr></thead>
-                <tbody>{data.matched.map((m: any, idx: number) => (
+                <tbody>{data.matched.map((m: Record<string, unknown>, idx: number) => (
                   <tr key={idx} style={{borderBottom:'1px solid var(--border-subtle)'}}>
                     <td style={{padding:'8px 12px'}}>
                       <div style={{fontWeight:600,color:'var(--text-primary)'}}>{m.statementEntry?.description}</div>

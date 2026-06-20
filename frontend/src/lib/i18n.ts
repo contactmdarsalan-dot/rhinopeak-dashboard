@@ -26,6 +26,7 @@ type TranslationKey =
   | 'nav.bankReconciliation'
   | 'nav.taxCompliance'
   | 'nav.auditTrail'
+  | 'nav.invoicing'
   | 'nav.collapse'
   | 'topbar.noWorkspace'
   | 'topbar.search'
@@ -112,6 +113,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.bankReconciliation': 'Bank Recon',
     'nav.taxCompliance': 'Tax Compliance',
     'nav.auditTrail': 'Audit Trail',
+    'nav.invoicing': 'Invoicing',
     'nav.collapse': 'Collapse',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -197,6 +199,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.bankReconciliation': 'बैंक मिलान',
     'nav.taxCompliance': 'कर अनुपालन',
     'nav.auditTrail': 'अडिट ट्रेल',
+    'nav.invoicing': 'इनभ्वाइसिङ',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',

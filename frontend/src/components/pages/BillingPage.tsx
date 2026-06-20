@@ -143,7 +143,7 @@ export function BillingPage() {
                 </p>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
               <Button
                 onClick={() => handlePayment('eSewa', 'monthly')}
                 disabled={paymentLoading === 'eSewa'}

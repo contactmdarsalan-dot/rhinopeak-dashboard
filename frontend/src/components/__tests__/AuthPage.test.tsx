@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class IntersectionObserver {
-    constructor() { this as any; }
+    constructor() { /* noop */ }
     observe() { return null; }
     unobserve() { return null; }
     disconnect() { return null; }

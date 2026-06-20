@@ -45,23 +45,30 @@ function CashFlowTab({ tx }: { tx: (v: string) => string }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(todayStr());
 
-  const fetch = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    try {
-      const res = await getCashFlowInBackend(from || undefined, to);
-      setData(res);
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
+    getCashFlowInBackend(from || undefined, to)
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [from, to]);
 
-  useEffect(() => { fetch(); }, [fetch]);
+  const refresh = useCallback(() => {
+    setLoading(true);
+    getCashFlowInBackend(from || undefined, to)
+      .then((res) => setData(res))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [from, to]);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
-      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end',justifyContent:'center'}}>
         <Field label={tx('From')}><input type="date" value={from} onChange={e=>setFrom(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Field label={tx('To')}><input type="date" value={to} onChange={e=>setTo(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
-        <Button variant="ghost" onClick={fetch}><RefreshCw size={15}/>{tx('Refresh')}</Button>
+        <Button variant="ghost" onClick={refresh}><RefreshCw size={15}/>{tx('Refresh')}</Button>
       </div>
 
       {loading ? <div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 className="animate-spin" style={{color:'var(--text-muted)'}}/></div>
@@ -103,18 +110,15 @@ function FundFlowTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<FundFlowResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    try {
-      const res = await getFundFlowInBackend();
-      setData(res);
-    } catch {
-      // silently fail
-    }
-    finally { setLoading(false); }
+    getFundFlowInBackend()
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => { fetch(); }, [fetch]);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
@@ -155,25 +159,22 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<RatioAnalysisResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetch = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    try {
-      const res = await getRatioAnalysisInBackend();
-      setData(res);
-    } catch {
-      // silently fail
-    }
-    finally { setLoading(false); }
+    getRatioAnalysisInBackend()
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => { fetch(); }, [fetch]);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       {loading ? <div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 className="animate-spin" style={{color:'var(--text-muted)'}}/></div>
       : data && (
         <div style={{display:'flex',flexDirection:'column',gap:14}}>
-          {Object.entries(data.ratios).map(([category, ratios]: [string, any]) => (
+          {Object.entries(data.ratios).map(([category, ratios]: [string, Record<string, unknown>]) => (
             <Panel key={category}>
               <PanelHeader title={category.toUpperCase() + " RATIOS"}/>
               <div style={{overflowX:'auto'}}>
@@ -185,7 +186,7 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
                     <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>Value</th>
                   </tr></thead>
                   <tbody>
-                    {Object.entries(ratios).map(([name, r]: [string, any]) => (
+                    {Object.entries(ratios).map(([name, r]: [string, Record<string, unknown>]) => (
                       <tr key={name} style={{borderBottom:'1px solid var(--border-subtle)'}}>
                         <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{name.replace(/([A-Z])/g, ' $1')}</td>
                         <td style={{padding:'8px 12px',color:'var(--text-secondary)'}}>{r.formula}</td>
@@ -220,19 +221,27 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
     try {
       const res = await listCostCentersInBackend();
       setCenters(res.costCenters);
-    } catch { /* ignore */ }
+    }     catch { /* ignore */ }
     finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    listCostCentersInBackend()
+      .then((res) => { if (!cancelled) setCenters(res.costCenters); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   const fetchReport = useCallback(async (ccId: string) => {
     try {
       const res = await getCostCenterReportInBackend();
-      const found = res.report.find((r: any) => r.costCenterId === ccId) || null;
+      const found = res.report.find((r: Record<string, unknown>) => r.costCenterId === ccId) || null;
       setReport(found);
     } catch { /* ignore */ }
   }, []);
-
-  useEffect(() => { fetch(); }, [fetch]);
 
   const handleAdd = async () => {
     if (!name.trim()) return;
@@ -261,7 +270,7 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
 
   return (
     <div style={{display:'grid',gridTemplateColumns:'280px 1fr',gap:14}}>
-      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+      <div style={{display:'flex',flexDirection:'column',gap:12,alignItems:'center'}}>
         <Button onClick={()=>setShowAdd(!showAdd)}><PlusCircle size={15}/>{tx('Add Cost Center')}</Button>
         
         {showAdd && (
@@ -335,7 +344,17 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
   const [saving, setSaving] = useState(false);
   const [variance, setVariance] = useState<BudgetVarianceReport | null>(null);
 
-  const fetch = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([listBudgetsInBackend(), getBudgetVarianceInBackend()])
+      .then(([r1, r2]) => { if (!cancelled) { setBudgets(r1.budgets); setVariance(r2.report); } })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const refreshBudgets = useCallback(async () => {
     setLoading(true);
     try {
       const [r1, r2] = await Promise.all([listBudgetsInBackend(), getBudgetVarianceInBackend()]);
@@ -344,8 +363,6 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
     } catch { /* ignore */ }
     finally { setLoading(false); }
   }, []);
-
-  useEffect(() => { fetch(); }, [fetch]);
 
   const handleAdd = async () => {
     if (!name.trim() || !category.trim() || !amt) return;
@@ -359,7 +376,7 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
         fiscalYear: "2081/2082",
       });
       setShowAdd(false); setName(""); setCategory(""); setAmt(""); setPeriod("");
-      await fetch();
+      await refreshBudgets();
     } catch { /* ignore */ }
     finally { setSaving(false); }
   };
@@ -367,16 +384,16 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
   const handleDelete = async (id: string) => {
     try {
       await deleteBudgetInBackend(id);
-      await fetch();
+      await refreshBudgets();
     } catch { /* ignore */ }
   };
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
-      <div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+      <div style={{display:'flex',gap:12,alignItems:'center',justifyContent:'center',flexWrap:'wrap'}}>
         <Button onClick={()=>setShowAdd(!showAdd)}><PlusCircle size={15}/>{tx('Create Budget')}</Button>
         {variance && (
-          <div style={{display:'flex',gap:12,flex:1}}>
+          <div style={{display:'flex',gap:12}}>
             <StatTile label="Total Budgeted" value={cg(variance.totalBudgeted)} tone="accent"/>
             <StatTile label="Total Actual" value={cg(variance.totalActual)} tone="neutral"/>
             <StatTile label="Total Variance" value={cg(variance.totalVariance)} tone={variance.totalVariance>=0?'success':'danger'}/>
@@ -452,7 +469,15 @@ function AgeingTab({ tx }: { tx: (v: string) => string }) {
     finally { setLoading(false); }
   }, [type]);
 
-  useEffect(() => { fetch(); }, [fetch]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    getAgeingAnalysisInBackend(type)
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [type]);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
@@ -507,7 +532,15 @@ function ComparativeBSTab({ tx }: { tx: (v: string) => string }) {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { fetch(); }, [fetch]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    getComparativeBalanceSheetInBackend()
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
@@ -550,7 +583,7 @@ export function AdvancedAccountingPage() {
 
   return (
     <div style={{display:"flex",flexDirection:"column",gap:14}}>
-      <div style={{display:"flex",gap:4,overflowX:"auto",paddingBottom:4,borderBottom:"1px solid var(--border)",scrollbarWidth:"thin"}}>
+      <div style={{display:"flex",gap:4,overflowX:"auto",paddingBottom:4,borderBottom:"1px solid var(--border)",scrollbarWidth:"thin",justifyContent:"center"}}>
         {TABS.map(({id,label,icon:Icon}) => {
           const isActive = activeTab === id;
           return (

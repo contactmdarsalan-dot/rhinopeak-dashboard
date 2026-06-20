@@ -535,8 +535,9 @@ class AccountingServiceTestCase(SimpleTestCase):
         self.assertEqual(updated_re['currentBalance'], 30000)
 
     def test_close_period_already_closed_raises(self):
-        cash = create_account(self.ws, {'name': 'Cash CPD', 'groupSlug': 'current_assets'})
-        rev = create_account(self.ws, {'name': 'Rev CPD', 'groupSlug': 'direct_income'})
+        seed_accounts(self.ws)
+        cash = collection('accounts').find_one({'workspaceId': self.ws, 'code': '1000'})
+        rev = collection('accounts').find_one({'workspaceId': self.ws, 'code': '4000'})
         create_journal_entry(self.ws, self.user_id, self.user_name, {
             'date': '2026-06-01',
             'lines': [

@@ -895,12 +895,12 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
 
     # Accounting reports
     if method == "POST" and segments == ["accounting", "close-period"]:
-        return close_period(
+        return {"journalEntry": close_period(
             user["workspaceId"],
             user["id"],
             user["name"],
             period_end_date=str(body.get("periodEndDate", "")) or None,
-        )
+        )}
 
     if method == "GET" and segments == ["accounting", "trial-balance"]:
         return trial_balance(user["workspaceId"])

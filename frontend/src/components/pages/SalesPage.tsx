@@ -189,7 +189,7 @@ export function SalesPage() {
       setCustomerName(customers[0].name);
       setCustomerContact(customers[0].phone);
     }
-  }, [customerId, customers]);
+  }, [customerId, customers.length]);
 
   const activeSales = useMemo(() => {
     let hasDeleted = false;
@@ -242,13 +242,15 @@ export function SalesPage() {
   }, [activeSales, customerName, lineSubtotal, plan, saleDate]);
 
   useEffect(() => {
-    let cancelled = false;
     if (!selected) { setSelectedDetail(null); return; }
+    let cancelled = false;
+    setSelectedDetail(null);
+    setDetailFailedId(null);
     getEntityDetail('sales', selected.id)
       .then((detail) => { if (!cancelled) setSelectedDetail(detail); })
-      .catch(() => { if (!cancelled) setDetailFailedId(selected.id); });
+      .catch(() => { if (!cancelled) setDetailFailedId(selected!.id); });
     return () => { cancelled = true; };
-  }, [selected]);
+  }, [selected?.id]);
 
   const selectSale = useCallback((sale: Sale) => {
     const next = selected?.id === sale.id ? null : sale;

@@ -4,7 +4,7 @@ import { KpiCard } from '@/components/ui/KpiCard';
 import { createMockStore, type MockStore } from './mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: any) => selector ? selector(mockStore) : mockStore,
+  useAppStore: (selector?: (state: MockStore) => unknown) => selector ? selector(mockStore) : mockStore,
 }));
 
 let mockStore: MockStore;

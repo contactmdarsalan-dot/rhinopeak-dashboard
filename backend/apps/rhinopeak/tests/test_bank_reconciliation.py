@@ -106,8 +106,8 @@ class BankReconciliationTestCase(SimpleTestCase):
             'lines': [{'date': '2026-06-01', 'description': 'Unknown', 'amount': 1000, 'type': 'debit', 'matched': False}],
         })
         collection('bank_statements').update_one(
-            {'statementId': sid, 'lines.lineIndex': 0},
-            {'$set': {'lines.$.matchedJournalId': jid, 'lines.$.matched': True}}
+            {'statementId': sid},
+            {'$set': {'lines.0.matchedJournalId': jid, 'lines.0.matched': True}}
         )
         doc = collection('bank_statements').find_one({'statementId': sid})
         self.assertTrue(doc['lines'][0]['matched'])

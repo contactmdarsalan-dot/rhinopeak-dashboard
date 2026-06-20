@@ -1373,7 +1373,7 @@ export function ScanBillPage() {
                       key={f.key}
                       onClick={(e) => {
                         e.stopPropagation();
-                        setScannerFilter(f.key as any);
+                        setScannerFilter(f.key as typeof scannerFilter);
                       }}
                       style={{
                         padding: '8px 16px',

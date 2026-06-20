@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback, type SetStateAction, type Dispatch, type DependencyList } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, type DependencyList } from 'react';
 import { useAppStore } from '@/lib/store';
 import { planLimits } from '@/lib/domain';
 
@@ -52,8 +52,8 @@ export function usePagination<T>(items: T[], pageSize = 10) {
   );
 
   useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+    setCurrentPage((prev) => Math.min(prev, totalPages));
+  }, [totalPages]);
 
   return {
     currentPage: clampedPage,
@@ -104,18 +104,19 @@ export function useFreeLimit(key: keyof typeof planLimits, count: number) {
   return { limit, isLimited, checkLimit };
 }
 
-export function useKeyboardShortcut(key: string, handler: () => void, deps: DependencyList = []) {
-  const stableHandler = useCallback(handler, deps);
+export function useKeyboardShortcut(key: string, handler: () => void) {
+  const stableHandler = useRef(handler);
+  stableHandler.current = handler;
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === key) {
         event.preventDefault();
-        stableHandler();
+        stableHandler.current();
       }
     };
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
-  }, [key, stableHandler]);
+  }, [key]);
 }
 
 export function useMediaQuery(query: string): boolean {
@@ -135,11 +136,13 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export function useMemoCompare<T>(factory: () => T, deps: DependencyList, compare: (a: T, b: T) => boolean): T {
-  const ref = useRef<{ value: T; deps: DependencyList }>(null as unknown as { value: T; deps: DependencyList });
+  const ref = useRef<{ value: T; deps: DependencyList }>({ value: factory(), deps });
   const value = useMemo(factory, deps);
-  if (!ref.current || !compare(ref.current.value, value) || !deps.every((d, i) => Object.is(d, ref.current.deps[i]))) {
-    ref.current = { value, deps };
-  }
+  useEffect(() => {
+    if (!compare(ref.current.value, value) || !deps.every((d, i) => Object.is(d, ref.current.deps[i]))) {
+      ref.current = { value, deps };
+    }
+  });
   return ref.current.value;
 }
 

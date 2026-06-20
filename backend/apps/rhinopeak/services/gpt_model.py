@@ -400,7 +400,7 @@ def _gemini_structure_text(raw_text: str, categories: List[str] = None) -> Dict[
         GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
         
     local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
-    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "qwen3-vl:2b").strip()
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gamma:12b").strip()
 
     if not GEMINI_API_KEY and not local_ai_url:
         print("[KaroBrain™] AI service not configured (no GEMINI_API_KEY or LOCAL_AI_URL).")

@@ -56,12 +56,17 @@ export function SkeletonStatTile() {
   );
 }
 
+function pseudoWidth(index: number): string {
+  const widths = ['40%', '55%', '48%', '62%', '50%', '45%', '60%', '52%'];
+  return widths[index % widths.length];
+}
+
 export function SkeletonTableRow({ cells = 6 }: { cells?: number }) {
   return (
     <tr aria-hidden="true">
       {Array.from({ length: cells }).map((_, i) => (
         <td key={i} style={{ padding: '12px 16px' }}>
-          <SkeletonLine width={i === 0 ? '70%' : `${40 + Math.random() * 30}%`} />
+          <SkeletonLine width={i === 0 ? '70%' : pseudoWidth(i)} />
         </td>
       ))}
     </tr>
@@ -77,7 +82,7 @@ export function SkeletonTable({ rows = 5, cells = 6 }: { rows?: number; cells?: 
           <tr style={{ borderBottom: '1px solid #f0f0f0' }}>
             {Array.from({ length: cells }).map((_, i) => (
               <th key={i} style={{ padding: '14px 16px' }}>
-                <SkeletonLine width={`${50 + Math.random() * 40}%`} />
+                <SkeletonLine width={pseudoWidth(i + 10)} />
               </th>
             ))}
           </tr>

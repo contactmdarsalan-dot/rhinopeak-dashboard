@@ -98,7 +98,15 @@ function OverviewTab() {
     }
   }, []);
 
-  useEffect(() => { checkEquation(); }, [checkEquation]);
+  useEffect(() => {
+    let cancelled = false;
+    setEqLoading(true);
+    validateAccountingEquationInBackend()
+      .then((res) => { if (!cancelled) setEqValid(res); })
+      .catch(() => { if (!cancelled) setEqValid(null); })
+      .finally(() => { if (!cancelled) setEqLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleClosePeriod = async () => {
     setCloseLoading(true);
@@ -431,7 +439,19 @@ function COATab() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    Promise.all([
+      listAccountsInBackend(),
+      listAccountGroupsInBackend(),
+    ])
+      .then(([accRes, grpRes]) => { if (!cancelled) { setAccounts(accRes.accounts); setGroups(grpRes.groups); } })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load accounts'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   const groupedAccounts = useMemo(() => {
     const map = new Map<string, Record<string, unknown>[]>();
@@ -511,7 +531,7 @@ function COATab() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Button onClick={() => setShowNew(!showNew)}>
           <PlusCircle size={15} /> {tx('New Account')}
         </Button>
@@ -654,9 +674,16 @@ function JournalTab() {
   }, []);
 
   useEffect(() => {
-    fetchEntries();
-    listAccountsInBackend().then((r) => setAccounts(r.accounts)).catch(() => {});
-  }, [fetchEntries]);
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    listJournalEntriesInBackend({ page: 1, pageSize: 25 })
+      .then((res) => { if (!cancelled) { setEntries(res.entries); setPagination(prev => ({ ...prev, ...res.pagination, page: 1 })); } })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load journal entries'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    listAccountsInBackend().then((r) => { if (!cancelled) setAccounts(r.accounts); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const addLine = () => setEntryLines((prev) => [...prev, { accountId: '', debit: '', credit: '' }]);
   const removeLine = (idx: number) => setEntryLines((prev) => prev.filter((_, i) => i !== idx));
@@ -726,7 +753,7 @@ function JournalTab() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Button onClick={() => { setShowNew(!showNew); resetForm(); }}>
           <PlusCircle size={15} /> {tx('New Voucher Entry')}
         </Button>
@@ -918,7 +945,16 @@ function TrialBalanceTab() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    getTrialBalanceInBackend()
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load trial balance'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   if (loading) {
     return (
@@ -1015,7 +1051,16 @@ function ProfitLossTab() {
     }
   }, [fromDate, toDate]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    getProfitLossInBackend(fromDate || undefined, toDate)
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load P&L'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [fromDate, toDate]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -1149,7 +1194,16 @@ function BalanceSheetTab() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    getBalanceSheetInBackend()
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load balance sheet'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   if (loading) {
     return (
@@ -1359,7 +1413,17 @@ function LedgerTab() {
     }
   }, [selectedId, fromDate, toDate, page]);
 
-  useEffect(() => { fetchLedger(); }, [fetchLedger]);
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    getAccountLedgerInBackend(selectedId, { fromDate: fromDate || undefined, toDate: toDate || undefined, page, pageSize: 30 })
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load ledger'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [selectedId, fromDate, toDate, page]);
 
   const selectedAccount = accounts.find((a) => String(a.accountId ?? a.id ?? '') === selectedId);
 
@@ -1552,7 +1616,17 @@ function VouchersTab() {
     finally { setListLoading(false); }
   }, [lFrom, lTo, lType]);
 
-  useEffect(() => { if (mode === 'list') fetchList(); }, [mode, fetchList]);
+  useEffect(() => {
+    if (mode !== 'list') return;
+    let cancelled = false;
+    setListLoading(true);
+    setError('');
+    listVouchersInBackend({ page: 1, pageSize: 25, fromDate: lFrom || undefined, toDate: lTo || undefined, voucherType: lType || undefined })
+      .then((res) => { if (!cancelled) { setVouchers(res.entries); setPg(prev => ({ ...prev, ...res.pagination, page: 1 })); } })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed'); })
+      .finally(() => { if (!cancelled) setListLoading(false); });
+    return () => { cancelled = true; };
+  }, [mode, lFrom, lTo, lType]);
 
   const reset = () => { setSelType(''); setFDate(todayStr()); setFMemo(''); setFAmt(''); setFFrom(''); setFTo(''); setFDebit(''); setFCredit(''); setFSales(''); setFPurchase(''); setFSalesRet(''); setFPurchaseRet(''); setFReceivable(''); setFPayable(''); setFVat(''); setFTax(''); setFPartyName(''); setFPmtMethod(''); };
 
@@ -1843,6 +1917,7 @@ export function AccountingPage() {
           paddingBottom: 4,
           borderBottom: '1px solid var(--border)',
           scrollbarWidth: 'thin',
+          justifyContent: 'center',
         }}
       >
         {TABS.map(({ id, label, icon: Icon }) => {

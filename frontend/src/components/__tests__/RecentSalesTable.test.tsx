@@ -4,7 +4,7 @@ import { RecentSalesTable } from '@/components/ui/RecentSalesTable';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: any) => selector ? selector(mockStore) : mockStore,
+  useAppStore: (selector?: (state: MockStore) => unknown) => selector ? selector(mockStore) : mockStore,
 }));
 
 let mockStore: MockStore;
@@ -35,7 +35,7 @@ describe('RecentSalesTable', () => {
       ...mockStore.sales[0], id: `O${i}`, customer: `C${i}`,
       deletedAt: i === 0 ? new Date().toISOString() : undefined,
     }));
-    mockStore = createMockStore({ sales: many as any });
+    mockStore = createMockStore({ sales: many as unknown as MockStore['sales'] });
     const { container } = render(<RecentSalesTable />);
     expect(container.querySelectorAll('tbody tr').length).toBeLessThanOrEqual(10);
   });
