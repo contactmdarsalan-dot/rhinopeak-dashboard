@@ -3,7 +3,6 @@
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-
 const NAV_LINKS = [
   { label: 'Home', href: '#' },
   { label: 'Features', href: '#features' },
@@ -30,8 +29,7 @@ export function Navbar() {
       >
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 text-xl font-bold text-indigo-500">
-          <span className="text-2xl">🏔️</span>
-          <span>RhinoPeak</span>
+          <span style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>RhinoKhata</span>
         </Link>
 
         {/* Desktop Navigation Links */}

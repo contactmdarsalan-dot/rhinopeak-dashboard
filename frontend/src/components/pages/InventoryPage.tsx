@@ -1,11 +1,12 @@
 'use client';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { 
   Download, Edit3, Eye, History, Plus, Search, Tags, Trash2, Truck, 
   Package, AlertTriangle, DollarSign, ArrowUpDown, ChevronLeft, ChevronRight,
-  Camera, Sparkles, CheckCircle2, RotateCcw 
+  Camera, Sparkles, CheckCircle2, RotateCcw, Upload, ImageIcon,
+  Monitor, MousePointer2, Armchair, Printer, Laptop, X, Droplets, UtensilsCrossed, Coffee,
 } from 'lucide-react';
 import { Button, Field, Modal, Panel, PanelHeader, controlStyle } from '@/components/ui/Primitives';
 import { getEntityDetail, identifyProductImageInBackend, type EntityDetail } from '@/lib/api';
@@ -202,7 +203,7 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   if (isLaptop) {
     return (
       <div style={{ width: 40, height: 40, borderRadius: 8, background: '#faf5ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #f3e8ff' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7C66" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="3" width="20" height="12" rx="2" ry="2" />
           <line x1="2" y1="20" x2="22" y2="20" />
           <line x1="5" y1="15" x2="19" y2="15" />
@@ -214,16 +215,16 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
 
   // Handle other demo data matches
   if (cleanName.includes('milk')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe', fontSize: 18 }}>🥛</div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #dbeafe' }}><Droplets size={20} style={{ color: '#2563eb' }} /></div>;
   }
   if (cleanName.includes('rice')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fef3c7', fontSize: 18 }}>🌾</div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fef3c7' }}><Package size={20} style={{ color: '#d97706' }} /></div>;
   }
   if (cleanName.includes('noodle')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ffedd5', fontSize: 18 }}>🍜</div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ffedd5' }}><UtensilsCrossed size={20} style={{ color: '#ea580c' }} /></div>;
   }
   if (cleanName.includes('tea')) {
-    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fde68a', fontSize: 18 }}>🍵</div>;
+    return <div style={{ width: 40, height: 40, borderRadius: 8, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #fde68a' }}><Coffee size={20} style={{ color: '#d97706' }} /></div>;
   }
 
   const firstLetter = name.charAt(0).toUpperCase() || '?';
@@ -563,6 +564,28 @@ export function InventoryPage() {
     setProductImage('');
     setMaxStock(100);
   };
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      if (dataUrl) setProductImage(dataUrl);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  };
+
+  const mockPresets = [
+    { id: 'mock:monitor', label: 'Monitor', icon: Monitor },
+    { id: 'mock:mouse', label: 'Mouse', icon: MousePointer2 },
+    { id: 'mock:chair', label: 'Chair', icon: Armchair },
+    { id: 'mock:printer', label: 'Printer', icon: Printer },
+    { id: 'mock:laptop', label: 'Laptop', icon: Laptop },
+  ];
 
   const openProductModal = (product?: InventoryProduct) => {
     if (product) {
@@ -933,7 +956,7 @@ export function InventoryPage() {
               void startQuickScanner();
             }}
             style={{
-              background: canManageInventory ? '#0f766e' : '#9ca3af',
+              background: canManageInventory ? '#0B7C66' : '#9ca3af',
               color: '#ffffff',
               borderRadius: '8px',
               padding: '8px 16px',
@@ -1303,15 +1326,79 @@ export function InventoryPage() {
 
             <div style={{ display: 'grid', gap: 10 }}>
               <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: 16, alignItems: 'start' }}>
                 <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
                   <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
                     {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
                   </select>
                 </Field>
-                <Field label={tx('Product Image URL (optional)')} hint={tx('URL or mock preset like mock:monitor')}>
-                  <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="mock:monitor" style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>
+                      {tx('Product Image (optional)')}
+                    </span>
+                    {productImage && (
+                      <button type="button" onClick={() => setProductImage('')} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontWeight: 600, padding: 0 }}>
+                        <RotateCcw size={12} /> {tx('Clear')}
+                      </button>
+                    )}
+                  </div>
+
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
+
+                  <div style={{ border: `2px dashed ${productImage ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 12, padding: productImage ? 8 : 24, transition: 'border-color 0.2s ease', cursor: productImage ? 'default' : 'pointer' }} onClick={() => !productImage && fileInputRef.current?.click()}>
+                    {productImage ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {productImage.startsWith('http') || productImage.startsWith('/') || productImage.startsWith('data:') ? (
+                            <img src={productImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: 0.7 }}>
+                              {(() => { const Icon = mockPresets.find((p) => p.id === productImage)?.icon; return Icon ? <Icon size={36} /> : <Package size={36} />; })()}
+                              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{productImage.replace('mock:', '')}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px' }}>
+                            <ImageIcon size={14} color="var(--text-muted)" />
+                            <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:preset" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 36, padding: 0 }} />
+                          </div>
+                          <button type="button" onClick={() => fileInputRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                            <Upload size={14} /> {tx('Upload')}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px 0' }} onClick={() => fileInputRef.current?.click()}>
+                        <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+                          <Upload size={22} />
+                        </div>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600, margin: 0 }}>{tx('Click to upload an image')}</p>
+                        <p style={{ color: 'var(--text-muted)', fontSize: 11, margin: 0 }}>{tx('or paste a URL or type a mock:preset below')}</p>
+                        <div style={{ width: '100%', maxWidth: 340, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px', marginTop: 4 }}>
+                          <ImageIcon size={14} color="var(--text-muted)" />
+                          <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:monitor" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 38, padding: 0 }} onClick={(e) => e.stopPropagation()} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                    {mockPresets.map((preset) => (
+                      <button type="button" key={preset.id} onClick={() => setProductImage(preset.id)} style={{
+                        display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 8,
+                        border: `1px solid ${productImage === preset.id ? 'var(--accent)' : 'var(--border-subtle)'}`,
+                        background: productImage === preset.id ? 'var(--accent-glow)' : 'var(--bg-card)',
+                        color: productImage === preset.id ? 'var(--accent)' : 'var(--text-secondary)',
+                        cursor: 'pointer', fontSize: 11, fontWeight: 600, transition: 'all 0.15s ease',
+                      }}>
+                        <preset.icon size={16} /> {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1583,7 +1670,7 @@ export function InventoryPage() {
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Camera size={18} style={{ color: '#2dd4bf' }} /> {tx('Quick Add — Camera Scanner')}
             </h3>
-            <button onClick={stopQuickScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 24, padding: '0 8px', outline: 'none' }}>×</button>
+            <button onClick={stopQuickScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', padding: '4px 8px', outline: 'none' }}><X size={22} /></button>
           </div>
 
           {/* Camera Preview */}
@@ -1628,7 +1715,7 @@ export function InventoryPage() {
                 right: 15%;
                 height: 3px;
                 background: linear-gradient(90deg, transparent, #2dd4bf, #fff, #2dd4bf, transparent);
-                box-shadow: 0 0 12px #2dd4bf, 0 0 24px #0f766e;
+                box-shadow: 0 0 12px #2dd4bf, 0 0 24px #0B7C66;
                 animation: qaScanLaser 2.5s ease-in-out infinite;
                 z-index: 10;
               }
@@ -1704,7 +1791,7 @@ export function InventoryPage() {
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  background: '#0f766e',
+                  background: '#0B7C66',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1804,7 +1891,7 @@ export function InventoryPage() {
 
             {/* Product Name & Description */}
             <div style={{ display: 'grid', gap: 12 }}>
-              <p style={{ color: '#0f766e', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <p style={{ color: '#0B7C66', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 <Sparkles size={12} style={{ display: 'inline', marginRight: 4 }} />{tx('Product Info')}
               </p>
               <Field label={tx('Product Name *')} hint={tx('Enter a name for this product')}>
@@ -1833,7 +1920,7 @@ export function InventoryPage() {
 
             {/* Prices & Quantity - only user fills these */}
             <div style={{ display: 'grid', gap: 12 }}>
-              <p style={{ color: '#0f766e', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <p style={{ color: '#0B7C66', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 {tx('Pricing & Stock')}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
@@ -1882,7 +1969,7 @@ export function InventoryPage() {
               </Button>
               <Button
                 onClick={submitQuickAdd}
-                style={{ minHeight: 44, background: '#0f766e' }}
+                style={{ minHeight: 44, background: '#0B7C66' }}
               >
                 <CheckCircle2 size={16} /> {tx('Save Product')}
               </Button>

@@ -24,8 +24,8 @@ export function Footer({ className = '' }: FooterProps) {
           {/* Column 1-2: Brand */}
           <div className="sm:col-span-2 lg:col-span-2">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xl font-bold text-white">
-                🏔️ RhinoPeak
+              <span className="text-xl font-bold text-white" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>
+                RhinoKhata
               </span>
             </div>
             <p className="text-base text-gray-400">

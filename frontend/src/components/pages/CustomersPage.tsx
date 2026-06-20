@@ -180,35 +180,39 @@ export function CustomersPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
-          <Search size={14} color="var(--text-muted)" />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search customers, tags, email, phone...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
-        </label>
-        {segments.map((item) => (
-          <button
-            key={item}
-            onClick={() => setSegment(item)}
-            style={{
-              padding: '8px 11px',
-              borderRadius: 8,
-              border: '1px solid var(--border)',
-              background: segment === item ? 'var(--accent-glow)' : 'transparent',
-              color: segment === item ? 'var(--accent)' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              fontSize: 12,
-              fontWeight: 700,
-            }}
-          >
-            {translateCustomerSegment(settings.language, item)}
-          </button>
-        ))}
-        <Button variant="secondary" onClick={() => plan === 'pro' ? downloadCsv('rhinopeak-customers.csv', exportRows) : setActivePage('billing')}>
-          <Download size={14} /> {tx('Export')}
-        </Button>
-        <Button disabled={!canManageCustomers} onClick={() => openCustomerModal()} title={canManageCustomers ? tx('Add customer') : tx('Manage customers permission required')}>
-          <Plus size={14} /> {tx('Add Customer')}
-        </Button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', flex: '1 1 auto' }}>
+          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
+            <Search size={14} color="var(--text-muted)" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search customers, tags, email, phone...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
+          </label>
+          {segments.map((item) => (
+            <button
+              key={item}
+              onClick={() => setSegment(item)}
+              style={{
+                padding: '8px 11px',
+                borderRadius: 8,
+                border: '1px solid var(--border)',
+                background: segment === item ? 'var(--accent-glow)' : 'transparent',
+                color: segment === item ? 'var(--accent)' : 'var(--text-secondary)',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              {translateCustomerSegment(settings.language, item)}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button variant="secondary" onClick={() => plan === 'pro' ? downloadCsv('rhinopeak-customers.csv', exportRows) : setActivePage('billing')}>
+            <Download size={14} /> {tx('Export')}
+          </Button>
+          <Button disabled={!canManageCustomers} onClick={() => openCustomerModal()} title={canManageCustomers ? tx('Add customer') : tx('Manage customers permission required')}>
+            <Plus size={14} /> {tx('Add Customer')}
+          </Button>
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>

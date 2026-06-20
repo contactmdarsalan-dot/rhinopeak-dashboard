@@ -507,7 +507,7 @@ function ProfessionalDocumentPaper({
         fontFamily: 'Arial, sans-serif',
       }}
     >
-      <div style={{ height: 7, background: '#0f766e' }} />
+      <div style={{ height: 7, background: '#0B7C66' }} />
       <div style={{ padding: compact ? 16 : 30 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', gap: compact ? 10 : 14, alignItems: 'flex-start', minWidth: 0 }}>
@@ -516,7 +516,7 @@ function ProfessionalDocumentPaper({
                 width: compact ? 38 : 48,
                 height: compact ? 38 : 48,
                 borderRadius: 12,
-                background: '#0f766e',
+                background: '#0B7C66',
                 color: '#f8fafc',
                 display: 'grid',
                 placeItems: 'center',
@@ -629,7 +629,7 @@ function DocumentPartyBlock({ title, fields }: { title: string; fields: Document
   const language = useAppStore((state) => state.settings.language);
   return (
     <div style={{ border: '1px solid #d8e0ea', borderRadius: 10, padding: 13, minHeight: 104, background: '#f8fafc' }}>
-      <p style={{ color: '#0f766e', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', marginBottom: 9 }}>{uiText(language, title)}</p>
+      <p style={{ color: '#0B7C66', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', marginBottom: 9 }}>{uiText(language, title)}</p>
       <div style={{ display: 'grid', gap: 5 }}>
         {fields.map((field) => (
           <p key={`${title}-${field.label}`} style={{ color: '#334155', fontSize: 12, lineHeight: 1.35 }}>
@@ -732,7 +732,7 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         box-shadow: ${compact ? 'none' : '0 24px 70px rgba(15, 23, 42, 0.18)'};
         overflow: hidden;
       }
-      .top-rule { height: ${compact ? '5px' : '7px'}; background: #0f766e; }
+      .top-rule { height: ${compact ? '5px' : '7px'}; background: #0B7C66; }
       .inner { padding: ${compact ? '15px' : '32px'}; }
       .masthead {
         display: flex;
@@ -751,7 +751,7 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         width: ${compact ? '38px' : '50px'};
         height: ${compact ? '38px' : '50px'};
         border-radius: 12px;
-        background: #0f766e;
+        background: #0B7C66;
         color: #f8fafc;
         display: grid;
         place-items: center;
@@ -811,7 +811,7 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
       }
       .box-title {
         margin: 0 0 9px;
-        color: #0f766e;
+        color: #0B7C66;
         font-size: 10px;
         text-transform: uppercase;
         font-weight: 900;

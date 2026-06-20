@@ -95,7 +95,7 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={[
                 { name: tx('Output VAT'), value: summary.outputVAT, fill: '#f59e0b' },
-                { name: tx('Input VAT'), value: summary.inputVAT, fill: '#7c3aed' },
+                { name: tx('Input VAT'), value: summary.inputVAT, fill: '#0B7C66' },
                 { name: tx('Net VAT'), value: Math.abs(summary.netVATPayable), fill: summary.netVATPayable > 0 ? '#ef4444' : '#10b981' },
               ]} margin={{top:8,right:8,left:-10,bottom:0}}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#232333" vertical={false}/>
@@ -105,7 +105,7 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
                 <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={120}>
                   {[
                     { name: tx('Output VAT'), value: summary.outputVAT, fill: '#f59e0b' },
-                    { name: tx('Input VAT'), value: summary.inputVAT, fill: '#7c3aed' },
+                    { name: tx('Input VAT'), value: summary.inputVAT, fill: '#0B7C66' },
                     { name: tx('Net VAT'), value: Math.abs(summary.netVATPayable), fill: summary.netVATPayable > 0 ? '#ef4444' : '#10b981' },
                   ].map((entry,idx)=><Cell key={idx} fill={entry.fill}/>)}
                 </Bar>
@@ -120,7 +120,7 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
             </div>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={[
-                { name: tx('Taxable Sales'), value: summary.taxableSales, fill: '#7c3aed' },
+                { name: tx('Taxable Sales'), value: summary.taxableSales, fill: '#0B7C66' },
                 { name: tx('Taxable Purchases'), value: summary.taxablePurchases, fill: '#22d3ee' },
               ]} margin={{top:8,right:8,left:-10,bottom:0}}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#232333" vertical={false}/>
@@ -128,7 +128,7 @@ function VATTab({ tx }: { tx: (v: string) => string }) {
                 <YAxis tick={{fill:'#777794',fontSize:10}} tickLine={false} axisLine={false} tickFormatter={v=>formatCompactCurrency(v).replace('NPR ','')}/>
                 <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:8,fontSize:12}} formatter={v=>[formatCurrency(Number(v??0)),'']} labelStyle={{color:'var(--text-muted)'}}/>
                 <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={160}>
-                  <Cell fill="#7c3aed"/>
+                  <Cell fill="#0B7C66"/>
                   <Cell fill="#22d3ee"/>
                 </Bar>
               </BarChart>

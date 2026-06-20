@@ -112,7 +112,7 @@ export function Topbar() {
     >
       <div className="topbar-title" style={{ flex: '1 1 180px', minWidth: 160 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-           <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600 }}>RhinoPeak</span>
+           <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.3px' }}>RhinoKhata</span>
            <span style={{ color: 'var(--border-strong)', fontSize: 10 }}>/</span>
            <span style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 700 }}>{activeBusiness.name}</span>
         </div>
@@ -345,7 +345,7 @@ export function Topbar() {
             height: 36,
             borderRadius: 8,
             border: 'none',
-            background: 'linear-gradient(135deg, #7c3aed, #d946ef)',
+            background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

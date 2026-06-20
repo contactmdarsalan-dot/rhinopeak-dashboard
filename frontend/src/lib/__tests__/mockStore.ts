@@ -45,7 +45,7 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
     ],
     moneyMovements: [], journalEntries: [], accounts: [],
     invoiceTemplates: [
-      { id: 'tpl-a4', name: 'Nepal A4 bill', format: 'A4' as const, showLogo: true, showTaxBreakup: true, showDiscount: true, showQrCode: false, colorTheme: '#0f766e', fontSize: 'Medium' as const, pageSize: 'A4' as const, footer: 'Thank you.', terms: '', isDefault: true },
+      { id: 'tpl-a4', name: 'Nepal A4 bill', format: 'A4' as const, showLogo: true, showTaxBreakup: true, showDiscount: true, showQrCode: false, colorTheme: '#0B7C66', fontSize: 'Medium' as const, pageSize: 'A4' as const, footer: 'Thank you.', terms: '', isDefault: true },
     ],
     invoiceNumberSeries: [],
     priceLevels: [

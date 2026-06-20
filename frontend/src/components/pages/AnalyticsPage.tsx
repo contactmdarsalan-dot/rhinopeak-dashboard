@@ -9,7 +9,7 @@ import { translateCustomerSegment, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
 
-const pieColors = ['#7c3aed', '#d946ef', '#22d3ee', '#10b981', '#f59e0b'];
+const pieColors = ['#0B7C66', '#0D9488', '#14B8A6', '#10B981', '#22C55E'];
 
 export function AnalyticsPage() {
   const { sales, customers, inventory, plan, settings, setActivePage } = useAppStore();

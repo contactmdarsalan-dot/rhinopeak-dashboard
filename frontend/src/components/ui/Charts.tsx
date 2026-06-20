@@ -17,8 +17,8 @@ import { useAppStore } from '@/lib/store';
 import { formatCompactCurrency, formatCurrency } from '@/lib/utils';
 import { Panel } from '@/components/ui/Primitives';
 
-const ACCENT = '#7c3aed';
-const CYAN = '#d946ef';
+const ACCENT = '#0B7C66';
+const CYAN = '#0D9488';
 const BORDER = '#232333';
 
 export interface RevenuePoint {
@@ -176,7 +176,7 @@ export function TopProductsChart({
           />
           <Bar dataKey="revenue" radius={[0, 4, 4, 0]} maxBarSize={18}>
             {localizedData.map((_, index) => (
-              <Cell key={index} fill={`rgba(124,58,237,${Math.max(0.25, 1 - index * 0.13)})`} />
+              <Cell key={index} fill={`oklch(0.48 0.15 170 / ${Math.max(0.25, 1 - index * 0.13)})`} />
             ))}
           </Bar>
         </BarChart>

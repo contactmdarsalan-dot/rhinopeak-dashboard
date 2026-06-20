@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { Printer, Download, MessageSquare } from 'lucide-react';
 import { type Sale, type Customer, type Business, type InvoiceTemplate, type AppSettings, type Currency, type Address } from '@/lib/domain';
 import { formatCurrency } from '@/lib/utils';
 
@@ -29,7 +30,7 @@ interface InvoicePreviewProps {
 export function InvoicePreview({ sale, customer, business, template, settings, currency, billingAddress, shippingAddress, onPrint, onDownload, onWhatsApp }: InvoicePreviewProps) {
   const currencyCode = sale.currency || currency || settings.currency || 'NPR';
   const cs = (amount: number) => `${sym(currencyCode)} ${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const color = template.colorTheme || '#0f766e';
+  const color = template.colorTheme || '#0B7C66';
   const isQuotation = template.format === 'Quotation';
   const isProforma = template.format === 'Proforma';
   const docType = isQuotation ? 'Quotation' : isProforma ? 'Proforma Invoice' : template.format === 'Sales Order' ? 'Sales Order' : (sale.invoiceType ?? 'Tax Invoice');
@@ -126,9 +127,9 @@ export function InvoicePreview({ sale, customer, business, template, settings, c
       </div>
 
       <div style={{ display: 'flex', gap: 10, marginTop: 20, justifyContent: 'flex-end' }}>
-        {onPrint && <button onClick={onPrint} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}>🖨️ Print</button>}
-        {onDownload && <button onClick={onDownload} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}>⬇️ Download</button>}
-        {onWhatsApp && <button onClick={onWhatsApp} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#25D366', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}>📱 WhatsApp</button>}
+        {onPrint && <button onClick={onPrint} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><Printer size={14} /> Print</button>}
+        {onDownload && <button onClick={onDownload} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><Download size={14} /> Download</button>}
+        {onWhatsApp && <button onClick={onWhatsApp} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#25D366', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><MessageSquare size={14} /> WhatsApp</button>}
       </div>
     </div>
   );

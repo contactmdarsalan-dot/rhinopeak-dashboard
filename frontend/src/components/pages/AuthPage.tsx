@@ -9,21 +9,27 @@ import {
   ArrowRight,
   BarChart3,
   Building2,
+  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   Eye,
   EyeOff,
   FileText,
   Languages,
   Lock,
   Mail,
+  Package,
   QrCode,
   ScanLine,
   ShieldCheck,
   Sparkles,
+  Store,
   TrendingUp,
   UserRound,
+  UtensilsCrossed,
+  Wrench,
 } from 'lucide-react';
 import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
@@ -483,7 +489,7 @@ function LandingFlow() {
 
       {/* Hero Section */}        {/* Announcement Bar */}
         <div className="flex justify-center pt-28 lg:pt-32">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.60_0.22_285/.2)] bg-[oklch(0.60_0.22_285/.06)] px-4 py-1.5 text-xs font-medium text-[var(--accent)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.48_0.15_170/.2)] bg-[oklch(0.48_0.15_170/.06)] px-4 py-1.5 text-xs font-medium text-[var(--accent)]">
             <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">NEW</span>
             AI Bill Scanner now in beta &mdash; scan receipts with KaroBrain AI
             <ArrowRight size={12} className="inline-block" />
@@ -491,8 +497,8 @@ function LandingFlow() {
         </div>
 
         <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20">
-        <div className="absolute top-0 left-1/2 -z-10 h-[500px] w-[90%] -translate-x-1/2 rounded-full bg-gradient-to-b from-[oklch(0.60_0.22_285/.15)] to-transparent blur-[120px]" />
-        <div className="absolute top-[20%] left-[20%] -z-10 h-[250px] w-[250px] rounded-full bg-[oklch(0.65_0.18_310/.08)] blur-[80px]" />
+        <div className="absolute top-0 left-1/2 -z-10 h-[500px] w-[90%] -translate-x-1/2 rounded-full bg-gradient-to-b from-[oklch(0.48_0.15_170/.15)] to-transparent blur-[120px]" />
+        <div className="absolute top-[20%] left-[20%] -z-10 h-[250px] w-[250px] rounded-full bg-[oklch(0.50_0.12_175/.08)] blur-[80px]" />
 
         <div className="mx-auto max-w-7xl px-5 text-center lg:px-8">
           <motion.div
@@ -501,7 +507,7 @@ function LandingFlow() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col items-center"
           >
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[oklch(0.60_0.22_285/.2)] bg-[oklch(0.60_0.22_285/.08)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[oklch(0.48_0.15_170/.2)] bg-[oklch(0.48_0.15_170/.08)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               <Sparkles size={12} /> {copy.hero.kicker}
             </p>
             <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl bg-gradient-to-r from-[var(--accent)] via-[var(--text-primary)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
@@ -516,12 +522,12 @@ function LandingFlow() {
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row justify-center w-full max-w-xs sm:max-w-none">
               {isAuthenticated ? (
-                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
+                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
                   {copy.hero.dashboard} <ArrowRight size={16} />
                 </Link>
               ) : (
                 <>
-                  <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
+                  <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
                     {copy.hero.primary} <ArrowRight size={16} />
                   </Link>
                   <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-6 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02] active:scale-[0.98]">
@@ -541,8 +547,8 @@ function LandingFlow() {
             className="relative mt-16 lg:mt-20"
             style={{ animation: 'float 6s ease-in-out infinite' }}
           >
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.60_0.22_285/.1)] via-transparent to-transparent blur-[60px]" />
-            <div className="accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl transition duration-500 hover:scale-[1.01] hover:border-[oklch(0.60_0.22_285/.4)]">
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.48_0.15_170/.1)] via-transparent to-transparent blur-[60px]" />
+            <div className="accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl transition duration-500 hover:scale-[1.01] hover:border-[oklch(0.48_0.15_170/.4)]">
               <div className="relative overflow-hidden rounded-xl aspect-[16/10] w-full">
                 <Image
                   src="/dashboard_mockup.png"
@@ -565,20 +571,20 @@ function LandingFlow() {
             Designed for Nepali Businesses across sectors
           </p>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 text-center text-sm font-semibold text-[var(--text-secondary)]">
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
-              🏪 Retail Stores
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
+              <Store size={18} /> Retail Stores
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
-              🍴 Restaurants & Cafes
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
+              <UtensilsCrossed size={18} /> Restaurants & Cafes
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
-              📦 Wholesale Dist.
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
+              <Package size={18} /> Wholesale Dist.
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default">
-              🛠️ Service Providers
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
+              <Wrench size={18} /> Service Providers
             </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.60_0.22_285/.04)] hover:text-[var(--accent)] cursor-default col-span-2 sm:col-span-1">
-              🏨 Hotels & Stays
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default col-span-2 sm:col-span-1">
+              <Building2 size={18} /> Hotels & Stays
             </div>
           </div>
         </div>
@@ -593,9 +599,9 @@ function LandingFlow() {
           </div>
           <div className="grid gap-8 md:grid-cols-3 max-w-5xl mx-auto">
             {[
-              { num: '01', icon: '📋', title: 'Create your workspace', body: 'Set up your business profile in seconds. Add your business name, type, and invite your team members.' },
-              { num: '02', icon: '📸', title: 'Record everything', body: 'Add sales, scan receipts with AI, track inventory, and log customer data from one clean interface.' },
-              { num: '03', icon: '📊', title: 'Grow with insights', body: 'Get real-time reports, low-stock alerts, profit margin analytics, and AI-powered business recommendations.' },
+              { num: '01', icon: <ClipboardList size={32} />, title: 'Create your workspace', body: 'Set up your business profile in seconds. Add your business name, type, and invite your team members.' },
+              { num: '02', icon: <Camera size={32} />, title: 'Record everything', body: 'Add sales, scan receipts with AI, track inventory, and log customer data from one clean interface.' },
+              { num: '03', icon: <BarChart3 size={32} />, title: 'Grow with insights', body: 'Get real-time reports, low-stock alerts, profit margin analytics, and AI-powered business recommendations.' },
             ].map((step) => (
               <motion.div
                 key={step.num}
@@ -603,10 +609,10 @@ function LandingFlow() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-8 text-center hover:border-[oklch(0.60_0.22_285/.3)] transition duration-300"
+                className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-8 text-center hover:border-[oklch(0.48_0.15_170/.3)] transition duration-300"
               >
                 <span className="absolute -top-3 left-6 rounded-full bg-[var(--accent)] px-3 py-0.5 text-xs font-bold text-white">{step.num}</span>
-                <div className="text-5xl mb-6">{step.icon}</div>
+                <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[var(--accent-glow)] text-[var(--accent)]">{step.icon}</div>
                 <h3 className="text-lg font-bold mb-3">{step.title}</h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{step.body}</p>
               </motion.div>
@@ -706,10 +712,10 @@ function LandingFlow() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="glass card-hover group rounded-2xl border border-[var(--border)] bg-[var(--bg-glass)] p-6 flex flex-col justify-between hover:border-[oklch(0.60_0.22_285/.3)] hover:scale-[1.02]"
+                  className="glass card-hover group rounded-2xl border border-[var(--border)] bg-[var(--bg-glass)] p-6 flex flex-col justify-between hover:border-[oklch(0.48_0.15_170/.3)] hover:scale-[1.02]"
                 >
                   <div>
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[oklch(0.60_0.22_285/.1)] text-[var(--accent)] mb-6 transition group-hover:scale-110">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[oklch(0.48_0.15_170/.1)] text-[var(--accent)] mb-6 transition group-hover:scale-110">
                       <Icon size={22} />
                     </div>
                     <h3 className="text-lg font-bold mb-2 text-[var(--text-primary)] group-hover:text-[var(--accent)] transition duration-200">
@@ -836,7 +842,7 @@ function LandingFlow() {
           transition={{ duration: 0.5 }}
           className="mx-auto max-w-4xl text-center"
         >
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[oklch(0.60_0.22_285/.1)] text-[var(--accent)] mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[oklch(0.48_0.15_170/.1)] text-[var(--accent)] mb-8">
             <Sparkles size={28} />
           </div>
           <h2 className="text-3xl font-extrabold sm:text-5xl tracking-tight mb-4">
@@ -846,7 +852,7 @@ function LandingFlow() {
             Join hundreds of Nepali businesses already using RhinoPeak to manage sales, inventory, and team roles from one dashboard.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-8 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] shadow-lg shadow-[oklch(0.60_0.22_285/.25)]">
+            <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-8 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
               {isAuthenticated ? copy.hero.dashboard : 'Start free today'} <ArrowRight size={16} />
             </Link>
             <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-8 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02]">
@@ -881,7 +887,7 @@ function LandingFlow() {
                   key={name}
                   className={`rounded-2xl border p-8 flex flex-col justify-between shadow-[var(--shadow-soft)] transition duration-300 hover:scale-[1.01] ${
                     isPro
-                      ? 'border-[var(--accent)] bg-[oklch(0.60_0.22_285/.03)] relative'
+                      ? 'border-[var(--accent)] bg-[oklch(0.48_0.15_170/.03)] relative'
                       : 'border-[var(--border-subtle)] bg-[var(--surface-raised)]'
                   }`}
                 >
@@ -950,7 +956,7 @@ function LandingFlow() {
                     )}
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[var(--border-subtle)] p-6 bg-[oklch(0.60_0.22_285/.01)]">
+                    <div className="border-t border-[var(--border-subtle)] p-6 bg-[oklch(0.48_0.15_170/.01)]">
                       <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.a}</p>
                     </div>
                   )}

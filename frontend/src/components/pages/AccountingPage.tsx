@@ -5,6 +5,7 @@ import {
   AlertCircle, BookOpen, Calculator, Calendar, CheckCircle2, ChevronDown,
   ChevronRight, FileText, Filter, Hash, LayoutDashboard, Loader2,
   Lock, MinusCircle, Plus, PlusCircle, Receipt, RefreshCw, Trash2,
+  ArrowRight, ArrowLeft, ArrowLeftRight,
 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { uiText } from '@/lib/i18n';
@@ -1485,8 +1486,8 @@ function LedgerTab() {
 
 // ─── Vouchers Tab ────────────────────────────────────────────────────
 
-const VOUCHER_TYPE_ICONS: Record<string, string> = {
-  payment: '→', receipt: '←', contra: '⇄',
+const VOUCHER_TYPE_ICONS: Record<string, React.ReactNode> = {
+  payment: <ArrowRight size={18} />, receipt: <ArrowLeft size={18} />, contra: <ArrowLeftRight size={18} />,
   credit_note: 'CN', debit_note: 'DN', sales: 'S', purchase: 'P', journal: 'J',
   deferred_revenue: 'DR', dividend: 'DIV', inventory_writeoff: 'IWO',
 };

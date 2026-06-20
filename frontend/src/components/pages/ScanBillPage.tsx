@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
-import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, AlertCircle, FileSpreadsheet, Eye } from 'lucide-react';
+import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, AlertCircle, FileSpreadsheet, Eye, X } from 'lucide-react';
 import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend } from '@/lib/api';
 import type { BillScan, ParsedBillScan, BillScanItem } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
@@ -467,8 +467,8 @@ export function ScanBillPage() {
           left: 0;
           width: 100%;
           height: 3px;
-          background: linear-gradient(90deg, transparent, #0f766e, #2dd4bf, #0f766e, transparent);
-          box-shadow: 0 0 10px #2dd4bf, 0 0 20px #0f766e;
+          background: linear-gradient(90deg, transparent, #0B7C66, #2dd4bf, #0B7C66, transparent);
+          box-shadow: 0 0 10px #2dd4bf, 0 0 20px #0B7C66;
           animation: scanLaser 3s infinite linear;
           z-index: 10;
         }
@@ -495,7 +495,7 @@ export function ScanBillPage() {
         .template-badge {
           background: rgba(15, 118, 110, 0.08);
           border: 1px solid rgba(15, 118, 110, 0.2);
-          color: #0f766e;
+          color: #0B7C66;
           cursor: pointer;
           transition: all 0.2s ease;
         }
@@ -1296,7 +1296,7 @@ export function ScanBillPage() {
           {/* Scanner Header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{tx('KaroBrain Camera Scanner')}</h3>
-            <button onClick={stopScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 24, padding: '0 8px', outline: 'none' }}>×</button>
+            <button onClick={stopScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', padding: '4px 8px', outline: 'none' }}><X size={22} /></button>
           </div>
 
           {/* Main Preview Area */}

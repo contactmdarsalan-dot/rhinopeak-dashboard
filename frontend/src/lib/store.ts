@@ -602,7 +602,8 @@ function saleTotal(items: SaleLineItem[], status: SaleStatus) {
   }, 0);
 }
 
-function addAudit(state: AppState, action: string, module: string, detail: string): AuditLog[] {
+function addAudit(state: AppState, action: string, module: string, detail: string, meta?: { amount?: number; referenceNo?: string; entityType?: string; entityId?: string }): AuditLog[] {
+  const { amount, referenceNo, entityType, entityId } = meta ?? {};
   return [
     {
       id: makeId('AUD'),
@@ -611,6 +612,10 @@ function addAudit(state: AppState, action: string, module: string, detail: strin
       module,
       detail,
       createdAt: nowStamp(),
+      amount,
+      referenceNo,
+      entityType,
+      entityId,
     },
     ...state.auditLogs,
   ].slice(0, 100);
@@ -830,7 +835,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: true,
           showDiscount: true,
           showQrCode: true,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Medium',
           pageSize: 'A4',
           footer: emptySettings.receiptFooter,
@@ -845,7 +850,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: false,
           showDiscount: true,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Small',
           pageSize: 'Thermal',
           footer: emptySettings.receiptFooter,
@@ -860,7 +865,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: false,
           showDiscount: true,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Medium',
           pageSize: 'A5',
           footer: 'Thank you.',
@@ -875,7 +880,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: false,
           showDiscount: true,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Small',
           pageSize: 'Thermal',
           footer: 'Thank you for your visit.',
@@ -890,7 +895,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: true,
           showDiscount: true,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Medium',
           pageSize: 'A4',
           footer: 'This is a proforma invoice — not a tax invoice.',
@@ -905,7 +910,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: false,
           showDiscount: false,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Medium',
           pageSize: 'A4',
           footer: 'This is a quotation — prices subject to change.',
@@ -920,7 +925,7 @@ export const useAppStore = create<AppState>()(
           showTaxBreakup: false,
           showDiscount: false,
           showQrCode: false,
-          colorTheme: '#0f766e',
+          colorTheme: '#0B7C66',
           fontSize: 'Medium',
           pageSize: 'A4',
           footer: 'This is a sales order — subject to final invoice.',
@@ -1339,7 +1344,7 @@ export const useAppStore = create<AppState>()(
           inventory,
           inventoryMovements,
           journalEntries: [journalFromSale(sale), ...state.journalEntries],
-          auditLogs: addAudit(state, 'Created sale', 'Sales', `${sale.id} for ${customer.name}.`),
+          auditLogs: addAudit(state, 'Created sale', 'Sales', `${sale.id} for ${customer.name}.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: sale.id }),
           lastNotice: `${sale.id} recorded successfully.`,
         });
         void createSaleInBackend(sale)
@@ -1377,7 +1382,7 @@ export const useAppStore = create<AppState>()(
         set({
           sales,
           customers: recalculateCustomers(state.customers, sales),
-          auditLogs: addAudit(state, 'Updated sale', 'Sales', `${saleId} edited.`),
+          auditLogs: addAudit(state, 'Updated sale', 'Sales', `${saleId} edited.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
           lastNotice: `${saleId} updated.`,
         });
         void patchSaleInBackend(saleId, nextPatch)
@@ -1414,7 +1419,7 @@ export const useAppStore = create<AppState>()(
         };
         set((current) => ({
           parties: applyPartyBalances([party, ...current.parties], current.partyLedger),
-          auditLogs: addAudit(current, 'Created party', 'Parties', `${party.name} added as ${party.type}.`),
+          auditLogs: addAudit(current, 'Created party', 'Parties', `${party.name} added as ${party.type}.`, { amount: party.openingBalance, entityType: 'Party', entityId: party.id }),
           lastNotice: `${party.name} added.`,
         }));
         void createPartyInBackend(party)
@@ -1442,7 +1447,7 @@ export const useAppStore = create<AppState>()(
             current.parties.map((party) => party.id === partyId ? { ...party, ...patch, updatedAt: nowStamp() } : party),
             current.partyLedger
           ),
-          auditLogs: addAudit(current, 'Updated party', 'Parties', `${partyId} changed.`),
+          auditLogs: addAudit(current, 'Updated party', 'Parties', `${partyId} changed.`, { entityType: 'Party', entityId: partyId }),
           lastNotice: 'Party updated.',
         }));
         void patchPartyInBackend(partyId, patch)
@@ -1467,7 +1472,7 @@ export const useAppStore = create<AppState>()(
         set((current) => ({
           parties: current.parties.filter((party) => party.id !== partyId),
           partyLedger: current.partyLedger.filter((entry) => entry.partyId !== partyId),
-          auditLogs: addAudit(current, 'Deleted party', 'Parties', partyId),
+          auditLogs: addAudit(current, 'Deleted party', 'Parties', partyId, { entityType: 'Party', entityId: partyId }),
           lastNotice: 'Party deleted.',
         }));
         void deletePartyInBackend(partyId)
@@ -1509,7 +1514,7 @@ export const useAppStore = create<AppState>()(
           return {
             partyLedger: ledger,
             parties: applyPartyBalances(current.parties, ledger),
-            auditLogs: addAudit(current, 'Recorded party ledger', 'Parties', `${party.name}: ${type} ${amount}.`),
+            auditLogs: addAudit(current, 'Recorded party ledger', 'Parties', `${party.name}: ${type} ${amount}.`, { amount, entityType: 'Party', entityId: partyId }),
             lastNotice: 'Party ledger updated.',
           };
         });
@@ -1601,7 +1606,7 @@ export const useAppStore = create<AppState>()(
           inventory,
           inventoryMovements,
           journalEntries: [journalFromPurchase(purchase), ...current.journalEntries],
-          auditLogs: addAudit(current, 'Created purchase', 'Purchases', `${purchase.billNo} for ${purchase.supplierName}.`),
+          auditLogs: addAudit(current, 'Created purchase', 'Purchases', `${purchase.billNo} for ${purchase.supplierName}.`, { amount: purchase.amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchase.id }),
           lastNotice: `${purchase.billNo} saved.`,
         }));
         void createPurchaseInBackend(purchase)
@@ -1629,7 +1634,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           purchases: current.purchases.map((purchase) => purchase.id === purchaseId ? { ...purchase, ...patch, updatedAt: nowStamp() } : purchase),
-          auditLogs: addAudit(current, 'Updated purchase', 'Purchases', purchaseId),
+          auditLogs: addAudit(current, 'Updated purchase', 'Purchases', purchaseId, { entityType: 'Purchase', entityId: purchaseId }),
           lastNotice: 'Purchase updated.',
         }));
         void patchPurchaseInBackend(purchaseId, patch)
@@ -1652,7 +1657,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           purchases: current.purchases.filter((purchase) => purchase.id !== purchaseId),
-          auditLogs: addAudit(current, 'Deleted purchase', 'Purchases', purchaseId),
+          auditLogs: addAudit(current, 'Deleted purchase', 'Purchases', purchaseId, { entityType: 'Purchase', entityId: purchaseId }),
           lastNotice: 'Purchase deleted.',
         }));
         void deletePurchaseInBackend(purchaseId).catch(() => set({ backendStatus: 'offline', backendMessage: 'Purchase deletion is saved locally; backend sync failed.' }));
@@ -1669,7 +1674,7 @@ export const useAppStore = create<AppState>()(
         if (!supplier || amount <= 0) return false;
         set((current) => ({
           suppliers: current.suppliers.map((item) => item.id === supplierId ? { ...item, payableBalance: Math.max(0, item.payableBalance - amount) } : item),
-          auditLogs: addAudit(current, 'Paid supplier', 'Purchases', `${supplier.name}: ${amount} by ${paymentMethod}.`),
+          auditLogs: addAudit(current, 'Paid supplier', 'Purchases', `${supplier.name}: ${amount} by ${paymentMethod}.`, { amount, entityType: 'Supplier', entityId: supplierId }),
           lastNotice: 'Supplier payment saved.',
         }));
         void patchSupplierInBackend(supplierId, { payableBalance: Math.max(0, supplier.payableBalance - amount), notes: note || supplier.notes })
@@ -1717,7 +1722,7 @@ export const useAppStore = create<AppState>()(
           moneyMovements: movement ? [movement, ...current.moneyMovements] : current.moneyMovements,
           cashBankAccounts: movement ? applyCashBankBalance(current.cashBankAccounts, movement) : current.cashBankAccounts,
           journalEntries: [journalFromExpense(expense), ...current.journalEntries],
-          auditLogs: addAudit(current, 'Created expense', 'Expenses', `${expense.category}: ${expense.amount}.`),
+          auditLogs: addAudit(current, 'Created expense', 'Expenses', `${expense.category}: ${expense.amount}.`, { amount: expense.amount, entityType: 'Expense', entityId: expense.id }),
           lastNotice: 'Expense saved.',
         }));
         void createExpenseInBackend(expense)
@@ -1744,7 +1749,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           expenses: current.expenses.map((expense) => expense.id === expenseId ? { ...expense, ...patch, updatedAt: nowStamp() } : expense),
-          auditLogs: addAudit(current, 'Updated expense', 'Expenses', expenseId),
+          auditLogs: addAudit(current, 'Updated expense', 'Expenses', expenseId, { entityType: 'Expense', entityId: expenseId }),
           lastNotice: 'Expense updated.',
         }));
         void patchExpenseInBackend(expenseId, patch).catch(() => set({ backendStatus: 'offline', backendMessage: 'Expense update is saved locally; backend sync failed.' }));
@@ -1758,7 +1763,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           expenses: current.expenses.filter((expense) => expense.id !== expenseId),
-          auditLogs: addAudit(current, 'Deleted expense', 'Expenses', expenseId),
+          auditLogs: addAudit(current, 'Deleted expense', 'Expenses', expenseId, { entityType: 'Expense', entityId: expenseId }),
           lastNotice: 'Expense deleted.',
         }));
         void deleteExpenseInBackend(expenseId).catch(() => set({ backendStatus: 'offline', backendMessage: 'Expense deletion is saved locally; backend sync failed.' }));
@@ -1880,7 +1885,7 @@ export const useAppStore = create<AppState>()(
         };
         set((current) => ({
           cashBankAccounts: [account, ...current.cashBankAccounts],
-          auditLogs: addAudit(current, 'Created cash/bank account', 'Cash & Bank', account.name),
+          auditLogs: addAudit(current, 'Created cash/bank account', 'Cash & Bank', account.name, { amount: account.openingBalance, entityType: 'CashBankAccount', entityId: account.id }),
           lastNotice: `${account.name} added.`,
         }));
         void createCashBankAccountInBackend(account).catch(() => set({ backendStatus: 'offline', backendMessage: 'Cash/bank account is saved locally; backend sync failed.' }));
@@ -1895,7 +1900,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           cashBankAccounts: current.cashBankAccounts.map((account) => account.id === accountId ? { ...account, ...patch, updatedAt: nowStamp() } : account),
-          auditLogs: addAudit(current, 'Updated cash/bank account', 'Cash & Bank', accountId),
+          auditLogs: addAudit(current, 'Updated cash/bank account', 'Cash & Bank', accountId, { entityType: 'CashBankAccount', entityId: accountId }),
           lastNotice: 'Cash/bank account updated.',
         }));
         void patchCashBankAccountInBackend(accountId, patch)
@@ -1919,7 +1924,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           cashBankAccounts: current.cashBankAccounts.filter((account) => account.id !== accountId),
-          auditLogs: addAudit(current, 'Deleted cash/bank account', 'Cash & Bank', accountId),
+          auditLogs: addAudit(current, 'Deleted cash/bank account', 'Cash & Bank', accountId, { entityType: 'CashBankAccount', entityId: accountId }),
           lastNotice: 'Cash/bank account deleted.',
         }));
         void deleteCashBankAccountInBackend(accountId)
@@ -1957,7 +1962,7 @@ export const useAppStore = create<AppState>()(
         set((current) => ({
           moneyMovements: [movement, ...current.moneyMovements],
           cashBankAccounts: applyCashBankBalance(current.cashBankAccounts, movement),
-          auditLogs: addAudit(current, 'Recorded money movement', 'Cash & Bank', `${movement.type}: ${movement.amount}.`),
+          auditLogs: addAudit(current, 'Recorded money movement', 'Cash & Bank', `${movement.type}: ${movement.amount}.`, { amount: movement.amount, referenceNo: movement.referenceId, entityType: 'MoneyMovement', entityId: movement.id }),
           lastNotice: 'Money movement saved.',
         }));
         void createMoneyMovementInBackend(movement).catch(() => set({ backendStatus: 'offline', backendMessage: 'Money movement is saved locally; backend sync failed.' }));
@@ -1974,7 +1979,7 @@ export const useAppStore = create<AppState>()(
           moneyMovements: current.moneyMovements.map((movement) => (
             movement.id === movementId ? { ...movement, ...patch } : movement
           )),
-          auditLogs: addAudit(current, 'Updated money movement', 'Cash & Bank', movementId),
+          auditLogs: addAudit(current, 'Updated money movement', 'Cash & Bank', movementId, { entityType: 'MoneyMovement', entityId: movementId }),
           lastNotice: 'Money movement updated.',
         }));
         void patchMoneyMovementInBackend(movementId, patch).catch(() => set({ backendStatus: 'offline', backendMessage: 'Money movement update is saved locally; backend sync failed.' }));
@@ -1988,7 +1993,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           moneyMovements: current.moneyMovements.filter((movement) => movement.id !== movementId),
-          auditLogs: addAudit(current, 'Deleted money movement', 'Cash & Bank', movementId),
+          auditLogs: addAudit(current, 'Deleted money movement', 'Cash & Bank', movementId, { entityType: 'MoneyMovement', entityId: movementId }),
           lastNotice: 'Money movement deleted.',
         }));
         void deleteMoneyMovementInBackend(movementId).catch(() => set({ backendStatus: 'offline', backendMessage: 'Money movement deletion is saved locally; backend sync failed.' }));
@@ -2240,7 +2245,7 @@ export const useAppStore = create<AppState>()(
           customers: recalculateCustomers(state.customers, sales),
           inventory,
           inventoryMovements,
-          auditLogs: addAudit(state, 'Updated sale status', 'Sales', `${saleId} changed to ${status}.`),
+          auditLogs: addAudit(state, 'Updated sale status', 'Sales', `${saleId} changed to ${status}.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
           lastNotice: `${saleId} updated.`,
         });
         void patchSaleInBackend(saleId, { status })
@@ -2285,7 +2290,7 @@ export const useAppStore = create<AppState>()(
           sales,
           customers: recalculateCustomers(state.customers, sales),
           inventory,
-          auditLogs: addAudit(state, 'Soft-deleted sale', 'Sales', `${saleId} removed from active sales.`),
+          auditLogs: addAudit(state, 'Soft-deleted sale', 'Sales', `${saleId} removed from active sales.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
           lastNotice: `${saleId} moved to audit trail.`,
         });
         void deleteSaleInBackend(saleId)
@@ -2341,7 +2346,7 @@ export const useAppStore = create<AppState>()(
 
         set((current) => ({
           customers: [customer, ...current.customers],
-          auditLogs: addAudit(current, 'Created customer', 'Customers', `${customer.name} profile added.`),
+          auditLogs: addAudit(current, 'Created customer', 'Customers', `${customer.name} profile added.`, { entityType: 'Customer', entityId: customer.id }),
           lastNotice: `${customer.name} added to CRM.`,
         }));
         void createCustomerInBackend(customer)
@@ -2366,7 +2371,7 @@ export const useAppStore = create<AppState>()(
           customers: state.customers.map((customer) => (
             customer.id === customerId ? { ...customer, ...patch } : customer
           )),
-          auditLogs: addAudit(state, 'Updated customer', 'Customers', `${customerId} profile edited.`),
+          auditLogs: addAudit(state, 'Updated customer', 'Customers', `${customerId} profile edited.`, { entityType: 'Customer', entityId: customerId }),
           lastNotice: 'Customer updated.',
         }));
         void patchCustomerInBackend(customerId, patch)
@@ -2391,7 +2396,7 @@ export const useAppStore = create<AppState>()(
         set((current) => ({
           customers: current.customers.filter((item) => item.id !== customerId),
           creditLedger: current.creditLedger.filter((entry) => entry.customerId !== customerId),
-          auditLogs: addAudit(current, 'Deleted customer', 'Customers', `${customer.name} profile deleted.`),
+          auditLogs: addAudit(current, 'Deleted customer', 'Customers', `${customer.name} profile deleted.`, { entityType: 'Customer', entityId: customerId }),
           lastNotice: `${customer.name} deleted from CRM.`,
         }));
         void deleteCustomerInBackend(customerId)
@@ -2432,7 +2437,7 @@ export const useAppStore = create<AppState>()(
         };
         set((current) => ({
           suppliers: [supplier, ...current.suppliers],
-          auditLogs: addAudit(current, 'Created supplier', 'Inventory', `${supplier.name} supplier added.`),
+          auditLogs: addAudit(current, 'Created supplier', 'Inventory', `${supplier.name} supplier added.`, { amount: supplier.payableBalance, entityType: 'Supplier', entityId: supplier.id }),
           lastNotice: `${supplier.name} supplier added.`,
         }));
         void createSupplierInBackend(supplier)
@@ -2459,7 +2464,7 @@ export const useAppStore = create<AppState>()(
               ? { ...supplier, ...patch, payableBalance: Math.max(0, patch.payableBalance ?? supplier.payableBalance), updatedAt: nowStamp() }
               : supplier
           )),
-          auditLogs: addAudit(current, 'Updated supplier', 'Inventory', `${supplierId} supplier edited.`),
+          auditLogs: addAudit(current, 'Updated supplier', 'Inventory', `${supplierId} supplier edited.`, { entityType: 'Supplier', entityId: supplierId }),
           lastNotice: 'Supplier updated.',
         }));
         void patchSupplierInBackend(supplierId, patch)
@@ -2483,7 +2488,7 @@ export const useAppStore = create<AppState>()(
         if (!supplier) return false;
         set((current) => ({
           suppliers: current.suppliers.filter((item) => item.id !== supplierId),
-          auditLogs: addAudit(current, 'Deleted supplier', 'Inventory', `${supplier.name} supplier deleted.`),
+          auditLogs: addAudit(current, 'Deleted supplier', 'Inventory', `${supplier.name} supplier deleted.`, { entityType: 'Supplier', entityId: supplierId }),
           lastNotice: `${supplier.name} supplier deleted.`,
         }));
         void deleteSupplierInBackend(supplierId)
@@ -2538,7 +2543,7 @@ export const useAppStore = create<AppState>()(
           creditLedger,
           customers,
           sales,
-          auditLogs: addAudit(state, 'Cleared credit', 'Customers', `${customer.name} paid ${paidAmount}.`),
+          auditLogs: addAudit(state, 'Cleared credit', 'Customers', `${customer.name} paid ${paidAmount}.`, { amount: paidAmount, entityType: 'CreditLedgerEntry', entityId: entry.id }),
           lastNotice: cleared ? `${customer.name} credit cleared.` : `${customer.name} credit payment saved.`,
         });
         void createCreditEntryInBackend(entry)
@@ -2568,7 +2573,7 @@ export const useAppStore = create<AppState>()(
         set({
           creditLedger,
           customers: applyCreditBalances(state.customers, creditLedger),
-          auditLogs: addAudit(state, 'Updated credit entry', 'Customers', entryId),
+          auditLogs: addAudit(state, 'Updated credit entry', 'Customers', entryId, { entityType: 'CreditLedgerEntry', entityId: entryId }),
           lastNotice: 'Credit entry updated.',
         });
         void patchCreditEntryInBackend(entryId, patch)
@@ -2594,7 +2599,7 @@ export const useAppStore = create<AppState>()(
         set({
           creditLedger,
           customers: applyCreditBalances(state.customers, creditLedger),
-          auditLogs: addAudit(state, 'Deleted credit entry', 'Customers', entryId),
+          auditLogs: addAudit(state, 'Deleted credit entry', 'Customers', entryId, { entityType: 'CreditLedgerEntry', entityId: entryId }),
           lastNotice: 'Credit entry deleted.',
         });
         void deleteCreditEntryInBackend(entryId)
@@ -2632,7 +2637,7 @@ export const useAppStore = create<AppState>()(
 
         set((current) => ({
           inventory: [product, ...current.inventory],
-          auditLogs: addAudit(current, 'Created product', 'Inventory', `${product.name} added to catalog.`),
+          auditLogs: addAudit(current, 'Created product', 'Inventory', `${product.name} added to catalog.`, { entityType: 'InventoryProduct', entityId: product.id }),
           lastNotice: `${product.name} added to inventory.`,
         }));
         void createProductInBackend(product)
@@ -2663,7 +2668,7 @@ export const useAppStore = create<AppState>()(
           inventory: current.inventory.map((item) => (
             item.id === productId ? { ...item, ...nextPatch } : item
           )),
-          auditLogs: addAudit(current, 'Updated product', 'Inventory', `${product.name} edited.`),
+          auditLogs: addAudit(current, 'Updated product', 'Inventory', `${product.name} edited.`, { entityType: 'InventoryProduct', entityId: productId }),
           lastNotice: `${product.name} updated.`,
         }));
         void patchProductInBackend(productId, nextPatch)
@@ -2689,7 +2694,7 @@ export const useAppStore = create<AppState>()(
         set((current) => ({
           inventory: current.inventory.filter((item) => item.id !== productId),
           inventoryMovements: current.inventoryMovements.filter((movement) => movement.productId !== productId),
-          auditLogs: addAudit(current, 'Deleted product', 'Inventory', `${product.name} deleted.`),
+          auditLogs: addAudit(current, 'Deleted product', 'Inventory', `${product.name} deleted.`, { entityType: 'InventoryProduct', entityId: productId }),
           lastNotice: `${product.name} deleted from inventory.`,
         }));
         void deleteProductInBackend(productId)
@@ -2852,7 +2857,7 @@ export const useAppStore = create<AppState>()(
         set({
           inventory,
           inventoryMovements: [movement, ...state.inventoryMovements],
-          auditLogs: addAudit(state, 'Recorded stock movement', 'Inventory', `${product.name}: ${input.delta > 0 ? '+' : ''}${input.delta}.`),
+          auditLogs: addAudit(state, 'Recorded stock movement', 'Inventory', `${product.name}: ${input.delta > 0 ? '+' : ''}${input.delta}.`, { entityType: 'InventoryMovement', entityId: movement.id }),
           lastNotice: 'Stock movement saved.',
         });
         void createMovementInBackend(movement)
@@ -2879,7 +2884,7 @@ export const useAppStore = create<AppState>()(
           inventoryMovements: current.inventoryMovements.map((movement) => (
             movement.id === movementId ? { ...movement, ...patch } : movement
           )),
-          auditLogs: addAudit(current, 'Updated stock movement', 'Inventory', movementId),
+          auditLogs: addAudit(current, 'Updated stock movement', 'Inventory', movementId, { entityType: 'InventoryMovement', entityId: movementId }),
           lastNotice: 'Stock movement updated.',
         }));
         void patchMovementInBackend(movementId, patch).catch(() => set({ backendStatus: 'offline', backendMessage: 'Stock movement update is saved locally; backend sync failed.' }));
@@ -2893,7 +2898,7 @@ export const useAppStore = create<AppState>()(
         }
         set((current) => ({
           inventoryMovements: current.inventoryMovements.filter((movement) => movement.id !== movementId),
-          auditLogs: addAudit(current, 'Deleted stock movement', 'Inventory', movementId),
+          auditLogs: addAudit(current, 'Deleted stock movement', 'Inventory', movementId, { entityType: 'InventoryMovement', entityId: movementId }),
           lastNotice: 'Stock movement deleted.',
         }));
         void deleteMovementInBackend(movementId).catch(() => set({ backendStatus: 'offline', backendMessage: 'Stock movement deletion is saved locally; backend sync failed.' }));

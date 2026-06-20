@@ -760,6 +760,14 @@ export interface AuditLog {
   actorId?: string;
   ipAddress?: string;
   metadata?: Record<string, unknown>;
+  /** Financial amount in the default currency (e.g. sale total, expense amount) */
+  amount?: number;
+  /** Invoice / bill / receipt / voucher reference number */
+  referenceNo?: string;
+  /** Entity type being audited: 'Sale' | 'Purchase' | 'Expense' | 'Party' | 'Customer' | 'Supplier' | 'Product' | etc. */
+  entityType?: string;
+  /** Primary-key ID of the audited entity */
+  entityId?: string;
 }
 
 export interface GeneratedReport {

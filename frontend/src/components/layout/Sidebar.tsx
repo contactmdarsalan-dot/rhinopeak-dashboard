@@ -99,20 +99,20 @@ export function Sidebar() {
             width: 32,
             height: 32,
             borderRadius: 8,
-            background: 'linear-gradient(135deg, #7c3aed, #d946ef)',
+            background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            boxShadow: '0 0 12px rgba(99,102,241,0.4)',
+            boxShadow: '0 0 12px oklch(0.48 0.15 170 / 0.4)',
           }}
         >
           <Zap size={16} color="#fff" fill="#fff" />
         </div>
         {!sidebarCollapsed && (
           <div style={{ overflow: 'hidden' }}>
-            <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
-              RhinoPeak
+            <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, lineHeight: 1.2, whiteSpace: 'nowrap', fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>
+              RhinoKhata
             </p>
             <p style={{ color: 'var(--text-muted)', fontSize: 10, whiteSpace: 'nowrap' }}>{t('app.subtitle')}</p>
             <p style={{ color: plan === 'pro' ? 'var(--success)' : 'var(--warning)', fontSize: 10, whiteSpace: 'nowrap', fontWeight: 700 }}>

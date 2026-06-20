@@ -33,21 +33,13 @@ export function Panel({
     <section
       className={className}
       style={{
-        background: '#ffffff',
+        background: 'var(--bg-card)',
         borderWidth: '1px',
         borderStyle: 'solid',
-        borderColor: '#e5e7eb',
+        borderColor: 'var(--border)',
         borderRadius: 12,
         overflow: 'hidden',
-        boxShadow: '0 1px 3px 0 rgba(0,0,0,0.05), 0 1px 2px 0 rgba(0,0,0,0.03)',
-        ['--text-primary' as any]: '#111827',
-        ['--text-secondary' as any]: '#374151',
-        ['--text-muted' as any]: '#6b7280',
-        ['--border' as any]: '#e5e7eb',
-        ['--border-subtle' as any]: '#f3f4f6',
-        ['--bg-card' as any]: '#ffffff',
-        ['--bg-card-hover' as any]: '#f9fafb',
-        ['--accent-glow' as any]: 'rgba(124, 58, 237, 0.08)',
+        boxShadow: 'var(--shadow-soft)',
         ...style,
       }}
     >
@@ -308,18 +300,10 @@ export function Modal({
           maxWidth: width,
           maxHeight: '90vh',
           overflowY: 'auto',
-          background: '#ffffff',
-          border: '1px solid #e5e7eb',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
           borderRadius: 16,
           boxShadow: 'var(--shadow-popover)',
-          ['--text-primary' as any]: '#111827',
-          ['--text-secondary' as any]: '#374151',
-          ['--text-muted' as any]: '#6b7280',
-          ['--border' as any]: '#e5e7eb',
-          ['--border-subtle' as any]: '#f3f4f6',
-          ['--bg-card' as any]: '#ffffff',
-          ['--bg-card-hover' as any]: '#f9fafb',
-          ['--accent-glow' as any]: 'rgba(124, 58, 237, 0.08)',
         }}
       >
         <div

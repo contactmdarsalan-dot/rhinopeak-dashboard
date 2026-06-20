@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { DollarSign, FileText, ShoppingBag, TrendingUp, UserPlus, BrainCircuit } from 'lucide-react';
+import { DollarSign, FileText, ShoppingBag, TrendingUp, UserPlus, BrainCircuit, RefreshCw } from 'lucide-react';
 import { format, subDays } from 'date-fns';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { RevenueChart, TopProductsChart, type RevenuePoint, type TopProductPoint } from '@/components/ui/Charts';
@@ -191,9 +191,9 @@ export function DashboardPage() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>📄 {invoiceTemplates.length} {tx('templates')}</span>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>💰 {priceLevels.length} {tx('price levels')}</span>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>🔄 {exchangeRates.length} {tx('exchange rates')}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><FileText size={14} /> {invoiceTemplates.length} {tx('templates')}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><DollarSign size={14} /> {priceLevels.length} {tx('price levels')}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><RefreshCw size={14} /> {exchangeRates.length} {tx('exchange rates')}</span>
         </div>
       </Panel>
 

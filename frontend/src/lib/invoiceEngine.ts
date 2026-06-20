@@ -35,7 +35,7 @@ function renderStyle(template: InvoiceTemplate): string {
   const bodyPadding = isThermal ? '10px' : template.fontSize === 'Large' ? '40px' : template.fontSize === 'Small' ? '16px' : '28px';
   const fs = template.fontSize === 'Large' ? '14px' : template.fontSize === 'Small' ? '10px' : '12px';
   const headingFs = template.fontSize === 'Large' ? '26px' : template.fontSize === 'Small' ? '16px' : '22px';
-  const color = template.colorTheme || '#0f766e';
+  const color = template.colorTheme || '#0B7C66';
 
   return `
     body {
