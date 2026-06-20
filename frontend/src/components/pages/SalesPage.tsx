@@ -10,7 +10,7 @@ import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { sp, br, grids, th, td, detailLink, responsiveStack } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
-import { generateInvoiceHtml, downloadBlob, downloadPdf, formatCurrency as invoiceFormatCurrency } from '@/lib/invoiceEngine';
+import { generateInvoiceHtml, downloadBlob, downloadPdf, formatCurrency as invoiceFormatCurrency, sharePdfOnWhatsApp } from '@/lib/invoiceEngine';
 
 function statusTone(status: SaleStatus) {
   if (status === 'Completed') return 'success';
@@ -318,7 +318,7 @@ export function SalesPage() {
           </select>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', marginLeft: 'auto' }}>
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}>
             <Download size={14} /> {tx('Export')}
           </Button>
@@ -441,8 +441,11 @@ export function SalesPage() {
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    const url = `https://wa.me/?text=${encodeURIComponent(`Invoice ${selected.invoiceNo ?? selected.id} from ${activeBusiness?.name || settings.businessName}: ${invoiceFormatCurrency(selected.amount, selected.currency)}`)}`;
-                    window.open(url, '_blank');
+                    const filename = `${selected.invoiceNo ?? selected.id}.pdf`;
+                    const htmlContent = getInvoiceHtml(selected);
+                    const fallbackText = `Invoice ${selected.invoiceNo ?? selected.id} from ${activeBusiness?.name || settings.businessName}: ${invoiceFormatCurrency(selected.amount, selected.currency)}`;
+                    useAppStore.setState({ lastNotice: 'Preparing PDF for WhatsApp sharing...' });
+                    sharePdfOnWhatsApp(filename, htmlContent, fallbackText);
                   }}
                   style={{ background: '#25D366', color: '#fff', border: 'none' }}
                 >

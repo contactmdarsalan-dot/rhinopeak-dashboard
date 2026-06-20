@@ -6,6 +6,8 @@ import {
   CheckCircle2, ChevronDown, CreditCard, LayoutDashboard, Package,
   ReceiptText, Rocket, RotateCcw, ScanLine, ShieldCheck, ShoppingCart,
   Sparkles, Users, WalletCards,
+  PlusCircle, BrainCircuit, MessageSquare, ScrollText, TrendingUp,
+  DollarSign, Percent, FileSpreadsheet, Archive, BellRing, FileText, Settings,
 } from 'lucide-react';
 import { Badge, Button, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { sp, br, fs, grids } from '@/lib/layout';
@@ -59,10 +61,104 @@ const FEATURE_SECTIONS = [
   },
 ] as const;
 
+/* ─── Feature descriptions for the "All Features" grid ─── */
+const FEATURE_DESCRIPTIONS: Record<string, Record<string, string>> = {
+  en: {
+    dashboard: 'Overview of KPIs, revenue charts, and recent activity at a glance.',
+    'quick-add': 'Shortcut buttons to record sales, expenses, purchases, or scan bills fast.',
+    sales: 'Create, track, and manage all customer sales with payment and tax details.',
+    purchases: 'Record supplier bills, auto-update stock, and track payable amounts.',
+    expenses: 'Log rent, salary, transport, and other business costs by category.',
+    analytics: 'Revenue trends, profit margins, and visual business performance charts.',
+    parties: 'Unified view of customers and suppliers with credit and payment history.',
+    customers: 'Manage customer profiles, segments, tags, and loyalty tracking.',
+    inventory: 'Products catalog with categories, pricing, stock levels, and low-stock alerts.',
+    'cash-bank': 'Track cash, bank, and wallet balances with money-in and money-out entries.',
+    accounting: 'Double-entry journal, chart of accounts, and VAT compliance summaries.',
+    documents: 'Centralized file storage for receipts, invoices, contracts, and attachments.',
+    reminders: 'Set payment due-date alerts, follow-ups, and recurring task reminders.',
+    reports: 'Generate profit summaries, export CSV data, and schedule automated reports.',
+    team: 'Invite members, assign roles, and control feature-level access permissions.',
+    billing: 'Manage subscription plans, invoices, and payment method settings.',
+    settings: 'Configure business profile, currency, tax rate, language, and preferences.',
+    'scan-bill': 'AI-powered scanner that turns paper bills into digital expense or purchase records.',
+    'advanced-accounting': 'Trial balance, balance sheet, income statement, and fiscal year close.',
+    'bank-reconciliation': 'Match bank statements with recorded transactions for accuracy.',
+    'tax-compliance': 'Nepal VAT rules, PAN validation, and government filing checklists.',
+    'audit-trail': 'Full activity log of every create, edit, and delete action by users.',
+    invoicing: 'Design, generate, and send professional invoices to customers.',
+    'ai-chat': 'Ask questions and get instant AI-powered answers about your business data.',
+    guide: 'Step-by-step interactive walkthrough to master every dashboard feature.',
+  },
+  ne: {
+    dashboard: 'KPI, आम्दानी चार्ट र हालको गतिविधिको एक नजर सारांश।',
+    'quick-add': 'बिक्री, खर्च, खरिद वा बिल स्क्यान छिटो रेकर्ड गर्ने सर्टकट बटन।',
+    sales: 'भुक्तानी र कर विवरणसहित ग्राहक बिक्री बनाउनुहोस्, ट्र्याक गर्नुहोस् र व्यवस्थापन गर्नुहोस्।',
+    purchases: 'सप्लायर बिल रेकर्ड गर्नुहोस्, स्टक स्वतः अपडेट गर्नुहोस् र तिर्नुपर्ने रकम ट्र्याक गर्नुहोस्।',
+    expenses: 'भाडा, तलब, यातायात र अन्य खर्च वर्गअनुसार राख्नुहोस्।',
+    analytics: 'आम्दानी प्रवृत्ति, नाफा मार्जिन र व्यवसाय प्रदर्शन चार्टहरू।',
+    parties: 'ग्राहक र सप्लायरको उधारो र भुक्तानी इतिहाससहित एकीकृत दृश्य।',
+    customers: 'ग्राहक प्रोफाइल, खण्ड, ट्याग र वफादारी ट्र्याकिङ व्यवस्थापन गर्नुहोस्।',
+    inventory: 'वर्ग, मूल्य, स्टक स्तर र कम-स्टक अलर्टसहित उत्पादन क्याटलग।',
+    'cash-bank': 'नगद, बैंक र वालेट ब्यालेन्स पैसा आउने र जाने प्रविष्टिसहित ट्र्याक गर्नुहोस्।',
+    accounting: 'डबल-इन्ट्री जर्नल, खाताको चार्ट र VAT अनुपालन सारांश।',
+    documents: 'रसिद, इनभ्वाइस, सम्झौता र संलग्नकहरूको केन्द्रीय फाइल भण्डारण।',
+    reminders: 'भुक्तानी म्याद अलर्ट, फलो-अप र दोहोरिने कार्य रिमाइन्डर सेट गर्नुहोस्।',
+    reports: 'नाफा सारांश बनाउनुहोस्, CSV डाटा निर्यात गर्नुहोस् र स्वचालित रिपोर्ट तालिका गर्नुहोस्।',
+    team: 'सदस्य आमन्त्रण गर्नुहोस्, भूमिका दिनुहोस् र सुविधा-स्तर पहुँच अनुमति नियन्त्रण गर्नुहोस्।',
+    billing: 'सदस्यता योजना, इनभ्वाइस र भुक्तानी विधि सेटिङ व्यवस्थापन गर्नुहोस्।',
+    settings: 'व्यवसाय प्रोफाइल, मुद्रा, कर दर, भाषा र प्राथमिकता कन्फिगर गर्नुहोस्।',
+    'scan-bill': 'AI-सक्षम स्क्यानर जसले कागजी बिललाई डिजिटल खर्च वा खरिद रेकर्डमा बदल्छ।',
+    'advanced-accounting': 'परीक्षण शेष, ब्यालेन्स शिट, आय विवरण र आर्थिक वर्ष बन्द।',
+    'bank-reconciliation': 'सटीकताका लागि बैंक विवरणलाई रेकर्ड गरिएका कारोबारसँग मिलाउनुहोस्।',
+    'tax-compliance': 'नेपाल VAT नियम, PAN प्रमाणीकरण र सरकारी फाइलिङ चेकलिस्ट।',
+    'audit-trail': 'प्रयोगकर्ताले गरेका सबै सिर्जना, सम्पादन र मेटाउने कार्यको पूर्ण गतिविधि लग।',
+    invoicing: 'व्यावसायिक इनभ्वाइस डिजाइन गर्नुहोस्, बनाउनुहोस् र ग्राहकलाई पठाउनुहोस्।',
+    'ai-chat': 'प्रश्न सोध्नुहोस् र आफ्नो व्यवसाय डाटाको AI-सक्षम तुरुन्त उत्तर पाउनुहोस्।',
+    guide: 'प्रत्येक ड्यासबोर्ड सुविधामा निपुण बन्न चरणबद्ध अन्तरक्रियात्मक गाइड।',
+  },
+};
+
+/** All 25 workspace modules for the feature grid */
+const ALL_FEATURES: {
+  id: string;
+  href: string;
+  navKey: string;
+  icon: React.ElementType;
+  guideStepId?: string; // links to ALL_STEPS.id if the feature has a guide step
+}[] = [
+  { id: 'dashboard', href: '/dashboard', navKey: 'nav.dashboard', icon: LayoutDashboard },
+  { id: 'quick-add', href: '/quick-add', navKey: 'nav.quickAdd', icon: PlusCircle },
+  { id: 'sales', href: '/sales', navKey: 'nav.sales', icon: ShoppingCart, guideStepId: 'first-sale' },
+  { id: 'purchases', href: '/purchases', navKey: 'nav.purchases', icon: ReceiptText, guideStepId: 'purchases' },
+  { id: 'expenses', href: '/expenses', navKey: 'nav.expenses', icon: WalletCards, guideStepId: 'expenses' },
+  { id: 'analytics', href: '/analytics', navKey: 'nav.analytics', icon: BarChart2 },
+  { id: 'parties', href: '/parties', navKey: 'nav.parties', icon: Building2, guideStepId: 'parties' },
+  { id: 'customers', href: '/customers', navKey: 'nav.customers', icon: Users },
+  { id: 'inventory', href: '/inventory', navKey: 'nav.inventory', icon: Package, guideStepId: 'inventory' },
+  { id: 'cash-bank', href: '/cash-bank', navKey: 'nav.cashBank', icon: CreditCard, guideStepId: 'cash-bank' },
+  { id: 'accounting', href: '/accounting', navKey: 'nav.accounting', icon: Calculator, guideStepId: 'accounting' },
+  { id: 'advanced-accounting', href: '/advanced-accounting', navKey: 'nav.advancedAccounting', icon: TrendingUp },
+  { id: 'bank-reconciliation', href: '/bank-reconciliation', navKey: 'nav.bankReconciliation', icon: DollarSign },
+  { id: 'tax-compliance', href: '/tax-compliance', navKey: 'nav.taxCompliance', icon: Percent },
+  { id: 'audit-trail', href: '/audit-trail', navKey: 'nav.auditTrail', icon: FileSpreadsheet },
+  { id: 'invoicing', href: '/invoicing', navKey: 'nav.invoicing', icon: ScrollText },
+  { id: 'scan-bill', href: '/scan-bill', navKey: 'nav.scanBill', icon: BrainCircuit, guideStepId: 'scanning' },
+  { id: 'documents', href: '/documents', navKey: 'nav.documents', icon: Archive },
+  { id: 'reminders', href: '/reminders', navKey: 'nav.reminders', icon: BellRing },
+  { id: 'reports', href: '/reports', navKey: 'nav.reports', icon: FileText, guideStepId: 'reports' },
+  { id: 'team', href: '/team', navKey: 'nav.team', icon: ShieldCheck, guideStepId: 'team' },
+  { id: 'billing', href: '/billing', navKey: 'nav.billing', icon: CreditCard },
+  { id: 'settings', href: '/settings', navKey: 'nav.settings', icon: Settings, guideStepId: 'profile' },
+  { id: 'ai-chat', href: '/ai-chat', navKey: 'nav.aiChat', icon: MessageSquare },
+  { id: 'guide', href: '/guide', navKey: 'nav.guide', icon: BookOpen },
+];
+
 function GuidePageContent() {
   const router = useRouter();
   const { settings, sales, expenses, inventory, purchases, parties, customers } = useAppStore();
   const tx = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
+  const lang = settings.language ?? 'en';
   const [activeStep, setActiveStep] = useState<string | null>(null);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
 
@@ -70,6 +166,12 @@ function GuidePageContent() {
     if (completedSteps.has(id)) return 'done';
     if (activeStep === id) return 'current';
     return 'pending';
+  };
+
+  /** Resolve the completion status for a feature in the grid */
+  const getFeatureStatus = (feature: typeof ALL_FEATURES[number]): StepStatus => {
+    if (!feature.guideStepId) return 'pending';
+    return stepStatus(feature.guideStepId);
   };
 
   const markDone = (id: string) => {
@@ -136,24 +238,24 @@ function GuidePageContent() {
           {tx('guide.hero')}
         </p>
 
-        {/* Progress bar */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: sp.xl, flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 280px', minWidth: 200 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: sp.sm }}>
+        {/* ── Progress section — labels row + bar below ── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+          {/* Top row: label, percentage badge, done count, reset button — all on one line */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: sp.md }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap' }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: fs.lg, fontWeight: 600 }}>{tx('guide.yourProgress')}</span>
-              <span style={{ color: 'var(--accent)', fontSize: fs.lg, fontWeight: 800 }}>{progress}%</span>
+              <Badge tone="accent">{progress}%</Badge>
+              <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.sm }}>
+                <CheckCircle2 size={16} color="var(--accent)" /> {completedSteps.size}/{ALL_STEPS.length} {tx('guide.completed')}
+              </span>
             </div>
-            <div style={{ width: '100%', height: 8, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
-              <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent), oklch(0.60 0.10 175))', borderRadius: 999, transition: 'width 0.5s ease' }} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap' }}>
-            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.sm }}>
-              <CheckCircle2 size={16} color="var(--accent)" /> {completedSteps.size}/{ALL_STEPS.length} {tx('guide.completed')}
-            </span>
             <Button onClick={() => setCompletedSteps(new Set())} variant="secondary">
               <RotateCcw size={14} /> {tx('guide.reset')}
             </Button>
+          </div>
+          {/* Full-width progress bar */}
+          <div style={{ width: '100%', height: 8, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
+            <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent), oklch(0.60 0.10 175))', borderRadius: 999, transition: 'width 0.5s ease' }} />
           </div>
         </div>
       </div>
@@ -275,16 +377,18 @@ function GuidePageContent() {
         );
       })}
 
-      {/* ── Feature Overview Grid ── */}
+      {/* ── Feature Overview Grid — All 25 Modules ── */}
       <Panel>
         <PanelHeader title={tx('guide.allFeatures')} subtitle={tx('guide.allFeaturesCopy')} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: sp.xl, padding: sp['2xl'] }}>
-          {ALL_STEPS.filter((s) => s.href).map((step) => {
-            const status = stepStatus(step.id);
+          {ALL_FEATURES.map((feature) => {
+            const status = getFeatureStatus(feature);
+            const description = FEATURE_DESCRIPTIONS[lang]?.[feature.id] ?? FEATURE_DESCRIPTIONS.en[feature.id] ?? '';
+            const FeatureIcon = feature.icon;
             return (
               <Link
-                key={step.id}
-                href={step.href!}
+                key={feature.id}
+                href={feature.href}
                 style={{
                   textDecoration: 'none',
                   padding: sp.xl,
@@ -313,15 +417,15 @@ function GuidePageContent() {
                     background: 'var(--accent-glow)', color: 'var(--accent)',
                     display: 'grid', placeItems: 'center',
                   }}>
-                    <step.icon size={20} />
+                    <FeatureIcon size={20} />
                   </div>
                   {status === 'done' && <CheckCircle2 size={16} color="var(--accent)" />}
                 </div>
                 <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: fs.xl, margin: 0 }}>
-                  {tx(step.titleKey)}
+                  {tx(feature.navKey as Parameters<typeof translate>[1])}
                 </p>
                 <p style={{ color: 'var(--text-muted)', fontSize: fs.md, margin: 0, lineHeight: 1.5 }}>
-                  {tx(step.subtitleKey)}
+                  {description}
                 </p>
               </Link>
             );

@@ -8,7 +8,7 @@ import { InvoicePreview } from '@/components/ui/InvoicePreview';
 import { type Currency, type InvoiceTemplate, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
-import { downloadBlob, downloadPdf, generateInvoiceHtml } from '@/lib/invoiceEngine';
+import { downloadBlob, downloadPdf, generateInvoiceHtml, sharePdfOnWhatsApp } from '@/lib/invoiceEngine';
 import { formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
 
@@ -192,9 +192,12 @@ export function InvoicingPage() {
   }, [getInvoiceHtml]);
 
   const shareWhatsApp = useCallback((sale: Sale) => {
-    const url = `https://wa.me/?text=${encodeURIComponent(`Invoice ${sale.invoiceNo ?? sale.id} from ${activeBusiness?.name || settings.businessName}: ${sale.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sale.currency || ''}`)}`;
-    window.open(url, '_blank');
-  }, [activeBusiness, settings]);
+    const filename = `${sale.invoiceNo ?? sale.id}.pdf`;
+    const htmlContent = getInvoiceHtml(sale);
+    const fallbackText = `Invoice ${sale.invoiceNo ?? sale.id} from ${activeBusiness?.name || settings.businessName}: ${sale.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sale.currency || ''}`;
+    useAppStore.setState({ lastNotice: 'Preparing PDF for WhatsApp sharing...' });
+    sharePdfOnWhatsApp(filename, htmlContent, fallbackText);
+  }, [getInvoiceHtml, activeBusiness, settings]);
 
   const exportRows = useMemo(() => filtered.map((sale) => ({
     id: sale.id, invoiceNo: sale.invoiceNo ?? sale.id, customer: sale.customer,
@@ -299,7 +302,7 @@ export function InvoicingPage() {
             {paymentMethods.map((item) => <option key={item} value={item}>{translatePaymentMethod(language, item)}</option>)}
           </select>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginLeft: 'auto' }}>
           <Button variant="secondary" onClick={() => {
             const csv = ['Invoice,Customer,Products,Amount,Payment,Status,Date,Currency', ...exportRows.map((r) => `"${r.invoiceNo}","${r.customer}","${r.products}","${r.amount}","${r.payment}","${r.status}","${r.date}","${r.currency}"`)].join('\n');
             downloadBlob('rhinokhata-invoices.csv', 'text/csv', csv);
@@ -316,8 +319,8 @@ export function InvoicingPage() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-        <StatTile label={tx('Total revenue')} value={`${formatCurrency(summary.total)}${settings.currency ? ` ${settings.currency}` : ''}`} tone="accent" />
-        <StatTile label={tx('Pending amount')} value={`${formatCurrency(summary.pending)}${settings.currency ? ` ${settings.currency}` : ''}`} tone="warning" />
+        <StatTile label={tx('Total revenue')} value={formatCurrency(summary.total, settings.currency)} tone="accent" />
+        <StatTile label={tx('Pending amount')} value={formatCurrency(summary.pending, settings.currency)} tone="warning" />
         <StatTile label={tx('Refunds')} value={summary.refundCount} tone="danger" />
         <StatTile label={tx('Invoices')} value={summary.count} detail={tx('Total filtered')} />
       </div>
@@ -451,6 +454,9 @@ export function InvoicingPage() {
                     currency={selected.currency || settings.currency}
                     billingAddress={selectedCustomer?.billingAddress}
                     shippingAddress={selectedCustomer?.shippingAddress}
+                    onPrint={() => printInvoice(selected)}
+                    onDownload={() => downloadInvoicePdf(selected)}
+                    onWhatsApp={() => shareWhatsApp(selected)}
                   />
                 </div>
               </div>

@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: 'RhinoKhata Dashboard',
   description: 'All-in-one business intelligence dashboard for modern Nepali businesses - built by RhinoKhata Labs.',
   keywords: ['business dashboard', 'sales analytics', 'inventory', 'RhinoKhata'],
+  icons: {
+    icon: '/icon.jpg',
+    apple: '/icon.jpg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
