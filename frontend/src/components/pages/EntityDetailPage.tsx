@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Building2, CreditCard, Download, Edit3, FileText, Package, Printer, ReceiptText, ShoppingCart, Trash2, Users, WalletCards } from 'lucide-react';
 import { deleteBillScanInBackend } from '@/lib/api';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { sp, br, fs } from '@/lib/layout';
 import type { CashBankAccountType, CustomerSegment, MoneyMovementType, PartyType, PaymentMethod, PurchaseStatus, SaleStatus } from '@/lib/domain';
 import { uiProductList, uiRecordText, uiText } from '@/lib/i18n';
 import { getStockStatus, paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
@@ -498,26 +499,26 @@ function ProfessionalDocumentPaper({
         maxWidth: width,
         minWidth: compact ? 320 : 620,
         margin: '0 auto',
-        background: '#fbfcfe',
-        color: '#111827',
-        border: '1px solid #d8e0ea',
-        borderRadius: 10,
-        boxShadow: '0 22px 70px rgba(15, 23, 42, 0.18)',
+        background: 'var(--bg-secondary)',
+        color: 'var(--text-primary)',
+        border: '1px solid var(--border)',
+        borderRadius: br.lg,
+        boxShadow: 'var(--shadow-popover)',
         overflow: 'hidden',
         fontFamily: 'Arial, sans-serif',
       }}
     >
-      <div style={{ height: 7, background: '#0B7C66' }} />
+      <div style={{ height: 7, background: 'var(--accent)' }} />
       <div style={{ padding: compact ? 16 : 30 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', gap: compact ? 10 : 14, alignItems: 'flex-start', minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp['2xl'], flexWrap: compact ? 'wrap' : 'nowrap', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', gap: compact ? sp.lg : sp.xl, alignItems: 'flex-start', minWidth: 0 }}>
             <div
               style={{
                 width: compact ? 38 : 48,
                 height: compact ? 38 : 48,
-                borderRadius: 12,
-                background: '#0B7C66',
-                color: '#f8fafc',
+                borderRadius: br.xl,
+                background: 'var(--accent)',
+                color: 'var(--accent-contrast)',
                 display: 'grid',
                 placeItems: 'center',
                 fontWeight: 900,
@@ -529,19 +530,19 @@ function ProfessionalDocumentPaper({
               {mark}
             </div>
             <div style={{ minWidth: 0 }}>
-              <p style={{ color: '#64748b', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0 }}>{tx(templateLabel)}</p>
-              <p style={{ fontSize: compact ? 19 : 28, fontWeight: 900, lineHeight: 1.08, color: '#0f172a', marginTop: 4 }}>{tx(document.title)}</p>
-              <p style={{ fontSize: 12, color: '#475569', marginTop: 7, lineHeight: 1.45 }}>{tx(document.subtitle)}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0 }}>{tx(templateLabel)}</p>
+              <p style={{ fontSize: compact ? 19 : 28, fontWeight: 900, lineHeight: 1.08, color: 'var(--text-primary)', marginTop: 4 }}>{tx(document.title)}</p>
+              <p style={{ fontSize: fs.md, color: 'var(--text-secondary)', marginTop: 7, lineHeight: 1.45 }}>{tx(document.subtitle)}</p>
             </div>
           </div>
           <div
             style={{
               minWidth: compact ? '100%' : 225,
-              border: '1px solid #d8e0ea',
-              borderRadius: 10,
+              border: '1px solid var(--border)',
+              borderRadius: br.lg,
               overflow: 'hidden',
-              fontSize: 12,
-              color: '#334155',
+              fontSize: fs.md,
+              color: 'var(--text-secondary)',
             }}
           >
             {[
@@ -549,9 +550,9 @@ function ProfessionalDocumentPaper({
               ['Date', displayDate],
               ['Format', tx(templateLabel)],
             ].map(([label, value]) => (
-              <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 11px', borderBottom: label === 'Format' ? 'none' : '1px solid #e2e8f0' }}>
-                <span style={{ color: '#64748b', fontWeight: 800 }}>{tx(label)}</span>
-                <strong style={{ color: '#0f172a', textAlign: 'right', overflowWrap: 'anywhere' }}>{value}</strong>
+              <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: sp.lg, padding: '9px 11px', borderBottom: label === 'Format' ? 'none' : '1px solid var(--border-subtle)' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 800 }}>{tx(label)}</span>
+                <strong style={{ color: 'var(--text-primary)', textAlign: 'right', overflowWrap: 'anywhere' }}>{value}</strong>
               </div>
             ))}
           </div>
@@ -562,48 +563,48 @@ function ProfessionalDocumentPaper({
           {document.to && <DocumentPartyBlock title="To" fields={document.to} />}
         </div>
 
-        <div style={{ marginTop: compact ? 16 : 24, overflow: 'hidden', border: '1px solid #d8e0ea', borderRadius: 10 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: compact ? 11 : 12 }}>
+        <div style={{ marginTop: compact ? sp.xl : sp['3xl'], overflow: 'hidden', border: '1px solid var(--border)', borderRadius: br.lg }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: compact ? fs.sm : fs.md }}>
             <thead>
-              <tr style={{ background: '#edf3f8' }}>
+              <tr style={{ background: 'var(--bg-primary)' }}>
                 {['Description', 'Qty', 'Rate', 'Amount'].map((header, index) => (
-                  <th key={header} style={{ padding: compact ? 8 : 11, textAlign: index === 0 ? 'left' : 'right', color: '#334155', fontWeight: 900, borderBottom: '1px solid #d8e0ea' }}>{tx(header)}</th>
+                  <th key={header} style={{ padding: compact ? 8 : 11, textAlign: index === 0 ? 'left' : 'right', color: 'var(--text-secondary)', fontWeight: 900, borderBottom: '1px solid var(--border)' }}>{tx(header)}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {document.lines.map((line, index) => (
-                <tr key={`${line.description}-${index}`} style={{ background: index % 2 ? '#f8fafc' : '#fbfcfe' }}>
-                  <td style={{ padding: compact ? 9 : 12, color: '#0f172a', fontWeight: 800, borderTop: index ? '1px solid #e7edf4' : 'none' }}>{detailValue(language, line.description)}</td>
-                  <td style={{ padding: compact ? 9 : 12, color: '#334155', textAlign: 'right', borderTop: index ? '1px solid #e7edf4' : 'none' }}>{detailValue(language, line.quantity)}</td>
-                  <td style={{ padding: compact ? 9 : 12, color: '#334155', textAlign: 'right', borderTop: index ? '1px solid #e7edf4' : 'none' }}>{line.rate}</td>
-                  <td style={{ padding: compact ? 9 : 12, color: '#0f172a', textAlign: 'right', fontWeight: 900, borderTop: index ? '1px solid #e7edf4' : 'none' }}>{line.amount}</td>
+                <tr key={`${line.description}-${index}`} style={{ background: index % 2 ? 'var(--bg-primary)' : 'var(--bg-secondary)' }}>
+                  <td style={{ padding: compact ? sp.lg - 3 : sp.lg + 1, color: 'var(--text-primary)', fontWeight: 800, borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>{detailValue(language, line.description)}</td>
+                  <td style={{ padding: compact ? sp.lg - 3 : sp.lg + 1, color: 'var(--text-secondary)', textAlign: 'right', borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>{detailValue(language, line.quantity)}</td>
+                  <td style={{ padding: compact ? sp.lg - 3 : sp.lg + 1, color: 'var(--text-secondary)', textAlign: 'right', borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>{line.rate}</td>
+                  <td style={{ padding: compact ? sp.lg - 3 : sp.lg + 1, color: 'var(--text-primary)', textAlign: 'right', fontWeight: 900, borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>{line.amount}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1fr minmax(240px, 0.42fr)', gap: 18, marginTop: compact ? 16 : 22, alignItems: 'start' }}>
-          <div style={{ color: '#475569', fontSize: 12, lineHeight: 1.55, borderTop: compact ? '1px solid #e2e8f0' : 'none', paddingTop: compact ? 12 : 0 }}>
-            <p style={{ color: '#0f172a', fontWeight: 900, marginBottom: 5 }}>{tx(isVoucher ? 'Narration' : 'Notes')}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1fr minmax(240px, 0.42fr)', gap: 18, marginTop: compact ? sp.xl : 22, alignItems: 'start' }}>
+          <div style={{ color: 'var(--text-secondary)', fontSize: fs.md, lineHeight: 1.55, borderTop: compact ? '1px solid var(--border-subtle)' : 'none', paddingTop: compact ? sp.lg : 0 }}>
+            <p style={{ color: 'var(--text-primary)', fontWeight: 900, marginBottom: 5 }}>{tx(isVoucher ? 'Narration' : 'Notes')}</p>
             {(document.notes?.length ? document.notes : ['Thank you.']).map((note) => (
               <p key={note}>{detailValue(language, note)}</p>
             ))}
           </div>
-          <div style={{ border: '1px solid #d8e0ea', borderRadius: 10, overflow: 'hidden', background: '#f8fafc' }}>
+          <div style={{ border: '1px solid var(--border)', borderRadius: br.lg, overflow: 'hidden', background: 'var(--bg-primary)' }}>
             {document.totals.map((total) => (
               <div
                 key={total.label}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  gap: 12,
+                  gap: sp.lg,
                   padding: total.strong ? '13px 14px' : '9px 14px',
-                  borderTop: total.strong ? '1px solid #cbd5e1' : 'none',
-                  color: total.strong ? '#0f172a' : '#334155',
-                  background: total.strong ? '#e7f5f1' : 'transparent',
-                  fontSize: total.strong ? 15 : 12,
+                  borderTop: total.strong ? '1px solid var(--border)' : 'none',
+                  color: total.strong ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  background: total.strong ? 'var(--accent-glow)' : 'transparent',
+                  fontSize: total.strong ? 15 : fs.md,
                   fontWeight: total.strong ? 900 : 750,
                 }}
               >
@@ -615,9 +616,9 @@ function ProfessionalDocumentPaper({
         </div>
 
         {!compact && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 30, color: '#64748b', fontSize: 11 }}>
-            <div style={{ borderTop: '1px solid #cbd5e1', paddingTop: 8 }}>{tx('Prepared by')}</div>
-            <div style={{ borderTop: '1px solid #cbd5e1', paddingTop: 8, textAlign: 'right' }}>{tx(isVoucher ? 'Approved by' : 'Received by')}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp['2xl'], marginTop: 30, color: 'var(--text-muted)', fontSize: fs.sm }}>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: sp.md }}>{tx('Prepared by')}</div>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: sp.md, textAlign: 'right' }}>{tx(isVoucher ? 'Approved by' : 'Received by')}</div>
           </div>
         )}
       </div>
@@ -628,12 +629,12 @@ function ProfessionalDocumentPaper({
 function DocumentPartyBlock({ title, fields }: { title: string; fields: DocumentField[] }) {
   const language = useAppStore((state) => state.settings.language);
   return (
-    <div style={{ border: '1px solid #d8e0ea', borderRadius: 10, padding: 13, minHeight: 104, background: '#f8fafc' }}>
-      <p style={{ color: '#0B7C66', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', marginBottom: 9 }}>{uiText(language, title)}</p>
+    <div style={{ border: '1px solid var(--border)', borderRadius: br.lg, padding: 13, minHeight: 104, background: 'var(--bg-primary)' }}>
+      <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 900, textTransform: 'uppercase', marginBottom: br.md }}>{uiText(language, title)}</p>
       <div style={{ display: 'grid', gap: 5 }}>
         {fields.map((field) => (
-          <p key={`${title}-${field.label}`} style={{ color: '#334155', fontSize: 12, lineHeight: 1.35 }}>
-            <strong style={{ color: '#111827' }}>{uiText(language, field.label)}:</strong> {detailValue(language, field.value)}
+          <p key={`${title}-${field.label}`} style={{ color: 'var(--text-secondary)', fontSize: fs.md, lineHeight: 1.35 }}>
+            <strong style={{ color: 'var(--text-primary)' }}>{uiText(language, field.label)}:</strong> {detailValue(language, field.value)}
           </p>
         ))}
       </div>
