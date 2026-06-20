@@ -723,6 +723,68 @@ def _answer_with_rag(
     if not local_ai_url:
         return {"rag_used": False}
 
+def _answer_with_local_ai_direct(
+    query: str,
+    user: dict[str, Any],
+    language: str,
+    question_type: str,
+    scope: str,
+    is_cross_platform: bool = False,
+) -> dict[str, Any]:
+    """Answer a business question using gemma4:12b with aggregated workspace data."""
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
+    if not local_ai_url:
+        return {"ai_used": False}
+    try:
+        workspace_id = user["workspaceId"]
+        sales = filter_by_scope(active_sales(list_records(workspace_id, "sales")), scope)
+        expenses = filter_by_scope(active_money_records(list_records(workspace_id, "expenses")), scope)
+        purchases = filter_by_scope(active_money_records(list_records(workspace_id, "purchases")), scope)
+        accounts = [a for a in active_money_records(list_records(workspace_id, "cash_bank_accounts")) if a.get("active", True)]
+        inv = [i for i in active_money_records(list_records(workspace_id, "inventory")) if i.get("active", True)]
+        customers = active_money_records(list_records(workspace_id, "customers"))
+        suppliers = active_money_records(list_records(workspace_id, "suppliers"))
+        parties = active_money_records(list_records(workspace_id, "parties"))
+        data_context = "\n".join([
+            f"Business Data ({scope}):",
+            f"- Sales: {sum_money(sales)} NPR ({len(sales)} bills)",
+            f"- Expenses: {sum_money(expenses)} NPR ({len(expenses)} records)",
+            f"- Purchases: {sum_money(purchases)} NPR ({len(purchases)} bills)",
+            f"- Cash: {sum_money(accounts, 'balance')} NPR",
+            f"- Receivable: {receivable_balance(customers, parties)} NPR",
+            f"- Payable: {payable_balance(suppliers, parties)} NPR",
+            f"- Products: {len(inv)} items",
+            f"- Gross Profit: {round(sales_gross_profit(sales), 2)} NPR",
+        ])
+        if is_cross_platform:
+            data_context = "[CROSS-PLATFORM: All workspaces]\n" + data_context
+        lang = "Answer in Nepali (Devanagari)." if language == "ne" else "Answer in English."
+        import json, urllib.request
+        url = f"{local_ai_url.rstrip('/')}/api/chat"
+        payload = json.dumps({
+            "model": local_ai_model,
+            "messages": [
+                {"role": "system", "content": "You are KaroBrain, an analyst. Answer using ONLY the data. Use NPR. " + lang},
+                {"role": "user", "content": f"Data:\n{data_context}\n\nQuestion: {query}"},
+            ],
+            "stream": False,
+            "options": {"temperature": 0.1, "top_k": 20, "top_p": 0.9},
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+        reply = (result.get("message") or {}).get("content", "")
+        if not reply:
+            return {"ai_used": False}
+        print(f"[KaroBrain Direct] AI answer ({len(reply)} chars)")
+        return {"ai_used": True, "reply": reply.strip()}
+    except Exception as e:
+        print(f"[KaroBrain Direct] Error: {e}")
+        return {"ai_used": False}
+
+
+
     try:
         # Ensure data is indexed
         _index_workspace_data(user)
@@ -1763,6 +1825,16 @@ def business_question_command(
 ) -> dict[str, Any]:
     question_type = classify_business_question(normalized)
     scope = question_scope(normalized)
+
+    # Check for cross-platform query (all businesses / all platforms)
+    is_cross_platform = False
+    if user:
+        perms = user.get("permissions", [])
+        if isinstance(perms, list) and "platform.owner" in perms:
+            is_cross_platform = True
+        elif has_any(normalized, ["all platform", "all businesses", "sabai"]):
+            is_cross_platform = True
+
     # Primary path: try RAG (vector search + AI-generated answer)
     if user:
         rag_result = _answer_with_rag(transcript, user, language, question_type, scope)
@@ -1797,7 +1869,7 @@ def business_question_command(
 
     # Fallback path: template-based answer from MongoDB aggregation
     if user:
-        answer = answer_business_question(user, question_type, scope, normalized, language)
+        answer = answer_business_question(user, question_type, scope, normalized, language, is_cross_platform, transcript)
         reply = answer["reply"]
         slots = answer["slots"]
         route = answer["route"]
@@ -1840,7 +1912,23 @@ def answer_business_question(
     scope: str,
     normalized: str,
     language: str = "en",
+    is_cross_platform: bool = False,
+    transcript: str | None = None,
 ) -> dict[str, Any]:
+    # Try gemma4:12b first if LOCAL_AI_URL is configured
+    ai_result = _answer_with_local_ai_direct(transcript or normalized, user, language, question_type, scope, is_cross_platform)
+    if ai_result.get("ai_used"):
+        return {
+            "reply": ai_result["reply"],
+            "slots": {
+                "questionType": question_type,
+                "scope": scope,
+                "answerSource": "local_ai_direct",
+            },
+            "route": QUESTION_ROUTES.get(question_type, "/dashboard"),
+            "confidence": 0.97,
+        }
+
     workspace_id = user["workspaceId"]
     sales = filter_by_scope(active_sales(list_records(workspace_id, "sales")), scope)
     expenses = filter_by_scope(active_money_records(list_records(workspace_id, "expenses")), scope)

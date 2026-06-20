@@ -20,6 +20,7 @@
     --text-secondary: oklch(0.45 0.03 280);
     --text-muted: oklch(0.65 0.02 280);
     --accent: oklch(0.524 0.097 174.2);
+    --accent-contrast: oklch(0.985 0 0);
     --accent-glow: oklch(0.524 0.097 174.2 / 0.12);
     --accent-strong: oklch(0.43 0.08 174.2);
     --accent-cyan: oklch(0.56 0.10 185);
