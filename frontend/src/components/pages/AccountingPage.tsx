@@ -528,7 +528,7 @@ function COATab() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <Button onClick={() => setShowNew(!showNew)}>
           <PlusCircle size={15} /> {tx('New Account')}
         </Button>
@@ -748,7 +748,7 @@ function JournalTab() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <Button onClick={() => { setShowNew(!showNew); resetForm(); }}>
           <PlusCircle size={15} /> {tx('New Voucher Entry')}
         </Button>
@@ -1930,7 +1930,7 @@ export function AccountingPage() {
           paddingBottom: 4,
           borderBottom: '1px solid var(--border)',
           scrollbarWidth: 'thin',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
         }}
       >
         {TABS.map(({ id, label, icon: Icon }) => {

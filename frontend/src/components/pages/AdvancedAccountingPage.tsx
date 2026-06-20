@@ -561,7 +561,7 @@ export function AdvancedAccountingPage() {
 
   return (
     <div style={{display:"flex",flexDirection:"column",gap:14}}>
-      <div style={{display:"flex",gap:4,overflowX:"auto",paddingBottom:4,borderBottom:"1px solid var(--border)",scrollbarWidth:"thin",justifyContent:"center"}}>
+      <div style={{display:"flex",gap:4,overflowX:"auto",paddingBottom:4,borderBottom:"1px solid var(--border)",scrollbarWidth:"thin",justifyContent:"flex-start"}}>
         {TABS.map(({id,label,icon:Icon}) => {
           const isActive = activeTab === id;
           return (
