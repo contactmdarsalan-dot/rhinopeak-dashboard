@@ -26,6 +26,18 @@ def collection(name: str) -> Collection:
 def ping_mongo() -> dict[str, Any]:
     return mongo_client().admin.command("ping")
 
+get_database = mongo_db
+
+COLLECTION_NAMES = frozenset({
+    "workspaces", "businesses", "roles", "users", "sessions",
+    "password_reset_tokens", "payment_sessions", "device_tokens",
+    "settings", "records", "platform_admins", "platform_feature_flags",
+    "products", "feature_flags", "bank_statements", "platform_sessions",
+    "audit_logs", "accounts", "journal_entries", "orders", "godowns",
+    "batches", "support_tickets", "platforms", "plans", "invoices",
+    "checkout_sessions", "cost_centers", "budgets", "receivables",
+})
+
 
 def strip_mongo_id(document: dict[str, Any] | None) -> dict[str, Any] | None:
     if document is None:
@@ -146,6 +158,13 @@ def ensure_indexes() -> None:
     _create_index(db.audit_logs, [("action", ASCENDING), ("timestamp", DESCENDING)], name="idx_audit_action_timestamp")
     db.audit_logs.create_index([("module", ASCENDING), ("timestamp", DESCENDING)])
     db.audit_logs.create_index([("success", ASCENDING), ("timestamp", DESCENDING)])
+
+    # Ensure all named collections exist (so they have the default _id index)
+    for name in COLLECTION_NAMES:
+        try:
+            db.create_collection(name)
+        except Exception:
+            pass
 
 
 def mongo_counts() -> dict[str, int]:

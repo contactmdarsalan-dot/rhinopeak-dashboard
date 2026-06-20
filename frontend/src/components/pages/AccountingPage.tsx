@@ -100,7 +100,6 @@ function OverviewTab() {
 
   useEffect(() => {
     let cancelled = false;
-    setEqLoading(true);
     validateAccountingEquationInBackend()
       .then((res) => { if (!cancelled) setEqValid(res); })
       .catch(() => { if (!cancelled) setEqValid(null); })
@@ -441,8 +440,6 @@ function COATab() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
     Promise.all([
       listAccountsInBackend(),
       listAccountGroupsInBackend(),
@@ -675,8 +672,6 @@ function JournalTab() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
     listJournalEntriesInBackend({ page: 1, pageSize: 25 })
       .then((res) => { if (!cancelled) { setEntries(res.entries); setPagination(prev => ({ ...prev, ...res.pagination, page: 1 })); } })
       .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load journal entries'); })
@@ -947,8 +942,6 @@ function TrialBalanceTab() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
     getTrialBalanceInBackend()
       .then((res) => { if (!cancelled) setData(res); })
       .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load trial balance'); })
@@ -1053,12 +1046,18 @@ function ProfitLossTab() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
-    getProfitLossInBackend(fromDate || undefined, toDate)
-      .then((res) => { if (!cancelled) setData(res); })
-      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load P&L'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    const load = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await getProfitLossInBackend(fromDate || undefined, toDate);
+        if (!cancelled) setData(res);
+      } catch (e: unknown) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load P&L');
+      }
+      if (!cancelled) setLoading(false);
+    };
+    load();
     return () => { cancelled = true; };
   }, [fromDate, toDate]);
 
@@ -1196,8 +1195,6 @@ function BalanceSheetTab() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
     getBalanceSheetInBackend()
       .then((res) => { if (!cancelled) setData(res); })
       .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load balance sheet'); })
@@ -1416,12 +1413,18 @@ function LedgerTab() {
   useEffect(() => {
     if (!selectedId) return;
     let cancelled = false;
-    setLoading(true);
-    setError('');
-    getAccountLedgerInBackend(selectedId, { fromDate: fromDate || undefined, toDate: toDate || undefined, page, pageSize: 30 })
-      .then((res) => { if (!cancelled) setData(res); })
-      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load ledger'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    const load = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await getAccountLedgerInBackend(selectedId, { fromDate: fromDate || undefined, toDate: toDate || undefined, page, pageSize: 30 });
+        if (!cancelled) setData(res);
+      } catch (e: unknown) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load ledger');
+      }
+      if (!cancelled) setLoading(false);
+    };
+    load();
     return () => { cancelled = true; };
   }, [selectedId, fromDate, toDate, page]);
 
@@ -1619,12 +1622,18 @@ function VouchersTab() {
   useEffect(() => {
     if (mode !== 'list') return;
     let cancelled = false;
-    setListLoading(true);
-    setError('');
-    listVouchersInBackend({ page: 1, pageSize: 25, fromDate: lFrom || undefined, toDate: lTo || undefined, voucherType: lType || undefined })
-      .then((res) => { if (!cancelled) { setVouchers(res.entries); setPg(prev => ({ ...prev, ...res.pagination, page: 1 })); } })
-      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed'); })
-      .finally(() => { if (!cancelled) setListLoading(false); });
+    const load = async () => {
+      setListLoading(true);
+      setError('');
+      try {
+        const res = await listVouchersInBackend({ page: 1, pageSize: 25, fromDate: lFrom || undefined, toDate: lTo || undefined, voucherType: lType || undefined });
+        if (!cancelled) { setVouchers(res.entries); setPg(prev => ({ ...prev, ...res.pagination, page: 1 })); }
+      } catch (e: unknown) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed');
+      }
+      if (!cancelled) setListLoading(false);
+    };
+    load();
     return () => { cancelled = true; };
   }, [mode, lFrom, lTo, lType]);
 

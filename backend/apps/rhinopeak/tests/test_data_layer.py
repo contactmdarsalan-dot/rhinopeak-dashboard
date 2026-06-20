@@ -83,9 +83,9 @@ class DataLayerTestCase(SimpleTestCase):
         ensure_indexes()
         users_col = collection('users')
         indexes = list(users_col.list_indexes())
-        # Should have an index on email (unique)
+        # Should have an index on emailNormalized (unique)
         index_keys = [idx['key'] for idx in indexes]
-        has_email_idx = any('email' in k for k in index_keys)
+        has_email_idx = any('emailNormalized' in k for k in index_keys)
         self.assertTrue(has_email_idx)
 
     # ─── COLLECTION NAMES ───────────────────────────────────────────────

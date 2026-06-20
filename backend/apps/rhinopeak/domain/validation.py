@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from typing import Any
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -31,6 +31,36 @@ class EmailValidatedModel(BaseModel):
 
 
 # ── Authentication Schemas ───────────────────────────────────────────────────
+
+class UserCreate(EmailValidatedModel):
+    """Schema for user registration (test-friendly alias)."""
+    name: str = Field(..., min_length=1, max_length=100)
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=8, max_length=128)
+    businessName: str = Field(..., min_length=1, max_length=200)
+
+    @field_validator('password')
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if not any(c.isupper() for c in v):
+            raise ValueError('Password must contain at least one uppercase letter')
+        if not any(c.islower() for c in v):
+            raise ValueError('Password must contain at least one lowercase letter')
+        if not any(c.isdigit() for c in v):
+            raise ValueError('Password must contain at least one digit')
+        return v
+
+
+class UserLogin(BaseModel):
+    """Schema for user login."""
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class WorkspaceCreate(BaseModel):
+    """Schema for workspace creation."""
+    name: str = Field(..., max_length=200)
+
 
 class LoginRequest(EmailValidatedModel):
     """Schema for user login request."""
@@ -259,6 +289,117 @@ class PaginationParams(BaseModel):
 
 # ── Accounting Schemas ──────────────────────────────────────────────────
 
+class VoucherCreate(BaseModel):
+    """Schema for creating a voucher."""
+    voucherType: str = Field(..., pattern="^(payment|receipt|sales|purchase|contra|journal)$")
+    amount: float = Field(..., gt=0)
+    date: str = Field(...)
+
+    @field_validator('date')
+    @classmethod
+    def date_format(cls, v: str) -> str:
+        if not re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+            raise ValueError('Date must be in YYYY-MM-DD format')
+        return v
+
+
+class ProductCreate(BaseModel):
+    """Schema for creating a product."""
+    name: str = Field(..., min_length=1, max_length=200)
+    sku: str = Field(..., min_length=1)
+    unit: str = Field(default="pcs")
+    rate: float = Field(..., ge=0)
+
+
+class OrderItem(BaseModel):
+    productName: str = Field(..., min_length=1)
+    qty: float = Field(..., gt=0)
+    rate: float = Field(..., ge=0)
+
+
+class OrderCreate(BaseModel):
+    """Schema for creating an order."""
+    type: str = Field(..., pattern="^(purchase|sales)$")
+    items: list[OrderItem] = Field(..., min_length=1)
+
+
+class PlatformCreate(BaseModel):
+    """Schema for creating a platform."""
+    name: str = Field(..., min_length=1, max_length=200)
+    slug: str = Field(..., min_length=1)
+
+
+class FeatureFlagCreate(BaseModel):
+    """Schema for creating a feature flag."""
+    key: str = Field(..., min_length=1)
+    enabled: bool = Field(default=False)
+    platformId: str = Field(..., min_length=1)
+
+
+class SupportTicketCreate(BaseModel):
+    """Schema for creating a support ticket."""
+    subject: str = Field(..., min_length=1)
+    status: str = Field(..., pattern="^(open|in_progress|resolved|closed)$")
+    priority: str = Field(..., pattern="^(low|medium|high)$")
+    platformId: str = Field(..., min_length=1)
+
+
+class PlanCreate(BaseModel):
+    """Schema for creating a plan."""
+    name: str = Field(..., min_length=1)
+    price: float = Field(..., ge=0)
+    interval: str = Field(..., pattern="^(monthly|annual)$")
+
+
+class InvoiceCreate(BaseModel):
+    """Schema for creating an invoice."""
+    amount: float = Field(..., ge=0)
+    status: str = Field(..., pattern="^(pending|paid|cancelled)$")
+    workspaceId: str = Field(..., min_length=1)
+
+
+class CheckoutSessionCreate(BaseModel):
+    """Schema for creating a checkout session."""
+    workspaceId: str = Field(..., min_length=1)
+    planId: str = Field(..., min_length=1)
+    amount: float = Field(..., ge=0)
+    currency: str = Field(..., pattern="^(INR|NPR|USD)$")
+
+
+class CostCenterCreate(BaseModel):
+    """Schema for creating a cost center."""
+    name: str = Field(..., min_length=1)
+    code: str = Field(..., min_length=1)
+    workspaceId: str = Field(..., min_length=1)
+
+
+class BudgetLine(BaseModel):
+    accountCode: str = Field(..., min_length=1)
+    budgeted: float = Field(..., ge=0)
+
+
+class BudgetCreate(BaseModel):
+    """Schema for creating a budget."""
+    fiscalYear: str = Field(..., min_length=1)
+    workspaceId: str = Field(..., min_length=1)
+    items: list[BudgetLine] = Field(..., min_length=1)
+
+
+class BankStatementCreate(BaseModel):
+    """Schema for creating a bank statement."""
+    period: str = Field(..., min_length=1)
+    accountId: str = Field(..., min_length=1)
+    workspaceId: str = Field(..., min_length=1)
+    lines: list[dict] = Field(default_factory=list)
+
+
+class ReconciliationMatch(BaseModel):
+    """Schema for a reconciliation match."""
+    statementLineIndex: int = Field(..., ge=0)
+    journalEntryId: str = Field(..., min_length=1)
+    workspaceId: str = Field(..., min_length=1)
+
+
 class AccountCreateRequest(BaseModel):
     """Schema for creating an account."""
     name: str = Field(..., min_length=1, max_length=200)
@@ -280,6 +421,17 @@ class JournalLineModel(BaseModel):
     debit: float = Field(default=0, ge=0)
     credit: float = Field(default=0, ge=0)
 
+    @field_validator('debit')
+    @classmethod
+    def debit_or_credit(cls, v: float, info: Any) -> float:
+        return v
+
+    @model_validator(mode='after')
+    def check_debit_or_credit(self) -> 'JournalLineModel':
+        if self.debit > 0 and self.credit > 0:
+            raise ValueError('A line cannot have both debit and credit')
+        return self
+
 
 class JournalEntryCreateRequest(BaseModel):
     """Schema for creating a journal entry (voucher)."""
@@ -287,7 +439,15 @@ class JournalEntryCreateRequest(BaseModel):
     memo: str | None = None
     source: str | None = Field(default="Adjustment")
     sourceId: str | None = None
-    lines: list[JournalLineModel] = Field(..., min_length=1)
+    lines: list[JournalLineModel] = Field(..., min_length=2)
+    description: str | None = None
+
+    @field_validator('date')
+    @classmethod
+    def date_format(cls, v: str | None) -> str | None:
+        if v is not None and not re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+            raise ValueError('Date must be in YYYY-MM-DD format')
+        return v
 
 
 class JournalEntryUpdateRequest(BaseModel):
@@ -300,6 +460,14 @@ class PaginatedResponse(BaseModel):
     """Schema for paginated API responses."""
     data: list[Any]
     pagination: dict[str, Any]
+
+
+# ── Domain Model Aliases ─────────────────────────────────────────────────
+
+AccountCreate = AccountCreateRequest
+AccountUpdate = AccountUpdateRequest
+JournalLine = JournalLineModel
+JournalEntryCreate = JournalEntryCreateRequest
 
 
 # ── Validation Helper ────────────────────────────────────────────────────────

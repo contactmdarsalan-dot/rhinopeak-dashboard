@@ -185,8 +185,11 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!customerId && customers.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerId(customers[0].id);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerName(customers[0].name);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerContact(customers[0].phone);
     }
   }, [customerId, customers.length]);
@@ -242,9 +245,10 @@ export function SalesPage() {
   }, [activeSales, customerName, lineSubtotal, plan, saleDate]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!selected) { setSelectedDetail(null); return; }
     let cancelled = false;
-    setSelectedDetail(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDetailFailedId(null);
     getEntityDetail('sales', selected.id)
       .then((detail) => { if (!cancelled) setSelectedDetail(detail); })

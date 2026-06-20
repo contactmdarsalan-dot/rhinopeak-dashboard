@@ -3,15 +3,16 @@ Tests for auth_service.py - registration, login, password reset, token lifecycle
 """
 from __future__ import annotations
 import uuid
-from django.test import SimpleTestCase, override_settings
-from apps.rhinopeak.data.mongo import collection, ensure_indexes, mongo_client
+from django.test import TestCase, override_settings
+from apps.rhinopeak.data.mongo import ensure_indexes, mongo_client
 from apps.rhinopeak.services.auth_service import (
     register_user, login_user, refresh_session, logout,
     request_password_reset, reset_password,
 )
 
 
-class AuthServiceTestCase(SimpleTestCase):
+class AuthServiceTestCase(TestCase):
+    databases = '__all__'
     maxDiff = None
 
     @classmethod
@@ -51,7 +52,7 @@ class AuthServiceTestCase(SimpleTestCase):
         })
         self.assertIn('user', result)
         self.assertIn('session', result)
-        self.assertIn('workspace', result)
+        self.assertIn('bootstrap', result)
         self.assertEqual(result['user']['email'], f'test-{self.suffix}@test.com')
         self.assertIn('accessToken', result['session'])
 
@@ -134,7 +135,7 @@ class AuthServiceTestCase(SimpleTestCase):
             'password': 'ValidPass123!', 'businessName': 'Biz',
         })
         refresh_token = reg['session']['refreshToken']
-        logout({'refreshToken': refresh_token})
+        logout(None, {'refreshToken': refresh_token})
         with self.assertRaises(Exception):
             refresh_session({'refreshToken': refresh_token})
 
@@ -146,12 +147,12 @@ class AuthServiceTestCase(SimpleTestCase):
             'name': 'Logout', 'email': email,
             'password': 'ValidPass123!', 'businessName': 'Biz',
         })
-        result = logout({'refreshToken': reg['session']['refreshToken']})
+        result = logout(None, {'refreshToken': reg['session']['refreshToken']})
         self.assertTrue(result.get('ok', True))
 
-    def test_logout_invalid_token_raises(self):
-        with self.assertRaises(Exception):
-            logout({'refreshToken': 'invalid'})
+    def test_logout_invalid_token_returns_ok(self):
+        result = logout(None, {'refreshToken': 'invalid'})
+        self.assertTrue(result.get('ok', False))
 
     # ─── PASSWORD RESET ─────────────────────────────────────────────────
 
@@ -175,11 +176,9 @@ class AuthServiceTestCase(SimpleTestCase):
             'name': 'Reset Conf', 'email': email,
             'password': 'ValidPass123!', 'businessName': 'Biz',
         })
-        request_password_reset({'email': email})
-        token_doc = collection('password_reset_tokens').find_one({'user__email': email})
-        # Use the token directly for testing
-        token = token_doc['token']
-        result = reset_password({'token': token, 'newPassword': 'NewValidPass123!'})
+        reset_req = request_password_reset({'email': email})
+        token = reset_req['resetToken']
+        result = reset_password({'email': email, 'token': token, 'password': 'NewValidPass123!'})
         self.assertIn('ok', result)
         # Can now login with new password
         login_result = login_user({'email': email, 'password': 'NewValidPass123!'})

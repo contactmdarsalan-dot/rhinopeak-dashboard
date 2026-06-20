@@ -24,9 +24,14 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List
 
-import torch
-import torch.nn as nn
-from torch.nn import functional as F
+try:
+    import torch
+    import torch.nn as nn
+    from torch.nn import functional as F
+except ImportError:
+    torch = None
+    nn = None
+    F = None
 
 # ─────────────────────────────────────────────
 # Model Hyperparameters (nanoGPT architecture)

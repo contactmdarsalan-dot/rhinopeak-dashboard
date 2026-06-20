@@ -11,7 +11,7 @@ import { uiText } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import { formatCurrency } from "@/lib/utils";
 import type { 
-  CashFlowResponse, FundFlowResponse, RatioAnalysisResponse, CostCenter, 
+  CashFlowResponse, FundFlowResponse, RatioAnalysisResponse, RatioItem, CostCenter, 
   Budget, AgeingAnalysisResponse, ComparativeBalanceSheetResponse, 
   CostCenterReport, BudgetVarianceReport 
 } from "@/lib/domain";
@@ -47,11 +47,15 @@ function CashFlowTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    getCashFlowInBackend(from || undefined, to)
-      .then((res) => { if (!cancelled) setData(res); })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setLoading(false); });
+    const load = async () => {
+      setLoading(true);
+      try {
+        const res = await getCashFlowInBackend(from || undefined, to);
+        if (!cancelled) setData(res);
+      } catch {}
+      if (!cancelled) setLoading(false);
+    };
+    load();
     return () => { cancelled = true; };
   }, [from, to]);
 
@@ -112,7 +116,6 @@ function FundFlowTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     getFundFlowInBackend()
       .then((res) => { if (!cancelled) setData(res); })
       .catch(() => {})
@@ -161,7 +164,6 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     getRatioAnalysisInBackend()
       .then((res) => { if (!cancelled) setData(res); })
       .catch(() => {})
@@ -174,7 +176,7 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
       {loading ? <div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 className="animate-spin" style={{color:'var(--text-muted)'}}/></div>
       : data && (
         <div style={{display:'flex',flexDirection:'column',gap:14}}>
-          {Object.entries(data.ratios).map(([category, ratios]: [string, Record<string, unknown>]) => (
+          {Object.entries(data.ratios).map(([category, ratios]: [string, Record<string, RatioItem>]) => (
             <Panel key={category}>
               <PanelHeader title={category.toUpperCase() + " RATIOS"}/>
               <div style={{overflowX:'auto'}}>
@@ -186,7 +188,7 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
                     <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>Value</th>
                   </tr></thead>
                   <tbody>
-                    {Object.entries(ratios).map(([name, r]: [string, Record<string, unknown>]) => (
+                    {Object.entries(ratios).map(([name, r]: [string, RatioItem]) => (
                       <tr key={name} style={{borderBottom:'1px solid var(--border-subtle)'}}>
                         <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{name.replace(/([A-Z])/g, ' $1')}</td>
                         <td style={{padding:'8px 12px',color:'var(--text-secondary)'}}>{r.formula}</td>
@@ -227,7 +229,6 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     listCostCentersInBackend()
       .then((res) => { if (!cancelled) setCenters(res.costCenters); })
       .catch(() => {})
@@ -238,7 +239,7 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
   const fetchReport = useCallback(async (ccId: string) => {
     try {
       const res = await getCostCenterReportInBackend();
-      const found = res.report.find((r: Record<string, unknown>) => r.costCenterId === ccId) || null;
+      const found = res.report.find((r: CostCenterReport) => r.costCenterId === ccId) || null;
       setReport(found);
     } catch { /* ignore */ }
   }, []);
@@ -346,7 +347,6 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     Promise.all([listBudgetsInBackend(), getBudgetVarianceInBackend()])
       .then(([r1, r2]) => { if (!cancelled) { setBudgets(r1.budgets); setVariance(r2.report); } })
       .catch(() => {})
@@ -471,11 +471,15 @@ function AgeingTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    getAgeingAnalysisInBackend(type)
-      .then((res) => { if (!cancelled) setData(res); })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setLoading(false); });
+    const load = async () => {
+      setLoading(true);
+      try {
+        const res = await getAgeingAnalysisInBackend(type);
+        if (!cancelled) setData(res);
+      } catch {}
+      if (!cancelled) setLoading(false);
+    };
+    load();
     return () => { cancelled = true; };
   }, [type]);
 
@@ -534,7 +538,6 @@ function ComparativeBSTab({ tx }: { tx: (v: string) => string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     getComparativeBalanceSheetInBackend()
       .then((res) => { if (!cancelled) setData(res); })
       .catch(() => {})
