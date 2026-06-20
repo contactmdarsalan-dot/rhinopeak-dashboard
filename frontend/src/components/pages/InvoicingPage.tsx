@@ -8,7 +8,7 @@ import { InvoicePreview } from '@/components/ui/InvoicePreview';
 import { type Currency, type InvoiceTemplate, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
-import { downloadBlob, generateInvoiceHtml } from '@/lib/invoiceEngine';
+import { downloadBlob, downloadPdf, generateInvoiceHtml } from '@/lib/invoiceEngine';
 import { formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
 
@@ -188,36 +188,8 @@ export function InvoicingPage() {
   }, [getInvoiceHtml]);
 
   const downloadInvoicePdf = useCallback((sale: Sale) => {
-    const lines = [
-      `${sale.invoiceType ?? 'Tax Invoice'} ${sale.invoiceNo ?? sale.id}`,
-      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoKhata'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
-      `Buyer: ${sale.customer} PAN: ${sale.buyerPan || customers.find((c) => c.id === sale.customerId)?.taxId || 'Not added'}`,
-      `Date: ${sale.date} Payment: ${sale.payment}`,
-      ...sale.items.map((item, index) => `${index + 1}. ${item.productName} ${item.quantity} ${item.unit ?? ''} x ${formatCurrency(item.unitPrice)} ${sale.currency || ''}`),
-      `Taxable amount: ${formatCurrency(sale.taxableAmount ?? Math.max(0, (sale.subtotal ?? 0) - (sale.discountTotal ?? 0)))} ${sale.currency || ''}`,
-      `VAT: ${formatCurrency(sale.vatAmount ?? sale.taxTotal ?? 0)} ${sale.currency || ''}`,
-      `Total: ${formatCurrency(sale.amount)} ${sale.currency || ''}`,
-    ];
-    const cleanLines = lines.map((line) => line.replace(/[^\x20-\x7E]/g, '').slice(0, 92));
-    const content = `BT /F1 11 Tf 40 790 Td ${cleanLines.map((line, index) => `${index ? '0 -18 Td ' : ''}(${line.replace(/[\\()]/g, '\\$&')}) Tj`).join(' ')} ET`;
-    const objects = [
-      '<< /Type /Catalog /Pages 2 0 R >>',
-      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-      `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    ];
-    let pdf = '%PDF-1.4\n';
-    const offsets: number[] = [0];
-    objects.forEach((object, index) => {
-      offsets.push(pdf.length);
-      pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
-    });
-    const xref = pdf.length;
-    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => offset.toString().padStart(10, '0') + ' 00000 n ').join('\n')}\n`;
-    pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    downloadBlob(`${sale.invoiceNo ?? sale.id}.pdf`, 'application/pdf', pdf);
-  }, [customers, activeBusiness, settings]);
+    downloadPdf(`${sale.invoiceNo ?? sale.id}.pdf`, getInvoiceHtml(sale));
+  }, [getInvoiceHtml]);
 
   const shareWhatsApp = useCallback((sale: Sale) => {
     const url = `https://wa.me/?text=${encodeURIComponent(`Invoice ${sale.invoiceNo ?? sale.id} from ${activeBusiness?.name || settings.businessName}: ${sale.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sale.currency || ''}`)}`;

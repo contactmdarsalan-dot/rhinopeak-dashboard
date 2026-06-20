@@ -11,6 +11,7 @@ import type { CashBankAccountType, CustomerSegment, MoneyMovementType, PartyType
 import { uiProductList, uiRecordText, uiText } from '@/lib/i18n';
 import { getStockStatus, paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
+import { downloadPdf } from '@/lib/invoiceEngine';
 
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 type StatTone = Exclude<Tone, 'info'>;
@@ -395,12 +396,7 @@ function KeyValueGrid({ rows }: { rows: DetailRow[] }) {
 function DocumentPreview({ document }: { document: DetailDocument }) {
   const language = useAppStore((state) => state.settings.language);
   const tx = (value: string) => uiText(language, value);
-  const [template, setTemplate] = useState<'a4' | 'thermal' | 'voucher'>('a4');
-  const templateOptions = [
-    { id: 'a4' as const, label: 'A4 bill' },
-    { id: 'thermal' as const, label: 'Thermal receipt' },
-    { id: 'voucher' as const, label: 'Ledger voucher' },
-  ];
+  const template = 'a4';
 
   const printDocument = () => {
     const popup = window.open('', '_blank', 'width=900,height=720');
@@ -412,24 +408,19 @@ function DocumentPreview({ document }: { document: DetailDocument }) {
   };
 
   const downloadDocument = () => {
-    const blob = new Blob([makeDocumentHtml(document, template, language)], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = window.document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${document.documentNo || document.title}.html`.replace(/[\\/:*?"<>|]+/g, '-');
-    anchor.click();
-    URL.revokeObjectURL(url);
+    const filename = `${document.documentNo || document.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-');
+    downloadPdf(filename, makeDocumentHtml(document, template, language));
   };
 
-  const paperWidth = template === 'thermal' ? 360 : 760;
-  const compact = template === 'thermal';
-  const activeTemplateLabel = templateOptions.find((item) => item.id === template)?.label ?? 'A4 bill';
+  const paperWidth = 760;
+  const compact = false;
+  const activeTemplateLabel = 'A4 bill';
 
   return (
     <Panel>
       <PanelHeader
         title={tx('Bill template')}
-        subtitle={tx('Preview the record as a structured bill, receipt, or voucher.')}
+        subtitle={tx('Preview the record as a structured bill.')}
         action={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <button type="button" onClick={printDocument} style={documentActionStyle}>
@@ -442,29 +433,6 @@ function DocumentPreview({ document }: { document: DetailDocument }) {
         }
       />
       <div style={{ padding: 16, display: 'grid', gap: 14 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {templateOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setTemplate(option.id)}
-              style={{
-                minHeight: 34,
-                padding: '7px 11px',
-                borderRadius: 8,
-                border: option.id === template ? '1px solid var(--accent)' : '1px solid var(--border)',
-                background: option.id === template ? 'var(--accent-glow)' : 'var(--bg-primary)',
-                color: option.id === template ? 'var(--accent)' : 'var(--text-secondary)',
-                fontSize: 12,
-                fontWeight: 750,
-                cursor: 'pointer',
-              }}
-            >
-              {tx(option.label)}
-            </button>
-          ))}
-        </div>
-
         <div style={{ overflowX: 'auto', paddingBottom: 2 }}>
           <ProfessionalDocumentPaper document={document} template={template} templateLabel={activeTemplateLabel} width={paperWidth} compact={compact} />
         </div>

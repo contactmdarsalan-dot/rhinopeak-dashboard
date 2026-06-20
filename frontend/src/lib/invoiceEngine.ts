@@ -394,3 +394,40 @@ export function downloadBlob(filename: string, type: string, content: BlobPart) 
   link.click();
   URL.revokeObjectURL(url);
 }
+
+export function downloadPdf(filename: string, htmlContent: string) {
+  if (typeof window === 'undefined') return;
+
+  const runHtml2Pdf = (html2pdf: any) => {
+    const element = document.createElement('div');
+    element.innerHTML = htmlContent;
+    const opt = {
+      margin: 10,
+      filename: filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().from(element).set(opt).save().then(() => {
+      element.remove();
+    }).catch((err: any) => {
+      console.error('PDF generation error:', err);
+      element.remove();
+    });
+  };
+
+  if ((window as any).html2pdf) {
+    runHtml2Pdf((window as any).html2pdf);
+  } else {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    script.onload = () => {
+      runHtml2Pdf((window as any).html2pdf);
+    };
+    script.onerror = () => {
+      console.error('Failed to load html2pdf.js from CDN');
+    };
+    document.head.appendChild(script);
+  }
+}
+

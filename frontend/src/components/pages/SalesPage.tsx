@@ -10,7 +10,7 @@ import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { sp, br, grids, th, td, detailLink, responsiveStack } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
-import { generateInvoiceHtml, downloadBlob, formatCurrency as invoiceFormatCurrency } from '@/lib/invoiceEngine';
+import { generateInvoiceHtml, downloadBlob, downloadPdf, formatCurrency as invoiceFormatCurrency } from '@/lib/invoiceEngine';
 
 function statusTone(status: SaleStatus) {
   if (status === 'Completed') return 'success';
@@ -28,27 +28,7 @@ function tableAlign(header: string): 'left' | 'center' | 'right' {
   return 'left';
 }
 
-function downloadSimplePdf(filename: string, lines: string[]) {
-  const cleanLines = lines.map((line) => line.replace(/[^\x20-\x7E]/g, '').slice(0, 92));
-  const content = `BT /F1 11 Tf 40 790 Td ${cleanLines.map((line, index) => `${index ? '0 -18 Td ' : ''}(${line.replace(/[\\()]/g, '\\$&')}) Tj`).join(' ')} ET`;
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-  ];
-  let pdf = '%PDF-1.4\n';
-  const offsets: number[] = [0];
-  objects.forEach((object, index) => {
-    offsets.push(pdf.length);
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
-  });
-  const xref = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => offset.toString().padStart(10, '0') + ' 00000 n ').join('\n')}\n`;
-  pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  downloadBlob(filename, 'application/pdf', pdf);
-}
+
 
 export function SalesPage() {
   const sales = useAppStore((s) => s.sales);
@@ -106,8 +86,11 @@ export function SalesPage() {
       setCustomerId(customers[0].id);
       setCustomerName(customers[0].name);
       setCustomerContact(customers[0].phone);
+      setBuyerPan(customers[0].taxId ?? '');
+      setSalePriceLevelId(customers[0].priceLevelId ?? settings.defaultPriceLevelId ?? '');
+      setSaleCurrency(customers[0].currency ?? settings.currency);
     }
-  }, [customerId, customers]);
+  }, [customerId, customers, settings]);
 
   const activeSales = useMemo(() => {
     let hasDeleted = false;
@@ -281,17 +264,8 @@ export function SalesPage() {
   }, [getInvoiceHtml]);
 
   const downloadSelectedBillPdf = useCallback((sale: Sale) => {
-    downloadSimplePdf(`${sale.invoiceNo ?? sale.id}.pdf`, [
-      `${sale.invoiceType ?? 'Tax Invoice'} ${sale.invoiceNo ?? sale.id}`,
-      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoKhata'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
-      `Buyer: ${sale.customer} PAN: ${sale.buyerPan || customers.find((c) => c.id === sale.customerId)?.taxId || 'Not added'}`,
-      `Date: ${sale.date} Payment: ${sale.payment}`,
-      ...sale.items.map((item, index) => `${index + 1}. ${item.productName} ${item.quantity} ${item.unit ?? ''} x ${formatCurrency(item.unitPrice)} ${sale.currency || ''}`),
-      `Taxable amount: ${formatCurrency(sale.taxableAmount ?? Math.max(0, (sale.subtotal ?? 0) - (sale.discountTotal ?? 0)))} ${sale.currency || ''}`,
-      `VAT: ${formatCurrency(sale.vatAmount ?? sale.taxTotal ?? 0)} ${sale.currency || ''}`,
-      `Total: ${formatCurrency(sale.amount)} ${sale.currency || ''}`,
-    ]);
-  }, [customers, activeBusiness, settings]);
+    downloadPdf(`${sale.invoiceNo ?? sale.id}.pdf`, getInvoiceHtml(sale));
+  }, [getInvoiceHtml]);
 
   const exportRows = useMemo(() => filtered.map((sale) => ({
     id: sale.id, customer: sale.customer, products: sale.products, amount: sale.amount,
