@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BrainCircuit, Building2, CheckCircle2, Eye, Mic, Plus, ReceiptText, Send, Sparkles, Square, Trash2, Upload, WalletCards } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
+import { sp, grids, detailLink } from '@/lib/layout';
 import { formatCurrency } from '@/lib/utils';
 import { defaultExpenseCategories, paymentMethods, useAppStore } from '@/lib/store';
 import { translatePaymentMethod, uiText } from '@/lib/i18n';
@@ -32,30 +33,14 @@ declare global {
 
 const gridStyle = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-  gap: 14,
+  gridTemplateColumns: grids.kpis,
+  gap: sp.xl,
 } as const;
 
 const splitStyle = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-  gap: 16,
-} as const;
-
-const detailLinkStyle = {
-  minHeight: 34,
-  padding: '7px 10px',
-  borderRadius: 8,
-  border: '1px solid var(--border)',
-  background: 'var(--bg-card)',
-  color: 'var(--text-secondary)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 6,
-  fontSize: 12,
-  fontWeight: 750,
-  textDecoration: 'none',
+  gap: sp.xl,
 } as const;
 
 function tableAlign(header: string): 'left' | 'center' | 'right' {
@@ -68,8 +53,8 @@ function tableAlign(header: string): 'left' | 'center' | 'right' {
 
 function PageFrame({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {action && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16, flexWrap: 'wrap' }}>{action}</div>}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      {action && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.xl, flexWrap: 'wrap' }}>{action}</div>}
       {children}
     </div>
   );
@@ -354,7 +339,7 @@ export function PartiesPage() {
                   <td data-label={tx('Balance')} data-align="right" style={{ padding: '12px 14px', color: party.balance ? 'var(--warning)' : 'var(--success)', fontWeight: 850 }}>{formatCurrency(party.balance)}</td>
                   <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <Link href={`/details/parties/${party.id}`} style={detailLinkStyle}>
+                      <Link href={`/details/parties/${party.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
                       <Button variant="danger" onClick={() => deleteParty(party.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
@@ -538,7 +523,7 @@ export function PurchasesPage() {
                   <td data-label={tx('Amount')} data-align="right" style={{ padding: '12px 14px', color: 'var(--text-primary)', fontWeight: 850 }}>{formatCurrency(purchase.amount)}</td>
                   <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <Link href={`/details/purchases/${purchase.id}`} style={detailLinkStyle}>
+                      <Link href={`/details/purchases/${purchase.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
                       <Button variant="danger" onClick={() => deletePurchase(purchase.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
@@ -674,7 +659,7 @@ export function ExpensesPage() {
                   <td data-label={tx('Amount')} data-align="right" style={{ padding: '12px 14px', color: 'var(--text-primary)', fontWeight: 850 }}>{formatCurrency(expense.amount)}</td>
                   <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <Link href={`/details/expenses/${expense.id}`} style={detailLinkStyle}>
+                      <Link href={`/details/expenses/${expense.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
                       <Button variant="danger" onClick={() => deleteExpense(expense.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
@@ -851,7 +836,7 @@ export function CashBankPage() {
                   <td data-label={tx('Balance')} data-align="right" style={{ padding: '12px 14px', color: account.balance ? 'var(--success)' : 'var(--text-primary)', fontWeight: 900 }}>{formatCurrency(account.balance)}</td>
                   <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <Link href={`/details/cash-bank/${account.id}`} style={detailLinkStyle}>
+                      <Link href={`/details/cash-bank/${account.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
                       <Button variant="secondary" onClick={() => openManageAccounts(account.id)}>{tx('Manage')}</Button>
@@ -892,7 +877,7 @@ export function CashBankPage() {
                     <td data-label={tx('Note')} style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{movement.note ? tx(movement.note) : tx('No note')}</td>
                     <td data-label={tx('Amount')} data-align="right" style={{ padding: '12px 14px', color: inbound ? 'var(--success)' : outbound ? 'var(--warning)' : 'var(--text-primary)', fontWeight: 900 }}>{formatCurrency(movement.amount)}</td>
                     <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '12px 14px' }}>
-                      <Link href={`/details/money-movements/${movement.id}`} style={detailLinkStyle}>
+                      <Link href={`/details/money-movements/${movement.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View voucher')}
                       </Link>
                     </td>
@@ -1023,7 +1008,7 @@ export function DocumentsPage() {
             <div key={document.id} style={{ padding: 14, borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div><p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{document.name}</p><p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{document.recordType} - {Math.round(document.size / 1024)} KB</p>{document.dataUrl && <a href={document.dataUrl} download={document.fileName} style={{ color: 'var(--accent)', fontSize: 12 }}>{tx('Download')}</a>}</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <Link href={`/details/documents/${document.id}`} style={detailLinkStyle}>
+                <Link href={`/details/documents/${document.id}`} style={{ ...detailLink }}>
                   <Eye size={14} /> {tx('View')}
                 </Link>
                 <Button variant="danger" onClick={() => deleteDocument(document.id)}><Trash2 size={14} /> Delete</Button>
