@@ -13,6 +13,7 @@ import { getEntityDetail, identifyProductImageInBackend, type EntityDetail } fro
 import { type InventoryProduct, type MovementReason } from '@/lib/domain';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { getStockStatus, useAppStore } from '@/lib/store';
+import { detailLink } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 
 const reasons: MovementReason[] = ['Stock In', 'Damage', 'Theft', 'Return', 'Correction'];
@@ -28,21 +29,7 @@ const unitOptions = [
 ];
 const protectedCategories = ['General', 'Dairy', 'Grocery', 'Beverage', 'Household', 'Electronics', 'Peripherals', 'Furniture', 'Office Supplies'];
 
-const detailLinkStyle = {
-  minHeight: 34,
-  padding: '7px 10px',
-  borderRadius: 8,
-  border: '1px solid var(--border)',
-  background: 'var(--bg-card)',
-  color: 'var(--text-secondary)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 6,
-  fontSize: 12,
-  fontWeight: 750,
-  textDecoration: 'none',
-} as const;
+const detailLinkStyle = { ...detailLink };
 
 function unitMeta(unit?: string) {
   return unitOptions.find((item) => item.value === unit) ?? unitOptions[0];

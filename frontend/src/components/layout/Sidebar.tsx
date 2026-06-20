@@ -5,6 +5,7 @@ import {
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
   BrainCircuit, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText,
 } from 'lucide-react';
+import { sp, br } from '@/lib/layout';
 import { type ActivePage, useAppStore } from '@/lib/store';
 import { translate } from '@/lib/i18n';
 import Link from 'next/link';
@@ -72,7 +73,7 @@ export function Sidebar() {
       style={{
         width: sidebarCollapsed ? 64 : 220,
         background: 'var(--bg-secondary)',
-        borderRight: '1px solid var(--border-subtle)',
+        borderRight: '1px solid var(--border)',
         boxShadow: '1px 0 12px rgba(0,0,0,0.02)',
         transition: 'width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
         display: 'flex',
@@ -87,11 +88,11 @@ export function Sidebar() {
       {/* Logo */}
       <div
         style={{
-          padding: sidebarCollapsed ? '20px 16px' : '20px 20px',
+          padding: sidebarCollapsed ? `${sp['2xl']}px ${sp.xl}px` : `${sp['2xl']}px ${sp['2xl']}px`,
           borderBottom: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
-          gap: 10,
+          gap: sp.lg,
           minHeight: 64,
         }}
       >
@@ -99,7 +100,7 @@ export function Sidebar() {
           style={{
             width: 32,
             height: 32,
-            borderRadius: 8,
+            borderRadius: br.md,
             background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
             display: 'flex',
             alignItems: 'center',
@@ -124,22 +125,21 @@ export function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav style={{ flex: 1, padding: '12px 8px', overflowY: 'auto' }}>
+      <nav style={{ flex: 1, padding: `${sp.lg}px ${sp.md}px`, overflowY: 'auto' }}>
         {NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter(item => canAccessPage(item.id as ActivePage));
           if (visibleItems.length === 0) return null;
 
           return (
-            <div key={group.category} style={{ marginBottom: sidebarCollapsed ? 8 : 16 }}>
+            <div key={group.category} style={{ marginBottom: sidebarCollapsed ? sp.md : sp.xl }}>
               {!sidebarCollapsed && (
-                <p style={{
-                  padding: '0 12px',
-                  marginBottom: 6,
-                  fontSize: 10,
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: 0.5,
-                  color: 'var(--text-muted)'
+                <p style={{                      padding: `0 ${sp.lg}px`,
+                      marginBottom: sp.sm,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.5,
+                      color: 'var(--text-muted)'
                 }}>
                   {group.category}
                 </p>
@@ -155,10 +155,11 @@ export function Sidebar() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
+                      gap: sp.lg,
                       width: '100%',
-                      padding: sidebarCollapsed ? '10px 16px' : '9px 12px',
-                      borderRadius: 10,
+                      padding: sidebarCollapsed ? `10px ${sp.xl}px` : `9px ${sp.lg}px`,
+
+                      borderRadius: br.lg,
                       border: 'none',
                       cursor: 'pointer',
                       marginBottom: 2,
@@ -214,7 +215,7 @@ export function Sidebar() {
       </nav>
 
       {/* Settings + Collapse */}
-      <div style={{ padding: '8px', borderTop: '1px solid var(--border)' }}>
+      <div style={{ padding: sp.md, borderTop: '1px solid var(--border)' }}>
         {canAccessPage('settings') && (
         <Link
           href="/settings"

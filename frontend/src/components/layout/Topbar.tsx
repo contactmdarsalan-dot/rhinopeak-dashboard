@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Bell, Building2, Languages, LogOut, Search, User } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
+import { sp, br } from '@/lib/layout';
 import { planLimits } from '@/lib/domain';
 import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -101,8 +102,8 @@ export function Topbar() {
         borderBottom: '1px solid var(--border)',
         display: 'flex',
         alignItems: 'center',
-        padding: '10px 20px',
-        gap: 14,
+        padding: `10px ${sp['2xl']}px`,
+        gap: sp.xl,
         position: 'sticky',
         top: 0,
         zIndex: 30,
@@ -111,7 +112,7 @@ export function Topbar() {
       }}
     >
       <div className="topbar-title" style={{ flex: '1 1 180px', minWidth: 160 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm, marginBottom: sp.xs }}>
            <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.3px' }}>RhinoKhata</span>
            <span style={{ color: 'var(--border-strong)', fontSize: 10 }}>/</span>
            <span style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 700 }}>{activeBusiness.name}</span>
@@ -131,12 +132,10 @@ export function Topbar() {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: sp.md,
           background: 'var(--bg-card)',
-          borderWidth: '1px',
-          borderStyle: 'solid',
-          borderColor: 'var(--border)',
-          borderRadius: 8,
+          border: '1px solid var(--border)',
+          borderRadius: br.md,
           padding: '7px 10px',
           minWidth: 190,
           flex: '0 1 260px',
@@ -174,12 +173,10 @@ export function Topbar() {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: sp.md,
           background: 'var(--bg-card)',
-          borderWidth: '1px',
-          borderStyle: 'solid',
-          borderColor: 'var(--border)',
-          borderRadius: 8,
+          border: '1px solid var(--border)',
+          borderRadius: br.md,
           padding: '7px 10px',
           minWidth: 180,
           flex: '0 1 260px',
@@ -228,13 +225,13 @@ export function Topbar() {
         style={{
           minWidth: 58,
           height: 36,
-          borderRadius: 8,
+          borderRadius: br.md,
           border: '1px solid var(--border)',
           background: 'var(--bg-card)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 6,
+          gap: sp.sm,
           cursor: 'pointer',
           color: 'var(--text-secondary)',
           fontSize: 12,
@@ -257,7 +254,7 @@ export function Topbar() {
           style={{
             width: 36,
             height: 36,
-            borderRadius: 8,
+            borderRadius: br.md,
             border: '1px solid var(--border)',
             background: 'var(--bg-card)',
             display: 'flex',
@@ -343,7 +340,7 @@ export function Topbar() {
           style={{
             width: 36,
             height: 36,
-            borderRadius: 8,
+            borderRadius: br.md,
             border: 'none',
             background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
             display: 'flex',

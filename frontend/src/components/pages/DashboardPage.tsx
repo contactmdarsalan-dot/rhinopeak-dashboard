@@ -11,6 +11,7 @@ import { Badge, Panel, PanelHeader, ProgressBar, StatTile } from '@/components/u
 import { uiFormat, uiText } from '@/lib/i18n';
 import { planLimits } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
+import { sp, br, grids } from '@/lib/layout';
 import { formatCurrency, formatPercent } from '@/lib/utils';
 
 function monthKey(value: Date) { return value.toISOString().slice(0, 7); }
@@ -133,29 +134,29 @@ export function DashboardPage() {
   const goToAnalytics = useCallback(() => setActivePage('analytics'), [setActivePage]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
       {showOnboarding && <OnboardingWizard onClose={dismissOnboarding} />}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.kpis, gap: sp.xl }}>
         <KpiCard label={tx("Today's Revenue")} value={metrics.todayRevenue} change={0} format="currency" icon={<DollarSign size={15} />} delay={0} />
         <KpiCard label={tx('Monthly Revenue')} value={metrics.monthlyRevenue} change={metrics.growth} format="currency" icon={<TrendingUp size={15} />} delay={80} />
         <KpiCard label={tx('New Customers')} value={metrics.newCustomers} change={0} format="number" icon={<UserPlus size={15} />} delay={160} />
         <KpiCard label={tx('Total Orders')} value={metrics.totalOrders} change={0} format="number" icon={<ShoppingBag size={15} />} delay={240} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(320px, 0.65fr)', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.content, gap: sp.xl }}>
         <RevenueChart data={revenueData} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           <StatTile label={tx('Year-to-date revenue')} value={formatCurrency(metrics.ytdRevenue)} detail={plan === 'pro' ? tx('Included in Pro KPI set') : tx('Preview from current data')} tone="accent" />
           <StatTile label={tx('Average order value')} value={formatCurrency(metrics.averageOrderValue)} detail={tx('Completed sales only')} tone="success" />
           <StatTile label={tx('Stock alerts')} value={lowStock.length} detail={tx('Products below threshold')} tone={lowStock.length ? 'danger' : 'success'} />
         </div>
       </div>
 
-      <Panel style={{ padding: 16, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Panel style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
+            <div style={{ width: 40, height: 40, borderRadius: br.lg, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <BrainCircuit size={20} color="var(--accent)" />
             </div>
             <div>
@@ -169,10 +170,10 @@ export function DashboardPage() {
         </div>
       </Panel>
 
-      <Panel style={{ padding: 16, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Panel style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
+            <div style={{ width: 40, height: 40, borderRadius: br.lg, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <FileText size={20} color="var(--accent)" />
             </div>
             <div>
@@ -180,16 +181,16 @@ export function DashboardPage() {
               <p style={{ color: 'var(--text-muted)', fontSize: 12, margin: '2px 0 0 0' }}>{tx('Professional invoices with multi-currency, price levels, and WhatsApp sharing.')}</p>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => setActivePage('sales')} style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', color: 'var(--text-primary)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+          <div style={{ display: 'flex', gap: sp.md }}>
+            <button onClick={() => setActivePage('sales')} style={{ border: '1px solid var(--border)', borderRadius: br.md, background: 'transparent', color: 'var(--text-primary)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
               {tx('New Invoice')}
             </button>
-            <button onClick={() => setActivePage('settings')} style={{ border: 'none', borderRadius: 8, background: 'var(--accent)', color: 'var(--accent-contrast)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={() => setActivePage('settings')} style={{ border: 'none', borderRadius: br.md, background: 'var(--accent)', color: 'var(--accent-contrast)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
               {tx('Templates')}
             </button>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: sp.xl, marginTop: sp.lg, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><FileText size={14} /> {invoiceTemplates.length} {tx('templates')}</span>
           <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><DollarSign size={14} /> {priceLevels.length} {tx('price levels')}</span>
           <span style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><RefreshCw size={14} /> {exchangeRates.length} {tx('exchange rates')}</span>
@@ -197,8 +198,8 @@ export function DashboardPage() {
       </Panel>
 
       {plan === 'free' && (
-        <Panel style={{ padding: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, marginBottom: 10, flexWrap: 'wrap' }}>
+        <Panel style={{ padding: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp['3xl'], marginBottom: sp.lg, flexWrap: 'wrap' }}>
             <div>
               <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14 }}>{tx('Free plan usage')}</p>
               <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>
@@ -213,17 +214,17 @@ export function DashboardPage() {
         </Panel>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(320px, 0.65fr)', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.content, gap: sp.xl }}>
         <RecentSalesTable />
         <TopProductsChart data={topProducts} subtitle={plan === 'free' ? 'Top 3 on Free plan' : 'Top products by revenue'} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.sidePanel, gap: sp.xl }}>
         <AlertsPanel />
         <Panel>
           <PanelHeader title={tx('Executive Snapshot')} subtitle={tx('Current operating status')} />
           <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.lg }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx('Week-over-week growth')}</span>
               <Badge tone={metrics.growth >= 0 ? 'success' : 'danger'}>{formatPercent(metrics.growth)}</Badge>
             </div>
@@ -235,8 +236,8 @@ export function DashboardPage() {
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx('Low stock items')}</span>
               <Badge tone={lowStock.length ? 'danger' : 'success'}>{lowStock.length}</Badge>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}>
-              <button onClick={goToAnalytics} style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--accent)', padding: '8px 16px', cursor: 'pointer', fontWeight: 650, fontSize: 13 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: sp.sm }}>
+              <button onClick={goToAnalytics} style={{ border: '1px solid var(--border)', borderRadius: br.md, background: 'var(--accent-glow)', color: 'var(--accent)', padding: '8px 16px', cursor: 'pointer', fontWeight: 650, fontSize: 13 }}>
                 {tx('Open Analytics')}
               </button>
             </div>

@@ -7,6 +7,7 @@ import { getEntityDetail, type EntityDetail } from '@/lib/api';
 import { type Currency, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
+import { sp, br, grids, th, td, detailLink, responsiveStack } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
 import { generateInvoiceHtml, downloadBlob, formatCurrency as invoiceFormatCurrency } from '@/lib/invoiceEngine';
@@ -17,21 +18,7 @@ function statusTone(status: SaleStatus) {
   return 'danger';
 }
 
-const detailLinkStyle = {
-  minHeight: 34,
-  padding: '7px 10px',
-  borderRadius: 8,
-  border: '1px solid var(--border)',
-  background: 'var(--bg-card)',
-  color: 'var(--text-secondary)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 6,
-  fontSize: 12,
-  fontWeight: 750,
-  textDecoration: 'none',
-} as const;
+const detailLinkStyle = { ...detailLink };
 
 function tableAlign(header: string): 'left' | 'center' | 'right' {
   const clean = header.toLowerCase();
@@ -294,10 +281,10 @@ export function SalesPage() {
   }, [customers, settings.defaultPriceLevelId, settings.currency]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: '1 1 auto' }}>
-          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '9px 12px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ ...responsiveStack }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', flex: '1 1 auto' }}>
+          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: sp.md, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '9px 12px' }}>
             <Search size={14} color="var(--text-muted)" />
             <input value={rawSearch} onChange={(e) => setRawSearch(e.target.value)} placeholder={tx('Search orders, customers, products...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
           </label>
@@ -311,7 +298,7 @@ export function SalesPage() {
           </select>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap' }}>
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}>
             <Download size={14} /> {tx('Export')}
           </Button>
@@ -327,7 +314,7 @@ export function SalesPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.statTiles, gap: sp.lg }}>
         <StatTile label={tx('Period total')} value={formatCurrency(summary.total)} tone="accent" />
         <StatTile label={tx('Average order value')} value={formatCurrency(summary.avg)} tone="success" />
         <StatTile label={tx('Refund rate')} value={`${summary.refundRate.toFixed(1)}%`} tone={summary.refundRate > 5 ? 'warning' : 'neutral'} />
@@ -335,7 +322,7 @@ export function SalesPage() {
       </div>
 
       {plan === 'free' && (
-        <Panel style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+        <Panel style={{ padding: sp.xl, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
             {tx('Free plan supports 100 sales entries per month. Bulk import, duplicate checks, discounts, tax tracking, and exports are shown here for the MVP workflow.')}
           </p>
@@ -343,14 +330,14 @@ export function SalesPage() {
         </Panel>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 300px' : '1fr', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 300px' : '1fr', gap: sp.xl }}>
         <Panel>
           <div style={{ overflowX: 'auto' }}>
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Order', 'Customer', 'Products', 'Amount', 'Payment', 'Status', 'Date', 'Actions'].map((header) => (
-                    <th key={header} data-align={tableAlign(header)} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: tableAlign(header), textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                    <th key={header} data-align={tableAlign(header)} style={{ ...th, textAlign: tableAlign(header) }}>{tx(header)}</th>
                   ))}
                 </tr>
               </thead>
@@ -365,14 +352,14 @@ export function SalesPage() {
                       background: selected?.id === sale.id ? 'var(--accent-glow)' : 'transparent',
                     }}
                   >
-                    <td data-label={tx('Order')} data-card-primary="true" style={{ padding: '10px 14px', color: 'var(--accent)', fontSize: 12, fontWeight: 700 }}>{sale.id}</td>
-                    <td data-label={tx('Customer')} style={{ padding: '10px 14px', color: 'var(--text-primary)', fontSize: 13 }}>{tx(sale.customer)}</td>
-                    <td data-label={tx('Products')} style={{ padding: '10px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{uiProductList(language, sale.products)}</td>
-                    <td data-label={tx('Amount')} data-align="right" style={{ padding: '10px 14px', color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{formatCurrency(sale.amount)}</td>
-                    <td data-label={tx('Payment')} data-align="center" style={{ padding: '10px 14px' }}><Badge>{translatePaymentMethod(language, sale.payment)}</Badge></td>
-                    <td data-label={tx('Status')} data-align="center" style={{ padding: '10px 14px' }}><Badge tone={statusTone(sale.status)}>{translateSaleStatus(language, sale.status)}</Badge></td>
-                    <td data-label={tx('Date')} style={{ padding: '10px 14px', color: 'var(--text-muted)', fontSize: 12 }}>{sale.date}</td>
-                    <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '10px 14px' }}>
+                    <td data-label={tx('Order')} data-card-primary="true" style={{ ...td, color: 'var(--accent)', fontSize: 12, fontWeight: 700 }}>{sale.id}</td>
+                    <td data-label={tx('Customer')} style={{ ...td, color: 'var(--text-primary)', fontSize: 13 }}>{tx(sale.customer)}</td>
+                    <td data-label={tx('Products')} style={{ ...td, color: 'var(--text-secondary)', fontSize: 12 }}>{uiProductList(language, sale.products)}</td>
+                    <td data-label={tx('Amount')} data-align="right" style={{ ...td, color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{formatCurrency(sale.amount)}</td>
+                    <td data-label={tx('Payment')} data-align="center" style={{ ...td }}><Badge>{translatePaymentMethod(language, sale.payment)}</Badge></td>
+                    <td data-label={tx('Status')} data-align="center" style={{ ...td }}><Badge tone={statusTone(sale.status)}>{translateSaleStatus(language, sale.status)}</Badge></td>
+                    <td data-label={tx('Date')} style={{ ...td, color: 'var(--text-muted)', fontSize: 12 }}>{sale.date}</td>
+                    <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ ...td }}>
                       <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
                         <Link href={`/details/sales/${sale.id}`} style={detailLinkStyle}>
                           <Eye size={14} /> {tx('View')}

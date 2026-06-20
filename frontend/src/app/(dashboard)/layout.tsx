@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { sp, br } from '@/lib/layout';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -60,13 +61,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               className="app-notice"
-              style={{ margin: '12px 20px 0', padding: '10px 14px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}
+              style={{ margin: `${sp.lg}px ${sp['2xl']}px 0`, padding: '10px 14px', borderRadius: br.lg, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', gap: sp.xl, fontSize: 13 }}
             >
               <span>{uiText(settings.language, lastNotice)}</span>
               <button onClick={clearNotice} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 700 }}>{uiText(settings.language, 'Dismiss')}</button>
             </motion.div>
           )}
-        <main className="app-main" style={{ flex: 1, padding: 20, overflowY: 'auto', position: 'relative' }}>
+        <main className="app-main" style={{ flex: 1, padding: sp['2xl'], overflowY: 'auto', position: 'relative' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
