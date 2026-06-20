@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Loader2, RefreshCw, Trash2, Upload, ArrowLeft, CheckCircle } from 'lucide-react';
+import { AlertCircle, Loader2, Trash2, Upload, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -17,7 +17,7 @@ import {
 
 const cg = (v: number) => formatCurrency(v);
 
-function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) => string; onSelect: (s: BankStatement) => void }) {
+function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: (s: BankStatement) => void }) {
   const [statements, setStatements] = useState<BankStatement[]>([]);
   const [summary, setSummary] = useState<ReconciliationSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -164,7 +164,7 @@ function StatementsTab({ lang, tx, onSelect }: { lang: string; tx: (v: string) =
   );
 }
 
-function ReconciliationDetail({ statement, tx, lang, onBack }: { statement: BankStatement; tx: (v: string) => string; lang: string; onBack: () => void }) {
+function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatement; tx: (v: string) => string; onBack: () => void }) {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<BankReconciliationResponse | null>(null);
   const [error, setError] = useState('');
@@ -318,9 +318,9 @@ export function BankReconciliationPage() {
   return (
     <div style={{padding:4}}>
       {selectedStatement ? (
-        <ReconciliationDetail statement={selectedStatement} tx={tx} lang={lang} onBack={()=>setSelectedStatement(null)} />
+        <ReconciliationDetail statement={selectedStatement} tx={tx} onBack={()=>setSelectedStatement(null)} />
       ) : (
-        <StatementsTab lang={lang} tx={tx} onSelect={setSelectedStatement} />
+        <StatementsTab tx={tx} onSelect={setSelectedStatement} />
       )}
     </div>
   );

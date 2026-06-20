@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import {
   Search, Download, Calendar, Filter, ScrollText, Ban,
-  ArrowUpDown, DollarSign, FileText, FileSpreadsheet,
+  ArrowUpDown, DollarSign, FileSpreadsheet,
   Receipt, ShoppingBag, Wallet, Users, Package, Building2, Settings, LogIn, LogOut, ShieldAlert,
 } from 'lucide-react';
 import { Badge, Panel, PanelHeader } from '@/components/ui/Primitives';

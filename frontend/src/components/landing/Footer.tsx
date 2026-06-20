@@ -123,7 +123,7 @@ export function Footer({ className = '' }: FooterProps) {
         <div className="border-t border-gray-800 pt-8 mt-16">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-base text-gray-400">
-              © 2024 RhinoPeak Labs. All rights reserved.
+              © 2024 RhinoKhata Labs. All rights reserved.
             </p>
           </div>
         </div>

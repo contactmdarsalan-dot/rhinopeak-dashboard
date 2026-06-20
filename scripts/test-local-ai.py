@@ -17,7 +17,7 @@ def main():
 
     # 1. Read configuration
     local_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
-    local_model = os.environ.get("LOCAL_AI_MODEL", "qwen3-vl:2b").strip()
+    local_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
     
     if not local_url:
         print("[-] Error: LOCAL_AI_URL environment variable is not set.")

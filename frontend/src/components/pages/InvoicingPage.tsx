@@ -190,7 +190,7 @@ export function InvoicingPage() {
   const downloadInvoicePdf = useCallback((sale: Sale) => {
     const lines = [
       `${sale.invoiceType ?? 'Tax Invoice'} ${sale.invoiceNo ?? sale.id}`,
-      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoPeak Business'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
+      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoKhata'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
       `Buyer: ${sale.customer} PAN: ${sale.buyerPan || customers.find((c) => c.id === sale.customerId)?.taxId || 'Not added'}`,
       `Date: ${sale.date} Payment: ${sale.payment}`,
       ...sale.items.map((item, index) => `${index + 1}. ${item.productName} ${item.quantity} ${item.unit ?? ''} x ${formatCurrency(item.unitPrice)} ${sale.currency || ''}`),
@@ -330,7 +330,7 @@ export function InvoicingPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <Button variant="secondary" onClick={() => {
             const csv = ['Invoice,Customer,Products,Amount,Payment,Status,Date,Currency', ...exportRows.map((r) => `"${r.invoiceNo}","${r.customer}","${r.products}","${r.amount}","${r.payment}","${r.status}","${r.date}","${r.currency}"`)].join('\n');
-            downloadBlob('rhinopeak-invoices.csv', 'text/csv', csv);
+            downloadBlob('rhinokhata-invoices.csv', 'text/csv', csv);
           }}>
             <Download size={14} /> {tx('Export')}
           </Button>

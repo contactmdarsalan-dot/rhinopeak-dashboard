@@ -25,7 +25,7 @@ function reportHtml(title: string, body: string) {
   </style>
 </head>
 <body>
-  <p class="brand">RhinoPeak Business Dashboard</p>
+  <p class="brand">RhinoKhata Dashboard</p>
   <h1>${title}</h1>
   ${body}
 </body>
@@ -194,7 +194,7 @@ export function ReportsPage() {
           {tx('Generate branded reports, export module data, print optimized summaries, and schedule Pro delivery.')}
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-reports.csv', exportRows)}>
+          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-reports.csv', exportRows)}>
             <Download size={14} /> {tx('Export Index')}
           </Button>
           <Button disabled={!canGenerateReports} onClick={() => plan === 'pro' ? setShowModal(true) : setActivePage('billing')} title={canGenerateReports ? tx('Generate report') : tx('Generate reports permission required')}>

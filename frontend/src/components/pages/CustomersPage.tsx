@@ -3,7 +3,7 @@ import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CreditCard, Download, Edit3, Eye, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
-import { type Address, type Currency, type Customer, type CustomerSegment } from '@/lib/domain';
+import { type Currency, type Customer, type CustomerSegment } from '@/lib/domain';
 import { translateCustomerSegment, translatePaymentMethod, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
@@ -206,7 +206,7 @@ export function CustomersPage() {
           ))}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Button variant="secondary" onClick={() => plan === 'pro' ? downloadCsv('rhinopeak-customers.csv', exportRows) : setActivePage('billing')}>
+          <Button variant="secondary" onClick={() => plan === 'pro' ? downloadCsv('rhinokhata-customers.csv', exportRows) : setActivePage('billing')}>
             <Download size={14} /> {tx('Export')}
           </Button>
           <Button disabled={!canManageCustomers} onClick={() => openCustomerModal()} title={canManageCustomers ? tx('Add customer') : tx('Manage customers permission required')}>

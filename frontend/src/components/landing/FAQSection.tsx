@@ -5,49 +5,49 @@ import { motion } from 'framer-motion';
 
 const faqItems = [
   {
-    question: 'How long does it take to set up RhinoPeak?',
+    question: 'How long does it take to set up RhinoKhata?',
     answer:
-      'Not long at all. Most businesses can get started in under 10 minutes. You can connect your data sources, configure your dashboard, and start tracking your metrics straight away. RhinoPeak is built to be simple and straightforward.',
+      'Not long at all. Most businesses can get started in under 10 minutes. You can connect your data sources, configure your dashboard, and start tracking your metrics straight away. RhinoKhata is built to be simple and straightforward.',
   },
   {
     question: 'Can I import my existing data?',
     answer:
-      'Yes! RhinoPeak supports data import from spreadsheets, CSV files, and other common formats. You can also manually enter your existing records. Our team can help you migrate your data so you don\'t have to start from scratch.',
+      'Yes! RhinoKhata supports data import from spreadsheets, CSV files, and other common formats. You can also manually enter your existing records. Our team can help you migrate your data so you don\'t have to start from scratch.',
   },
   {
-    question: 'Will RhinoPeak send alerts to my team?',
+    question: 'Will RhinoKhata send alerts to my team?',
     answer:
-      'Yes — RhinoPeak automatically sends notifications for important events like low stock alerts, overdue payments, and sales milestones. You can customize which alerts each team member receives.',
+      'Yes — RhinoKhata automatically sends notifications for important events like low stock alerts, overdue payments, and sales milestones. You can customize which alerts each team member receives.',
   },
   {
-    question: 'Can I use RhinoPeak on my phone?',
+    question: 'Can I use RhinoKhata on my phone?',
     answer:
-      'Yes. RhinoPeak works on any device with a web browser — phone, tablet, laptop, or desktop. There\'s nothing to install. Just log in and manage your business wherever you are.',
+      'Yes. RhinoKhata works on any device with a web browser — phone, tablet, laptop, or desktop. There\'s nothing to install. Just log in and manage your business wherever you are.',
   },
   {
-    question: 'Does RhinoPeak support multiple businesses?',
+    question: 'Does RhinoKhata support multiple businesses?',
     answer:
       'Yes, our Pack and Enterprise plans support multiple business locations. Each location gets its own dashboard while you maintain a unified overview across all your operations.',
   },
   {
-    question: 'Does RhinoPeak support Nepali Rupee (NPR)?',
+    question: 'Does RhinoKhata support Nepali Rupee (NPR)?',
     answer:
-      'Absolutely. RhinoPeak is built specifically for Nepali businesses. NPR is the default currency, and all reports and invoices are generated in the format you need.',
+      'Absolutely. RhinoKhata is built specifically for Nepali businesses. NPR is the default currency, and all reports and invoices are generated in the format you need.',
   },
   {
     question: "What if I'm currently using pen and paper?",
     answer:
-      "That's completely fine — many businesses start exactly the same way. RhinoPeak is designed to feel intuitive, not overwhelming. You can transition gradually and start using features like automated reports when you're ready.",
+      "That's completely fine — many businesses start exactly the same way. RhinoKhata is designed to feel intuitive, not overwhelming. You can transition gradually and start using features like automated reports when you're ready.",
   },
   {
     question: 'Is my data safe and secure?',
     answer:
-      'Yes. Your business data is stored securely on the cloud and backed up automatically. RhinoPeak uses modern security practices including encryption to keep your information safe.',
+      'Yes. Your business data is stored securely on the cloud and backed up automatically. RhinoKhata uses modern security practices including encryption to keep your information safe.',
   },
   {
     question: 'Can I generate tax reports?',
     answer:
-      "Yes. RhinoPeak can generate financial reports suitable for tax filing, including VAT/PAN reports tailored for Nepal's tax requirements.",
+      "Yes. RhinoKhata can generate financial reports suitable for tax filing, including VAT/PAN reports tailored for Nepal's tax requirements.",
   },
   {
     question: 'I still have questions',

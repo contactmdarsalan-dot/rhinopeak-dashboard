@@ -1,0 +1,49 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "record_sale",
+      "description": "Record a new sale to a customer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "description": "Customer name"
+          },
+          "productName": {
+            "type": "string",
+            "description": "Product sold"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity sold"
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "Price per unit"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "Cash",
+              "Bank",
+              "Card",
+              "eSewa",
+              "Khalti",
+              "FonePay",
+              "Credit"
+            ],
+            "description": "Payment method"
+          }
+        },
+        "required": [
+          "customerName",
+          "productName",
+          "quantity",
+          "unitPrice"
+        ]
+      }
+    }
+  }
+]

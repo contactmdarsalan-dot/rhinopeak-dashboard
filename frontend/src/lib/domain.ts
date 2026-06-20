@@ -655,6 +655,18 @@ export interface BillScanItem {
   lineTotal: number;
 }
 
+export interface AiVendorMatch {
+  matchedType: 'supplier' | 'customer' | 'none';
+  matchedId: string | null;
+  matchedName: string | null;
+}
+
+export interface AiItemMatch {
+  matchedProductId: string | null;
+  matchedProductName: string | null;
+  matchConfidence: 'high' | 'medium' | 'low' | null;
+}
+
 export interface ParsedBillScan {
   vendorName: string;
   billNumber: string;
@@ -670,6 +682,10 @@ export interface ParsedBillScan {
   category?: string;
   notes?: string;
   rawText?: string;
+  /** AI-enhanced vendor match */
+  vendorMatch?: AiVendorMatch;
+  /** AI-suggested expense category */
+  aiCategory?: string;
 }
 
 export interface BillScan {

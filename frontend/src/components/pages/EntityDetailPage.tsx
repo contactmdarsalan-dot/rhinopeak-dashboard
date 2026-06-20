@@ -1885,7 +1885,7 @@ function buildDetailModel(state: ReturnType<typeof useAppStore.getState>, entity
 function businessProfile(state: ReturnType<typeof useAppStore.getState>): DocumentField[] {
   const activeBusiness = state.businesses.find((item) => item.id === state.activeBusinessId) ?? state.businesses[0];
   return [
-    { label: 'Business', value: activeBusiness?.name || state.settings.businessName || 'RhinoPeak Business' },
+    { label: 'Business', value: activeBusiness?.name || state.settings.businessName || 'RhinoKhata' },
     { label: 'Address', value: activeBusiness?.address || 'Not added' },
     { label: 'PAN / VAT', value: activeBusiness?.taxId || state.settings.panVatNumber || 'Not added' },
     { label: 'Phone', value: activeBusiness?.phone || 'Not added' },

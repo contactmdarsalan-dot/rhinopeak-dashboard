@@ -632,6 +632,49 @@ def upload_bill_scan(user: dict[str, Any], payload: dict[str, Any]) -> dict[str,
     return {"billScan": scan, "bootstrap": bootstrap_payload(user)}
 
 
+def parse_bill_scan_ai(user: dict[str, Any], scan_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """
+    Parse a bill scan and enhance with AI vendor matching, categorization, and item matching.
+    Uses the existing parse pipeline, then runs gemma4:12b enhancements on top.
+    """
+    require_permission(user, "documents.manage")
+    scan = get_record(user["workspaceId"], "bill_scans", scan_id)
+    if scan is None:
+        raise AppError(404, "Bill scan not found.")
+    raw_text = str(payload.get("rawText") or scan.get("rawText") or "").strip()
+    if not raw_text:
+        raise AppError(400, "No OCR text found.")
+
+    # Step 1: Run existing parse pipeline (offline parser + optional Gemini)
+    clean_text = clean_bill_text(raw_text)
+    from apps.rhinopeak.services.mongo_service import expense_category_names
+    categories = expense_category_names(user["workspaceId"])
+    parsed = parse_bill_text(clean_text, categories, user["workspaceId"])
+
+    # Step 2: Run AI enhancements (vendor match, categorization, item matching)
+    try:
+        from apps.rhinopeak.services.bill_scan_ai_service import ai_enhance_parsed_bill
+        enhanced = ai_enhance_parsed_bill(parsed, raw_text, user["workspaceId"], categories)
+    except Exception as e:
+        print(f"[BillScan AI] Enhancement failed: {e}")
+        enhanced = parsed
+
+    scan = patch_record(
+        user["workspaceId"],
+        "bill_scans",
+        scan_id,
+        {
+            "rawText": raw_text,
+            "parsed": enhanced,
+            "confidence": enhanced.get("confidence", parsed.get("confidence", 0)),
+            "status": "Needs Review" if enhanced.get("confidence", 0) < 0.8 else "Parsed",
+            "updatedAt": iso_now(),
+        },
+    )
+    create_audit(user["workspaceId"], user["name"], "AI-parsed bill scan", "Smart Bill Scanner", scan_id)
+    return {"billScan": scan, "parsed": enhanced, "bootstrap": bootstrap_payload(user)}
+
+
 def parse_bill_scan(user: dict[str, Any], scan_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     require_permission(user, "documents.manage")
     scan = get_record(user["workspaceId"], "bill_scans", scan_id)

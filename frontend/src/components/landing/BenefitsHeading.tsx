@@ -25,7 +25,7 @@ export function BenefitsHeading() {
 
         {/* Heading */}
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-950 text-center mb-6 max-w-4xl mx-auto tracking-[-0.5px] md:tracking-[-1.5px] lg:tracking-[-3px]">
-          RhinoPeak takes the complexity out of business management
+          RhinoKhata takes the complexity out of business management
         </h2>
 
         {/* Subtitle */}

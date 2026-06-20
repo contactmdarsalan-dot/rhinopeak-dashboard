@@ -1,10 +1,10 @@
 'use client';
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Eye, FileDown, Plus, Printer, Search, Share2, Trash2, Upload } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { getEntityDetail, type EntityDetail } from '@/lib/api';
-import { type Business, type Currency, type Customer, type Sale, type SaleStatus } from '@/lib/domain';
+import { type Currency, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
@@ -39,80 +39,6 @@ function tableAlign(header: string): 'left' | 'center' | 'right' {
   if (['payment', 'status'].some((term) => clean.includes(term))) return 'center';
   if (clean.includes('actions')) return 'right';
   return 'left';
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char));
-}
-
-function billHtml(sale: Sale, customer: Customer | undefined, business: Business | undefined, settings: ReturnType<typeof useAppStore.getState>['settings']) {
-  const subtotal = sale.subtotal ?? sale.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-  const discountTotal = sale.discountTotal ?? sale.items.reduce((sum, item) => sum + item.discount, 0);
-  const vatAmount = sale.vatAmount ?? sale.taxTotal ?? sale.items.reduce((sum, item) => sum + item.tax, 0);
-  const taxableAmount = sale.taxableAmount ?? Math.max(0, subtotal - discountTotal);
-  const sellerName = business?.name || settings.businessName || 'RhinoPeak Business';
-  const sellerAddress = business?.address || '';
-  const sellerPan = settings.panVatNumber || business?.taxId || '';
-  const rows = sale.items.map((item, index) => `
-    <tr>
-      <td>${index + 1}</td>
-      <td>${escapeHtml(item.productName)}</td>
-      <td>${item.quantity} ${escapeHtml(item.unit ?? '')}</td>
-      <td>${formatCurrency(item.unitPrice)}</td>
-      <td>${formatCurrency(item.quantity * item.unitPrice)}</td>
-    </tr>
-  `).join('');
-
-  return `<!doctype html>
-  <html>
-    <head>
-      <title>${escapeHtml(sale.invoiceNo ?? sale.id)}</title>
-      <style>
-        body { font-family: Arial, sans-serif; color: #111827; padding: 28px; }
-        h1 { font-size: 22px; margin: 0; }
-        .muted { color: #6b7280; font-size: 12px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
-        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
-        th, td { border: 1px solid #d1d5db; padding: 8px; font-size: 12px; text-align: left; }
-        th { background: #f3f4f6; }
-        .totals { margin-left: auto; width: 300px; margin-top: 14px; }
-        .totals div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
-        .footer { margin-top: 38px; display: flex; justify-content: space-between; gap: 28px; }
-        @media print { body { padding: 0; } button { display: none; } }
-      </style>
-    </head>
-    <body>
-      <h1>${escapeHtml(sale.invoiceType ?? 'Tax Invoice')}</h1>
-      <p class="muted">Invoice No: ${escapeHtml(sale.invoiceNo ?? sale.id)} | Transaction Date: ${escapeHtml(sale.date)} | Payment: ${escapeHtml(sale.payment)}</p>
-      <div class="grid">
-        <section>
-          <strong>Seller</strong>
-          <p>${escapeHtml(sellerName)}</p>
-          <p class="muted">${escapeHtml(sellerAddress)}</p>
-          <p class="muted">PAN/VAT: ${escapeHtml(sellerPan || 'Not added')}</p>
-        </section>
-        <section>
-          <strong>Buyer</strong>
-          <p>${escapeHtml(sale.customer)}</p>
-          <p class="muted">${escapeHtml(customer?.address ?? '')}</p>
-          <p class="muted">PAN: ${escapeHtml(sale.buyerPan || customer?.taxId || 'Not added')}</p>
-        </section>
-      </div>
-      <table>
-        <thead><tr><th>S.N.</th><th>Details</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div class="totals">
-        <div><span>Subtotal</span><strong>${formatCurrency(subtotal)}</strong></div>
-        <div><span>Discount</span><strong>${formatCurrency(discountTotal)}</strong></div>
-        <div><span>Taxable amount</span><strong>${formatCurrency(taxableAmount)}</strong></div>
-        <div><span>VAT (${settings.taxRate}%)</span><strong>${formatCurrency(vatAmount)}</strong></div>
-        <div><span>Total</span><strong>${formatCurrency(sale.amount)}</strong></div>
-      </div>
-      <p class="muted">${escapeHtml(settings.receiptFooter)}</p>
-      <div class="footer"><span>Buyer signature</span><span>Seller signature</span></div>
-    </body>
-  </html>`;
 }
 
 function downloadSimplePdf(filename: string, lines: string[]) {
@@ -153,7 +79,6 @@ export function SalesPage() {
   const setActivePage = useAppStore((s) => s.setActivePage);
   const invoiceTemplates = useAppStore((s) => s.invoiceTemplates);
   const priceLevels = useAppStore((s) => s.priceLevels);
-  const exchangeRates = useAppStore((s) => s.exchangeRates);
   const language = settings.language;
 
   const tx = useCallback((value: string) => uiText(language, value), [language]);
@@ -185,11 +110,8 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!customerId && customers.length > 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerId(customers[0].id);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerName(customers[0].name);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerContact(customers[0].phone);
     }
   }, [customerId, customers.length]);
@@ -248,7 +170,6 @@ export function SalesPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!selected) { setSelectedDetail(null); return; }
     let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDetailFailedId(null);
     getEntityDetail('sales', selected.id)
       .then((detail) => { if (!cancelled) setSelectedDetail(detail); })
@@ -329,7 +250,7 @@ export function SalesPage() {
   const downloadSelectedBillPdf = useCallback((sale: Sale) => {
     downloadSimplePdf(`${sale.invoiceNo ?? sale.id}.pdf`, [
       `${sale.invoiceType ?? 'Tax Invoice'} ${sale.invoiceNo ?? sale.id}`,
-      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoPeak Business'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
+      `Seller: ${activeBusiness?.name || settings.businessName || 'RhinoKhata'} PAN/VAT: ${settings.panVatNumber || activeBusiness?.taxId || 'Not added'}`,
       `Buyer: ${sale.customer} PAN: ${sale.buyerPan || customers.find((c) => c.id === sale.customerId)?.taxId || 'Not added'}`,
       `Date: ${sale.date} Payment: ${sale.payment}`,
       ...sale.items.map((item, index) => `${index + 1}. ${item.productName} ${item.quantity} ${item.unit ?? ''} x ${formatCurrency(item.unitPrice)} ${sale.currency || ''}`),
@@ -391,7 +312,7 @@ export function SalesPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-sales.csv', exportRows)}>
+          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}>
             <Download size={14} /> {tx('Export')}
           </Button>
           <label style={{ cursor: canCreateSales ? 'pointer' : 'not-allowed', opacity: canCreateSales ? 1 : 0.55 }} title={canCreateSales ? tx('Import sales') : tx('Create sales permission required')}>

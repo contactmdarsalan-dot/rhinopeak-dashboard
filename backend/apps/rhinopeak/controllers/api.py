@@ -277,6 +277,7 @@ from apps.rhinopeak.services.inventory_management_service import (
     list_stock_transfers,
     delete_stock_transfer,
     reorder_analysis,
+    ai_reorder_analysis,
 )
 from apps.rhinopeak.services.bank_reconciliation_service import (
     import_bank_statement,
@@ -298,11 +299,13 @@ from apps.rhinopeak.services.tax_compliance_service import (
     tax_liability,
 )
 from apps.rhinopeak.services.assistant_service import handle_assistant_command, identify_product_image
+from apps.rhinopeak.services.anomaly_detection_service import run_anomaly_detection
 from apps.rhinopeak.services.bill_scan_service import (
     approve_bill_scan,
     get_bill_scan,
     list_bill_scans,
     parse_bill_scan,
+    parse_bill_scan_ai,
     upload_bill_scan,
 )
 from apps.rhinopeak.services.mongo_service import (
@@ -770,6 +773,8 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         return parse_bill_scan(user, segments[1], body)
     if method == "POST" and len(segments) == 3 and segments[0] == "bill-scans" and segments[2] == "approve":
         return approve_bill_scan(user, segments[1], body)
+    if method == "POST" and len(segments) == 4 and segments[0] == "bill-scans" and segments[2] == "ai" and segments[3] == "parse":
+        return parse_bill_scan_ai(user, segments[1], body)
     if method == "PATCH" and len(segments) == 2 and segments[0] == "bill-scans":
         return update_generic_record(user, "bill-scans", segments[1], body)
     if method == "DELETE" and len(segments) == 2 and segments[0] == "bill-scans":
@@ -1069,6 +1074,9 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
 
     # Reorder Analysis
     if method == "GET" and segments == ["inventory", "reorder"]:
+        use_ai = request.GET.get("ai", "false").lower() in ("true", "1", "yes")
+        if use_ai:
+            return ai_reorder_analysis(user["workspaceId"])
         return reorder_analysis(user["workspaceId"])
 
     # ------------------------------------------------------------------
@@ -1127,6 +1135,13 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         return delete_tds_entry(user["workspaceId"], segments[2])
     if method == "GET" and segments == ["tax", "liability"]:
         return tax_liability(user["workspaceId"])
+
+    # ------------------------------------------------------------------
+    # Anomaly Detection routes
+    # ------------------------------------------------------------------
+    if method == "GET" and segments == ["analytics", "anomalies"]:
+        use_ai = request.GET.get("ai", "true").lower() in ("true", "1", "yes")
+        return run_anomaly_detection(user["workspaceId"], use_ai=use_ai)
 
     # ------------------------------------------------------------------
     # Payment routes

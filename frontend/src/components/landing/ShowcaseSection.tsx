@@ -15,7 +15,7 @@ const stats = [
     value: '100%',
     label: 'Data accuracy',
     description:
-      'RhinoPeak syncs all your data in real-time so your reports and insights are always up to date.',
+      'RhinoKhata syncs all your data in real-time so your reports and insights are always up to date.',
   },
   {
     value: 'Unlimited',
@@ -78,7 +78,7 @@ export function ShowcaseSection() {
                 Effortless business management, built for growth
               </h2>
               <p className="text-white text-lg lg:text-xl opacity-90 max-w-lg">
-                RhinoPeak lets you manage your entire business from one
+                RhinoKhata lets you manage your entire business from one
                 dashboard. Track sales, monitor inventory, manage customers, and
                 generate reports — all without the complexity of traditional
                 enterprise software.
@@ -89,7 +89,7 @@ export function ShowcaseSection() {
             <div className="bg-indigo-200/25 rounded-[2rem] sm:rounded-r-none p-4 sm:pr-0">
               <Image
                 src="/landing/images/showcase-dashboard.png"
-                alt="RhinoPeak Dashboard showcase"
+                alt="RhinoKhata Dashboard showcase"
                 width={800}
                 height={500}
                 className="w-full h-auto rounded-2xl sm:rounded-l-3xl sm:rounded-r-none"

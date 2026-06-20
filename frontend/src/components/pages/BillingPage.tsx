@@ -175,7 +175,7 @@ export function BillingPage() {
           title="Billing History"
           subtitle="Invoices and payment gateway audit trail"
           action={
-            <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-invoices.csv', invoiceRows)}>
+            <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-invoices.csv', invoiceRows)}>
               <Download size={14} /> Export
             </Button>
           }

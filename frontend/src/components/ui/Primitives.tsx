@@ -3,7 +3,21 @@ import { Children, isValidElement, cloneElement, type CSSProperties, type ReactE
 import { Lock, X } from 'lucide-react';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
+import { cn } from '@/lib/utils';
 
+// ── shadcn aliases ──────────────────────────────────────────────────────────
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Badge as ShadcnBadge } from '@/components/ui/badge';
+import {
+  Dialog as ShadcnDialog,
+  DialogContent,
+  DialogHeader as ShadcnDialogHeader,
+  DialogTitle as ShadcnDialogTitle,
+  DialogDescription as ShadcnDialogDescription,
+} from '@/components/ui/dialog';
+
+// ── i18n helper ─────────────────────────────────────────────────────────────
 function translateNode(language: Parameters<typeof uiText>[0], node: ReactNode): ReactNode {
   return Children.map(node, (child) => {
     if (typeof child === 'string') {
@@ -20,6 +34,7 @@ function translateNode(language: Parameters<typeof uiText>[0], node: ReactNode):
   });
 }
 
+// ── Panel ───────────────────────────────────────────────────────────────────
 export function Panel({
   children,
   style,
@@ -30,24 +45,13 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section
-      className={className}
-      style={{
-        background: 'var(--bg-card)',
-        borderWidth: '1px',
-        borderStyle: 'solid',
-        borderColor: 'var(--border)',
-        borderRadius: 12,
-        overflow: 'hidden',
-        boxShadow: 'var(--shadow-soft)',
-        ...style,
-      }}
-    >
-      {children}
-    </section>
+    <Card className={cn('shadow-[var(--shadow-soft)]', className)} style={style}>
+      <CardContent className="p-0! last:pb-0!">{children}</CardContent>
+    </Card>
   );
 }
 
+// ── PanelHeader ─────────────────────────────────────────────────────────────
 export function PanelHeader({
   title,
   subtitle,
@@ -59,24 +63,29 @@ export function PanelHeader({
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
-    <div
-      style={{
-        padding: '16px 20px',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-      }}
-    >
-      <div>
-        <p style={{ color: 'var(--text-primary)', fontWeight: 650, fontSize: 14 }}>{uiText(language, title)}</p>
-        {subtitle && <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{uiText(language, subtitle)}</p>}
+    <CardHeader className="flex-row items-center justify-between gap-3 border-b px-5 py-4">
+      <div className="min-w-0 flex-1">
+        <CardTitle className="text-sm font-semibold leading-none text-foreground">
+          {uiText(language, title)}
+        </CardTitle>
+        {subtitle && (
+          <CardDescription className="mt-1 text-xs leading-snug">
+            {uiText(language, subtitle)}
+          </CardDescription>
+        )}
       </div>
-      {action}
-    </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </CardHeader>
   );
 }
+
+// ── Button ──────────────────────────────────────────────────────────────────
+const variantMap: Record<string, 'default' | 'outline' | 'destructive' | 'ghost'> = {
+  primary: 'default',
+  secondary: 'outline',
+  danger: 'destructive',
+  ghost: 'ghost',
+};
 
 export function Button({
   children,
@@ -96,67 +105,25 @@ export function Button({
   style?: CSSProperties;
 }) {
   const language = useAppStore((state) => state.settings.language);
-  const styles = {
-    primary: {
-      background: 'var(--accent)',
-      color: '#fff',
-      border: '1px solid var(--accent)',
-    },
-    secondary: {
-      background: 'var(--bg-card)',
-      color: 'var(--text-secondary)',
-      border: '1px solid var(--border)',
-    },
-    danger: {
-      background: 'rgba(239,68,68,0.12)',
-      color: 'var(--danger)',
-      border: '1px solid rgba(239,68,68,0.24)',
-    },
-    ghost: {
-      background: 'transparent',
-      color: 'var(--text-secondary)',
-      border: '1px solid transparent',
-    },
-  }[variant];
-
   return (
-    <button
+    <ShadcnButton
       type={type}
+      variant={variantMap[variant] ?? 'default'}
       onClick={onClick}
       disabled={disabled}
       title={title}
-      style={{
-        ...styles,
-        minHeight: 36,
-        padding: '8px 16px',
-        borderRadius: 10,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        fontSize: 13,
-        fontWeight: 650,
-        opacity: disabled ? 0.6 : 1,
-        transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
-        boxShadow: variant === 'primary' ? '0 2px 8px var(--accent-glow)' : 'none',
-        ...style,
-      }}
-      onMouseDown={(e) => {
-        if (!disabled) e.currentTarget.style.transform = 'scale(0.96)';
-      }}
-      onMouseUp={(e) => {
-        if (!disabled) e.currentTarget.style.transform = 'scale(1)';
-      }}
-      onMouseLeave={(e) => {
-        if (!disabled) e.currentTarget.style.transform = 'scale(1)';
-      }}
+      style={style}
+      className={cn(
+        'cursor-pointer gap-2 px-4 py-2 text-sm font-semibold',
+        variant === 'primary' && 'shadow-[0_2px_8px_var(--accent-glow)]',
+      )}
     >
       {translateNode(language, children)}
-    </button>
+    </ShadcnButton>
   );
 }
 
+// ── Field ───────────────────────────────────────────────────────────────────
 export function Field({
   label,
   hint,
@@ -168,16 +135,17 @@ export function Field({
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {uiText(language, label)}
       </span>
       {children}
-      {hint && <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiText(language, hint)}</span>}
+      {hint && <span className="text-[11px] text-muted-foreground">{uiText(language, hint)}</span>}
     </label>
   );
 }
 
+// ── controlStyle (kept for backward compat — new code should use Tailwind) ──
 export const controlStyle: CSSProperties = {
   width: '100%',
   background: 'var(--bg-card)',
@@ -193,6 +161,24 @@ export const controlStyle: CSSProperties = {
   transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
 };
 
+// ── Badge ───────────────────────────────────────────────────────────────────
+const toneMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  neutral: 'outline',
+  success: 'default',
+  warning: 'secondary',
+  danger: 'destructive',
+  info: 'secondary',
+  accent: 'default',
+};
+
+const toneClass: Record<string, string> = {
+  success: 'border-success/20! bg-success/10! text-success!',
+  warning: 'border-warning/20! bg-warning/10! text-warning!',
+  danger: '', // handled by 'destructive' variant
+  info: 'border-info/20! bg-info/10! text-info!',
+  accent: 'border-accent/20! bg-accent-glow! text-accent!',
+};
+
 export function Badge({
   children,
   tone = 'neutral',
@@ -201,35 +187,17 @@ export function Badge({
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 }) {
   const language = useAppStore((state) => state.settings.language);
-  const colorMap = {
-    neutral: ['var(--text-secondary)', 'var(--border)'],
-    success: ['var(--success)', 'rgba(16,185,129,0.12)'],
-    warning: ['var(--warning)', 'rgba(245,158,11,0.12)'],
-    danger: ['var(--danger)', 'rgba(239,68,68,0.12)'],
-    info: ['var(--info)', 'rgba(59,130,246,0.12)'],
-    accent: ['var(--accent)', 'var(--accent-glow)'],
-  }[tone];
-
   return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 5,
-        padding: '3px 9px',
-        borderRadius: 999,
-        color: colorMap[0],
-        background: colorMap[1],
-        fontSize: 11,
-        fontWeight: 700,
-        whiteSpace: 'nowrap',
-      }}
+    <ShadcnBadge
+      variant={toneMap[tone] ?? 'outline'}
+      className={toneClass[tone] ?? ''}
     >
       {translateNode(language, children)}
-    </span>
+    </ShadcnBadge>
   );
 }
 
+// ── StatTile ────────────────────────────────────────────────────────────────
 export function StatTile({
   label,
   value,
@@ -251,16 +219,23 @@ export function StatTile({
   }[tone];
 
   return (
-    <Panel style={{ padding: '14px 16px' }}>
-      <p style={{ color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', fontWeight: 650 }}>
-        {uiText(language, label)}
-      </p>
-      <p style={{ color, fontWeight: 750, fontSize: 22, marginTop: 4, lineHeight: 1.2 }}>{value}</p>
-      {detail && <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 6 }}>{uiText(language, detail)}</p>}
-    </Panel>
+    <Card className="p-4">
+      <CardContent className="p-0!">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {uiText(language, label)}
+        </p>
+        <p className="mt-1 text-[22px] font-bold leading-tight" style={{ color }}>
+          {value}
+        </p>
+        {detail && (
+          <p className="mt-1.5 text-xs text-muted-foreground">{uiText(language, detail)}</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
+// ── Modal ───────────────────────────────────────────────────────────────────
 export function Modal({
   title,
   subtitle,
@@ -276,99 +251,42 @@ export function Modal({
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
-    <div
-      className="modal-overlay"
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 18,
-        zIndex: 200,
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-      }}
-    >
-      <div
-        className="modal-card"
-        onClick={(event) => event.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: width,
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border)',
-          borderRadius: 16,
-          boxShadow: 'var(--shadow-popover)',
-        }}
+    <ShadcnDialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className="max-h-[90vh] overflow-y-auto p-0!"
+        style={{ maxWidth: width }}
       >
-        <div
-          className="modal-header"
-          style={{
-            padding: '18px 20px',
-            borderBottom: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 14,
-          }}
-        >
-          <div>
-            <p style={{ color: 'var(--text-primary)', fontWeight: 750, fontSize: 16 }}>{uiText(language, title)}</p>
-            {subtitle && <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{uiText(language, subtitle)}</p>}
-          </div>
-          <button
-            onClick={onClose}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              border: '1px solid var(--border)',
-              background: 'transparent',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <X size={15} />
-          </button>
-        </div>
-        <div className="modal-body" style={{ padding: 20 }}>{children}</div>
-      </div>
-    </div>
+        <ShadcnDialogHeader className="border-b px-5 py-4">
+          <ShadcnDialogTitle className="text-base font-bold">
+            {uiText(language, title)}
+          </ShadcnDialogTitle>
+          {subtitle && (
+            <ShadcnDialogDescription className="text-xs leading-snug">
+              {uiText(language, subtitle)}
+            </ShadcnDialogDescription>
+          )}
+        </ShadcnDialogHeader>
+        <div className="p-5">{children}</div>
+      </DialogContent>
+    </ShadcnDialog>
   );
 }
 
+// ── ProGate ─────────────────────────────────────────────────────────────────
 export function ProGate({ message, onUpgrade }: { message: string; onUpgrade: () => void }) {
   const language = useAppStore((state) => state.settings.language);
   return (
-    <div
-      style={{
-        border: '1px solid rgba(245,158,11,0.25)',
-        background: 'rgba(245,158,11,0.08)',
-        borderRadius: 10,
-        padding: 14,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 14,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Lock size={16} color="var(--warning)" />
-        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{uiText(language, message)}</p>
+    <div className="flex items-center justify-between gap-3.5 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3.5">
+      <div className="flex items-center gap-2.5">
+        <Lock size={16} className="shrink-0 text-warning" />
+        <p className="text-sm text-secondary-foreground">{uiText(language, message)}</p>
       </div>
       <Button onClick={onUpgrade}>{uiText(language, 'Upgrade')}</Button>
     </div>
   );
 }
 
+// ── ProgressBar ─────────────────────────────────────────────────────────────
 export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 'accent' | 'warning' | 'danger' | 'success' }) {
   const color = {
     accent: 'var(--accent)',
@@ -378,13 +296,12 @@ export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 
   }[tone];
 
   return (
-    <div style={{ width: '100%', height: 6, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
       <div
+        className="h-full rounded-full transition-all duration-200"
         style={{
           width: `${Math.max(0, Math.min(100, value))}%`,
-          height: '100%',
           background: color,
-          transition: 'width 0.2s ease',
         }}
       />
     </div>

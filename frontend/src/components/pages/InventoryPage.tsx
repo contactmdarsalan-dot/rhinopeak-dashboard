@@ -932,7 +932,7 @@ export function InventoryPage() {
             <ArrowUpDown size={15} />
           </button>
 
-          <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-inventory.csv', exportRows)} style={{ minHeight: '38px' }}>
+          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-inventory.csv', exportRows)} style={{ minHeight: '38px' }}>
             <Download size={14} /> {tx('Export')}
           </Button>
 

@@ -30,7 +30,7 @@ export default function InviteAcceptPage() {
           setStatus('ready');
         } else {
           setInviteInfo({
-            workspaceName: 'RhinoPeak Workspace',
+            workspaceName: 'RhinoKhata Workspace',
             inviterName: 'Your admin',
             role: 'Staff',
             email: '',
@@ -41,7 +41,7 @@ export default function InviteAcceptPage() {
       .catch(() => {
         // Still show the form even if backend call fails
         setInviteInfo({
-          workspaceName: 'RhinoPeak Workspace',
+          workspaceName: 'RhinoKhata Workspace',
           inviterName: 'Your admin',
           role: 'Staff',
           email: '',
@@ -97,7 +97,7 @@ export default function InviteAcceptPage() {
             style={{
               width: 38,
               height: 38,
-              background: '#1B4FD8',
+              background: '#0B7C66',
               borderRadius: 10,
               display: 'flex',
               alignItems: 'center',
@@ -108,7 +108,7 @@ export default function InviteAcceptPage() {
           </div>
           <div>
             <p style={{ color: 'white', fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
-              RhinoPeak Business
+              RhinoKhata
             </p>
             <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11 }}>Business Dashboard</p>
           </div>
@@ -122,7 +122,7 @@ export default function InviteAcceptPage() {
                 width: 40,
                 height: 40,
                 border: '3px solid rgba(255,255,255,0.1)',
-                borderTopColor: '#1B4FD8',
+                borderTopColor: '#0B7C66',
                 borderRadius: '50%',
                 margin: '0 auto 16px',
                 animation: 'spin 0.8s linear infinite',
@@ -151,18 +151,18 @@ export default function InviteAcceptPage() {
             {/* Invite info card */}
             <div
               style={{
-                background: 'rgba(27,79,216,0.15)',
-                border: '1px solid rgba(27,79,216,0.3)',
+                background: 'rgba(11,124,102,0.15)',
+                border: '1px solid rgba(11,124,102,0.3)',
                 borderRadius: 12,
                 padding: 16,
                 marginBottom: 24,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <Users size={16} color="#6B9FFF" />
+                <Users size={16} color="#14b8a6" />
                 <p
                   style={{
-                    color: '#6B9FFF',
+                    color: '#14b8a6',
                     fontSize: 12,
                     fontWeight: 600,
                     textTransform: 'uppercase',
@@ -177,7 +177,7 @@ export default function InviteAcceptPage() {
               </p>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>
                 {inviteInfo.inviterName} has invited you to join as{' '}
-                <span style={{ color: '#6B9FFF', fontWeight: 600 }}>{inviteInfo.role}</span>
+                <span style={{ color: '#14b8a6', fontWeight: 600 }}>{inviteInfo.role}</span>
               </p>
             </div>
 
@@ -273,7 +273,7 @@ export default function InviteAcceptPage() {
                 type="submit"
                 disabled={status === 'accepting'}
                 style={{
-                  background: '#1B4FD8',
+                  background: '#0B7C66',
                   color: 'white',
                   border: 'none',
                   borderRadius: 10,
@@ -308,7 +308,7 @@ export default function InviteAcceptPage() {
               }}
             >
               Already have an account?{' '}
-              <Link href="/login" style={{ color: '#6B9FFF', textDecoration: 'none' }}>
+              <Link href="/login" style={{ color: '#14b8a6', textDecoration: 'none' }}>
                 Log in
               </Link>
             </p>
@@ -318,7 +318,7 @@ export default function InviteAcceptPage() {
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
-        input:focus { border-color: #1B4FD8 !important; }
+        input:focus { border-color: #0B7C66 !important; }
       `}</style>
     </main>
   );

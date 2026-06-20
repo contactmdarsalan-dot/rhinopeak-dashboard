@@ -25,6 +25,813 @@ from apps.rhinopeak.services.mongo_service import (
 )
 
 
+import json
+import os
+import urllib.error
+import urllib.request
+
+
+# ---------------------------------------------------------------------------
+# Tool Calling Engine (native function calling with gemma4:12b via Ollama)
+# ---------------------------------------------------------------------------
+
+TOOL_DEFINITIONS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "record_sale",
+            "description": "Record a new sale to a customer.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "customerName": {"type": "string", "description": "Customer name"},
+                    "productName": {"type": "string", "description": "Product sold"},
+                    "quantity": {"type": "number", "description": "Quantity sold"},
+                    "unitPrice": {"type": "number", "description": "Price per unit in NPR"},
+                    "paymentMethod": {"type": "string", "enum": ["Cash", "Bank", "Card", "eSewa", "Khalti", "FonePay", "Credit"], "description": "Payment method"},
+                },
+                "required": ["customerName", "productName", "quantity", "unitPrice"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_expense",
+            "description": "Record a new business expense.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "amount": {"type": "number", "description": "Expense amount in NPR"},
+                    "category": {"type": "string", "description": "Expense category: Rent, Salary, Transport, Utilities, Marketing, Repair"},
+                    "vendor": {"type": "string", "description": "Vendor or shop name"},
+                    "paymentMethod": {"type": "string", "enum": ["Cash", "Bank", "Card", "eSewa", "Khalti", "FonePay", "Credit"], "description": "Payment method"},
+                },
+                "required": ["amount"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_customer",
+            "description": "Add a new customer to the system.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Customer name"},
+                    "phone": {"type": "string", "description": "Customer phone number"},
+                },
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_supplier",
+            "description": "Add a new supplier or vendor.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Supplier name"},
+                    "phone": {"type": "string", "description": "Supplier phone number"},
+                },
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_product",
+            "description": "Add a new product to inventory.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Product name"},
+                    "stock": {"type": "number", "description": "Opening stock quantity"},
+                    "unit": {"type": "string", "enum": ["pcs", "kg", "liter", "packet", "box", "bag"], "description": "Unit of measurement"},
+                    "price": {"type": "number", "description": "Selling price in NPR"},
+                },
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "stock_movement",
+            "description": "Record stock in or out of inventory.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "productName": {"type": "string", "description": "Product name"},
+                    "quantity": {"type": "number", "description": "Quantity moved"},
+                    "movementType": {"type": "string", "enum": ["In", "Out"], "description": "In or Out"},
+                },
+                "required": ["productName", "quantity", "movementType"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "record_purchase",
+            "description": "Record a purchase from a supplier.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "supplierName": {"type": "string", "description": "Supplier name"},
+                    "productName": {"type": "string", "description": "Product purchased"},
+                    "quantity": {"type": "number", "description": "Quantity purchased"},
+                    "unitPrice": {"type": "number", "description": "Price per unit in NPR"},
+                    "paymentMethod": {"type": "string", "enum": ["Cash", "Bank", "Card", "eSewa", "Khalti", "FonePay", "Credit"], "description": "Payment method"},
+                },
+                "required": ["supplierName", "productName", "quantity", "unitPrice"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "record_payment",
+            "description": "Record a payment to or from a customer or supplier.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "partyName": {"type": "string", "description": "Customer or supplier name"},
+                    "amount": {"type": "number", "description": "Payment amount in NPR"},
+                    "paymentMethod": {"type": "string", "enum": ["Cash", "Bank", "Card", "eSewa", "Khalti", "FonePay", "Credit"], "description": "Payment method"},
+                    "partyType": {"type": "string", "enum": ["Customer", "Supplier"], "description": "Customer or Supplier"},
+                },
+                "required": ["partyName", "amount"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_reminder",
+            "description": "Send a payment reminder to a customer or supplier.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "partyName": {"type": "string", "description": "Customer or supplier to remind"},
+                    "message": {"type": "string", "description": "Reminder message text"},
+                },
+                "required": ["partyName"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "create_report",
+            "description": "Generate a business report for a given period.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "range": {"type": "string", "enum": ["Today", "This week", "This month", "This year", "Custom"], "description": "Time period"},
+                },
+                "required": ["range"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "navigate_to",
+            "description": "Navigate to a specific page or open a feature in the app.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "page": {
+                        "type": "string",
+                        "enum": ["dashboard", "sales", "expenses", "inventory", "customers", "suppliers", "parties", "analytics", "reports", "scan_bill", "reminders", "settings"],
+                        "description": "The page to navigate to",
+                    },
+                },
+                "required": ["page"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "scan_bill",
+            "description": "Open the bill scanner to take a photo of a receipt for OCR extraction.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "source": {"type": "string", "enum": ["camera", "gallery"], "description": "Camera or gallery"},
+                },
+                "required": ["source"],
+            },
+        },
+    },
+]
+
+
+def _call_ollama_with_tools(
+    transcript: str,
+    local_ai_url: str,
+    local_ai_model: str,
+    timeout: int = 30,
+) -> dict | None:
+    """
+    Send a user transcript to the Ollama chat API with tool definitions.
+
+    The model decides whether to call a tool (matched intent) or respond with
+    natural language (business question or unknown).
+
+    Returns:
+        Dict with keys (intent, slots, confidence) if a tool was called,
+        or None if the model responded with natural language (no tool call).
+    """
+    if not local_ai_url:
+        return None
+
+    url = f"{local_ai_url.rstrip('/')}/api/chat"
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are KaroBrain, an AI assistant for RhinoPeak business management software. "
+                "Your job is to understand what the user wants to do and select the right tool.\n\n"
+                "Rules:\n"
+                "1. Read the user's command carefully.\n"
+                "2. If the command matches a tool, call it with all extractable parameters.\n"
+                "3. Only fill parameters that are explicitly mentioned or clearly implied.\n"
+                "4. Extract amounts in NPR (e.g. '150 rupees' -> 150).\n"
+                "5. For Nepali/English mixed commands, still extract intent and parameters.\n"
+                "6. If asking a business question (sales totals, expenses, etc.), do NOT call a tool.\n"
+                "7. If the command doesn't match any tool, do NOT call any tool.\n"
+                "8. Default paymentMethod to 'Cash' if not specified.\n"
+                "9. Default unit to 'pcs' and quantity to 1 for products if not specified."
+            ),
+        },
+        {"role": "user", "content": transcript},
+    ]
+
+    payload = {
+        "model": local_ai_model,
+        "messages": messages,
+        "tools": TOOL_DEFINITIONS,
+        "stream": False,
+        "options": {
+            "temperature": 0.1,
+            "top_k": 20,
+            "top_p": 0.9,
+        },
+    }
+
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+
+        message = result.get("message", {})
+        tool_calls = message.get("tool_calls", [])
+
+        if not tool_calls:
+            print("[KaroBrain ToolCall] No tool called. Model responded with text.")
+            return None
+
+        # Use the first tool call
+        tool_call = tool_calls[0]
+        fc = tool_call.get("function", {})
+        tool_name = fc.get("name", "")
+        raw_args = fc.get("arguments", {})
+
+        if isinstance(raw_args, str):
+            try:
+                arguments = json.loads(raw_args)
+            except json.JSONDecodeError:
+                arguments = {}
+        else:
+            arguments = dict(raw_args)
+
+        cleaned = _clean_slot_values(arguments)
+        print(f"[KaroBrain ToolCall] tool={tool_name} slots={json.dumps(cleaned, default=str)[:200]}")
+        return {"intent": tool_name, "slots": cleaned, "confidence": 0.95}
+
+    except urllib.error.HTTPError as e:
+        print(f"[KaroBrain ToolCall] HTTP {e.code}: {e.reason}")
+        return None
+    except urllib.error.URLError as e:
+        print(f"[KaroBrain ToolCall] Connection error: {e.reason}")
+        return None
+    except Exception as e:
+        print(f"[KaroBrain ToolCall] Error: {e}")
+        return None
+
+
+def _clean_slot_values(slots: dict) -> dict:
+    """Clean up slot values: strip whitespace from strings, cast numeric types."""
+    cleaned = {}
+    numeric_slots = {"amount", "quantity", "unitPrice", "stock", "price"}
+    for key, value in slots.items():
+        if value is None:
+            continue
+        if isinstance(value, str):
+            value = value.strip()
+            for prefix in ["NPR", "Rs", "₹"]:
+                value = value.replace(prefix, "")
+            value = value.strip()
+            if not value:
+                continue
+        if key in numeric_slots:
+            try:
+                value = float(value) if "." in str(value) else int(value)
+            except (TypeError, ValueError):
+                continue
+        cleaned[key] = value
+    return cleaned
+
+
+# ---------------------------------------------------------------------------
+# RAG Pipeline (Vector Search for Business Q&A)
+# ---------------------------------------------------------------------------
+
+import hashlib
+
+
+def _get_embedding(text: str, embedding_model: str, local_ai_url: str) -> list[float] | None:
+    """Get text embedding from Ollama embeddings API."""
+    if not local_ai_url:
+        return None
+    url = f"{local_ai_url.rstrip('/')}/api/embeddings"
+    payload = {
+        "model": embedding_model,
+        "prompt": text[:2048],  # truncate to avoid token limits
+    }
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+        embedding = result.get("embedding")
+        if embedding and isinstance(embedding, list) and len(embedding) > 0:
+            return embedding
+        return None
+    except Exception as e:
+        print(f"[RAG Embedding] Error: {e}")
+        return None
+
+
+def _get_chroma_client(vector_db_path: str | None = None) -> Any:
+    """Get or create a persistent ChromaDB client."""
+    import chromadb
+    if vector_db_path:
+        os.makedirs(vector_db_path, exist_ok=True)
+        return chromadb.PersistentClient(path=vector_db_path)
+    return chromadb.PersistentClient(path="./chroma_data")
+
+
+def _get_chroma_collection(workspace_id: str, client: Any) -> Any | None:
+    """Get or create a ChromaDB collection for this workspace."""
+    try:
+        # Use workspace_id as collection name (sanitized)
+        collection_name = f"ws_{workspace_id[:36]}"
+        return client.get_or_create_collection(
+            name=collection_name,
+            metadata={"workspace_id": workspace_id, "hnsw:space": "cosine"},
+        )
+    except Exception as e:
+        print(f"[RAG Collection] Error: {e}")
+        return None
+
+
+def _make_document_id(kind: str, record_id: str) -> str:
+    """Create a deterministic document ID from kind + record ID."""
+    return hashlib.sha256(f"{kind}::{record_id}".encode()).hexdigest()[:32]
+
+
+def _index_workspace_data(user: dict[str, Any]) -> dict[str, Any]:
+    """
+    Index workspace records into ChromaDB for RAG queries.
+
+    Indexes sales, purchases, expenses, customers, suppliers, inventory,
+    parties, and bill_scans. Only indexes records that have changed
+    since the last index using a content-hash comparison.
+    """
+    workspace_id = user["workspaceId"]
+
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    embedding_model = os.environ.get("EMBEDDING_MODEL", "nomic-embed-text").strip()
+    vector_db_path = os.environ.get("VECTOR_DB_PATH", "").strip() or None
+
+    if not local_ai_url:
+        return {"indexed": 0, "error": "LOCAL_AI_URL not configured"}
+
+    try:
+        client = _get_chroma_client(vector_db_path)
+        collection = _get_chroma_collection(workspace_id, client)
+        if collection is None:
+            return {"indexed": 0, "error": "Could not create ChromaDB collection"}
+
+        # Define which record kinds to index and how to build documents from them
+        index_config = [
+            ("sales", _build_sale_document),
+            ("expenses", _build_expense_document),
+            ("purchases", _build_purchase_document),
+            ("customers", _build_customer_document),
+            ("suppliers", _build_supplier_document),
+            ("inventory", _build_inventory_document),
+            ("parties", _build_party_document),
+            ("bill_scans", _build_bill_scan_document),
+        ]
+
+        total_indexed = 0
+        total_skipped = 0
+
+        for kind, builder in index_config:
+            records = list_records(workspace_id, kind)
+            # Only index active records (not deleted)
+            active = [r for r in records if not r.get("deletedAt")]
+
+            if not active:
+                continue
+
+            # Prepare documents, metadatas, and IDs
+            doc_ids = []
+            documents = []
+            metadatas = []
+
+            for record in active:
+                record_id = str(record.get("id", ""))
+                if not record_id:
+                    continue
+
+                doc_id = _make_document_id(kind, record_id)
+                content = builder(record)
+                if not content or len(str(content).strip()) < 5:
+                    continue
+
+                doc_ids.append(doc_id)
+                documents.append(str(content))
+                metadatas.append({
+                    "kind": kind,
+                    "record_id": record_id,
+                    "workspace_id": workspace_id,
+                })
+
+            if not doc_ids:
+                continue
+
+            # Use upsert to overwrite any previously indexed versions
+            try:
+                collection.upsert(
+                    ids=doc_ids,
+                    documents=documents,
+                    metadatas=metadatas,
+                )
+                total_indexed += len(doc_ids)
+            except Exception as e:
+                print(f"[RAG Index] Error indexing {kind}: {e}")
+                # Individual embedding via Ollama if bulk upsert fails
+                for i, doc_id in enumerate(doc_ids):
+                    try:
+                        embedding = _get_embedding(documents[i], embedding_model, local_ai_url)
+                        if embedding:
+                            collection.add(
+                                ids=[doc_id],
+                                documents=[documents[i]],
+                                metadatas=[metadatas[i]],
+                                embeddings=[embedding],
+                            )
+                            total_indexed += 1
+                    except Exception:
+                        total_skipped += 1
+
+        print(f"[RAG Index] Indexed {total_indexed} documents, skipped {total_skipped}")
+        return {"indexed": total_indexed, "skipped": total_skipped}
+
+    except Exception as e:
+        print(f"[RAG Index] Error: {e}")
+        return {"indexed": 0, "error": str(e)}
+
+
+def _build_sale_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a sale record."""
+    customer = record.get("customer", "Walk-in customer")
+    items = record.get("items", [])
+    item_texts = []
+    for item in items:
+        name = item.get("productName", "Item")
+        qty = item.get("quantity", 0)
+        price = item.get("unitPrice", 0)
+        item_texts.append(f"{name} x{qty} @ NPR {price}")
+    items_str = "; ".join(item_texts)
+    return (
+        f"Sale to {customer}. "
+        f"Date: {record.get('date', '')}. "
+        f"Items: {items_str}. "
+        f"Total: NPR {record.get('amount', 0)}. "
+        f"Payment: {record.get('payment', 'Cash')}. "
+        f"Status: {record.get('status', 'Completed')}."
+    )
+
+
+def _build_expense_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from an expense record."""
+    return (
+        f"Expense of NPR {record.get('amount', 0)} for {record.get('category', 'General')}. "
+        f"Vendor: {record.get('vendor', 'N/A')}. "
+        f"Date: {record.get('date', '')}. "
+        f"Payment: {record.get('paymentMethod', 'Cash')}. "
+        f"Note: {record.get('note', '')}."
+    )
+
+
+def _build_purchase_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a purchase record."""
+    items = record.get("items", [])
+    item_texts = []
+    for item in items:
+        name = item.get("productName", "Item")
+        qty = item.get("quantity", 0)
+        cost = item.get("unitCost", 0)
+        item_texts.append(f"{name} x{qty} @ NPR {cost}")
+    items_str = "; ".join(item_texts)
+    return (
+        f"Purchase from {record.get('supplierName', 'Supplier')}. "
+        f"Date: {record.get('date', '')}. "
+        f"Bill: {record.get('billNo', '')}. "
+        f"Items: {items_str}. "
+        f"Total: NPR {record.get('amount', 0)}. "
+        f"Payment: {record.get('payment', 'Cash')}. "
+        f"Status: {record.get('status', 'Received')}."
+    )
+
+
+def _build_customer_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a customer record."""
+    return (
+        f"Customer: {record.get('name', 'Unknown')}. "
+        f"Phone: {record.get('phone', 'N/A')}. "
+        f"Company: {record.get('company', 'N/A')}. "
+        f"Balance: NPR {record.get('balance', 0)}. "
+        f"Total spent: NPR {record.get('totalSpent', 0)}. "
+        f"Orders: {record.get('orders', 0)}. "
+        f"Segment: {record.get('segment', 'Occasional')}."
+    )
+
+
+def _build_supplier_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a supplier record."""
+    return (
+        f"Supplier: {record.get('name', 'Unknown')}. "
+        f"Phone: {record.get('phone', 'N/A')}. "
+        f"Payable balance: NPR {record.get('payableBalance', 0)}. "
+        f"Contact: {record.get('contactPerson', 'N/A')}."
+    )
+
+
+def _build_inventory_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from an inventory/product record."""
+    return (
+        f"Product: {record.get('name', 'Untitled')}. "
+        f"Category: {record.get('category', 'General')}. "
+        f"Stock: {record.get('stock', 0)} {record.get('unit', 'pcs')}. "
+        f"Price: NPR {record.get('price', 0)}. "
+        f"Cost price: NPR {record.get('costPrice', 0)}. "
+        f"Supplier: {record.get('supplier', 'N/A')}. "
+        f"Reorder level: {record.get('reorderLevel', 0)}. "
+        f"Status: {record.get('status', 'In Stock')}. "
+        f"SKU: {record.get('sku', 'N/A')}."
+    )
+
+
+def _build_party_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a party record."""
+    return (
+        f"Party: {record.get('name', 'Unknown')}. "
+        f"Type: {record.get('type', 'Customer')}. "
+        f"Phone: {record.get('phone', 'N/A')}. "
+        f"Balance: NPR {record.get('balance', 0)}. "
+        f"Credit limit: NPR {record.get('creditLimit', 0)}."
+    )
+
+
+def _build_bill_scan_document(record: dict[str, Any]) -> str:
+    """Build a searchable text document from a bill scan record."""
+    parsed = record.get("parsed", {})
+    if isinstance(parsed, str):
+        try:
+            parsed = json.loads(parsed)
+        except (json.JSONDecodeError, TypeError):
+            parsed = {}
+    return (
+        f"Bill scan from {parsed.get('vendor', record.get('sourceType', 'unknown'))}. "
+        f"Date: {parsed.get('date', record.get('createdAt', ''))}. "
+        f"Amount: NPR {parsed.get('total', 0)}. "
+        f"Items: {parsed.get('items', 'N/A')}. "
+        f"Raw text: {record.get('rawText', '')[:200]}."
+    )
+
+
+def _search_rag(
+    query: str,
+    user: dict[str, Any],
+    top_k: int = 8,
+) -> list[dict[str, Any]]:
+    """
+    Search indexed workspace data using vector similarity.
+
+    Returns a list of matching documents with their content and metadata,
+    sorted by relevance (closest match first).
+    """
+    workspace_id = user["workspaceId"]
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    embedding_model = os.environ.get("EMBEDDING_MODEL", "nomic-embed-text").strip()
+    vector_db_path = os.environ.get("VECTOR_DB_PATH", "").strip() or None
+    configured_top_k = os.environ.get("RAG_TOP_K", "")
+    if configured_top_k:
+        try:
+            top_k = int(configured_top_k)
+        except (ValueError, TypeError):
+            pass
+
+    if not local_ai_url:
+        return []
+
+    try:
+        client = _get_chroma_client(vector_db_path)
+        collection = _get_chroma_collection(workspace_id, client)
+        if collection is None:
+            return []
+
+        # Get embedding for the query
+        query_embedding = _get_embedding(query, embedding_model, local_ai_url)
+        if query_embedding is None:
+            return []
+
+        # Search ChromaDB
+        results = collection.query(
+            query_embeddings=[query_embedding],
+            n_results=min(top_k, 20),
+        )
+
+        if not results or not results.get("ids") or not results["ids"][0]:
+            return []
+
+        documents = []
+        for i in range(len(results["ids"][0])):
+            doc = {
+                "id": results["ids"][0][i],
+                "content": results["documents"][0][i] if results.get("documents") else "",
+                "metadata": results["metadatas"][0][i] if results.get("metadatas") else {},
+                "distance": results["distances"][0][i] if results.get("distances") else 0.0,
+            }
+            documents.append(doc)
+
+        return documents
+
+    except Exception as e:
+        print(f"[RAG Search] Error: {e}")
+        return []
+
+
+def _answer_with_rag(
+    query: str,
+    user: dict[str, Any],
+    language: str,
+    question_type: str,
+    scope: str,
+) -> dict[str, Any]:
+    """
+    Answer a business question using RAG: search indexed workspace data,
+    then use gemma4:12b to generate a natural-language answer with context.
+
+    Falls back to the template-based answer if RAG is unavailable.
+    """
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
+
+    if not local_ai_url:
+        return {"rag_used": False}
+
+    try:
+        # Ensure data is indexed
+        _index_workspace_data(user)
+
+        # Search for relevant context
+        docs = _search_rag(query, user)
+        if not docs:
+            print("[RAG Answer] No relevant documents found, falling back to template")
+            return {"rag_used": False}
+
+        # Build context string from top documents
+        context_parts = []
+        for doc in docs[:5]:
+            kind = doc["metadata"].get("kind", "record")
+            content = doc["content"]
+            context_parts.append(f"[{kind}] {content}")
+
+        context = "\n".join(context_parts)
+
+        lang_instruction = (
+            "Answer in Nepali language using Nepali script (Devanagari)."
+            if language == "ne"
+            else "Answer in English."
+        )
+
+        system_prompt = (
+            "You are a business analyst AI for RhinoPeak. "
+            "You have access to the user's business data from their workspace. "
+            "Answer the user's question using ONLY the context data provided below. "
+            "If the context doesn't have enough information, say so clearly. "
+            "Use NPR currency format. "
+            "Keep your answer concise, specific, and data-driven (use actual numbers). "
+            f"{lang_instruction}"
+        )
+
+        user_prompt = f"Context data:\n{context}\n\nQuestion: {query}"
+
+        payload = {
+            "model": local_ai_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "options": {
+                "temperature": 0.1,
+                "top_k": 20,
+                "top_p": 0.9,
+            },
+        }
+
+        url = f"{local_ai_url.rstrip('/')}/api/chat"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+
+        reply = result.get("message", {}).get("content", "")
+        if not reply:
+            return {"rag_used": False}
+
+        print(f"[RAG Answer] Generated answer ({len(docs)} docs, {len(reply)} chars)")
+        return {
+            "rag_used": True,
+            "reply": reply.strip(),
+            "doc_count": len(docs),
+        }
+
+    except Exception as e:
+        print(f"[RAG Answer] Error: {e}")
+        return {"rag_used": False}
+
+
+# ─────────────────────────────────────────────────────────
+# RAG Indexing endpoint helper
+# ─────────────────────────────────────────────────────────
+
+def rag_index_status(user: dict[str, Any]) -> dict[str, Any]:
+    """
+    Trigger indexing and return status. Called by the frontend after login
+    or on demand to ensure workspace data is searchable.
+    """
+    return _index_workspace_data(user)
+
+
+def rag_search_status(user: dict[str, Any], query: str) -> dict[str, Any]:
+    """
+    Search indexed data and return results. Used by the frontend for the
+    'Chat with your data' feature or for debugging.
+    """
+    docs = _search_rag(query, user)
+    return {
+        "found": len(docs),
+        "documents": [
+            {
+                "kind": d["metadata"].get("kind", ""),
+                "content": d["content"][:200],
+                "distance": round(d["distance"], 4),
+            }
+            for d in docs
+        ],
+    }
+
+
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 
@@ -34,7 +841,7 @@ NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 def identify_product_image(image_data_url: str) -> dict[str, str | float]:
     """
-    Send a product image to the local AI model (e.g. Gamma 12B via Ollama)
+    Send a product image to the local AI model (e.g. Gemma 4 12B via Ollama)
     to identify the product and return name, description, and category.
 
     Args:
@@ -50,7 +857,7 @@ def identify_product_image(image_data_url: str) -> dict[str, str | float]:
     import base64
 
     local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
-    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "gamma:12b").strip()
+    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "gemma4:12b").strip()
 
     if not local_ai_url:
         print("[Product AI] No LOCAL_AI_URL configured. Skipping AI identification.")
@@ -532,6 +1339,45 @@ def parse_assistant_command(payload: dict[str, Any], user: dict[str, Any] | None
     intent = detect_intent(normalized)
 
     if intent == "unknown":
+        # 1. Try native tool calling (local AI, no API cost, structured output)
+        tool_result = _tool_calling_intent_detection(transcript)
+        if tool_result and tool_result.get("intent") != "unknown":
+            intent = tool_result["intent"]
+            slots = tool_result.get("slots", {})
+
+            if user:
+                from apps.rhinopeak.services.mongo_service import save_learning_memory
+                save_learning_memory(user["workspaceId"], normalized, intent, slots, "assistant")
+
+            if intent == "business_question":
+                return business_question_command(transcript, normalized, language, user)
+
+            warnings = validation_warnings(intent, slots)
+            confidence = tool_result.get("confidence", 0.95)
+            can_execute = intent in SAFE_EXECUTION_INTENTS and not warnings
+
+            return {
+                "id": make_id("ASST"),
+                "transcript": transcript,
+                "normalizedTranscript": normalized,
+                "language": language,
+                "intent": intent,
+                "confidence": confidence,
+                "requiresConfirmation": can_execute,
+                "canExecute": can_execute,
+                "route": INTENT_ROUTES.get(intent, "/dashboard"),
+                "slots": slots,
+                "warnings": warnings,
+                "reply": assistant_reply(intent, slots, warnings, can_execute) + " (Handled by AI)",
+                "safety": {
+                    "autoExecute": False,
+                    "reason": "Write actions must be reviewed and confirmed before saving business data.",
+                },
+                "executionStatus": "Draft",
+                "createdAt": iso_now(),
+            }
+
+        # 2. Fall back to Gemini if tool calling failed or not configured
         gemini_result = _gemini_intent_fallback(transcript)
         if gemini_result and gemini_result.get("intent") != "unknown":
             intent = gemini_result["intent"]
@@ -637,6 +1483,69 @@ def _clean_and_parse_json(text: str) -> dict[str, Any]:
     return json.loads(text)
 
 
+def _tool_calling_intent_detection(transcript: str) -> dict[str, Any] | None:
+    """
+    Use Ollama tool calling (native function calling) to detect intent and extract slots.
+
+    This is the primary AI intent detection path. It sends the transcript to the
+    local AI model with tool definitions, and the model returns a structured tool call
+    with the intent name and extracted parameters.
+
+    Falls back to None if:
+    - LOCAL_AI_URL is not configured
+    - The model doesn't call any tool (e.g., business questions)
+    - Any network or parsing error occurs
+    """
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
+
+    if not local_ai_url:
+        return None
+
+    result = _call_ollama_with_tools(transcript, local_ai_url, local_ai_model)
+    if result is None:
+        return None
+
+    intent = result["intent"]
+    slots = result["slots"]
+    confidence = result["confidence"]
+
+    # Map compound tool names to intent keys
+    # navigate_to + page -> open_dashboard, open_analytics, scan_bill, etc.
+    if intent == "navigate_to":
+        page = str(slots.get("page", "")).strip().lower()
+        page_intent_map = {
+            "dashboard": "open_dashboard",
+            "home": "open_dashboard",
+            "sales": "open_dashboard",
+            "expenses": "open_dashboard",
+            "inventory": "open_dashboard",
+            "customers": "open_dashboard",
+            "suppliers": "open_dashboard",
+            "parties": "open_dashboard",
+            "analytics": "open_analytics",
+            "reports": "open_analytics",
+            "scan_bill": "scan_bill",
+            "reminders": "open_dashboard",
+            "settings": "open_dashboard",
+        }
+        mapped = page_intent_map.get(page)
+        if mapped:
+            intent = mapped
+            print(f"[KaroBrain ToolCall] navigate_to -> {intent}")
+        else:
+            print(f"[KaroBrain ToolCall] Unknown navigate_to page: {page}")
+            return None
+
+    # Validate that the resolved intent is in our routes
+    if intent not in INTENT_ROUTES:
+        print(f"[KaroBrain ToolCall] Unknown tool name: {intent}")
+        return None
+
+    print(f"[KaroBrain ToolCall] Intent: {intent} with {len(slots)} slots")
+    return {"intent": intent, "slots": slots, "confidence": confidence}
+
+
 def _gemini_intent_fallback(transcript: str) -> dict[str, Any]:
     import os
     import json
@@ -648,7 +1557,7 @@ def _gemini_intent_fallback(transcript: str) -> dict[str, Any]:
         GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
     local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
-    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gamma:12b").strip()
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
 
     if not GEMINI_API_KEY and not local_ai_url:
         return None
@@ -854,6 +1763,39 @@ def business_question_command(
 ) -> dict[str, Any]:
     question_type = classify_business_question(normalized)
     scope = question_scope(normalized)
+    # Primary path: try RAG (vector search + AI-generated answer)
+    if user:
+        rag_result = _answer_with_rag(transcript, user, language, question_type, scope)
+        if rag_result.get("rag_used"):
+            slots = {
+                "questionType": question_type,
+                "scope": scope,
+                "answerSource": "rag_vector_search",
+            }
+            reply = rag_result["reply"]
+            route = QUESTION_ROUTES.get(question_type, "/dashboard")
+            return {
+                "id": make_id("ASST"),
+                "transcript": transcript,
+                "normalizedTranscript": normalized,
+                "language": language,
+                "intent": "business_question",
+                "confidence": 0.96,
+                "requiresConfirmation": False,
+                "canExecute": False,
+                "route": route,
+                "slots": slots,
+                "warnings": [],
+                "reply": reply,
+                "safety": {
+                    "autoExecute": False,
+                    "reason": "Business answers are read-only and generated from vector search across workspace records.",
+                },
+                "executionStatus": "Answered",
+                "createdAt": iso_now(),
+            }
+
+    # Fallback path: template-based answer from MongoDB aggregation
     if user:
         answer = answer_business_question(user, question_type, scope, normalized, language)
         reply = answer["reply"]

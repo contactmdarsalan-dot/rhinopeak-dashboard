@@ -8,9 +8,9 @@ const STEPS = [
   {
     id: 'welcome',
     icon: Building2,
-    title: 'Welcome to RhinoPeak!',
+    title: 'Welcome to RhinoKhata!',
     subtitle: 'Your business workspace is ready. Let us set things up in 3 quick steps.',
-    color: '#1B4FD8',
+    color: '#0B7C66',
   },
   {
     id: 'product',

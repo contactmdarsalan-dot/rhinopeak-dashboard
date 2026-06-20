@@ -223,18 +223,13 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
     try {
       const res = await listCostCentersInBackend();
       setCenters(res.costCenters);
-    }     catch { /* ignore */ }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    listCostCentersInBackend()
-      .then((res) => { if (!cancelled) setCenters(res.costCenters); })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, []);
+    fetch();
+  }, [fetch]);
 
   const fetchReport = useCallback(async (ccId: string) => {
     try {

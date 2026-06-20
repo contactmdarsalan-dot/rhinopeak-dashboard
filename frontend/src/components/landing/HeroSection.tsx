@@ -24,7 +24,7 @@ export function HeroSection() {
 
           <h2 className="mt-4 text-lg text-gray-800 md:text-xl lg:mt-8">
             You shouldn&apos;t have to juggle sales data, inventory counts, and customer records
-            across different tools. RhinoPeak organises everything in one dashboard&nbsp;— so you
+            across different tools. RhinoKhata organises everything in one dashboard&nbsp;— so you
             can focus on growing your business.
           </h2>
 
@@ -46,7 +46,7 @@ export function HeroSection() {
         <div className="mt-8 lg:mt-0 lg:w-[40%]">
           <Image
             src="/landing/images/hero-dashboard.png"
-            alt="RhinoPeak Dashboard Preview"
+            alt="RhinoKhata Dashboard Preview"
             width={800}
             height={600}
             priority

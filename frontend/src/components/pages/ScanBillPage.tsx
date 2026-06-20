@@ -3,11 +3,12 @@
 import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, AlertCircle, FileSpreadsheet, Eye, X } from 'lucide-react';
-import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend } from '@/lib/api';
-import type { BillScan, ParsedBillScan, BillScanItem } from '@/lib/domain';
+import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend, aiParseBillScanInBackend } from '@/lib/api';
+import type { BillScan, ParsedBillScan, BillScanItem, AiVendorMatch } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 import { uiCurrency, uiDate, uiDateTime, uiDigits, uiFormat, uiNumber, uiPercent, uiRecordText, uiText } from '@/lib/i18n';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
+import { AIEnhancementPanel } from '@/components/ui/AIEnhancementPanel';
 
 type SaveTarget = 'Expense' | 'Purchase' | 'Sale';
 
@@ -42,7 +43,7 @@ Subtotal:                    460.00
 VAT 13%:                     0.00
 Total Amount:                460.00
 Payment Mode:                Cash`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">HIMALAYA HOTEL</text><text x="20" y="65">VAT No: 987654321</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Momo x1</text><text x="220" y="130">NPR 300.00</text><text x="20" y="155">Coke x2</text><text x="220" y="155">NPR 160.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="210">Subtotal</text><text x="220" y="210">NPR 460.00</text><text x="20" y="235">VAT 13%</text><text x="220" y="235">NPR 0.00</text><text x="20" y="270" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="200" y="270" fill="%230f766e" font-weight="bold" font-size="14">NPR 460.00</text><text x="20" y="320" fill="%236b7280">Payment: CASH</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOPEAK AI SMART SCANNER</text></svg>`
+    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">HIMALAYA HOTEL</text><text x="20" y="65">VAT No: 987654321</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Momo x1</text><text x="220" y="130">NPR 300.00</text><text x="20" y="155">Coke x2</text><text x="220" y="155">NPR 160.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="210">Subtotal</text><text x="220" y="210">NPR 460.00</text><text x="20" y="235">VAT 13%</text><text x="220" y="235">NPR 0.00</text><text x="20" y="270" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="200" y="270" fill="%230f766e" font-weight="bold" font-size="14">NPR 460.00</text><text x="20" y="320" fill="%236b7280">Payment: CASH</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
   },
   {
     name: 'City Mart NPR',
@@ -59,7 +60,7 @@ Discount:                    100.00
 VAT 13%:                     156.00
 Grand Total:                 1356.00
 Payment Mode:                eSewa`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">CITY MART NPR</text><text x="20" y="65">VAT No: 123456789</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rice 5kg x1</text><text x="220" y="130">NPR 800.00</text><text x="20" y="155">Oil 1L x2</text><text x="220" y="500.00">NPR 500.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="205">Subtotal</text><text x="220" y="205">NPR 1300.00</text><text x="20" y="225">Discount</text><text x="220" y="225">NPR 100.00</text><text x="20" y="245">VAT 13%</text><text x="220" y="245">NPR 156.00</text><text x="20" y="280" fill="%230f766e" font-weight="bold" font-size="14">Grand Total</text><text x="200" y="280" fill="%230f766e" font-weight="bold" font-size="14">NPR 1356.00</text><text x="20" y="320" fill="%236b7280">Payment: ESEWA</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOPEAK AI SMART SCANNER</text></svg>`
+    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">CITY MART NPR</text><text x="20" y="65">VAT No: 123456789</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rice 5kg x1</text><text x="220" y="130">NPR 800.00</text><text x="20" y="155">Oil 1L x2</text><text x="220" y="500.00">NPR 500.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="205">Subtotal</text><text x="220" y="205">NPR 1300.00</text><text x="20" y="225">Discount</text><text x="220" y="225">NPR 100.00</text><text x="20" y="245">VAT 13%</text><text x="220" y="245">NPR 156.00</text><text x="20" y="280" fill="%230f766e" font-weight="bold" font-size="14">Grand Total</text><text x="200" y="280" fill="%230f766e" font-weight="bold" font-size="14">NPR 1356.00</text><text x="20" y="320" fill="%236b7280">Payment: ESEWA</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
   },
   {
     name: 'Office Rent Receipt',
@@ -72,7 +73,7 @@ Rent Payment   1 x 15000.00  15000.00
 Subtotal:                    15000.00
 Total Amount:                15000.00
 Payment Mode:                Bank`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">OFFICE RENT RECEIPT</text><text x="20" y="65">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rent Payment x1</text><text x="210" y="130">NPR 15000.00</text><line x1="20" y1="170" x2="280" y2="170" stroke="%23374151" /><text x="20" y="200">Subtotal</text><text x="210" y="200">NPR 15000.00</text><text x="20" y="240" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="190" y="240" fill="%230f766e" font-weight="bold" font-size="14">NPR 15000.00</text><text x="20" y="290" fill="%236b7280">Payment: BANK</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOPEAK AI SMART SCANNER</text></svg>`
+    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">OFFICE RENT RECEIPT</text><text x="20" y="65">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rent Payment x1</text><text x="210" y="130">NPR 15000.00</text><line x1="20" y1="170" x2="280" y2="170" stroke="%23374151" /><text x="20" y="200">Subtotal</text><text x="210" y="200">NPR 15000.00</text><text x="20" y="240" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="190" y="240" fill="%230f766e" font-weight="bold" font-size="14">NPR 15000.00</text><text x="20" y="290" fill="%236b7280">Payment: BANK</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
   }
 ];
 
@@ -142,6 +143,14 @@ export function ScanBillPage() {
   const [scanStep, setScanStep] = useState<number>(0); // 0: Idle, 1: Uploading, 2: Extracting OCR, 3: Structuring AI, 4: Validating, 5: Done
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [selectedScan, setSelectedScan] = useState<BillScan | null>(null);
+
+  // AI Enhancement state
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiParsed, setAiParsed] = useState(false);
+  const [aiVendorMatch, setAiVendorMatch] = useState<AiVendorMatch | null>(null);
+  const [aiCategory, setAiCategory] = useState<string | null>(null);
+  const [aiItemMatches, setAiItemMatches] = useState<Record<number, { matchedProductId: string | null; matchedProductName: string | null; matchConfidence: 'high' | 'medium' | 'low' | null }>>({});
+  const [aiError, setAiError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showLiveScanner, setShowLiveScanner] = useState(false);
@@ -331,6 +340,12 @@ export function ScanBillPage() {
       await new Promise((resolve) => setTimeout(resolve, 600));
 
       setApproved({ ...emptyParsed, ...parsed.parsed, items: parsed.parsed.items ?? [] });
+      // Reset AI state for new scan
+      setAiParsed(false);
+      setAiVendorMatch(null);
+      setAiCategory(null);
+      setAiItemMatches({});
+      setAiError(null);
       setScanStep(5); // Complete
       setIsReviewOpen(true);
       if (isRealImage) {
@@ -439,6 +454,45 @@ export function ScanBillPage() {
         totalAmount,
       };
     });
+  };
+
+  // AI re-parse handler
+  const handleAiParse = async (scanId: string) => {
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const result = await aiParseBillScanInBackend(scanId);
+      // Update approved with AI-enhanced data
+      const enhancedParsed = result.parsed;
+      setApproved((current) => ({
+        ...current,
+        vendorMatch: enhancedParsed.vendorMatch,
+        aiCategory: enhancedParsed.aiCategory,
+      }));
+      // Set AI enhancement state for display
+      setAiVendorMatch(enhancedParsed.vendorMatch ?? null);
+      setAiCategory(enhancedParsed.aiCategory ?? null);
+      // Extract AI item matches from the enhanced parsed data
+      const matches: Record<number, { matchedProductId: string | null; matchedProductName: string | null; matchConfidence: 'high' | 'medium' | 'low' | null }> = {};
+      (enhancedParsed.items ?? []).forEach((item, idx) => {
+        const ext = item as typeof item & { matchedProductId?: string; matchedProductName?: string; matchConfidence?: 'high' | 'medium' | 'low' };
+        if (ext.matchedProductId || ext.matchedProductName) {
+          matches[idx] = {
+            matchedProductId: ext.matchedProductId ?? null,
+            matchedProductName: ext.matchedProductName ?? null,
+            matchConfidence: ext.matchConfidence ?? null,
+          };
+        }
+      });
+      setAiItemMatches(matches);
+      setAiParsed(true);
+      setMessage(tx('AI enhancement completed. Vendor, category, and product matches are shown below.'));
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : tx('AI enhancement failed.'));
+      setAiParsed(false);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const removeItem = (index: number) => {
@@ -694,66 +748,80 @@ export function ScanBillPage() {
           </div>
         </Panel>
 
-        {/* Right Column: Scan Success Summary Card */}
+        {/* Right Column: Scan Success Summary Card + AI Enhancement */}
         {scan && (
-          <Panel className="premium-glass-panel">
-            <PanelHeader
-              title="Scan Success Summary"
-              subtitle="The bill was parsed using KaroBrain Vision AI."
-              action={<Badge tone={scan.status === 'Approved' ? 'success' : 'warning'}>{tx(scan.status)}</Badge>}
+          <div style={{ display: 'grid', gap: 18 }}>
+            <Panel className="premium-glass-panel">
+              <PanelHeader
+                title="Scan Success Summary"
+                subtitle="The bill was parsed using KaroBrain Vision AI."
+                action={<Badge tone={scan.status === 'Approved' ? 'success' : 'warning'}>{tx(scan.status)}</Badge>}
+              />
+              <div style={{ padding: 18, display: 'grid', gap: 18 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)', display: 'grid', placeItems: 'center', color: 'var(--success)', boxShadow: '0 0 20px rgba(16, 185, 129, 0.2)' }}>
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <h3 style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: 18, margin: 0 }}>{tx('Receipt Extracted!')}</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 12, margin: 0, textAlign: 'center' }}>
+                    {tx('Double check the values and commit the entry to ledger.')}
+                  </p>
+                </div>
+
+                <div style={{ display: 'grid', gap: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Shop or vendor')}</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tv(approved.vendorName) || tx('Unknown')}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill number')}</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tid(approved.billNumber || tx('N/A'))}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill date')}</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{td(approved.billDate)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Payment method')}</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}><Badge tone="info">{tx(approved.paymentMethod)}</Badge></span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Confidence score')}</span>
+                    <span style={{ color: isLowConfidence ? '#eab308' : '#2dd4bf', fontWeight: 750, fontSize: 13 }}>
+                      {tp((scan.confidence ?? 0.95) * 100)}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 4 }}>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: 14 }}>{tx('Total Amount')}</span>
+                    <span style={{ color: '#2dd4bf', fontWeight: 900, fontSize: 18 }}>{tc(reviewedTotal)}</span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                  <Button onClick={() => setIsReviewOpen(true)} style={{ width: '100%', minHeight: 44, background: 'rgba(15, 118, 110, 0.15)', border: '1px solid rgba(15, 118, 110, 0.3)', color: '#2dd4bf' }}>
+                    <Sparkles size={15} style={{ marginRight: 6 }} /> {tx('Review Extracted Fields')}
+                  </Button>
+                  {downloadUrl && (
+                    <a href={downloadUrl} download={`${approved.billNumber || 'smart-bill'}.html`} style={{ textDecoration: 'none', width: '100%' }}>
+                      <Button variant="secondary" style={{ width: '100%' }}><FileSpreadsheet size={15} /> {tx('Download PDF')}</Button>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </Panel>
+
+            {/* AI Enhancement Panel */}
+            <AIEnhancementPanel
+              vendorMatch={aiVendorMatch}
+              aiCategory={aiCategory}
+              itemMatches={Object.keys(aiItemMatches).length > 0 ? aiItemMatches : undefined}
+              items={approved.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotal: i.lineTotal }))}
+              loading={aiLoading}
+              parsed={aiParsed}
+              error={aiError}
+              onReParse={scan && scan.status !== 'Approved' ? () => handleAiParse(scan.id) : undefined}
             />
-            <div style={{ padding: 18, display: 'grid', gap: 18 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' }}>
-                <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)', display: 'grid', placeItems: 'center', color: 'var(--success)', boxShadow: '0 0 20px rgba(16, 185, 129, 0.2)' }}>
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: 18, margin: 0 }}>{tx('Receipt Extracted!')}</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: 12, margin: 0, textAlign: 'center' }}>
-                  {tx('Double check the values and commit the entry to ledger.')}
-                </p>
-              </div>
-
-              <div style={{ display: 'grid', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Shop or vendor')}</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tv(approved.vendorName) || tx('Unknown')}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill number')}</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tid(approved.billNumber || tx('N/A'))}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Bill date')}</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{td(approved.billDate)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Payment method')}</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}><Badge tone="info">{tx(approved.paymentMethod)}</Badge></span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border-subtle)', paddingBottom: 8 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Confidence score')}</span>
-                  <span style={{ color: isLowConfidence ? '#eab308' : '#2dd4bf', fontWeight: 750, fontSize: 13 }}>
-                    {tp((scan.confidence ?? 0.95) * 100)}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 4 }}>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: 14 }}>{tx('Total Amount')}</span>
-                  <span style={{ color: '#2dd4bf', fontWeight: 900, fontSize: 18 }}>{tc(reviewedTotal)}</span>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-                <Button onClick={() => setIsReviewOpen(true)} style={{ width: '100%', minHeight: 44, background: 'rgba(15, 118, 110, 0.15)', border: '1px solid rgba(15, 118, 110, 0.3)', color: '#2dd4bf' }}>
-                  <Sparkles size={15} style={{ marginRight: 6 }} /> {tx('Review Extracted Fields')}
-                </Button>
-                {downloadUrl && (
-                  <a href={downloadUrl} download={`${approved.billNumber || 'smart-bill'}.html`} style={{ textDecoration: 'none', width: '100%' }}>
-                    <Button variant="secondary" style={{ width: '100%' }}><FileSpreadsheet size={15} /> {tx('Download PDF')}</Button>
-                  </a>
-                )}
-              </div>
-            </div>
-          </Panel>
+          </div>
         )}
       </div>
 

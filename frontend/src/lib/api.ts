@@ -652,6 +652,21 @@ export async function approveBillScanInBackend(scanId: string, targetRecordType:
   });
 }
 
+export async function aiParseBillScanInBackend(scanId: string) {
+  return request<{
+    billScan: BillScan;
+    parsed: ParsedBillScan;
+    aiEnhancements: {
+      vendorMatch?: ParsedBillScan['vendorMatch'];
+      aiCategory?: string;
+    };
+    bootstrap: BackendBootstrap;
+  }>(`/bill-scans/${scanId}/ai/parse`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
 export async function deleteBillScanInBackend(scanId: string) {
   return request<{ ok: boolean; bootstrap: BackendBootstrap }>(`/bill-scans/${scanId}`, { method: 'DELETE' });
 }

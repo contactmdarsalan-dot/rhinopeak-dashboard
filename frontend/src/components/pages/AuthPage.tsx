@@ -42,7 +42,7 @@ const PRODUCT_IMAGE = '/rhinopeak-product-dashboard.svg';
 
 const publicCopy = {
   en: {
-    brand: 'RhinoPeak Business',
+    brand: 'RhinoKhata',
     subtitle: 'Business Dashboard',
     nav: {
       workflow: 'Workflow',
@@ -60,7 +60,7 @@ const publicCopy = {
       primary: 'Start free',
       secondary: 'Log in',
       dashboard: 'Open dashboard',
-      alt: 'RhinoPeak Business product dashboard with sales, inventory, customers, and role controls',
+      alt: 'RhinoKhata product dashboard with sales, inventory, customers, and role controls',
     },
     features: {
       kicker: 'Deep Dive',
@@ -135,17 +135,17 @@ const publicCopy = {
       kicker: 'Got questions?',
       title: 'Frequently Asked Questions',
       items: [
-        { q: 'What is RhinoPeak Business?', a: 'RhinoPeak Business is a modern business operating system designed for Nepali merchants. It combines billing, inventory control, customer CRM, staff role management, and AI-powered receipt scanning into one easy-to-use cloud dashboard.' },
+        { q: 'What is RhinoKhata?', a: 'RhinoKhata is a modern business operating system designed for Nepali merchants. It combines billing, inventory control, customer CRM, staff role management, and AI-powered receipt scanning into one easy-to-use cloud dashboard.' },
         { q: 'How does the AI Bill Scanner work?', a: 'Our KaroBrain engine uses a local vision AI model to scan invoices or receipts. Simply take a photo of any receipt, and the AI automatically extracts the vendor, line items, VAT, and totals, saving you from manual data entry.' },
         { q: 'Is my data secure?', a: 'Yes, your data is stored in isolated, secure MongoDB databases. We take security seriously, ensuring your customer records, inventory costs, and sales numbers are protected and only accessible by authorized users.' },
-        { q: 'Can my staff use it on their phones?', a: 'Yes, RhinoPeak is fully mobile-responsive. Cashiers can record sales, and inventory managers can update stock directly from a mobile browser or tablet.' }
+        { q: 'Can my staff use it on their phones?', a: 'Yes, RhinoKhata is fully mobile-responsive. Cashiers can record sales, and inventory managers can update stock directly from a mobile browser or tablet.' }
       ],
     },
     testimonials: {
       kicker: 'Merchant Stories',
       title: 'Trusted by Nepali business owners',
       items: [
-        { quote: 'RhinoPeak helped us get rid of paper registers. The AI scanner uploads invoices in seconds, and I can see our daily profits right on my phone.', author: 'Rajesh Shrestha', role: 'Owner, Shrestha Wholesalers, New Road' },
+        { quote: 'RhinoKhata helped us get rid of paper registers. The AI scanner uploads invoices in seconds, and I can see our daily profits right on my phone.', author: 'Rajesh Shrestha', role: 'Owner, Shrestha Wholesalers, New Road' },
         { quote: 'Managing a restaurant means constant stock changes. The low-stock alerts save us from running out of ingredients during rush hours.', author: 'Sita Dahal', role: 'Manager, Himalayan Bistro, Jhamsikhel' },
         { quote: 'Custom roles are exactly what we needed. Our cashiers can record sales but cannot modify prices or view overall profit reports.', author: 'Anil Thapa', role: 'Co-founder, Ktm Tech Hub, Lalitpur' }
       ],
@@ -174,7 +174,7 @@ const publicCopy = {
       resetSubmit: 'Reset password',
       working: 'Working...',
       passwordUpdated: 'Password updated. You can log in now.',
-      newHere: 'New to RhinoPeak Business?',
+      newHere: 'New to RhinoKhata?',
       createAccount: 'Create an account',
       hidePassword: 'Hide password',
       showPassword: 'Show password',
@@ -205,7 +205,7 @@ const publicCopy = {
       recommendedBody: 'Start free, then upgrade from Billing when you need unlimited records, team seats, and scheduled reports.',
       submit: 'Create workspace',
       working: 'Creating workspace...',
-      footnote: 'Use RhinoPeak Business for real business records and customer operations.',
+      footnote: 'Use RhinoKhata for real business records and customer operations.',
       successNotice: 'Workspace created. Start by adding products, customers, and team roles.',
       types: ['Retail', 'Restaurant', 'Hotel', 'Travel agency', 'Wholesale', 'Services'],
     },
@@ -396,8 +396,8 @@ function Brand({ compact = false, copy }: { compact?: boolean; copy: PublicCopy 
     <Link href="/" className="flex items-center gap-2" aria-label={`${copy.brand} home`}>
       <div className="relative flex items-center justify-center">
         <Image
-          src="/RhinoPeakLabs_transparent.png"
-          alt="RhinoPeak Labs Logo"
+          src="/RhinoKhataLabs_transparent.png"
+          alt="RhinoKhata Labs Logo"
           width={compact ? 34 : 40}
           height={compact ? 34 : 40}
           className="object-contain"
@@ -552,7 +552,7 @@ function LandingFlow() {
               <div className="relative overflow-hidden rounded-xl aspect-[16/10] w-full">
                 <Image
                   src="/dashboard_mockup.png"
-                  alt="RhinoPeak Business Dashboard Mockup"
+                  alt="RhinoKhata Dashboard Mockup"
                   fill
                   priority
                   className="object-cover"
@@ -849,7 +849,7 @@ function LandingFlow() {
             Ready to transform your business operations?
           </h2>
           <p className="text-lg text-[var(--text-secondary)] max-w-2xl mx-auto mb-8">
-            Join hundreds of Nepali businesses already using RhinoPeak to manage sales, inventory, and team roles from one dashboard.
+            Join hundreds of Nepali businesses already using RhinoKhata to manage sales, inventory, and team roles from one dashboard.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-8 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">

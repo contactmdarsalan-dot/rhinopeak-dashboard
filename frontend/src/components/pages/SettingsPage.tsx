@@ -376,7 +376,7 @@ export function SettingsPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('Includes sales, customers, inventory, reports, settings, and audit history.')}</p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Button variant="secondary" onClick={() => downloadTextFile('rhinopeak-account-export.json', accountExport, 'application/json;charset=utf-8')}>
+            <Button variant="secondary" onClick={() => downloadTextFile('rhinokhata-account-export.json', accountExport, 'application/json;charset=utf-8')}>
               <Download size={14} /> {t('settings.exportData')}
             </Button>
             <Button variant="danger" onClick={deleteAccount}>

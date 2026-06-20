@@ -326,3 +326,204 @@ def list_stock_transfers(ws):
 def delete_stock_transfer(ws, transfer_id):
     collection("stock_transfers").delete_one({"workspaceId": ws, "transferId": transfer_id})
     return {"ok": True}
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# AI-POWERED INVENTORY REORDER ANALYSIS (gemma4:12b via Ollama)
+# ═══════════════════════════════════════════════════════════════════════
+
+def _sales_velocity(product_id: str, sales: list[dict], days: int = 90) -> dict:
+    """
+    Calculate sales velocity for a product from pre-fetched sales records.
+
+    Args:
+        product_id: The product ID to look up.
+        sales: Pre-fetched list of MongoDB records documents.
+        days: Number of days analyzed (for rate calculation).
+    """
+    total_qty = 0.0
+    sale_count = 0
+    for sale in sales:
+        payload = sale.get("payload", {})
+        if payload.get("status", "").lower() in ("refunded", "cancelled", "void"):
+            continue
+        items = payload.get("items", [])
+        if not items:
+            continue
+        for item in items:
+            if str(item.get("productId", "")) == product_id:
+                total_qty += float(item.get("quantity", 0))
+                sale_count += 1
+    return {
+        "totalSold": round(total_qty, 2),
+        "saleCount": sale_count,
+        "daysAnalyzed": days,
+        "velocityPerDay": round(total_qty / max(days, 1), 4),
+        "velocityPerWeek": round(total_qty / max(days, 1) * 7, 2),
+        "daysBetweenSales": round(days / max(sale_count, 1), 1),
+    }
+
+
+def ai_reorder_analysis(ws: str, use_ai: bool = True) -> dict:
+    """
+    AI-powered reorder analysis using gemma4:12b.
+
+    Analyzes inventory stock levels, sales velocity, and trend data to
+    provide intelligent reorder recommendations with AI-generated reasoning.
+
+    Falls back to the heuristic-based reorder_analysis if:
+    - use_ai=False
+    - LOCAL_AI_URL is not configured
+    - The AI call fails
+    """
+    import json, os, urllib.request
+    baseline = reorder_analysis(ws)
+    if not use_ai:
+        return {**baseline, "aiEnhanced": False}
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    if not local_ai_url:
+        return {**baseline, "aiEnhanced": False}
+    local_ai_model = os.environ.get("LOCAL_AI_MODEL", "gemma4:12b").strip()
+    try:
+        products = list(collection("records").find({"workspaceId": ws, "kind": "inventory"}))
+
+        # Fetch sales once (N+1 prevention) — use payload.date for accuracy
+        from datetime import datetime, timezone, timedelta
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
+        sales_records = list(collection("records").find({
+            "workspaceId": ws, "kind": "sales",
+            "createdAt": {"$gte": cutoff},
+            "deletedAt": None,
+        }))
+
+        product_analyses = []
+        for p in products:
+            payload = dict(p.get("payload", {}))
+            pid = payload.get("id", "")
+            stock = float(payload.get("stock", 0))
+            reorder_level = float(payload.get("reorderLevel", 0))
+            velocity = _sales_velocity(pid, sales_records, days=90)
+            # Include product if: needs reorder, has sales velocity, OR stock is zero
+            if stock <= reorder_level * 2 or velocity["velocityPerDay"] > 0 or stock <= 0:
+                product_analyses.append({
+                    "productId": pid,
+                    "productName": payload.get("name", "Untitled"),
+                    "sku": payload.get("sku", ""),
+                    "category": payload.get("category", "General"),
+                    "currentStock": stock,
+                    "reorderLevel": reorder_level,
+                    "unit": payload.get("unit", "pcs"),
+                    "costPrice": float(payload.get("costPrice", 0)),
+                    "sellingPrice": float(payload.get("price", 0)),
+                    "supplier": payload.get("supplier", ""),
+                    "totalSold90Days": velocity["totalSold"],
+                    "salesVelocityPerDay": velocity["velocityPerDay"],
+                    "salesVelocityPerWeek": velocity["velocityPerWeek"],
+                    "daysBetweenSales": velocity["daysBetweenSales"],
+                    "estimatedDaysRemaining": round(stock / max(velocity["velocityPerDay"], 0.001), 1),
+                    "daysAnalyzed": velocity["daysAnalyzed"],
+                })
+        if not product_analyses:
+            return {**baseline, "aiEnhanced": True, "aiMessage": "No products need reorder analysis."}
+        product_analyses.sort(key=lambda x: x["estimatedDaysRemaining"])
+        top_products = product_analyses[:30]
+        products_json = json.dumps(top_products, indent=2, default=str)
+        prompt = f"""You are an inventory management AI for a business in Nepal. Analyze the following products and provide reorder recommendations.
+
+For each product, consider:
+1. Current stock vs sales velocity (how fast it sells)
+2. Estimated days of inventory remaining
+3. Whether the sales trend suggests increasing or decreasing demand
+4. Optimal reorder quantity (considering cost, shelf life, and sales rate)
+5. Suggested reorder date (in days from now)
+
+Return ONLY a valid JSON array where each object has these fields:
+{{
+  "productId": "string",
+  "suggestedOrderQty": number (how many units to order),
+  "reorderInDays": number (how many days from now to reorder, 0 = order now),
+  "priority": "High" | "Medium" | "Low",
+  "reasoning": "brief 1-sentence explanation"
+}}
+
+Products:
+{products_json}"""
+        url = f"{local_ai_url.rstrip('/')}/api/generate"
+        payload = {
+            "model": local_ai_model,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0.1, "top_k": 20, "top_p": 0.9},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+        ai_text = result.get("response", "")
+        if not ai_text:
+            return {**baseline, "aiEnhanced": False}
+        if ai_text.startswith("```"):
+            start = ai_text.find("[")
+            end = ai_text.rfind("]")
+            if start >= 0 and end >= 0:
+                ai_text = ai_text[start:end+1]
+        try:
+            ai_recommendations = json.loads(ai_text)
+        except json.JSONDecodeError:
+            print(f"[AI Reorder] Parse error: {ai_text[:200]}")
+            return {**baseline, "aiEnhanced": False}
+        if not isinstance(ai_recommendations, list):
+            return {**baseline, "aiEnhanced": False}
+        ai_map = {r.get("productId"): r for r in ai_recommendations if r.get("productId")}
+        enhanced_items = []
+        for item in baseline.get("items", []):
+            pid = item["productId"]
+            ai = ai_map.get(pid, {})
+            enhanced_items.append({
+                **item,
+                "aiSuggestedOrder": ai.get("suggestedOrderQty", item["suggestedOrder"]),
+                "aiReorderInDays": ai.get("reorderInDays", 0),
+                "aiPriority": ai.get("priority", item["priority"]),
+                "aiReasoning": ai.get("reasoning", ""),
+            })
+        baseline_ids = {item["productId"] for item in baseline.get("items", [])}
+        for pdata in top_products:
+            pid = pdata["productId"]
+            if pid not in baseline_ids and pid in ai_map:
+                ai = ai_map[pid]
+                enhanced_items.append({
+                    "productId": pid,
+                    "productName": pdata["productName"],
+                    "sku": pdata["sku"],
+                    "currentStock": pdata["currentStock"],
+                    "reorderLevel": pdata["reorderLevel"],
+                    "suggestedOrder": pdata["reorderLevel"] * 2 - pdata["currentStock"],
+                    "unit": pdata["unit"],
+                    "supplier": pdata["supplier"],
+                    "priority": "Low",
+                    "salesVelocityPerDay": pdata["salesVelocityPerDay"],
+                    "estimatedDaysRemaining": pdata["estimatedDaysRemaining"],
+                    "aiSuggestedOrder": ai.get("suggestedOrderQty", 0),
+                    "aiReorderInDays": ai.get("reorderInDays", 0),
+                    "aiPriority": ai.get("priority", "Low"),
+                    "aiReasoning": ai.get("reasoning", ""),
+                })
+        high_priority = sum(1 for item in enhanced_items if (item.get("aiPriority") or item.get("priority")) == "High")
+        return {
+            "items": enhanced_items,
+            "totalItems": len(enhanced_items),
+            "highPriorityCount": high_priority,
+            "aiEnhanced": True,
+            "productsAnalyzed": len(product_analyses),
+            "aiProductsAnalyzed": len(top_products),
+            "aiRecommendations": len(ai_recommendations),
+        }
+    except Exception as e:
+        print(f"[AI Reorder] Error: {e}")
+        return {**baseline, "aiEnhanced": False, "aiError": str(e)}
+

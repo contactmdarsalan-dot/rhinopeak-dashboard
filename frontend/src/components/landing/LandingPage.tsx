@@ -18,7 +18,7 @@ const features = [
     subtitle:
       'No more guessing — see exactly how your business is performing right now',
     description:
-      'Track revenue, sales trends, and key metrics as they happen. RhinoPeak gives you a live overview of your business health so you can make informed decisions without waiting for end-of-month reports.',
+      'Track revenue, sales trends, and key metrics as they happen. RhinoKhata gives you a live overview of your business health so you can make informed decisions without waiting for end-of-month reports.',
     imageSrc: '/landing/images/feature-analytics.png',
     imageAlt:
       'Real-time analytics dashboard showing charts and performance metrics',
@@ -49,7 +49,7 @@ const features = [
     title: 'Automated Alerts & Reports',
     subtitle: 'Cut down surprises with helpful, automatic notifications',
     description:
-      "RhinoPeak sends automated alerts for low stock, overdue payments, and key milestones straight to your dashboard — so you don't have to manually check everything. Reduce risk, save time on admin, and stay on top of your operations.",
+      "RhinoKhata sends automated alerts for low stock, overdue payments, and key milestones straight to your dashboard — so you don't have to manually check everything. Reduce risk, save time on admin, and stay on top of your operations.",
     imageSrc: '/landing/images/feature-alerts.png',
     imageAlt:
       'Automated alerts system showing notifications and report previews',
@@ -59,7 +59,7 @@ const features = [
     title: 'Inventory & Billing Management',
     subtitle: 'Flexible tracking that fits every product, category, and size',
     description:
-      'RhinoPeak makes it easy to track stock levels, set reorder points, and manage pricing across your entire catalog. Create invoices, track payments, and generate billing reports — all from one place. Need to adjust pricing? Update it instantly with no fuss.',
+      'RhinoKhata makes it easy to track stock levels, set reorder points, and manage pricing across your entire catalog. Create invoices, track payments, and generate billing reports — all from one place. Need to adjust pricing? Update it instantly with no fuss.',
     imageSrc: '/landing/images/feature-inventory.png',
     imageAlt:
       'Inventory management interface showing stock levels and billing',

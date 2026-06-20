@@ -711,7 +711,7 @@ export function PlatformAdminPortalPage() {
               <div className="platform-owner-brand" style={{ padding: 0, border: 0 }}>
                 <span className="platform-owner-logo"><Zap size={16} fill="currentColor" /></span>
                 <div>
-                  <p style={{ fontWeight: 900, fontSize: 18 }}>RhinoPeak Platform</p>
+                  <p style={{ fontWeight: 900, fontSize: 18 }}>RhinoKhata Platform</p>
                   <p className="platform-muted" style={{ fontSize: 12 }}>SaaS owner console</p>
                 </div>
               </div>
@@ -719,7 +719,7 @@ export function PlatformAdminPortalPage() {
                 <Badge tone="accent">Platform owner portal</Badge>
                 <h1 style={{ marginTop: 18 }}>Manage every tenant without entering tenant workspaces.</h1>
                 <p style={{ maxWidth: 680, marginTop: 18, color: 'var(--text-secondary)', fontSize: 16, lineHeight: 1.75 }}>
-                  Create platform admins, monitor tenant health, control plans, manage support tickets, and keep RhinoPeak operations separate from customer dashboards.
+                  Create platform admins, monitor tenant health, control plans, manage support tickets, and keep RhinoKhata operations separate from customer dashboards.
                 </p>
               </div>
             </div>
@@ -760,7 +760,7 @@ export function PlatformAdminPortalPage() {
                   <input type="password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} style={controlStyle} required />
                 </Field>
                 {!ownerExists && setupTokenRequired && (
-                  <Field label="Setup code" hint="Configured by RHINOPEAK_PLATFORM_SETUP_TOKEN.">
+                  <Field label="Setup code" hint="Configured by RHINOKHATA_PLATFORM_SETUP_TOKEN.">
                     <input value={setupToken} onChange={(event) => setSetupToken(event.target.value)} style={controlStyle} required />
                   </Field>
                 )}
@@ -1001,7 +1001,7 @@ export function PlatformAdminPortalPage() {
         action={
           <div className="platform-toolbar">
             {canManageTenants && <Button onClick={() => setShowCreateTenant(true)}><UserPlus size={14} /> Create tenant</Button>}
-            <Button variant="secondary" onClick={() => downloadCsv('rhinopeak-platform-tenants.csv', exportRows)}><Download size={14} /> Export CSV</Button>
+            <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-platform-tenants.csv', exportRows)}><Download size={14} /> Export CSV</Button>
             <Button variant="secondary" onClick={() => void refreshBootstrap()} disabled={isRefreshing}><RefreshCcw size={14} /> Refresh</Button>
           </div>
         }
@@ -1465,7 +1465,7 @@ export function PlatformAdminPortalPage() {
           <div className="platform-owner-brand">
             <span className="platform-owner-logo"><Zap size={16} fill="currentColor" /></span>
             <div>
-              <p style={{ fontWeight: 900, fontSize: 16 }}>RhinoPeak</p>
+              <p style={{ fontWeight: 900, fontSize: 16 }}>RhinoKhata</p>
               <p className="platform-muted" style={{ fontSize: 12 }}>SaaS owner portal</p>
             </div>
           </div>

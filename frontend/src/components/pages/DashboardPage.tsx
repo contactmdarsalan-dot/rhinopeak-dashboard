@@ -1,6 +1,5 @@
 'use client';
 import { useMemo, useState, useCallback } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import { DollarSign, FileText, ShoppingBag, TrendingUp, UserPlus, BrainCircuit, RefreshCw } from 'lucide-react';
 import { format, subDays } from 'date-fns';
 import { KpiCard } from '@/components/ui/KpiCard';

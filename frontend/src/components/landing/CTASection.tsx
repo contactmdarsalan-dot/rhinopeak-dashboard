@@ -55,7 +55,7 @@ export function CTASection() {
             </h2>
 
             <p className="text-gray-800 text-lg max-w-lg text-left">
-              RhinoPeak helps you run your business with less stress and more
+              RhinoKhata helps you run your business with less stress and more
               control — all from one simple dashboard.
             </p>
 
