@@ -19,9 +19,11 @@ DEBUG = os.environ.get("RHINOPEAK_DEBUG", "0") == "1"
 PRODUCTION = os.environ.get("RHINOPEAK_PRODUCTION", "0") == "1"
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get("RHINOPEAK_ALLOWED_HOSTS", "").split(",")
+    for host in os.environ.get("RHINOPEAK_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if DEBUG else "").split(",")
     if host.strip()
 ]
+if PRODUCTION and not ALLOWED_HOSTS:
+    raise RuntimeError("RHINOPEAK_ALLOWED_HOSTS environment variable is required in production.")
 
 # RSA key pair for JWT signing (RS256 algorithm)
 # In production, use proper key management (HSM, AWS KMS, HashiCorp Vault)

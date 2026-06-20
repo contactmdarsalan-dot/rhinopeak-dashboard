@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, BarChart2, BellRing, BookOpen, Building2, Calculator,
+  ArrowRight, BarChart2, BookOpen, Building2, Calculator,
   CheckCircle2, ChevronDown, CreditCard, LayoutDashboard, Package,
   ReceiptText, Rocket, RotateCcw, ScanLine, ShieldCheck, ShoppingCart,
   Sparkles, Users, WalletCards,

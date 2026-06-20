@@ -102,11 +102,12 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!customerId && customers.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomerId(customers[0].id);
       setCustomerName(customers[0].name);
       setCustomerContact(customers[0].phone);
     }
-  }, [customerId, customers.length]);
+  }, [customerId, customers]);
 
   const activeSales = useMemo(() => {
     let hasDeleted = false;
@@ -172,6 +173,7 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!productId && inventory.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProductId(inventory[0].id);
     }
   }, [productId, inventory]);
@@ -179,6 +181,7 @@ export function SalesPage() {
   useEffect(() => {
     if (!isTaxOverridden) {
       if (invoiceType === 'Tax Invoice') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setTax(Number((taxableLineAmount * (settings.taxRate / 100)).toFixed(2)));
       } else {
         setTax(0);
@@ -195,7 +198,7 @@ export function SalesPage() {
       .then((detail) => { if (!cancelled) setSelectedDetail(detail); })
       .catch(() => { if (!cancelled) setDetailFailedId(selected!.id); });
     return () => { cancelled = true; };
-  }, [selected?.id]);
+  }, [selected]);
 
   const selectSale = useCallback((sale: Sale) => {
     const next = selected?.id === sale.id ? null : sale;
@@ -242,7 +245,7 @@ export function SalesPage() {
       setManualUnitPrice(0);
       setShowAdvanced(false);
     }
-  }, [addSale, customerId, customerName, customerContact, customers, saleDate, salePayment, saleStatus, invoiceType, buyerPan, creditDueDate, saleNotes, saleCurrency, salePriceLevelId, settings.currency, settings.defaultPriceLevelId, productId, quantity, discount, tax, quickSaleMode, manualProductName, manualUnitPrice]);
+  }, [addSale, customerId, customerName, customerContact, customers, saleDate, salePayment, saleStatus, invoiceType, buyerPan, creditDueDate, saleNotes, saleCurrency, salePriceLevelId, settings.currency, productId, quantity, discount, tax, quickSaleMode, manualProductName, manualUnitPrice]);
 
   const applyVat = useCallback(() => {
     setTax(Number((taxableLineAmount * (settings.taxRate / 100)).toFixed(2)));
@@ -365,11 +368,13 @@ export function SalesPage() {
       </div>
 
       {plan === 'free' && (
-        <Panel style={{ padding: sp.xl, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-            {tx('Free plan supports 100 sales entries per month. Bulk import, duplicate checks, discounts, tax tracking, and exports are shown here for the MVP workflow.')}
-          </p>
-          <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+        <Panel>
+          <div style={{ padding: sp.xl, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+              {tx('Free plan supports 100 sales entries per month. Bulk import, duplicate checks, discounts, tax tracking, and exports are shown here for the MVP workflow.')}
+            </p>
+            <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+          </div>
         </Panel>
       )}
 

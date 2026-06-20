@@ -37,7 +37,14 @@ import { useAppStore } from '@/lib/store';
 
 declare global {
   interface Window {
-    google?: any;
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: { client_id: string; callback: (response: { credential: string }) => void }) => void;
+          renderButton: (parent: HTMLElement, options: { theme?: string; size?: string; width?: number; text?: string; shape?: string }) => void;
+        };
+      };
+    };
   }
 }
 
@@ -1018,7 +1025,7 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
       try {
         window.google.accounts.id.initialize({
           client_id: clientId,
-          callback: (response: any) => {
+          callback: (response: { credential: string }) => {
             if (active && response.credential) {
               onSuccess(response.credential);
             }

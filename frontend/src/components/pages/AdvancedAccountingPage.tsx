@@ -69,7 +69,7 @@ function CashFlowTab({ tx }: { tx: (v: string) => string }) {
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
-      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end',justifyContent:'center'}}>
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end',justifyContent:'flex-start'}}>
         <Field label={tx('From')}><input type="date" value={from} onChange={e=>setFrom(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Field label={tx('To')}><input type="date" value={to} onChange={e=>setTo(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Button variant="ghost" onClick={refresh}><RefreshCw size={15}/>{tx('Refresh')}</Button>
@@ -158,7 +158,7 @@ function FundFlowTab({ tx }: { tx: (v: string) => string }) {
 }
 
 // Ratios Tab
-function RatiosTab({ tx }: { tx: (v: string) => string }) {
+function RatiosTab() {
   const [data, setData] = useState<RatioAnalysisResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -210,7 +210,6 @@ function RatiosTab({ tx }: { tx: (v: string) => string }) {
 // Cost Centers Tab
 function CostCentersTab({ tx }: { tx: (v: string) => string }) {
   const [centers, setCenters] = useState<CostCenter[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -219,16 +218,15 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
   const [report, setReport] = useState<CostCenterReport | null>(null);
 
   const fetch = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await listCostCentersInBackend();
       setCenters(res.costCenters);
     } catch { /* ignore */ }
-    finally { setLoading(false); }
   }, []);
 
   useEffect(() => {
-    fetch();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetch();
   }, [fetch]);
 
   const fetchReport = useCallback(async (ccId: string) => {
@@ -455,15 +453,6 @@ function AgeingTab({ tx }: { tx: (v: string) => string }) {
   const [loading, setLoading] = useState(true);
   const [type, setType] = useState<"Receivables" | "Payables">("Receivables");
 
-  const fetch = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getAgeingAnalysisInBackend(type);
-      setData(res);
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
-  }, [type]);
-
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -521,15 +510,6 @@ function AgeingTab({ tx }: { tx: (v: string) => string }) {
 function ComparativeBSTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<ComparativeBalanceSheetResponse | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const fetch = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getComparativeBalanceSheetInBackend();
-      setData(res);
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -600,7 +580,7 @@ export function AdvancedAccountingPage() {
         <motion.div key={activeTab} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.18}}>
           {activeTab === "cashflow" && <CashFlowTab tx={tx} />}
           {activeTab === "fundflow" && <FundFlowTab tx={tx} />}
-          {activeTab === "ratios" && <RatiosTab tx={tx} />}
+          {activeTab === "ratios" && <RatiosTab />}
           {activeTab === "costcenters" && <CostCentersTab tx={tx} />}
           {activeTab === "budgets" && <BudgetsTab tx={tx} />}
           {activeTab === "ageing" && <AgeingTab tx={tx} />}

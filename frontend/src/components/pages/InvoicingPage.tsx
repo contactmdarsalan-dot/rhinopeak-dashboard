@@ -351,9 +351,11 @@ export function InvoicingPage() {
       </div>
 
       {plan === 'free' && (
-        <Panel style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{tx('Free plan: 100 sales entries/month. Upgrade for unlimited invoicing with multi-currency, price levels, and custom templates.')}</p>
-          <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+        <Panel>
+          <div style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{tx('Free plan: 100 sales entries/month. Upgrade for unlimited invoicing with multi-currency, price levels, and custom templates.')}</p>
+            <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+          </div>
         </Panel>
       )}
 

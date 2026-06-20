@@ -41,7 +41,6 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
     } finally { 
       setLoading(false); 
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, []);
 
   useEffect(() => {
@@ -181,7 +180,6 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
     } finally {
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, [statement.statementId]);
 
   useEffect(() => {

@@ -138,6 +138,7 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function useMemoCompare<T>(factory: () => T, _deps: DependencyList, _compare: (a: T, b: T) => boolean): T {
   return factory();
 }

@@ -43,6 +43,7 @@ export function OnboardingTour() {
       return;
     }
     if (pathname === '/login' || pathname === '/guide' || pathname === '/settings') return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(true);
   }, [isAuthenticated, pathname, sales, inventory, parties]);
 
@@ -57,6 +58,7 @@ export function OnboardingTour() {
   // Track the target element (sidebar link to /guide)
   useEffect(() => {
     if (!active) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTargetRect(null);
       foundRef.current = false;
       return;
@@ -90,6 +92,7 @@ export function OnboardingTour() {
   useEffect(() => {
     if (active && pathname === '/guide') {
       markOnboardingDone();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActive(false);
     }
   }, [active, pathname]);

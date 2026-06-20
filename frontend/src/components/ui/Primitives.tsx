@@ -1,6 +1,6 @@
 'use client';
 import { Children, isValidElement, cloneElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { Lock, X } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';

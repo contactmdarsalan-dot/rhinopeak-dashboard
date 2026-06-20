@@ -833,7 +833,7 @@ export function InventoryPage() {
           <select 
             value={categoryFilter} 
             onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }} 
-            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)'}}
+            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)', width: 140}}
           >
             <option value="All">{tx('Category')}</option>
             {categories.map((c) => (
@@ -845,7 +845,7 @@ export function InventoryPage() {
           <select 
             value={statusFilter} 
             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} 
-            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)'}}
+            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)', width: 140}}
           >
             <option value="All">{tx('Status')}</option>
             <option value="In Stock">{tx('In Stock')}</option>
@@ -957,11 +957,13 @@ export function InventoryPage() {
       </div>
 
       {plan === 'free' && (
-        <Panel style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-            {tx('Free plan includes 20 products. Pro adds supplier management, movement history, valuation reports, and unlimited product catalog.')}
-          </p>
-          <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+        <Panel>
+          <div style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+              {tx('Free plan includes 20 products. Pro adds supplier management, movement history, valuation reports, and unlimited product catalog.')}
+            </p>
+            <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
+          </div>
         </Panel>
       )}
 
@@ -1309,6 +1311,7 @@ export function InventoryPage() {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           {productImage.startsWith('http') || productImage.startsWith('/') || productImage.startsWith('data:') ? (
+                            // eslint-disable-next-line @next/next/no-img-element
                             <img src={productImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: 0.7 }}>

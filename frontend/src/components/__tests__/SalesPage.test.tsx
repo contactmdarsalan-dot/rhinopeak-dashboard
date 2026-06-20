@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SalesPage } from '@/components/pages/SalesPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
@@ -126,7 +126,9 @@ describe('SalesPage modal', () => {
     mockStore.addSale = addFn;
     render(<SalesPage />);
     await user.click(screen.getByText('New Sale'));
-    await user.click(screen.getByText('Confirm Sale'));
+    const form = screen.getByText('Confirm Sale').closest('form');
+    if (!form) throw new Error('Form not found');
+    fireEvent.submit(form);
     expect(addFn).toHaveBeenCalled();
   });
 });

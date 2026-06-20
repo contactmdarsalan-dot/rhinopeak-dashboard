@@ -72,7 +72,7 @@ function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: ()
 
   return (
     <div>
-      {results.map(({ label, href, icon: Icon, section }) => (
+      {results.map(({ label, href, icon: Icon }) => (
         <button
           key={href}
           onClick={() => {
