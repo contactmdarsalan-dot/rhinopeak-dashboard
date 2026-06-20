@@ -1578,6 +1578,72 @@ def login_user(data: dict[str, Any]) -> dict[str, Any]:
     return auth_response(user, create_session(user))
 
 
+def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
+    id_token = require_text(data, "idToken", "Google ID token")
+    business_name = data.get("businessName")
+
+    import urllib.request
+    import urllib.parse
+    import json
+    import secrets
+
+    try:
+        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(id_token)}"
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=5) as response:
+            if response.status != 200:
+                raise AppError(400, "Google ID token verification failed.")
+            token_info = json.loads(response.read().decode("utf-8"))
+    except Exception as e:
+        if isinstance(e, AppError):
+            raise e
+        raise AppError(400, f"Error calling Google API: {str(e)}")
+
+    client_id = getattr(settings, "GOOGLE_CLIENT_ID", "825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com")
+    aud = token_info.get("aud")
+    if aud != client_id:
+        raise AppError(400, "Google ID token audience mismatch.")
+
+    email_verified = token_info.get("email_verified")
+    if email_verified not in (True, "true"):
+        raise AppError(400, "Google account email is not verified.")
+
+    email = token_info.get("email")
+    name = token_info.get("name", "Google User")
+
+    if not email:
+        raise AppError(400, "Google ID token did not contain an email address.")
+
+    email_normalized = normalize_email(email)
+    user_doc = collection("users").find_one({"emailNormalized": email_normalized})
+
+    if user_doc is not None:
+        user = hydrate_user(user_doc) or user_doc
+        if user.get("status") != "Active":
+            raise AppError(403, "Your account is not active.")
+        login_at = iso_now()
+        collection("users").update_one({"id": user["id"]}, {"$set": {"lastActive": login_at, "lastLoginAt": login_at, "updatedAt": login_at}})
+        create_audit(user["workspaceId"], user["name"], "Logged in", "Auth", f"{user['email']} signed in via Google.")
+        user = hydrate_user(collection("users").find_one({"id": user["id"]})) or user
+        return auth_response(user, create_session(user))
+
+    # User does not exist, auto-register them
+    if not business_name:
+        business_name = f"{name}'s Workspace"
+
+    salt = secrets.token_hex(16)
+    digest = hash_password(secrets.token_urlsafe(32))[1]
+
+    try:
+        user = create_workspace_with_owner(name, email, salt, digest, business_name)
+    except DuplicateKeyError as error:
+        raise AppError(409, "Workspace or email already exists.") from error
+
+    create_audit(user["workspaceId"], user["name"], "Registered", "Auth", f"{user['email']} registered via Google.")
+    return auth_response(user, create_session(user))
+
+
+
 def refresh_session(data: dict[str, Any]) -> dict[str, Any]:
     refresh_token = require_text(data, "refreshToken", "Refresh token")
     session = collection("sessions").find_one({"refreshTokenHash": hash_token(refresh_token)})

@@ -122,6 +122,13 @@ class LogoutRequest(BaseModel):
     refreshToken: str | None = None
 
 
+class GoogleLoginRequest(BaseModel):
+    """Schema for Google login/registration request."""
+    idToken: str = Field(..., min_length=1)
+    businessName: str | None = Field(default=None, max_length=200)
+
+
+
 # ── Sale Schemas ────────────────────────────────────────────────────────────
 
 class SaleRequest(BaseModel):

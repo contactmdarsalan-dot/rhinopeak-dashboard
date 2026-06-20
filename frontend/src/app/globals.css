@@ -106,10 +106,7 @@
 @layer utilities {
   .bg-card { background-color: var(--bg-card); }
   .bg-card-hover { background-color: var(--bg-card-hover); }
-  .bg-primary { background-color: var(--bg-primary); }
-  .bg-secondary { background-color: var(--bg-secondary); }
   .border-subtle { border-color: var(--border); }
-  .text-primary { color: var(--text-primary); }
   .text-secondary { color: var(--text-secondary); }
   .text-muted { color: var(--text-muted); }
   .text-accent { color: var(--accent); }

@@ -378,6 +378,14 @@ export async function registerWithBackend(name: string, email: string, password:
   return validateAuthResponse(response);
 }
 
+export async function loginWithGoogleInBackend(idToken: string, businessName?: string) {
+  const response = await request<unknown>('/auth/google', {
+    method: 'POST',
+    body: JSON.stringify({ idToken, businessName }),
+  });
+  return validateAuthResponse(response);
+}
+
 export async function refreshSession(refreshToken: string) {
   const response = await request<unknown>('/auth/refresh', {
     method: 'POST',

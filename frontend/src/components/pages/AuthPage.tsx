@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -31,9 +31,15 @@ import {
   UtensilsCrossed,
   Wrench,
 } from 'lucide-react';
-import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword } from '@/lib/api';
+import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword, loginWithGoogleInBackend } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
+
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 type PublicMode = 'landing' | 'login' | 'register';
 type AuthMode = 'login' | 'reset';
@@ -211,7 +217,7 @@ const publicCopy = {
     },
   },
   ne: {
-    brand: 'राइनोपिक बिजनेस',
+    brand: 'राइनोखाता',
     subtitle: 'व्यवसाय ड्यासबोर्ड',
     nav: {
       workflow: 'कामको तरिका',
@@ -229,7 +235,7 @@ const publicCopy = {
       primary: 'निःशुल्क सुरु गर्नुहोस्',
       secondary: 'लग इन',
       dashboard: 'ड्यासबोर्ड खोल्नुहोस्',
-      alt: 'बिक्री, स्टक, ग्राहक र भूमिका नियन्त्रण भएको राइनोपिक बिजनेस ड्यासबोर्ड',
+      alt: 'बिक्री, स्टक, ग्राहक र भूमिका नियन्त्रण भएको राइनोखाता ड्यासबोर्ड',
     },
     features: {
       kicker: 'गहिरो विश्लेषण',
@@ -304,17 +310,17 @@ const publicCopy = {
       kicker: 'जिज्ञासाहरू?',
       title: 'बारम्बार सोधिने प्रश्नहरू',
       items: [
-        { q: 'राइनोपिक बिजनेस के हो?', a: 'राइनोपिक बिजनेस नेपाली व्यापारीहरूका लागि बनाइएको आधुनिक व्यवसाय प्रणाली हो। यसले बिलिङ, स्टक, ग्राहक व्यवस्थापन, कर्मचारी भूमिका, र AI बिल स्क्यानिङलाई एउटै ड्यासबोर्डमा ल्याउँछ।' },
+        { q: 'राइनोखाता के हो?', a: 'राइनोखाता नेपाली व्यापारीहरूका लागि बनाइएको आधुनिक व्यवसाय प्रणाली हो। यसले बिलिङ, स्टक, ग्राहक व्यवस्थापन, कर्मचारी भूमिका, र AI बिल स्क्यानिङलाई एउटै ड्यासबोर्डमा ल्याउँछ।' },
         { q: 'AI बिल स्क्यानरले कसरी काम गर्ष?', a: 'हाम्रो KaroBrain इन्जिनले लोकल भिजन AI प्रयोग गरेर बिल स्क्यान गर्छ। रसिदको फोटो खिचेपछि यसले सामानको नाम, मूल्य, कर र जम्मा रकम आफैं रेकर्ड गर्छ।' },
         { q: 'के मेरो डाटा सुरक्षित छ?', a: 'हो, तपाईंको डाटा सुरक्षित र छुट्टै MongoDB डाटाबेसमा भण्डारण गरिन्छ। हामी ग्राहक विवरण र बिक्री रेकर्डहरूको पूर्ण सुरक्षा सुनिश्चित गर्छौं।' },
-        { q: 'के कर्मचारीले मोबाइलमा प्रयोग गर्न सक्छन्?', a: 'हो, राइनोपिक मोबाइलमा पूर्ण रूपमा चल्छ। क्यासियर वा स्टक म्यानेजरले मोबाइल वा ट्याब्लेटबाटै कारोबार र स्टक अपडेट गर्न सक्छन्।' }
+        { q: 'के कर्मचारीले मोबाइलमा प्रयोग गर्न सक्छन्?', a: 'हो, राइनोखाता मोबाइलमा पूर्ण रूपमा चल्छ। क्यासियर वा स्टक म्यानेजरले मोबाइल वा ट्याब्लेटबाटै कारोबार र स्टक अपडेट गर्न सक्छन्।' }
       ],
     },
     testimonials: {
       kicker: 'व्यापारीहरूको अनुभव',
       title: 'नेपाली व्यवसाय मालिकहरूको विश्वास',
       items: [
-        { quote: 'राइनोपिकले हाम्रो कागजी खाता हटाउन मद्दत गर्यो। AI स्क्यानरले रसिदहरू सेकेन्डमै अपलोड गर्छ, र म मोबाइलमै दैनिक नाफा हेर्न सक्छु।', author: 'राजेश श्रेष्ठ', role: 'मालिक, श्रेष्ठ होलसेलर्स, न्यूरोड' },
+        { quote: 'राइनोखाताले हाम्रो कागजी खाता हटाउन मद्दत गर्यो। AI स्क्यानरले रसिदहरू सेकेन्डमै अपलोड गर्छ, र म मोबाइलमै दैनिक नाफा हेर्न सक्छु।', author: 'राजेश श्रेष्ठ', role: 'मालिक, श्रेष्ठ होलसेलर्स, न्यूरोड' },
         { quote: 'रेस्टुरेन्ट चलाउँदा स्टक निरन्तर परिवर्तन हुन्छ। कम स्टकको सूचनाले गर्दा भीडभाडको समयमा पनि सामान सकिने चिन्ता हुँदैन।', author: 'सीता दाहाल', role: 'म्यानेजर, हिमालयन बिस्ट्रो, झम्सीखेल' },
         { quote: 'कर्मचारी भूमिका तोक्न मिल्ने फिचर निकै राम्रो छ। हाम्रो क्यासियरले बिक्री राख्न सक्छन् तर नाफा वा रिपोर्ट हेर्न सक्दैनन्।', author: 'अनिल थापा', role: 'सह-संस्थापक, केटीएम टेक हब, ललितपुर' }
       ],
@@ -343,7 +349,7 @@ const publicCopy = {
       resetSubmit: 'पासवर्ड रिसेट',
       working: 'काम हुँदैछ...',
       passwordUpdated: 'पासवर्ड अपडेट भयो। अब लग इन गर्न सक्नुहुन्छ।',
-      newHere: 'राइनोपिक बिजनेसमा नयाँ हुनुहुन्छ?',
+      newHere: 'राइनोखातामा नयाँ हुनुहुन्छ?',
       createAccount: 'अकाउन्ट बनाउनुहोस्',
       hidePassword: 'पासवर्ड लुकाउनुहोस्',
       showPassword: 'पासवर्ड देखाउनुहोस्',
@@ -374,7 +380,7 @@ const publicCopy = {
       recommendedBody: 'निःशुल्क सुरु गर्नुहोस्, पछि असीमित रेकर्ड, टोली सिट र तालिकाबद्ध रिपोर्ट चाहिँदा बिलिङबाट अपग्रेड गर्नुहोस्।',
       submit: 'वर्कस्पेस बनाउनुहोस्',
       working: 'वर्कस्पेस बनाउँदै...',
-      footnote: 'राइनोपिक बिजनेस वास्तविक व्यवसाय र ग्राहक रेकर्डका लागि प्रयोग गर्नुहोस्।',
+      footnote: 'राइनोखाता वास्तविक व्यवसाय र ग्राहक रेकर्डका लागि प्रयोग गर्नुहोस्।',
       successNotice: 'वर्कस्पेस बन्यो। अब प्रडक्ट, ग्राहक र टोली भूमिका थप्नुहोस्।',
       types: ['रिटेल', 'रेस्टुरेन्ट', 'होटल', 'ट्राभल एजेन्सी', 'होलसेल', 'सेवा'],
     },
@@ -981,6 +987,76 @@ function LandingFlow() {
 }
 
 
+interface GoogleSignInButtonProps {
+  onSuccess: (idToken: string) => void;
+  onError: (error: string) => void;
+  text?: 'signin_with' | 'signup_with';
+}
+
+function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: GoogleSignInButtonProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    // Check if script is already loaded, otherwise append it
+    const existingScript = document.getElementById('google-gsi-script');
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.id = 'google-gsi-script';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+
+    const initGoogle = () => {
+      if (!window.google) return;
+
+      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com';
+
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: (response: any) => {
+            if (active && response.credential) {
+              onSuccess(response.credential);
+            }
+          },
+        });
+
+        if (containerRef.current) {
+          window.google.accounts.id.renderButton(containerRef.current, {
+            theme: 'outline',
+            size: 'large',
+            width: containerRef.current.clientWidth || 396,
+            text: text,
+            shape: 'rectangular',
+          });
+        }
+      } catch (err) {
+        console.error('Google Auth Init Error:', err);
+        onError(err instanceof Error ? err.message : 'Google script failed to initialize');
+      }
+    };
+
+    const interval = setInterval(() => {
+      if (window.google) {
+        clearInterval(interval);
+        initGoogle();
+      }
+    }, 100);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [onSuccess, onError, text]);
+
+  return <div ref={containerRef} className="w-full min-h-[44px] flex justify-center mt-4" />;
+}
+
+
 function LoginFlow() {
   const router = useRouter();
   const copy = usePublicCopy();
@@ -1019,6 +1095,24 @@ function LoginFlow() {
       setLoading(false);
     }
   };
+
+  const handleGoogleSuccess = async (idToken: string) => {
+    setLoading(true);
+    setMessage('');
+    setError('');
+    try {
+      const response = await loginWithGoogleInBackend(idToken);
+      completeAuth(response.user, response.session, response.bootstrap, `${copy.login.welcome}, ${response.user.name}.`);
+      router.push('/dashboard');
+    } catch (caught) {
+      const nextError = caught instanceof Error ? caught.message : 'Google authentication failed.';
+      if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
+      setError(nextError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const sendResetToken = async () => {
     setLoading(true);
@@ -1143,6 +1237,21 @@ function LoginFlow() {
             <button type="submit" disabled={loading} className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--accent-contrast)]">
               {loading ? copy.login.working : mode === 'reset' ? <>{copy.login.resetSubmit} <ArrowRight size={16} /></> : <>{copy.login.submit} <ArrowRight size={16} /></>}
             </button>
+
+            {mode === 'login' && (
+              <>
+                <div className="relative flex py-2 items-center">
+                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+                  <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
+                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+                </div>
+                <GoogleSignInButton
+                  text="signin_with"
+                  onSuccess={handleGoogleSuccess}
+                  onError={(err) => setError(err)}
+                />
+              </>
+            )}
           </form>
 
           {(message || error) && (
@@ -1194,6 +1303,23 @@ function RegisterFlow() {
       setLoading(false);
     }
   };
+
+  const handleGoogleSuccess = async (idToken: string) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await loginWithGoogleInBackend(idToken, form.businessName || undefined);
+      completeAuth(response.user, response.session, response.bootstrap, copy.register.successNotice);
+      router.push('/dashboard');
+    } catch (caught) {
+      const nextError = caught instanceof Error ? caught.message : 'Google registration failed.';
+      if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
+      setError(nextError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]">
@@ -1296,6 +1422,17 @@ function RegisterFlow() {
           <button type="submit" disabled={loading} className="btn-primary mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--accent-contrast)]">
             {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
           </button>
+
+          <div className="relative flex py-2 items-center">
+            <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+            <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
+            <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+          </div>
+          <GoogleSignInButton
+            text="signup_with"
+            onSuccess={handleGoogleSuccess}
+            onError={(err) => setError(err)}
+          />
 
           <p className="mt-5 text-center text-xs leading-5 text-[var(--text-muted)]">
             {copy.register.footnote}

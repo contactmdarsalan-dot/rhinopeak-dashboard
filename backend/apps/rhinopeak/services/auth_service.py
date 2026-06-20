@@ -193,3 +193,73 @@ def reset_password(data: dict[str, Any]) -> dict[str, Any]:
     SessionToken.objects.filter(user=user).update(revoked_at=timezone.now())
     create_audit(user.workspace, user.name, "Reset password", "Auth", f"{user.email} changed password.")
     return {"ok": True, "message": "Password updated."}
+
+
+def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
+    id_token = require_text(data, "idToken", "Google ID token")
+    business_name = data.get("businessName")
+
+    import urllib.request
+    import urllib.parse
+    import json
+    import secrets
+
+    try:
+        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(id_token)}"
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=5) as response:
+            if response.status != 200:
+                raise AppError(400, "Google ID token verification failed.")
+            token_info = json.loads(response.read().decode("utf-8"))
+    except Exception as e:
+        if isinstance(e, AppError):
+            raise e
+        raise AppError(400, f"Error calling Google API: {str(e)}")
+
+    client_id = getattr(settings, "GOOGLE_CLIENT_ID", "825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com")
+    aud = token_info.get("aud")
+    if aud != client_id:
+        raise AppError(400, "Google ID token audience mismatch.")
+
+    email_verified = token_info.get("email_verified")
+    if email_verified not in (True, "true"):
+        raise AppError(400, "Google account email is not verified.")
+
+    email = token_info.get("email")
+    name = token_info.get("name", "Google User")
+
+    if not email:
+        raise AppError(400, "Google ID token did not contain an email address.")
+
+    email_normalized = normalize_email(email)
+    user = (
+        UserAccount.objects.select_related("workspace", "role_record")
+        .filter(email_normalized=email_normalized)
+        .first()
+    )
+
+    if user is not None:
+        if user.status != "Active":
+            raise AppError(403, "Your account is not active.")
+        user.last_active = timezone.now().isoformat(timespec="seconds")
+        user.save(update_fields=["last_active"])
+        create_audit(user.workspace, user.name, "Logged in", "Auth", f"{user.email} signed in via Google.")
+        return auth_response(user, create_session(user))
+
+    # User does not exist, auto-register them
+    if not business_name:
+        business_name = f"{name}'s Workspace"
+
+    salt = secrets.token_hex(16)
+    digest = hash_password(secrets.token_urlsafe(32))[1]
+
+    user = create_workspace_with_owner(
+        owner_name=name,
+        owner_email=email,
+        password_salt=salt,
+        password_hash=digest,
+        business_name=business_name,
+    )
+    create_audit(user.workspace, user.name, "Registered", "Auth", f"{user.email} registered via Google.")
+    return auth_response(user, create_session(user))
+

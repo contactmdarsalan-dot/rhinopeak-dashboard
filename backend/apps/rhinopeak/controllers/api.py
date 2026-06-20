@@ -20,6 +20,7 @@ from apps.rhinopeak.domain.validation import (
     AccountUpdateRequest,
     JournalEntryCreateRequest,
     KhaltiVerifyRequest,
+    GoogleLoginRequest,
     LoginRequest,
     LogoutRequest,
     PasswordResetConfirmRequest,
@@ -356,6 +357,7 @@ from apps.rhinopeak.services.mongo_service import (
     health_payload,
     invite_user,
     login_user,
+    login_or_register_with_google,
     login_platform_admin,
     logout,
     logout_platform_admin,
@@ -525,6 +527,8 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
             window_seconds=settings.RATE_LIMIT_AUTH_WINDOW_SECONDS,
         )
         return login_user(_validated_payload(LoginRequest, body))
+    if method == "POST" and segments == ["auth", "google"]:
+        return login_or_register_with_google(_validated_payload(GoogleLoginRequest, body))
     if method == "POST" and segments == ["auth", "refresh"]:
         return refresh_session(_validated_payload(RefreshRequest, body))
     if method == "POST" and segments == ["auth", "logout"]:

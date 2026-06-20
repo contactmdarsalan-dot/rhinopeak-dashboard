@@ -98,6 +98,7 @@ export function SalesPage() {
   const [quickSaleMode, setQuickSaleMode] = useState(false);
   const [manualProductName, setManualProductName] = useState('');
   const [manualUnitPrice, setManualUnitPrice] = useState(0);
+  const [isTaxOverridden, setIsTaxOverridden] = useState(false);
 
   useEffect(() => {
     if (!customerId && customers.length > 0) {
@@ -161,6 +162,30 @@ export function SalesPage() {
     ) ?? null;
   }, [activeSales, customerName, lineSubtotal, plan, saleDate]);
 
+  const openModal = useCallback(() => {
+    setIsTaxOverridden(false);
+    if (inventory.length > 0) {
+      setProductId(inventory[0].id);
+    }
+    setShowModal(true);
+  }, [inventory]);
+
+  useEffect(() => {
+    if (!productId && inventory.length > 0) {
+      setProductId(inventory[0].id);
+    }
+  }, [productId, inventory]);
+
+  useEffect(() => {
+    if (!isTaxOverridden) {
+      if (invoiceType === 'Tax Invoice') {
+        setTax(Number((taxableLineAmount * (settings.taxRate / 100)).toFixed(2)));
+      } else {
+        setTax(0);
+      }
+    }
+  }, [taxableLineAmount, invoiceType, isTaxOverridden, settings.taxRate]);
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!selected) { setSelectedDetail(null); return; }
@@ -183,7 +208,7 @@ export function SalesPage() {
     event?.preventDefault();
     const customer = customers.find((item) => item.id === customerId);
     const items = quickSaleMode
-      ? [{ productId: '', quantity: 1, discount, tax }]
+      ? [{ productId: '', quantity, discount, tax }]
       : [{ productId, quantity, discount, tax }];
     const ok = addSale({
       customerId: customerId || undefined,
@@ -207,6 +232,7 @@ export function SalesPage() {
       setQuantity(1);
       setDiscount(0);
       setTax(0);
+      setIsTaxOverridden(false);
       setInvoiceType('Tax Invoice');
       setBuyerPan('');
       setCreditDueDate('');
@@ -325,7 +351,7 @@ export function SalesPage() {
               <Upload size={14} /> {tx('Import')}
             </span>
           </label>
-          <Button disabled={!canCreateSales} onClick={() => setShowModal(true)} title={canCreateSales ? tx('Add sale') : tx('Create sales permission required')}>
+          <Button disabled={!canCreateSales} onClick={openModal} title={canCreateSales ? tx('Add sale') : tx('Create sales permission required')}>
             <Plus size={14} /> {tx('New Sale')}
           </Button>
         </div>
@@ -543,10 +569,10 @@ export function SalesPage() {
                 <input type="number" min={0} value={discount} onChange={(e) => setDiscount(Number(e.target.value))} style={controlStyle} />
               </Field>
               <Field label={tx('Tax')}>
-                <input type="number" min={0} value={tax} onChange={(e) => setTax(Number(e.target.value))} style={controlStyle} />
+                <input type="number" min={0} value={tax} onChange={(e) => { setTax(Number(e.target.value)); setIsTaxOverridden(true); }} style={controlStyle} />
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <Button variant="secondary" onClick={applyVat} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{uiFormat(language, 'Apply {rate}% VAT', { rate: settings.taxRate })}</Button>
-                  <Button variant="ghost" onClick={() => setTax(0)} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{tx('No VAT')}</Button>
+                  <Button variant="secondary" onClick={() => { applyVat(); setIsTaxOverridden(true); }} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{uiFormat(language, 'Apply {rate}% VAT', { rate: settings.taxRate })}</Button>
+                  <Button variant="ghost" onClick={() => { setTax(0); setIsTaxOverridden(true); }} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{tx('No VAT')}</Button>
                 </div>
               </Field>
               <Field label={tx('Payment')}>
