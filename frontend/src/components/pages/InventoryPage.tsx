@@ -13,7 +13,7 @@ import { getEntityDetail, identifyProductImageInBackend, type EntityDetail } fro
 import { type InventoryProduct, type MovementReason } from '@/lib/domain';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { getStockStatus, useAppStore } from '@/lib/store';
-import { detailLink } from '@/lib/layout';
+import { sp, br, fs, grids, th, detailLink } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 
 const reasons: MovementReason[] = ['Stock In', 'Damage', 'Theft', 'Return', 'Correction'];
@@ -724,62 +724,62 @@ export function InventoryPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* 3 Stat Cards Redesigned exactly as reference image */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grids.kpis, gap: sp.xl }}>
         {/* Total Products */}
         <div style={{ 
-          background: '#ffffff', 
-          border: '1px solid #e5e7eb', 
-          borderRadius: 16, 
-          padding: '20px 24px', 
+          background: 'var(--bg-card)', 
+          border: '1px solid var(--border)', 
+          borderRadius: br['3xl'], 
+          padding: `${sp['2xl']}px ${sp['3xl']}px`, 
           display: 'flex', 
           alignItems: 'center', 
-          gap: 16, 
-          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+          gap: sp.xl, 
+          boxShadow: 'var(--shadow-soft)' 
         }}>
           <div style={{ 
             width: 48, 
             height: 48, 
-            borderRadius: 12, 
-            background: '#eef2ff', 
+            borderRadius: br.xl, 
+            background: 'var(--accent-glow)', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center', 
-            color: '#4f46e5' 
+            color: 'var(--accent)' 
           }}>
             <Package size={24} />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Total Products')}</span>
-            <span style={{ color: '#111827', fontSize: 24, fontWeight: 700 }}>{inventory.length.toLocaleString()}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xs }}>
+            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, fontWeight: 500 }}>{tx('Total Products')}</span>
+            <span style={{ color: 'var(--text-primary)', fontSize: fs['5xl'], fontWeight: 700 }}>{inventory.length.toLocaleString()}</span>
           </div>
         </div>
 
         {/* Low Stock Items */}
         <div style={{ 
-          background: '#ffffff', 
-          border: '1px solid #e5e7eb', 
-          borderRadius: 16, 
-          padding: '20px 24px', 
+          background: 'var(--bg-card)', 
+          border: '1px solid var(--border)', 
+          borderRadius: br['3xl'], 
+          padding: `${sp['2xl']}px ${sp['3xl']}px`, 
           display: 'flex', 
           alignItems: 'center', 
-          gap: 16, 
-          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+          gap: sp.xl, 
+          boxShadow: 'var(--shadow-soft)' 
         }}>
           <div style={{ 
             width: 48, 
             height: 48, 
-            borderRadius: 12, 
-            background: '#fef2f2', 
+            borderRadius: br.xl, 
+            background: 'color-mix(in srgb, var(--danger) 12%, transparent)', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center', 
-            color: '#ef4444' 
+            color: 'var(--danger)' 
           }}>
             <AlertTriangle size={24} />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Low Stock Items')}</span>
-            <span style={{ color: '#dc2626', fontSize: 24, fontWeight: 700 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xs }}>
+            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, fontWeight: 500 }}>{tx('Low Stock Items')}</span>
+            <span style={{ color: 'var(--danger)', fontSize: fs['5xl'], fontWeight: 700 }}>
               {inventory.filter((p) => p.stock <= p.reorderLevel).length}
             </span>
           </div>
@@ -787,30 +787,30 @@ export function InventoryPage() {
 
         {/* Total Value */}
         <div style={{ 
-          background: '#ffffff', 
-          border: '1px solid #e5e7eb', 
-          borderRadius: 16, 
-          padding: '20px 24px', 
+          background: 'var(--bg-card)', 
+          border: '1px solid var(--border)', 
+          borderRadius: br['3xl'], 
+          padding: `${sp['2xl']}px ${sp['3xl']}px`, 
           display: 'flex', 
           alignItems: 'center', 
-          gap: 16, 
-          boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)' 
+          gap: sp.xl, 
+          boxShadow: 'var(--shadow-soft)' 
         }}>
           <div style={{ 
             width: 48, 
             height: 48, 
-            borderRadius: 12, 
-            background: '#f0fdf4', 
+            borderRadius: br.xl, 
+            background: 'color-mix(in srgb, var(--success) 12%, transparent)', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center', 
-            color: '#16a34a' 
+            color: 'var(--success)' 
           }}>
             <DollarSign size={24} />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ color: '#6b7280', fontSize: 13, fontWeight: 500 }}>{tx('Total Value')}</span>
-            <span style={{ color: '#111827', fontSize: 24, fontWeight: 700 }}>{formatCurrency(valuation)}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xs }}>
+            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, fontWeight: 500 }}>{tx('Total Value')}</span>
+            <span style={{ color: 'var(--text-primary)', fontSize: fs['5xl'], fontWeight: 700 }}>{formatCurrency(valuation)}</span>
           </div>
         </div>
       </div>
@@ -820,30 +820,20 @@ export function InventoryPage() {
         display: 'flex', 
         alignItems: 'center', 
         justifyContent: 'space-between', 
-        gap: 12, 
+        gap: sp.lg, 
         flexWrap: 'wrap',
-        background: '#ffffff',
-        border: '1px solid #e5e7eb',
-        borderRadius: 16,
-        padding: 16,
-        boxShadow: '0 1px 3px 0 rgba(0,0,0,0.04)'
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border)',
+        borderRadius: br['3xl'],
+        padding: sp.xl,
+        boxShadow: 'var(--shadow-soft)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: '1 1 auto' }}>
           {/* Category Filter */}
           <select 
             value={categoryFilter} 
             onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }} 
-            style={{
-              background: '#ffffff',
-              border: '1px solid #d1d5db',
-              borderRadius: '8px',
-              padding: '6px 12px',
-              fontSize: '13px',
-              color: '#374151',
-              outline: 'none',
-              cursor: 'pointer',
-              minHeight: '38px',
-            }}
+            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)'}}
           >
             <option value="All">{tx('Category')}</option>
             {categories.map((c) => (
@@ -855,17 +845,7 @@ export function InventoryPage() {
           <select 
             value={statusFilter} 
             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} 
-            style={{
-              background: '#ffffff',
-              border: '1px solid #d1d5db',
-              borderRadius: '8px',
-              padding: '6px 12px',
-              fontSize: '13px',
-              color: '#374151',
-              outline: 'none',
-              cursor: 'pointer',
-              minHeight: '38px',
-            }}
+            style={{...controlStyle, minHeight: 38, padding: '6px 12px', cursor: 'pointer', color: 'var(--text-primary)'}}
           >
             <option value="All">{tx('Status')}</option>
             <option value="In Stock">{tx('In Stock')}</option>
@@ -875,24 +855,14 @@ export function InventoryPage() {
 
           {/* Search Input */}
           <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: '420px', minWidth: '180px' }}>
-            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', display: 'flex', alignItems: 'center' }}>
+            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
               <Search size={15} />
             </span>
             <input 
               value={search} 
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} 
               placeholder={tx('Search inventory...')} 
-              style={{
-                width: '100%',
-                background: '#ffffff',
-                border: '1px solid #d1d5db',
-                borderRadius: '8px',
-                padding: '6px 12px 6px 36px',
-                fontSize: '13px',
-                color: '#111827',
-                outline: 'none',
-                minHeight: '38px',
-              }} 
+              style={{...controlStyle, minHeight: 38, padding: '6px 12px 6px 36px', color: 'var(--text-primary)'}} 
             />
           </div>
         </div>
@@ -903,15 +873,15 @@ export function InventoryPage() {
           <button 
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} 
             style={{
-              background: '#ffffff',
-              border: '1px solid #d1d5db',
-              borderRadius: '8px',
-              width: '38px',
-              height: '38px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: br.md,
+              width: 38,
+              height: 38,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#4b5563',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
             }}
             title={tx('Toggle Sort Order')}
@@ -943,42 +913,42 @@ export function InventoryPage() {
               void startQuickScanner();
             }}
             style={{
-              background: canManageInventory ? '#0B7C66' : '#9ca3af',
-              color: '#ffffff',
-              borderRadius: '8px',
-              padding: '8px 16px',
-              fontSize: '13px',
-              fontWeight: '600',
+              background: canManageInventory ? 'var(--accent)' : 'var(--text-muted)',
+              color: 'var(--accent-contrast)',
+              borderRadius: br.md,
+              padding: `${sp.md}px ${sp.xl}px`,
+              fontSize: fs.lg,
+              fontWeight: 600,
               border: 'none',
               cursor: canManageInventory ? 'pointer' : 'not-allowed',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              minHeight: '38px',
-              boxShadow: '0 2px 4px 0 rgba(15, 118, 110, 0.2)',
+              gap: sp.sm,
+              minHeight: 38,
+              boxShadow: '0 2px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent)',
             }}
           >
             <Camera size={15} /> {tx('Quick Add')}
           </button>
 
-          {/* Add Product Button (styled Indigo) */}
+          {/* Add Product Button (styled accent) */}
           <button 
             disabled={!canManageInventory} 
             onClick={() => openProductModal()} 
             style={{
-              background: canManageInventory ? '#3b82f6' : '#9ca3af',
-              color: '#ffffff',
-              borderRadius: '8px',
-              padding: '8px 16px',
-              fontSize: '13px',
-              fontWeight: '600',
+              background: canManageInventory ? 'var(--accent)' : 'var(--text-muted)',
+              color: 'var(--accent-contrast)',
+              borderRadius: br.md,
+              padding: `${sp.md}px ${sp.xl}px`,
+              fontSize: fs.lg,
+              fontWeight: 600,
               border: 'none',
               cursor: canManageInventory ? 'pointer' : 'not-allowed',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              minHeight: '38px',
-              boxShadow: '0 2px 4px 0 rgba(59, 130, 246, 0.2)',
+              gap: sp.sm,
+              minHeight: 38,
+              boxShadow: '0 2px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent)',
             }}
           >
             <Plus size={15} /> {tx('Add Product')}
@@ -998,17 +968,17 @@ export function InventoryPage() {
       {/* Grid Layout containing Main Table and details panel */}
       <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: 16 }}>
         {/* Redesigned Product Table matching reference image structure */}
-        <Panel style={{ borderRadius: 16, border: '1px solid #e5e7eb', boxShadow: '0 1px 3px 0 rgba(0,0,0,0.03)' }}>
+        <Panel style={{ borderRadius: br['3xl'], border: '1px solid var(--border)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ overflowX: 'auto' }}>
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e5e7eb', background: '#f9fafb' }}>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Product Name')}</th>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('SKU')}</th>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Stock Level')}</th>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Unit Price')}</th>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'left', textTransform: 'uppercase' }}>{tx('Category')}</th>
-                  <th style={{ padding: '12px 16px', color: '#4b5563', fontSize: 11, fontWeight: 600, textAlign: 'right', textTransform: 'uppercase' }}></th>
+                <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Product Name')}</th>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('SKU')}</th>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Stock Level')}</th>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Unit Price')}</th>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Category')}</th>
+                  <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1018,17 +988,17 @@ export function InventoryPage() {
 
                   // Stock Warnings/Status Badges matches color of stock image
                   let stockBadge = null;
-                  let barColor = '#22c55e'; // Green standard
+                  let barColor = 'var(--success)'; // Green standard
 
                   if (product.stock <= 0) {
-                    stockBadge = <span style={{ background: '#fef2f2', color: '#ef4444', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>OUT</span>;
-                    barColor = '#ef4444';
+                    stockBadge = <span style={{ background: 'color-mix(in srgb, var(--danger) 12%, transparent)', color: 'var(--danger)', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>OUT</span>;
+                    barColor = 'var(--danger)';
                   } else if (product.stock <= product.reorderLevel * 0.5) {
-                    stockBadge = <span style={{ background: '#fee2e2', color: '#991b1b', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>WARNING</span>;
-                    barColor = '#ef4444'; // Red bar
+                    stockBadge = <span style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>WARNING</span>;
+                    barColor = 'var(--danger)'; // Red bar
                   } else if (product.stock <= product.reorderLevel) {
-                    stockBadge = <span style={{ background: '#ffedd5', color: '#9a3412', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>LOW</span>;
-                    barColor = '#f97316'; // Orange bar
+                    stockBadge = <span style={{ background: 'color-mix(in srgb, var(--warning) 12%, transparent)', color: 'var(--warning)', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase' }}>LOW</span>;
+                    barColor = 'var(--warning)'; // Orange bar
                   }
 
                   return (
@@ -1036,13 +1006,13 @@ export function InventoryPage() {
                       key={product.id}
                       onClick={() => selectProduct(product)}
                       style={{
-                        borderBottom: index < paginatedProducts.length - 1 ? '1px solid #f3f4f6' : 'none',
+                        borderBottom: index < paginatedProducts.length - 1 ? '1px solid var(--border-subtle)' : 'none',
                         cursor: 'pointer',
-                        background: selected?.id === product.id ? 'rgba(59, 130, 246, 0.04)' : 'transparent',
+                        background: selected?.id === product.id ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : 'transparent',
                         transition: 'background-color 0.15s ease',
                       }}
                       onMouseEnter={(e) => {
-                        if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = '#fafafa';
+                        if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = 'var(--bg-card-hover)';
                       }}
                       onMouseLeave={(e) => {
                         if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = 'transparent';
@@ -1050,45 +1020,45 @@ export function InventoryPage() {
                     >
                       {/* Product Name Column with image thumbnail */}
                       <td data-label={tx('Product Name')} style={{ padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
                           <ProductThumbnail productImage={product.productImage} name={product.name} />
-                          <span style={{ color: '#111827', fontSize: 14, fontWeight: 600 }}>{tx(product.name)}</span>
+                          <span style={{ color: 'var(--text-primary)', fontSize: fs.xl, fontWeight: 600 }}>{tx(product.name)}</span>
                         </div>
                       </td>
 
                       {/* SKU Column */}
-                      <td data-label={tx('SKU')} style={{ padding: '12px 16px', color: '#4b5563', fontSize: 13, fontFamily: 'monospace' }}>
+                      <td data-label={tx('SKU')} style={{ padding: '12px 16px', color: 'var(--text-secondary)', fontSize: fs.lg, fontFamily: 'monospace' }}>
                         {product.sku}
                       </td>
 
                       {/* Stock Level Ratio + Bar Column */}
                       <td data-label={tx('Stock Level')} style={{ padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 160 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-                            <span style={{ color: '#111827', fontWeight: 600, fontSize: 13 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.sm, maxWidth: 160 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, justifyContent: 'space-between' }}>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: fs.lg }}>
                               {product.stock}/{max}
                             </span>
                             {stockBadge}
                           </div>
-                          <div style={{ width: '100%', height: 6, background: '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}>
+                          <div style={{ width: '100%', height: 6, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
                             <div style={{ width: `${percent}%`, height: '100%', background: barColor, borderRadius: 999, transition: 'width 0.2s ease' }} />
                           </div>
                         </div>
                       </td>
 
                       {/* Price Column */}
-                      <td data-label={tx('Unit Price')} style={{ padding: '12px 16px', color: '#111827', fontWeight: 600, fontSize: 13 }}>
+                      <td data-label={tx('Unit Price')} style={{ padding: '12px 16px', color: 'var(--text-primary)', fontWeight: 600, fontSize: fs.lg }}>
                         {formatCurrency(product.price)}
                       </td>
 
                       {/* Category Column */}
-                      <td data-label={tx('Category')} style={{ padding: '12px 16px', color: '#4b5563', fontSize: 13 }}>
+                      <td data-label={tx('Category')} style={{ padding: '12px 16px', color: 'var(--text-secondary)', fontSize: fs.lg }}>
                         {tx(product.category)}
                       </td>
 
                       {/* Actions Column (styled as nice square action blocks) */}
                       <td data-label={tx('Actions')} style={{ padding: '12px 16px', textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                        <div style={{ display: 'flex', gap: sp.sm, justifyContent: 'flex-end' }}>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1097,13 +1067,13 @@ export function InventoryPage() {
                             style={{
                               width: 32,
                               height: 32,
-                              borderRadius: 6,
-                              border: '1px solid #e5e7eb',
-                              background: '#ffffff',
+                              borderRadius: br.sm,
+                              border: '1px solid var(--border)',
+                              background: 'var(--bg-card)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: '#4b5563',
+                              color: 'var(--text-secondary)',
                               cursor: 'pointer',
                             }}
                             title={tx('Edit')}
@@ -1119,13 +1089,13 @@ export function InventoryPage() {
                             style={{
                               width: 32,
                               height: 32,
-                              borderRadius: 6,
-                              border: '1px solid #e5e7eb',
-                              background: '#ffffff',
+                              borderRadius: br.sm,
+                              border: '1px solid var(--border)',
+                              background: 'var(--bg-card)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: '#dc2626',
+                              color: 'var(--danger)',
                               cursor: 'pointer',
                             }}
                             title={tx('Delete')}
@@ -1139,7 +1109,7 @@ export function InventoryPage() {
                 })}
                 {!paginatedProducts.length && (
                   <tr>
-                    <td colSpan={6} style={{ padding: '30px 16px', textAlign: 'center', color: '#6b7280', fontSize: 13 }}>
+                    <td colSpan={6} style={{ padding: '30px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
                       {tx('No products found matching filters.')}
                     </td>
                   </tr>
@@ -1153,12 +1123,12 @@ export function InventoryPage() {
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'flex-end', 
-            gap: 16, 
+            gap: sp.xl, 
             padding: '12px 20px', 
-            borderTop: '1px solid #e5e7eb', 
-            background: '#f9fafb' 
+            borderTop: '1px solid var(--border)', 
+            background: 'var(--bg-primary)' 
           }}>
-            <span style={{ fontSize: 13, color: '#4b5563' }}>
+            <span style={{ fontSize: fs.lg, color: 'var(--text-secondary)' }}>
               {tx('Showing')} {startItem}-{endItem} {tx('of')} {totalItems.toLocaleString()}
             </span>
             <div style={{ display: 'flex', gap: 4 }}>
@@ -1168,13 +1138,13 @@ export function InventoryPage() {
                 style={{
                   width: 32,
                   height: 32,
-                  borderRadius: 6,
-                  border: '1px solid #e5e7eb',
-                  background: currentPage === 1 ? '#f3f4f6' : '#ffffff',
+                  borderRadius: br.sm,
+                  border: '1px solid var(--border)',
+                  background: currentPage === 1 ? 'var(--bg-card-hover)' : 'var(--bg-card)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: currentPage === 1 ? '#d1d5db' : '#4b5563',
+                  color: currentPage === 1 ? 'var(--text-muted)' : 'var(--text-secondary)',
                   cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -1186,13 +1156,13 @@ export function InventoryPage() {
                 style={{
                   width: 32,
                   height: 32,
-                  borderRadius: 6,
-                  border: '1px solid #e5e7eb',
-                  background: currentPage === totalPages ? '#f3f4f6' : '#ffffff',
+                  borderRadius: br.sm,
+                  border: '1px solid var(--border)',
+                  background: currentPage === totalPages ? 'var(--bg-card-hover)' : 'var(--bg-card)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: currentPage === totalPages ? '#d1d5db' : '#4b5563',
+                  color: currentPage === totalPages ? 'var(--text-muted)' : 'var(--text-secondary)',
                   cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
                 }}
               >
