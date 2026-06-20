@@ -27,6 +27,7 @@ type TranslationKey =
   | 'nav.taxCompliance'
   | 'nav.auditTrail'
   | 'nav.invoicing'
+  | 'nav.guide'
   | 'nav.collapse'
   | 'topbar.noWorkspace'
   | 'topbar.search'
@@ -84,7 +85,113 @@ type TranslationKey =
   | 'auth.signIn'
   | 'auth.createWorkspace'
   | 'auth.resetPassword'
-  | 'auth.footnote';
+  | 'auth.footnote'
+  | 'nav.guide'
+  | 'guide.badge'
+  | 'guide.title'
+  | 'guide.hero'
+  | 'guide.yourProgress'
+  | 'guide.completed'
+  | 'guide.reset'
+  | 'guide.openModule'
+  | 'guide.markDone'
+  | 'guide.min1'
+  | 'guide.min2'
+  | 'guide.min3'
+  | 'guide.min5'
+  | 'guide.sectionGettingStarted'
+  | 'guide.sectionDailyOps'
+  | 'guide.sectionFinancial'
+  | 'guide.sectionAdvanced'
+  | 'guide.allFeatures'
+  | 'guide.allFeaturesCopy'
+  | 'guide.readyTitle'
+  | 'guide.readyCopy'
+  | 'guide.openDashboard'
+  | 'guide.statSales'
+  | 'guide.statProducts'
+  | 'guide.statExpenses'
+  | 'guide.statRelations'
+  | 'guide.welcome'
+  | 'guide.profile'
+  | 'guide.inventory'
+  | 'guide.firstSale'
+  | 'guide.expenses'
+  | 'guide.purchases'
+  | 'guide.parties'
+  | 'guide.cashBank'
+  | 'guide.scanning'
+  | 'guide.reports'
+  | 'guide.accounting'
+  | 'guide.team'
+  | 'guide.welcomeCopy'
+  | 'guide.profileCopy'
+  | 'guide.inventoryCopy'
+  | 'guide.firstSaleCopy'
+  | 'guide.expensesCopy'
+  | 'guide.purchasesCopy'
+  | 'guide.partiesCopy'
+  | 'guide.cashBankCopy'
+  | 'guide.scanningCopy'
+  | 'guide.reportsCopy'
+  | 'guide.accountingCopy'
+  | 'guide.teamCopy'
+  | 'guide.welcomeDetail'
+  | 'guide.welcomeLi1'
+  | 'guide.welcomeLi2'
+  | 'guide.welcomeLi3'
+  | 'guide.welcomeLi4'
+  | 'guide.welcomeLi5'
+  | 'guide.profileDetail'
+  | 'guide.profileLi1'
+  | 'guide.profileLi2'
+  | 'guide.profileLi3'
+  | 'guide.profileLi4'
+  | 'guide.inventoryDetail'
+  | 'guide.inventoryLi1'
+  | 'guide.inventoryLi2'
+  | 'guide.inventoryLi3'
+  | 'guide.inventoryLi4'
+  | 'guide.inventoryCount'
+  | 'guide.saleDetail'
+  | 'guide.saleLi1'
+  | 'guide.saleLi2'
+  | 'guide.saleLi3'
+  | 'guide.saleLi4'
+  | 'guide.saleCount'
+  | 'guide.expenseDetail'
+  | 'guide.expenseLi1'
+  | 'guide.expenseLi2'
+  | 'guide.expenseLi3'
+  | 'guide.purchaseDetail'
+  | 'guide.purchaseLi1'
+  | 'guide.purchaseLi2'
+  | 'guide.purchaseLi3'
+  | 'guide.partyDetail'
+  | 'guide.partyLi1'
+  | 'guide.partyLi2'
+  | 'guide.partyLi3'
+  | 'guide.cashBankDetail'
+  | 'guide.cashBankLi1'
+  | 'guide.cashBankLi2'
+  | 'guide.cashBankLi3'
+  | 'guide.scanDetail'
+  | 'guide.scanLi1'
+  | 'guide.scanLi2'
+  | 'guide.scanLi3'
+  | 'guide.reportDetail'
+  | 'guide.reportLi1'
+  | 'guide.reportLi2'
+  | 'guide.reportLi3'
+  | 'guide.accountingDetail'
+  | 'guide.accountingLi1'
+  | 'guide.accountingLi2'
+  | 'guide.accountingLi3'
+  | 'guide.teamDetail'
+  | 'guide.teamLi1'
+  | 'guide.teamLi2'
+  | 'guide.teamLi3'
+  | 'guide.teamLi4';
 
 const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
   en: {
@@ -114,6 +221,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.taxCompliance': 'Tax Compliance',
     'nav.auditTrail': 'Audit Trail',
     'nav.invoicing': 'Invoicing',
+    'nav.guide': 'Getting Started',
     'nav.collapse': 'Collapse',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -172,6 +280,113 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'auth.createWorkspace': 'Create workspace',
     'auth.resetPassword': 'Reset password',
     'auth.footnote': 'New installation? Register first. The database starts empty and creates your owner workspace on signup.',
+
+    // ─── Getting Started Guide ──────────────────────────────────────────────
+    'guide.badge': 'Getting Started Guide',
+    'guide.title': 'Master Your Business Dashboard',
+    'guide.hero': 'Walk through every feature step by step. Learn how to manage sales, inventory, expenses, and more — just like the pros.',
+    'guide.yourProgress': 'Your Progress',
+    'guide.completed': 'completed',
+    'guide.reset': 'Reset Progress',
+    'guide.openModule': 'Open Module',
+    'guide.markDone': 'Mark as Done',
+    'guide.min1': '~1 min',
+    'guide.min2': '~2 min',
+    'guide.min3': '~3 min',
+    'guide.min5': '~5 min',
+    'guide.sectionGettingStarted': 'Getting Started',
+    'guide.sectionDailyOps': 'Daily Operations',
+    'guide.sectionFinancial': 'Financial Management',
+    'guide.sectionAdvanced': 'Advanced Features',
+    'guide.allFeatures': 'All Features',
+    'guide.allFeaturesCopy': 'Quick access to every module in the workspace.',
+    'guide.readyTitle': 'Ready to Go?',
+    'guide.readyCopy': 'You now know how to use every feature. Open the dashboard and start running your business like a pro.',
+    'guide.openDashboard': 'Open Dashboard',
+    'guide.statSales': 'Sales',
+    'guide.statProducts': 'Products',
+    'guide.statExpenses': 'Expenses',
+    'guide.statRelations': 'Relations',
+    'guide.welcome': 'Welcome & Overview',
+    'guide.profile': 'Business Profile',
+    'guide.inventory': 'Inventory Setup',
+    'guide.firstSale': 'First Sale',
+    'guide.expenses': 'Track Expenses',
+    'guide.purchases': 'Manage Purchases',
+    'guide.parties': 'Parties & Contacts',
+    'guide.cashBank': 'Cash & Bank',
+    'guide.scanning': 'Bill Scanning',
+    'guide.reports': 'Reports & Analytics',
+    'guide.accounting': 'Accounting Basics',
+    'guide.team': 'Team & Roles',
+    'guide.welcomeCopy': 'Get familiar with the dashboard layout and key features.',
+    'guide.profileCopy': 'Set up your business name, currency, tax rate, and preferences.',
+    'guide.inventoryCopy': 'Add products with categories, units, prices, and stock quantities.',
+    'guide.firstSaleCopy': 'Record your first sale with customer, product, payment, and tax details.',
+    'guide.expensesCopy': 'Log rent, salary, transport, and other business costs by category.',
+    'guide.purchasesCopy': 'Record supplier bills, update stock, and track payable amounts.',
+    'guide.partiesCopy': 'Manage customers, suppliers, credit, and payment history in one place.',
+    'guide.cashBankCopy': 'Track cash, bank, and wallet balances with money-in and money-out entries.',
+    'guide.scanningCopy': 'Use AI to scan paper bills and auto-extract data into expenses or purchases.',
+    'guide.reportsCopy': 'Generate profit summaries, export data, and schedule automated reports.',
+    'guide.accountingCopy': 'View double-entry journal entries, VAT summaries, and the compliance checklist.',
+    'guide.teamCopy': 'Invite team members, assign roles, and control feature-level permissions.',
+    'guide.welcomeDetail': 'Here is what you will find in your business dashboard:',
+    'guide.welcomeLi1': 'KPI cards showing your sales, revenue, products, and stock alerts at a glance',
+    'guide.welcomeLi2': 'A revenue chart tracking your last 30 days of performance',
+    'guide.welcomeLi3': 'Quick action buttons to add sales, expenses, purchases, or scan bills',
+    'guide.welcomeLi4': 'Recent activity feed showing your latest transactions',
+    'guide.welcomeLi5': 'AI assistant for voice or text commands to manage your business',
+    'guide.profileDetail': 'Setting up your business profile ensures everything looks professional:',
+    'guide.profileLi1': 'Enter your business name and select your primary currency (e.g., NPR, USD)',
+    'guide.profileLi2': 'Set your language preference between English and Nepali',
+    'guide.profileLi3': 'Configure default tax rate, invoice prefix, and receipt footer',
+    'guide.profileLi4': 'Enable notifications and security features like two-factor authentication',
+    'guide.inventoryDetail': 'Building your product catalog is the foundation of tracking sales and stock:',
+    'guide.inventoryLi1': 'Add products with names, categories (Dairy, Grocery, etc.), and units (Liters, Pieces, etc.)',
+    'guide.inventoryLi2': 'Set selling price and buying cost to automatically calculate profit margins',
+    'guide.inventoryLi3': 'Define low stock thresholds to get alerts before items run out',
+    'guide.inventoryLi4': 'Record stock movements when new shipments arrive or items are removed',
+    'guide.inventoryCount': 'You have {count} products in your catalog. Great start!',
+    'guide.saleDetail': 'Recording a sale is the most important daily task. Here is how:',
+    'guide.saleLi1': 'Select or create a customer (walk-in, regular, or credit customer)',
+    'guide.saleLi2': 'Pick products from your inventory — quantities and prices auto-fill',
+    'guide.saleLi3': 'Choose payment method (Cash, Card, eSewa, Khalti, FonePay, or Credit)',
+    'guide.saleLi4': 'Review totals, discounts, and VAT before confirming the sale',
+    'guide.saleCount': 'You have recorded {count} sales. Keep going!',
+    'guide.expenseDetail': 'Tracking every expense keeps your profit calculations accurate:',
+    'guide.expenseLi1': 'Choose an expense category (Rent, Salary, Fuel, Transport, etc.)',
+    'guide.expenseLi2': 'Enter the amount, vendor name, and payment method',
+    'guide.expenseLi3': 'Attach a receipt photo or bill for your records',
+    'guide.purchaseDetail': 'Managing supplier bills correctly keeps your stock and payable accurate:',
+    'guide.purchaseLi1': 'Select or add a supplier with their contact and PAN details',
+    'guide.purchaseLi2': 'Choose products and quantities being purchased — stock updates automatically',
+    'guide.purchaseLi3': 'Set payment terms, due date, and whether VAT applies',
+    'guide.partyDetail': 'Parties are your customers and suppliers in one unified view:',
+    'guide.partyLi1': 'Add customers with contact info, tags, and credit limits',
+    'guide.partyLi2': 'Manage suppliers with phone, PAN, address, and payable balance',
+    'guide.partyLi3': 'Track credit history, clear payments, and view the full ledger',
+    'guide.cashBankDetail': 'Keep a real-time view of your cash flow across all accounts:',
+    'guide.cashBankLi1': 'Create accounts for cash drawer, bank accounts, and mobile wallets',
+    'guide.cashBankLi2': 'Record money-in (sales deposits, receipts) and money-out (expenses, transfers)',
+    'guide.cashBankLi3': 'View the full account ledger with transaction history',
+    'guide.scanDetail': 'The AI Bill Scanner turns paper into digital records automatically:',
+    'guide.scanLi1': 'Take a photo or upload a receipt, supplier bill, or invoice',
+    'guide.scanLi2': 'AI extracts vendor, date, items, amounts, and tax information',
+    'guide.scanLi3': 'Review and correct the extracted fields, then save directly to expenses or purchases',
+    'guide.reportDetail': 'Reports give you the big picture of your business health:',
+    'guide.reportLi1': 'Generate revenue summaries, expense breakdowns, and profit estimates',
+    'guide.reportLi2': 'Export data as CSV for your accountant or tax filings',
+    'guide.reportLi3': 'Schedule automatic monthly email reports (Pro feature)',
+    'guide.accountingDetail': 'Understand the financial backbone of your business:',
+    'guide.accountingLi1': 'View the automated double-entry journal from every sale and payment',
+    'guide.accountingLi2': 'Track output VAT (collected from sales) and input VAT (paid on expenses)',
+    'guide.accountingLi3': 'Use the compliance checklist to ensure Nepal VAT and invoice rules are followed',
+    'guide.teamDetail': 'Collaborate with your team while keeping data secure:',
+    'guide.teamLi1': 'Invite team members by email with temporary passwords',
+    'guide.teamLi2': 'Assign pre-built roles (Admin, Manager, Staff, Accountant, Viewer)',
+    'guide.teamLi3': 'Create custom roles with exact feature-level permissions',
+    'guide.teamLi4': 'View the activity log for security and access audit trail',
   },
   ne: {
     'app.subtitle': 'व्यवसाय ड्यासबोर्ड',
@@ -200,6 +415,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.taxCompliance': 'कर अनुपालन',
     'nav.auditTrail': 'अडिट ट्रेल',
     'nav.invoicing': 'इनभ्वाइसिङ',
+    'nav.guide': 'सुरुवात गाइड',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',
@@ -258,6 +474,113 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'auth.createWorkspace': 'कार्यक्षेत्र बनाउनुहोस्',
     'auth.resetPassword': 'पासवर्ड रिसेट',
     'auth.footnote': 'नयाँ स्थापना हो? पहिले दर्ता गर्नुहोस्। डाटाबेस खाली सुरु हुन्छ र साइनअप गर्दा मालिक कार्यक्षेत्र बनाउँछ।',
+
+    // ─── Getting Started Guide ──────────────────────────────────────────────
+    'guide.badge': 'सुरुवात गाइड',
+    'guide.title': 'आफ्नो व्यवसाय ड्यासबोर्डमा निपुण बन्नुहोस्',
+    'guide.hero': 'प्रत्येक सुविधा चरणबद्ध रूपमा सिक्नुहोस्। बिक्री, स्टक, खर्च, र अरू कसरी व्यवस्थापन गर्ने — प्रोहरू जस्तै।',
+    'guide.yourProgress': 'तपाईंको प्रगति',
+    'guide.completed': 'पूरा भयो',
+    'guide.reset': 'प्रगति रिसेट',
+    'guide.openModule': 'मोड्युल खोल्नुहोस्',
+    'guide.markDone': 'पूरा भएको चिन्ह लगाउनुहोस्',
+    'guide.min1': '~१ मिनेट',
+    'guide.min2': '~२ मिनेट',
+    'guide.min3': '~३ मिनेट',
+    'guide.min5': '~५ मिनेट',
+    'guide.sectionGettingStarted': 'सुरुवात',
+    'guide.sectionDailyOps': 'दैनिक सञ्चालन',
+    'guide.sectionFinancial': 'वित्तीय व्यवस्थापन',
+    'guide.sectionAdvanced': 'उन्नत सुविधाहरू',
+    'guide.allFeatures': 'सबै सुविधाहरू',
+    'guide.allFeaturesCopy': 'कार्यक्षेत्रको हरेक मोड्युलमा द्रुत पहुँच।',
+    'guide.readyTitle': 'जान तयार हुनुहुन्छ?',
+    'guide.readyCopy': 'तपाईंले अब हरेक सुविधा प्रयोग गर्न जान्नुभयो। ड्यासबोर्ड खोल्नुहोस् र व्यवसाय प्रो जस्तै चलाउन सुरु गर्नुहोस्।',
+    'guide.openDashboard': 'ड्यासबोर्ड खोल्नुहोस्',
+    'guide.statSales': 'बिक्री',
+    'guide.statProducts': 'उत्पादन',
+    'guide.statExpenses': 'खर्च',
+    'guide.statRelations': 'सम्बन्ध',
+    'guide.welcome': 'स्वागत र सारांश',
+    'guide.profile': 'व्यवसाय प्रोफाइल',
+    'guide.inventory': 'स्टक सेटअप',
+    'guide.firstSale': 'पहिलो बिक्री',
+    'guide.expenses': 'खर्च ट्र्याक गर्नुहोस्',
+    'guide.purchases': 'खरिद व्यवस्थापन',
+    'guide.parties': 'पार्टी र सम्पर्क',
+    'guide.cashBank': 'नगद र बैंक',
+    'guide.scanning': 'बिल स्क्यानिङ',
+    'guide.reports': 'रिपोर्ट र विश्लेषण',
+    'guide.accounting': 'लेखा आधारभूत',
+    'guide.team': 'टोली र भूमिका',
+    'guide.welcomeCopy': 'ड्यासबोर्ड लेआउट र मुख्य सुविधाहरूसँग परिचित हुनुहोस्।',
+    'guide.profileCopy': 'व्यवसायको नाम, मुद्रा, कर दर र प्राथमिकताहरू सेट गर्नुहोस्।',
+    'guide.inventoryCopy': 'वर्ग, इकाइ, मूल्य र स्टक मात्रासहित उत्पादन थप्नुहोस्।',
+    'guide.firstSaleCopy': 'ग्राहक, उत्पादन, भुक्तानी र कर विवरणसहित पहिलो बिक्री रेकर्ड गर्नुहोस्।',
+    'guide.expensesCopy': 'भाडा, तलब, यातायात र अन्य खर्च वर्गअनुसार राख्नुहोस्।',
+    'guide.purchasesCopy': 'सप्लायर बिल रेकर्ड गर्नुहोस्, स्टक अपडेट गर्नुहोस् र तिर्नुपर्ने रकम ट्र्याक गर्नुहोस्।',
+    'guide.partiesCopy': 'ग्राहक, सप्लायर, उधारो र भुक्तानी इतिहास एउटै ठाउँमा व्यवस्थापन गर्नुहोस्।',
+    'guide.cashBankCopy': 'नगद, बैंक र वालेट ब्यालेन्स पैसा आउने र जाने प्रविष्टिसहित ट्र्याक गर्नुहोस्।',
+    'guide.scanningCopy': 'कागजी बिल स्क्यान गर्न AI प्रयोग गर्नुहोस् र खर्च वा खरिदमा डाटा स्वतः निकाल्नुहोस्।',
+    'guide.reportsCopy': 'नाफा सारांश बनाउनुहोस्, डाटा निर्यात गर्नुहोस् र स्वचालित रिपोर्ट तालिका गर्नुहोस्।',
+    'guide.accountingCopy': 'डबल-इन्ट्री जर्नल, VAT सारांश र अनुपालन सूची हेर्नुहोस्।',
+    'guide.teamCopy': 'टोली सदस्य आमन्त्रण गर्नुहोस्, भूमिका दिनुहोस् र सुविधा-स्तर अनुमति नियन्त्रण गर्नुहोस्।',
+    'guide.welcomeDetail': 'तपाईंको व्यवसाय ड्यासबोर्डमा यी चीजहरू पाउनुहुनेछ:',
+    'guide.welcomeLi1': 'एक नजरमा बिक्री, आम्दानी, उत्पादन र स्टक अलर्ट देखाउने KPI कार्ड',
+    'guide.welcomeLi2': 'पछिल्लो ३० दिनको प्रदर्शन ट्र्याक गर्ने आम्दानी चार्ट',
+    'guide.welcomeLi3': 'बिक्री, खर्च, खरिद थप्न वा बिल स्क्यान गर्न द्रुत कार्य बटन',
+    'guide.welcomeLi4': 'पछिल्लो कारोबार देखाउने गतिविधि फिड',
+    'guide.welcomeLi5': 'व्यवसाय व्यवस्थापनका लागि भ्वाइस वा टेक्स्ट कमाण्डको AI सहायक',
+    'guide.profileDetail': 'व्यवसाय प्रोफाइल सेट गर्दा सबै कुरा व्यावसायिक देखिन्छ:',
+    'guide.profileLi1': 'व्यवसायको नाम र मुख्य मुद्रा (जस्तै NPR, USD) चयन गर्नुहोस्',
+    'guide.profileLi2': 'अंग्रेजी वा नेपाली भाषा सेट गर्नुहोस्',
+    'guide.profileLi3': 'पूर्वनिर्धारित कर दर, इनभ्वाइस प्रिफिक्स र रसिद फुटर कन्फिगर गर्नुहोस्',
+    'guide.profileLi4': 'दुई-चरण प्रमाणीकरण जस्ता सुरक्षा सुविधा सक्षम गर्नुहोस्',
+    'guide.inventoryDetail': 'उत्पादन क्याटलग बनाउनु बिक्री र स्टक ट्र्याक गर्ने आधार हो:',
+    'guide.inventoryLi1': 'नाम, वर्ग (Dairy, Grocery, आदि) र इकाइ (Liters, Pieces, आदि) सहित उत्पादन थप्नुहोस्',
+    'guide.inventoryLi2': 'बिक्री मूल्य र खरिद लागत सेट गरी स्वचालित नाफा मार्जिन गणना गर्नुहोस्',
+    'guide.inventoryLi3': 'स्टक सकिनुअघि अलर्ट पाउन कम स्टक सीमा तय गर्नुहोस्',
+    'guide.inventoryLi4': 'नयाँ सामान आउँदा वा हटाउँदा स्टक चाल रेकर्ड गर्नुहोस्',
+    'guide.inventoryCount': 'तपाईंको क्याटलगमा {count} उत्पादन छन्। राम्रो सुरुवात!',
+    'guide.saleDetail': 'बिक्री रेकर्ड गर्नु दैनिक सबैभन्दा महत्त्वपूर्ण काम हो। यसरी गर्नुहोस्:',
+    'guide.saleLi1': 'ग्राहक छान्नुहोस् वा बनाउनुहोस् (वाक-इन, नियमित वा उधारो ग्राहक)',
+    'guide.saleLi2': 'स्टकबाट उत्पादन छान्नुहोस् — मात्रा र मूल्य आफैं भरिन्छ',
+    'guide.saleLi3': 'भुक्तानी विधि छान्नुहोस् (नगद, कार्ड, eSewa, Khalti, FonePay वा उधारो)',
+    'guide.saleLi4': 'बिक्री पुष्टि गर्नुअघि कुल, छुट र VAT जाँच गर्नुहोस्',
+    'guide.saleCount': 'तपाईंले {count} बिक्री रेकर्ड गर्नुभयो। यसरी नै जारी राख्नुहोस्!',
+    'guide.expenseDetail': 'हरेक खर्च ट्र्याक गर्नाले नाफा गणना सटीक रहन्छ:',
+    'guide.expenseLi1': 'खर्च वर्ग छान्नुहोस् (भाडा, तलब, इन्धन, यातायात, आदि)',
+    'guide.expenseLi2': 'रकम, भेन्डरको नाम र भुक्तानी विधि प्रविष्ट गर्नुहोस्',
+    'guide.expenseLi3': 'रेकर्डका लागि रसिद फोटो वा बिल संलग्न गर्नुहोस्',
+    'guide.purchaseDetail': 'सप्लायर बिल सही रूपमा व्यवस्थापन गर्नाले स्टक र तिर्नुपर्ने सटीक रहन्छ:',
+    'guide.purchaseLi1': 'सम्पर्क र PAN विवरणसहित सप्लायर छान्नुहोस् वा थप्नुहोस्',
+    'guide.purchaseLi2': 'खरिद गरिने उत्पादन र मात्रा छान्नुहोस् — स्टक स्वतः अपडेट हुन्छ',
+    'guide.purchaseLi3': 'भुक्तानी सर्त, मिति र VAT लाग्ने/नलाग्ने सेट गर्नुहोस्',
+    'guide.partyDetail': 'पार्टीहरू तपाईंको ग्राहक र सप्लायर एउटै दृश्यमा:',
+    'guide.partyLi1': 'सम्पर्क जानकारी, ट्याग र उधारो सीमासहित ग्राहक थप्नुहोस्',
+    'guide.partyLi2': 'फोन, PAN, ठेगाना र तिर्नुपर्ने ब्यालेन्ससहित सप्लायर व्यवस्थापन गर्नुहोस्',
+    'guide.partyLi3': 'उधारो इतिहास ट्र्याक गर्नुहोस्, भुक्तानी मिलाउनुहोस् र पूरा लेजर हेर्नुहोस्',
+    'guide.cashBankDetail': 'सबै खातामा नगद प्रवाहको वास्तविक-समय दृश्य राख्नुहोस्:',
+    'guide.cashBankLi1': 'नगद दराज, बैंक खाता र मोबाइल वालेटका लागि खाता बनाउनुहोस्',
+    'guide.cashBankLi2': 'पैसा आएको (बिक्री निक्षेप, रसिद) र गएको (खर्च, ट्रान्सफर) रेकर्ड गर्नुहोस्',
+    'guide.cashBankLi3': 'कारोबार इतिहाससहित पूरा खाता लेजर हेर्नुहोस्',
+    'guide.scanDetail': 'AI बिल स्क्यानरले कागजीलाई स्वचालित रूपमा डिजिटल रेकर्डमा बदल्छ:',
+    'guide.scanLi1': 'रसिद, सप्लायर बिल वा इनभ्वाइसको फोटो लिनुहोस् वा अपलोड गर्नुहोस्',
+    'guide.scanLi2': 'AI ले भेन्डर, मिति, सामान, रकम र कर जानकारी निकाल्छ',
+    'guide.scanLi3': 'निकालिएका विवरण जाँच र सच्याउनुहोस्, त्यसपछि सीधै खर्च वा खरिदमा सेभ गर्नुहोस्',
+    'guide.reportDetail': 'रिपोर्टले व्यवसाय स्वास्थ्यको ठूलो तस्बिर देखाउँछ:',
+    'guide.reportLi1': 'आम्दानी सारांश, खर्च विवरण र नाफा अनुमान बनाउनुहोस्',
+    'guide.reportLi2': 'लेखापाल वा कर फाइलिङका लागि CSV मा डाटा निर्यात गर्नुहोस्',
+    'guide.reportLi3': 'स्वचालित मासिक इमेल रिपोर्ट तालिका गर्नुहोस् (Pro सुविधा)',
+    'guide.accountingDetail': 'आफ्नो व्यवसायको वित्तीय आधार बुझ्नुहोस्:',
+    'guide.accountingLi1': 'हरेक बिक्री र भुक्तानीबाट स्वचालित डबल-इन्ट्री जर्नल हेर्नुहोस्',
+    'guide.accountingLi2': 'आउटपुट VAT (बिक्रीबाट संकलित) र इनपुट VAT (खर्चमा तिरिएको) ट्र्याक गर्नुहोस्',
+    'guide.accountingLi3': 'नेपाल VAT र इनभ्वाइस नियम पालना भएको सुनिश्चित गर्न अनुपालन सूची प्रयोग गर्नुहोस्',
+    'guide.teamDetail': 'डाटा सुरक्षित राख्दै टोलीसँग सहकार्य गर्नुहोस्:',
+    'guide.teamLi1': 'अस्थायी पासवर्डसहित इमेलद्वारा टोली सदस्य आमन्त्रण गर्नुहोस्',
+    'guide.teamLi2': 'पूर्व-निर्मित भूमिका (Admin, Manager, Staff, Accountant, Viewer) दिनुहोस्',
+    'guide.teamLi3': 'ठ्याक्कै सुविधा-स्तर अनुमतिसहित कस्टम भूमिका बनाउनुहोस्',
+    'guide.teamLi4': 'सुरक्षा र पहुँच अडिटका लागि गतिविधि लग हेर्नुहोस्',
   },
 };
 

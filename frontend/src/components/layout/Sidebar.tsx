@@ -17,6 +17,7 @@ const NAV_GROUPS: NavCategory[] = [
   {
     category: 'Workspace',
     items: [
+      { id: 'guide', href: '/guide', labelKey: 'nav.guide', icon: FileText },
       { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
       { id: 'quick-add', href: '/quick-add', labelKey: 'nav.quickAdd', icon: PlusCircle },
       { id: 'scan-bill', href: '/scan-bill', labelKey: 'nav.scanBill', icon: BrainCircuit },
