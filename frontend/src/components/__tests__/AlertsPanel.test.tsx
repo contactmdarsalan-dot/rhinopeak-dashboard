@@ -4,7 +4,7 @@ import { AlertsPanel } from '@/components/ui/AlertsPanel';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: any) => selector ? selector(mockStore) : mockStore,
+  useAppStore: (selector?: (state: MockStore) => unknown) => selector ? selector(mockStore) : mockStore,
 }));
 
 let mockStore: MockStore;
@@ -29,7 +29,7 @@ describe('AlertsPanel', () => {
     const many = Array.from({ length: 85 }, (_, i) => ({
       ...mockStore.sales[0], id: `O${i}`, date: new Date().toISOString().slice(0, 10),
     }));
-    mockStore = createMockStore({ sales: many as any, plan: 'free' });
+    mockStore = createMockStore({ sales: many as MockStore['sales'], plan: 'free' });
     render(<AlertsPanel />);
     expect(screen.queryByText(/All clear/i)).toBeNull();
   });

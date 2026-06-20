@@ -189,4 +189,140 @@ def stock_valuation_report(ws, method="fifo"):
         })
     return {
         "method": method.upper(),
-     
+        "products": result,
+        "totalValuation": round(sum(r["valuation"] for r in result), 2),
+        "totalPotentialRevenue": round(sum(r["potentialRevenue"] for r in result), 2),
+        "totalExpectedProfit": round(sum(r["expectedProfit"] for r in result), 2),
+    }
+
+def reorder_analysis(ws):
+    """Analyze stock levels and suggest reorders."""
+    products = list(collection("records").find({"workspaceId": ws, "kind": "inventory"}))
+    items = []
+    high_priority = 0
+    for p in products:
+        payload = dict(p.get("payload", {}))
+        stock = float(payload.get("stock", 0))
+        reorder = float(payload.get("reorderLevel", 0))
+        if stock <= reorder:
+            suggested = max(0.0, reorder * 2 - stock)
+            priority = "High" if stock <= reorder * 0.5 else "Medium"
+            if priority == "High":
+                high_priority += 1
+            items.append({
+                "productId": payload.get("id", ""),
+                "productName": payload.get("name", ""),
+                "sku": payload.get("sku", ""),
+                "currentStock": stock,
+                "reorderLevel": reorder,
+                "suggestedOrder": suggested,
+                "unit": payload.get("unit", "pcs"),
+                "supplier": payload.get("supplier", ""),
+                "priority": priority,
+            })
+    return {
+        "items": items,
+        "totalItems": len(items),
+        "highPriorityCount": high_priority,
+    }
+
+def create_purchase_order(ws, payload):
+    doc = {
+        "workspaceId": ws,
+        "orderId": _make_id("PO"),
+        "orderNo": payload.get("orderNo", f"PO-{uuid.uuid4().hex[:8].upper()}"),
+        "supplierName": payload.get("supplierName", ""),
+        "orderDate": payload.get("orderDate", _now()[:10]),
+        "expectedDate": payload.get("expectedDate", ""),
+        "items": payload.get("items", []),
+        "totalAmount": float(payload.get("totalAmount", 0)),
+        "status": payload.get("status", "Pending"),
+        "notes": payload.get("notes", ""),
+        "createdAt": _now(),
+    }
+    collection("purchase_orders").insert_one(doc)
+    return strip_mongo_id(doc)
+
+def list_purchase_orders(ws):
+    return [strip_mongo_id(p) for p in collection("purchase_orders").find({"workspaceId": ws}).sort("createdAt", -1)]
+
+def update_purchase_order(ws, po_id, payload):
+    po = collection("purchase_orders")
+    existing = po.find_one({"workspaceId": ws, "orderId": po_id})
+    if not existing:
+        raise AppError(404, "Purchase order not found.")
+    updates = {}
+    for key in ("supplierName", "orderDate", "expectedDate", "items", "status", "notes"):
+        if key in payload:
+            updates[key] = payload[key]
+    if "totalAmount" in payload:
+        updates["totalAmount"] = float(payload["totalAmount"])
+    po.update_one({"orderId": po_id}, {"$set": updates})
+    return strip_mongo_id(po.find_one({"orderId": po_id}))
+
+def delete_purchase_order(ws, po_id):
+    collection("purchase_orders").delete_one({"workspaceId": ws, "orderId": po_id})
+    return {"ok": True}
+
+
+def create_sales_order(ws, payload):
+    doc = {
+        "workspaceId": ws,
+        "orderId": _make_id("SO"),
+        "orderNo": payload.get("orderNo", f"SO-{uuid.uuid4().hex[:8].upper()}"),
+        "customerName": payload.get("customerName", ""),
+        "orderDate": payload.get("orderDate", _now()[:10]),
+        "deliveryDate": payload.get("deliveryDate", ""),
+        "items": payload.get("items", []),
+        "totalAmount": float(payload.get("totalAmount", 0)),
+        "status": payload.get("status", "Pending"),
+        "notes": payload.get("notes", ""),
+        "createdAt": _now(),
+    }
+    collection("sales_orders").insert_one(doc)
+    return strip_mongo_id(doc)
+
+def list_sales_orders(ws):
+    return [strip_mongo_id(s) for s in collection("sales_orders").find({"workspaceId": ws}).sort("createdAt", -1)]
+
+def update_sales_order(ws, so_id, payload):
+    so = collection("sales_orders")
+    existing = so.find_one({"workspaceId": ws, "orderId": so_id})
+    if not existing:
+        raise AppError(404, "Sales order not found.")
+    updates = {}
+    for key in ("customerName", "orderDate", "deliveryDate", "items", "status", "notes"):
+        if key in payload:
+            updates[key] = payload[key]
+    if "totalAmount" in payload:
+        updates["totalAmount"] = float(payload["totalAmount"])
+    so.update_one({"orderId": so_id}, {"$set": updates})
+    return strip_mongo_id(so.find_one({"orderId": so_id}))
+
+def delete_sales_order(ws, so_id):
+    collection("sales_orders").delete_one({"workspaceId": ws, "orderId": so_id})
+    return {"ok": True}
+
+
+def create_stock_transfer(ws, payload):
+    doc = {
+        "workspaceId": ws,
+        "transferId": _make_id("XFR"),
+        "referenceNo": payload.get("referenceNo", f"TR-{uuid.uuid4().hex[:8].upper()}"),
+        "fromGodown": payload.get("fromGodown", ""),
+        "toGodown": payload.get("toGodown", ""),
+        "items": payload.get("items", []),
+        "totalItems": int(payload.get("totalItems", 0)),
+        "status": payload.get("status", "Draft"),
+        "notes": payload.get("notes", ""),
+        "createdAt": _now(),
+    }
+    collection("stock_transfers").insert_one(doc)
+    return strip_mongo_id(doc)
+
+def list_stock_transfers(ws):
+    return [strip_mongo_id(t) for t in collection("stock_transfers").find({"workspaceId": ws}).sort("createdAt", -1)]
+
+def delete_stock_transfer(ws, transfer_id):
+    collection("stock_transfers").delete_one({"workspaceId": ws, "transferId": transfer_id})
+    return {"ok": True}

@@ -1,6 +1,6 @@
 """
 Accounting service - Chart of Accounts, Voucher Entry, Trial Balance,
-Profit & Loss, Balance Sheet, and Account Ledger.
+Profit & Loss, Balance Sheet, Account Ledger, and Equation Validation.
 """
 from __future__ import annotations
 import uuid
@@ -10,36 +10,41 @@ from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.data.mongo import collection, strip_mongo_id
 
 ACCOUNT_GROUPS = {
-    "current_assets": {"name": "Current Assets", "parent": None, "nature": "Asset", "affects_gross_profit": False},
-    "fixed_assets": {"name": "Fixed Assets", "parent": None, "nature": "Asset", "affects_gross_profit": False},
-    "investments": {"name": "Investments", "parent": None, "nature": "Asset", "affects_gross_profit": False},
-    "current_liabilities": {"name": "Current Liabilities", "parent": None, "nature": "Liability", "affects_gross_profit": False},
-    "long_term_liabilities": {"name": "Long Term Liabilities", "parent": None, "nature": "Liability", "affects_gross_profit": False},
-    "capital_account": {"name": "Capital Account", "parent": None, "nature": "Equity", "affects_gross_profit": False},
-    "direct_income": {"name": "Direct Income", "parent": None, "nature": "Income", "affects_gross_profit": True},
-    "indirect_income": {"name": "Indirect Income", "parent": None, "nature": "Income", "affects_gross_profit": False},
-    "direct_expenses": {"name": "Direct Expenses", "parent": None, "nature": "Expense", "affects_gross_profit": True},
-    "indirect_expenses": {"name": "Indirect Expenses", "parent": None, "nature": "Expense", "affects_gross_profit": False},
+    "current_assets": {"name": "Current Assets", "parent": None, "nature": "Asset", "normal_balance": "D", "affects_gross_profit": False},
+    "fixed_assets": {"name": "Fixed Assets", "parent": None, "nature": "Asset", "normal_balance": "D", "affects_gross_profit": False},
+    "investments": {"name": "Investments", "parent": None, "nature": "Asset", "normal_balance": "D", "affects_gross_profit": False},
+    "contra_asset": {"name": "Contra Assets", "parent": None, "nature": "ContraAsset", "normal_balance": "C", "affects_gross_profit": False},
+    "current_liabilities": {"name": "Current Liabilities", "parent": None, "nature": "Liability", "normal_balance": "C", "affects_gross_profit": False},
+    "long_term_liabilities": {"name": "Long Term Liabilities", "parent": None, "nature": "Liability", "normal_balance": "C", "affects_gross_profit": False},
+    "capital_account": {"name": "Capital Account", "parent": None, "nature": "Equity", "normal_balance": "C", "affects_gross_profit": False},
+    "direct_income": {"name": "Direct Income", "parent": None, "nature": "Income", "normal_balance": "C", "affects_gross_profit": True},
+    "indirect_income": {"name": "Indirect Income", "parent": None, "nature": "Income", "normal_balance": "C", "affects_gross_profit": False},
+    "direct_expenses": {"name": "Direct Expenses", "parent": None, "nature": "Expense", "normal_balance": "D", "affects_gross_profit": True},
+    "indirect_expenses": {"name": "Indirect Expenses", "parent": None, "nature": "Expense", "normal_balance": "D", "affects_gross_profit": False},
 }
 
 NATURE_DEBIT = {"Asset", "Expense"}
+CONTRA_NATURES = {"ContraAsset", "ContraEquity"}
 
 SYSTEM_ACCOUNTS = [
     {"code": "1000", "name": "Cash", "slug": "current_assets"},
     {"code": "1010", "name": "Bank", "slug": "current_assets"},
     {"code": "1020", "name": "Petty Cash", "slug": "current_assets"},
     {"code": "1100", "name": "Accounts Receivable", "slug": "current_assets"},
-    {"code": "1200", "name": "Inventory", "slug": "current_assets"},
-    {"code": "1300", "name": "Fixed Assets", "slug": "fixed_assets"},
-    {"code": "1400", "name": "Investments", "slug": "investments"},
+    {"code": "1200", "name": "Inventory", "slug": "current_assets", "accountId": "acct-inventory"},
+    {"code": "1300", "name": "Prepaid Expenses", "slug": "current_assets"},
+    {"code": "1400", "name": "Fixed Assets", "slug": "fixed_assets"},
+    {"code": "1500", "name": "Accumulated Depreciation", "slug": "contra_asset", "accountId": "acct-accum-depr"},
+    {"code": "1600", "name": "Investments", "slug": "investments"},
     {"code": "2000", "name": "Accounts Payable", "slug": "current_liabilities"},
-    {"code": "2100", "name": "VAT Payable", "slug": "current_liabilities"},
-    {"code": "2200", "name": "Outstanding Expenses", "slug": "current_liabilities"},
-    {"code": "2300", "name": "Short Term Loans", "slug": "current_liabilities"},
-    {"code": "2400", "name": "Secured Loans", "slug": "long_term_liabilities"},
+    {"code": "2100", "name": "Unearned Revenue", "slug": "current_liabilities"},
+    {"code": "2200", "name": "VAT Payable", "slug": "current_liabilities"},
+    {"code": "2300", "name": "Outstanding Expenses", "slug": "current_liabilities"},
+    {"code": "2400", "name": "Short Term Loans", "slug": "current_liabilities"},
+    {"code": "2500", "name": "Bank Loan", "slug": "long_term_liabilities"},
     {"code": "3000", "name": "Owner Capital", "slug": "capital_account"},
     {"code": "3100", "name": "Reserves and Surplus", "slug": "capital_account"},
-    {"code": "3200", "name": "Retained Earnings", "slug": "capital_account"},
+    {"code": "3200", "name": "Retained Earnings", "slug": "capital_account", "accountId": "acct-retained-earnings"},
     {"code": "4000", "name": "Sales Revenue", "slug": "direct_income"},
     {"code": "4100", "name": "Service Income", "slug": "direct_income"},
     {"code": "4200", "name": "Export Income", "slug": "direct_income"},
@@ -50,25 +55,31 @@ SYSTEM_ACCOUNTS = [
     {"code": "5000", "name": "Purchases", "slug": "direct_expenses"},
     {"code": "5100", "name": "Raw Materials", "slug": "direct_expenses"},
     {"code": "5200", "name": "Manufacturing Expenses", "slug": "direct_expenses"},
-    {"code": "5300", "name": "Freight and Transport", "slug": "direct_expenses"},
-    {"code": "5400", "name": "Cost of Goods Sold", "slug": "direct_expenses"},
-    {"code": "6000", "name": "Rent and Utilities", "slug": "indirect_expenses"},
-    {"code": "6100", "name": "Salary and Wages", "slug": "indirect_expenses"},
+    {"code": "5300", "name": "Cost of Goods Sold", "slug": "direct_expenses", "accountId": "acct-cogs"},
+    {"code": "5400", "name": "Freight and Transport", "slug": "direct_expenses"},
+    {"code": "5500", "name": "Inventory Loss", "slug": "indirect_expenses"},
+    {"code": "6000", "name": "Salary and Wages", "slug": "indirect_expenses"},
+    {"code": "6100", "name": "Rent and Utilities", "slug": "indirect_expenses"},
     {"code": "6200", "name": "Office and Admin", "slug": "indirect_expenses"},
     {"code": "6300", "name": "Marketing and Advertising", "slug": "indirect_expenses"},
     {"code": "6400", "name": "Travel and Conveyance", "slug": "indirect_expenses"},
     {"code": "6500", "name": "Repairs and Maintenance", "slug": "indirect_expenses"},
-    {"code": "6600", "name": "Bank Charges and Interest", "slug": "indirect_expenses"},
-    {"code": "6700", "name": "Depreciation", "slug": "indirect_expenses"},
-    {"code": "6800", "name": "Insurance", "slug": "indirect_expenses"},
-    {"code": "6900", "name": "Miscellaneous Expenses", "slug": "indirect_expenses"},
+    {"code": "6600", "name": "Bad Debt Expense", "slug": "indirect_expenses"},
+    {"code": "6700", "name": "Depreciation Expense", "slug": "indirect_expenses"},
+    {"code": "6800", "name": "Interest Expense", "slug": "indirect_expenses"},
+    {"code": "6900", "name": "Insurance", "slug": "indirect_expenses"},
+    {"code": "7000", "name": "Bank Charges", "slug": "indirect_expenses"},
+    {"code": "7100", "name": "Miscellaneous Expenses", "slug": "indirect_expenses"},
 ]
+
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
+
 def _make_id(prefix="ACC"):
     return f"{prefix}-{uuid.uuid4().hex[:12]}"
+
 
 def _ensure_indexes(ws):
     from pymongo import ASCENDING, DESCENDING
@@ -79,6 +90,8 @@ def _ensure_indexes(ws):
     j.create_index([("workspaceId", ASCENDING), ("date", DESCENDING)])
     j.create_index([("workspaceId", ASCENDING), ("source", ASCENDING), ("sourceId", ASCENDING)], unique=True)
     j.create_index([("workspaceId", ASCENDING), ("lines.accountId", ASCENDING), ("date", DESCENDING)])
+
+
 def seed_accounts(ws):
     _ensure_indexes(ws)
     created = []
@@ -88,9 +101,10 @@ def seed_accounts(ws):
             continue
         g = ACCOUNT_GROUPS.get(s["slug"], {})
         doc = {
-            "workspaceId": ws, "accountId": _make_id(), "code": s["code"],
+            "workspaceId": ws, "accountId": s.get("accountId") or _make_id(), "code": s["code"],
             "name": s["name"], "groupSlug": s["slug"],
             "groupName": g.get("name", ""), "nature": g.get("nature", "Asset"),
+            "normalBalance": g.get("normal_balance", "D"),
             "affectsGrossProfit": g.get("affects_gross_profit", False),
             "system": True, "active": True, "openingBalance": 0.0, "currentBalance": 0.0,
             "createdAt": _now(), "updatedAt": _now(),
@@ -99,14 +113,17 @@ def seed_accounts(ws):
         created.append(doc)
     return created
 
+
 def list_accounts(ws, active_only=True):
     q = {"workspaceId": ws}
     if active_only:
         q["active"] = True
     return [strip_mongo_id(a) for a in collection("accounts").find(q).sort("code", 1)]
 
+
 def list_account_groups():
     return sorted([{"slug": k, **v} for k, v in ACCOUNT_GROUPS.items()], key=lambda g: g["name"])
+
 
 def create_account(ws, payload):
     name = payload.get("name", "").strip()
@@ -125,12 +142,14 @@ def create_account(ws, payload):
     doc = {
         "workspaceId": ws, "accountId": _make_id(), "code": str(nc),
         "name": name, "groupSlug": slug, "groupName": g["name"],
-        "nature": g["nature"], "affectsGrossProfit": g["affects_gross_profit"],
+        "nature": g["nature"], "normalBalance": g.get("normal_balance", "D"),
+        "affectsGrossProfit": g["affects_gross_profit"],
         "system": False, "active": True, "openingBalance": bal, "currentBalance": bal,
         "createdAt": _now(), "updatedAt": _now(),
     }
     acc.insert_one(doc)
     return strip_mongo_id(doc)
+
 
 def update_account(ws, account_id, payload):
     acc = collection("accounts")
@@ -148,6 +167,7 @@ def update_account(ws, account_id, payload):
             updates["groupSlug"] = sl
             updates["groupName"] = ACCOUNT_GROUPS[sl]["name"]
             updates["nature"] = ACCOUNT_GROUPS[sl]["nature"]
+            updates["normalBalance"] = ACCOUNT_GROUPS[sl].get("normal_balance", "D")
             updates["affectsGrossProfit"] = ACCOUNT_GROUPS[sl]["affects_gross_profit"]
     if "active" in payload:
         updates["active"] = bool(payload["active"])
@@ -158,6 +178,7 @@ def update_account(ws, account_id, payload):
     updates["updatedAt"] = _now()
     acc.update_one({"accountId": account_id}, {"$set": updates})
     return strip_mongo_id(acc.find_one({"accountId": account_id}))
+
 
 def delete_account(ws, account_id):
     acc = collection("accounts")
@@ -206,6 +227,7 @@ def create_journal_entry(ws, user_id, user_name, payload):
         lines.append({
             "accountId": aid, "accountCode": account.get("code", ""),
             "accountName": account.get("name", ""), "nature": account.get("nature", ""),
+            "normalBalance": account.get("normalBalance", "D"),
             "debit": dr, "credit": cr,
         })
     if abs(total_dr - total_cr) > 0.01:
@@ -221,6 +243,7 @@ def create_journal_entry(ws, user_id, user_name, payload):
     jrn.insert_one(doc)
     _recalc(ws)
     return strip_mongo_id(doc)
+
 
 def list_journal_entries(ws, page=1, page_size=50, from_date=None, to_date=None, account_id=None):
     jrn = collection("journal_entries")
@@ -242,11 +265,13 @@ def list_journal_entries(ws, page=1, page_size=50, from_date=None, to_date=None,
                        "totalPages": max(1, (total + page_size - 1) // page_size)},
     }
 
+
 def get_journal_entry(ws, journal_id):
     e = collection("journal_entries").find_one({"workspaceId": ws, "journalId": journal_id})
     if not e:
         raise AppError(404, "Journal entry not found")
     return strip_mongo_id(e)
+
 
 def delete_journal_entry(ws, journal_id):
     jrn = collection("journal_entries")
@@ -282,13 +307,15 @@ def _recalc(ws):
     for a in acc.find({"workspaceId": ws}):
         aid = a["accountId"]
         nat = a.get("nature", "Asset")
+        normal = a.get("normalBalance", "D" if nat in NATURE_DEBIT else "C")
         opn = float(a.get("openingBalance", 0))
         t = totals.get(aid, {"debit": 0.0, "credit": 0.0})
-        if nat in NATURE_DEBIT:
+        if normal == "D":
             bal = opn + t["debit"] - t["credit"]
         else:
             bal = opn + t["credit"] - t["debit"]
         acc.update_one({"accountId": aid}, {"$set": {"currentBalance": round(bal, 2), "updatedAt": _now()}})
+
 
 def trial_balance(ws, as_at=None):
     """Trial Balance - list of accounts with debit/credit balances."""
@@ -299,8 +326,8 @@ def trial_balance(ws, as_at=None):
     tc = 0.0
     for a in accounts:
         bal = float(a.get("currentBalance", 0))
-        nat = a.get("nature", "Asset")
-        if nat in NATURE_DEBIT:
+        normal = a.get("normalBalance", "D" if a.get("nature", "Asset") in NATURE_DEBIT else "C")
+        if normal == "D":
             dr = abs(bal) if bal > 0 else 0
             cr = abs(bal) if bal < 0 else 0
         else:
@@ -309,7 +336,8 @@ def trial_balance(ws, as_at=None):
         rows.append({
             "accountId": a["accountId"], "code": a.get("code", ""),
             "name": a.get("name", ""), "groupName": a.get("groupName", ""),
-            "nature": nat, "debit": round(dr, 2), "credit": round(cr, 2),
+            "nature": a.get("nature", ""), "normalBalance": normal,
+            "debit": round(dr, 2), "credit": round(cr, 2),
         })
         td += dr
         tc += cr
@@ -317,6 +345,7 @@ def trial_balance(ws, as_at=None):
         "rows": rows, "totalDebit": round(td, 2), "totalCredit": round(tc, 2),
         "asAt": as_at or _now()[:10],
     }
+
 
 def profit_loss(ws, from_date=None, to_date=None):
     """Profit & Loss statement."""
@@ -360,12 +389,14 @@ def profit_loss(ws, from_date=None, to_date=None):
         "grossProfit": round(gp, 2), "netProfit": round(np, 2), "isProfit": np >= 0,
     }
 
+
 def balance_sheet(ws, as_at=None):
-    """Balance Sheet - Assets = Liabilities + Equity."""
+    """Balance Sheet - Assets = Liabilities + Equity, with contra-account deductions."""
     _recalc(ws)
     accounts = list(collection("accounts").find({"workspaceId": ws, "active": True}).sort("code", 1))
     pl = profit_loss(ws)
     assets = []
+    contra_deductions = []
     liab = []
     equity = []
     ta = 0.0
@@ -377,12 +408,16 @@ def balance_sheet(ws, as_at=None):
         row = {
             "accountId": a["accountId"], "code": a.get("code", ""),
             "name": a.get("name", ""), "groupName": a.get("groupName", ""),
-            "amount": round(abs(bal), 2),
+            "amount": round(abs(bal), 2), "normalBalance": a.get("normalBalance", "D"),
         }
         if nat == "Asset":
             assets.append(row)
             if bal > 0:
                 ta += bal
+        elif nat == "ContraAsset":
+            contra_deductions.append(row)
+            if bal > 0:
+                ta -= bal
         elif nat == "Liability":
             liab.append(row)
             if bal > 0:
@@ -395,18 +430,164 @@ def balance_sheet(ws, as_at=None):
     equity.append({
         "accountId": "__np__", "code": "", "name": "Current Year P/L",
         "groupName": "Capital Account", "amount": round(abs(np), 2),
-        "isNegative": np < 0,
+        "isNegative": np < 0, "normalBalance": "C",
     })
     te += abs(np)
     return {
         "asAt": as_at or _now()[:10],
-        "assets": {"rows": assets, "total": round(ta, 2)},
+        "assets": {"rows": assets, "total": round(ta + sum(abs(r["amount"]) for r in contra_deductions), 2)},
+        "contraAssets": {"rows": contra_deductions, "total": round(sum(abs(r["amount"]) for r in contra_deductions), 2)} if contra_deductions else None,
+        "netAssets": round(ta, 2),
         "liabilities": {"rows": liab, "total": round(tl, 2)},
         "equity": {"rows": equity, "total": round(te, 2)},
         "totalAssets": round(ta, 2),
         "totalLiabilitiesEquity": round(tl + te, 2),
         "isBalanced": abs(ta - (tl + te)) < 0.01,
     }
+
+
+def validate_accounting_equation(ws):
+    """
+    Full accounting equation validation:
+    Assets - ContraAssets = Liabilities + Equity + (Revenue - Expenses)
+
+    Returns detailed breakdown of all account type balances and any unbalanced entries.
+    """
+    _recalc(ws)
+    accounts = list(collection("accounts").find({"workspaceId": ws, "active": True}))
+    pl = profit_loss(ws)
+
+    assets = 0.0
+    contra_assets = 0.0
+    liabilities = 0.0
+    equity = 0.0
+    revenue = 0.0
+    expenses = 0.0
+
+    for a in accounts:
+        bal = float(a.get("currentBalance", 0))
+        nat = a.get("nature", "")
+        if nat == "Asset":
+            assets += bal if bal > 0 else 0
+        elif nat == "ContraAsset":
+            contra_assets += bal if bal > 0 else 0
+        elif nat == "Liability":
+            liabilities += bal if bal > 0 else 0
+        elif nat == "Equity":
+            equity += bal if bal > 0 else 0
+        elif nat == "Income":
+            revenue += bal if bal > 0 else 0
+        elif nat == "Expense":
+            expenses += bal if bal > 0 else 0
+
+    net_assets = round(assets - contra_assets, 2)
+    net_profit = round(revenue - expenses, 2)
+    right_side = round(liabilities + equity + net_profit, 2)
+    difference = round(net_assets - right_side, 2)
+
+    jrn = collection("journal_entries")
+    unbalanced = list(jrn.aggregate([
+        {"$match": {"workspaceId": ws}},
+        {"$project": {
+            "journalId": 1, "date": 1,
+            "diff": {"$subtract": ["$totalDebit", "$totalCredit"]},
+        }},
+        {"$match": {"diff": {"$not": {"$lte": 0.01, "$gte": -0.01}}}},
+    ]))
+
+    errors = []
+    if len(unbalanced) > 0:
+        errors.append(f"Found {len(unbalanced)} unbalanced journal entries")
+    if abs(difference) >= 0.01:
+        errors.append(f"Accounting equation out of balance by {difference}")
+
+    return {
+        "valid": abs(difference) < 0.01 and len(unbalanced) == 0,
+        "equation": {
+            "assets": round(assets, 2),
+            "contraAssets": round(contra_assets, 2),
+            "netAssets": net_assets,
+            "liabilities": round(liabilities, 2),
+            "equity": round(equity, 2),
+            "revenue": round(revenue, 2),
+            "expenses": round(expenses, 2),
+            "netProfit": net_profit,
+            "rightSide": right_side,
+            "difference": difference,
+        },
+        "unbalancedEntries": [
+            {"journalId": e["journalId"], "date": e.get("date", ""), "difference": round(e["diff"], 2)}
+            for e in unbalanced
+        ],
+        "unbalancedCount": len(unbalanced),
+        "errors": errors,
+        "asAt": _now()[:10],
+    }
+
+
+def close_period(ws, user_id, user_name, period_end_date=None):
+    """
+    Create a period-end closing entry that zeros out all income and expense accounts
+    and transfers the net profit/loss to Retained Earnings.
+    """
+    close_date = period_end_date or _now()[:10]
+    source_id = f"CLOSE-{close_date}"
+
+    existing = collection("journal_entries").find_one({
+        "workspaceId": ws, "source": "Closing", "sourceId": source_id
+    })
+    if existing:
+        raise AppError(409, f"Period already closed for {close_date}")
+
+    pl = profit_loss(ws)
+
+    lines: list[dict[str, Any]] = []
+    total_dr = 0.0
+    total_cr = 0.0
+
+    for inc in pl["income"]["rows"]:
+        amt = round(float(inc["amount"]), 2)
+        if amt <= 0:
+            continue
+        lines.append({"accountId": inc["accountId"], "debit": amt, "credit": 0})
+        total_dr += amt
+
+    for exp in pl["expense"]["rows"]:
+        amt = round(float(exp["amount"]), 2)
+        if amt <= 0:
+            continue
+        lines.append({"accountId": exp["accountId"], "debit": 0, "credit": amt})
+        total_cr += amt
+
+    np = pl["netProfit"]
+    retained = collection("accounts").find_one({"workspaceId": ws, "accountId": "acct-retained-earnings"})
+    if not retained:
+        retained = collection("accounts").find_one({"workspaceId": ws, "code": "3200"})
+    if not retained:
+        raise AppError(400, "Retained Earnings account not found. Seed accounts first.")
+
+    if abs(np) > 0.01:
+        if np >= 0:
+            lines.append({"accountId": retained["accountId"], "debit": 0, "credit": round(abs(np), 2)})
+            total_cr += round(abs(np), 2)
+        else:
+            lines.append({"accountId": retained["accountId"], "debit": round(abs(np), 2), "credit": 0})
+            total_dr += round(abs(np), 2)
+
+    if not lines:
+        raise AppError(400, "No accounts to close. Nothing to do.")
+
+    if abs(total_dr - total_cr) > 0.01:
+        raise AppError(400, f"Closing entry not balanced: dr={total_dr:.2f} cr={total_cr:.2f}")
+
+    return create_journal_entry(ws, user_id, user_name, {
+        "date": close_date,
+        "memo": f"Period-end closing entry for {close_date}",
+        "source": "Closing",
+        "sourceId": source_id,
+        "lines": lines,
+    })
+
 
 def account_ledger(ws, account_id, from_date=None, to_date=None, page=1, page_size=50):
     """Detailed ledger for a single account with running balance."""
@@ -425,7 +606,7 @@ def account_ledger(ws, account_id, from_date=None, to_date=None, page=1, page_si
         q["date"] = dq
     total = jrn.count_documents(q)
     entries = list(jrn.find(q).sort("date", -1).skip((page - 1) * page_size).limit(page_size))
-    nat = account.get("nature", "Asset")
+    normal = account.get("normalBalance", "D" if account.get("nature", "Asset") in NATURE_DEBIT else "C")
     opn = float(account.get("openingBalance", 0))
     rb = opn
     txns = []
@@ -435,7 +616,7 @@ def account_ledger(ws, account_id, from_date=None, to_date=None, page=1, page_si
                 continue
             dr = float(line.get("debit", 0))
             cr = float(line.get("credit", 0))
-            if nat in NATURE_DEBIT:
+            if normal == "D":
                 rb += dr - cr
             else:
                 rb += cr - dr
@@ -448,7 +629,8 @@ def account_ledger(ws, account_id, from_date=None, to_date=None, page=1, page_si
         "account": {
             "accountId": account["accountId"], "code": account.get("code", ""),
             "name": account.get("name", ""), "groupName": account.get("groupName", ""),
-            "nature": nat, "openingBalance": round(opn, 2),
+            "nature": account.get("nature", ""), "normalBalance": normal,
+            "openingBalance": round(opn, 2),
             "currentBalance": round(float(account.get("currentBalance", 0)), 2),
         },
         "transactions": txns,

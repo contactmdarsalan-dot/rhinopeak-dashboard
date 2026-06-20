@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { 
-  AlertCircle, BarChart3, Clock, DollarSign, Loader2, Percent, 
+  BarChart3, Clock, Loader2, Percent, 
   PieChart, PlusCircle, RefreshCw, Target, Trash2, TrendingUp, 
-  Calculator, FileText, Filter, CheckCircle 
+  Calculator 
 } from "lucide-react";
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from "@/components/ui/Primitives";
 import { uiText } from "@/lib/i18n";
@@ -39,19 +39,18 @@ const cg = (v: number) => formatCurrency(v);
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 // Cash Flow Tab
-function CashFlowTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function CashFlowTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<CashFlowResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(todayStr());
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await getCashFlowInBackend(from || undefined, to);
       setData(res);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, [from, to]);
 
@@ -100,17 +99,18 @@ function CashFlowTab({ lang, tx }: { lang: string; tx: (v: string) => string }) 
 }
 
 // Fund Flow Tab
-function FundFlowTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function FundFlowTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<FundFlowResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await getFundFlowInBackend();
       setData(res);
-    } catch (e: any) { setError(e.message); }
+    } catch {
+      // silently fail
+    }
     finally { setLoading(false); }
   }, []);
 
@@ -151,17 +151,18 @@ function FundFlowTab({ lang, tx }: { lang: string; tx: (v: string) => string }) 
 }
 
 // Ratios Tab
-function RatiosTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function RatiosTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<RatioAnalysisResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await getRatioAnalysisInBackend();
       setData(res);
-    } catch (e: any) { setError(e.message); }
+    } catch {
+      // silently fail
+    }
     finally { setLoading(false); }
   }, []);
 
@@ -204,10 +205,9 @@ function RatiosTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
 }
 
 // Cost Centers Tab
-function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function CostCentersTab({ tx }: { tx: (v: string) => string }) {
   const [centers, setCenters] = useState<CostCenter[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -216,11 +216,11 @@ function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string 
   const [report, setReport] = useState<CostCenterReport | null>(null);
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await listCostCentersInBackend();
       setCenters(res.costCenters);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, []);
 
@@ -229,7 +229,7 @@ function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string 
       const res = await getCostCenterReportInBackend();
       const found = res.report.find((r: any) => r.costCenterId === ccId) || null;
       setReport(found);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => { fetch(); }, [fetch]);
@@ -244,7 +244,7 @@ function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string 
       });
       setShowAdd(false); setName(""); setCode("");
       await fetch();
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setSaving(false); }
   };
 
@@ -256,7 +256,7 @@ function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string 
         setReport(null);
       }
       await fetch();
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
   };
 
   return (
@@ -324,10 +324,9 @@ function CostCentersTab({ lang, tx }: { lang: string; tx: (v: string) => string 
 }
 
 // Budgets Tab
-function BudgetsTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function BudgetsTab({ tx }: { tx: (v: string) => string }) {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
@@ -337,12 +336,12 @@ function BudgetsTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   const [variance, setVariance] = useState<BudgetVarianceReport | null>(null);
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const [r1, r2] = await Promise.all([listBudgetsInBackend(), getBudgetVarianceInBackend()]);
       setBudgets(r1.budgets);
       setVariance(r2.report);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, []);
 
@@ -361,7 +360,7 @@ function BudgetsTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
       });
       setShowAdd(false); setName(""); setCategory(""); setAmt(""); setPeriod("");
       await fetch();
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setSaving(false); }
   };
 
@@ -369,7 +368,7 @@ function BudgetsTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
     try {
       await deleteBudgetInBackend(id);
       await fetch();
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
   };
 
   return (
@@ -439,18 +438,17 @@ function BudgetsTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
 }
 
 // Ageing Tab
-function AgeingTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function AgeingTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<AgeingAnalysisResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [type, setType] = useState<"Receivables" | "Payables">("Receivables");
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await getAgeingAnalysisInBackend(type);
       setData(res);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, [type]);
 
@@ -496,17 +494,16 @@ function AgeingTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
 }
 
 // Comparative BS Tab
-function ComparativeBSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function ComparativeBSTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<ComparativeBalanceSheetResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const fetch = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
     try {
       const res = await getComparativeBalanceSheetInBackend();
       setData(res);
-    } catch (e: any) { setError(e.message); }
+    } catch { /* ignore */ }
     finally { setLoading(false); }
   }, []);
 
@@ -570,13 +567,13 @@ export function AdvancedAccountingPage() {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={activeTab} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.18}}>
-          {activeTab === "cashflow" && <CashFlowTab lang={lang} tx={tx} />}
-          {activeTab === "fundflow" && <FundFlowTab lang={lang} tx={tx} />}
-          {activeTab === "ratios" && <RatiosTab lang={lang} tx={tx} />}
-          {activeTab === "costcenters" && <CostCentersTab lang={lang} tx={tx} />}
-          {activeTab === "budgets" && <BudgetsTab lang={lang} tx={tx} />}
-          {activeTab === "ageing" && <AgeingTab lang={lang} tx={tx} />}
-          {activeTab === "comparative" && <ComparativeBSTab lang={lang} tx={tx} />}
+          {activeTab === "cashflow" && <CashFlowTab tx={tx} />}
+          {activeTab === "fundflow" && <FundFlowTab tx={tx} />}
+          {activeTab === "ratios" && <RatiosTab tx={tx} />}
+          {activeTab === "costcenters" && <CostCentersTab tx={tx} />}
+          {activeTab === "budgets" && <BudgetsTab tx={tx} />}
+          {activeTab === "ageing" && <AgeingTab tx={tx} />}
+          {activeTab === "comparative" && <ComparativeBSTab tx={tx} />}
         </motion.div>
       </AnimatePresence>
     </div>

@@ -5,7 +5,7 @@ import { Panel, PanelHeader, Button, Badge, StatTile, Modal, ProgressBar, Field,
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: any) => selector ? selector(mockStore) : mockStore,
+  useAppStore: (selector?: (state: MockStore) => unknown) => selector ? selector(mockStore) : mockStore,
 }));
 
 let mockStore: MockStore;
@@ -47,8 +47,9 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
   it('renders all 4 variants', () => {
-    ['primary', 'secondary', 'danger', 'ghost'].forEach((v) => {
-      const { container } = render(<Button variant={v as any}>{v}</Button>);
+    const variants = ['primary', 'secondary', 'danger', 'ghost'] as const;
+    variants.forEach((variant) => {
+      const { container } = render(<Button variant={variant}>{variant}</Button>);
       expect(container.querySelector('button')).toBeTruthy();
     });
   });
@@ -122,8 +123,9 @@ describe('ProgressBar', () => {
     expect(innerWidth(c3)).toContain('width: 100%');
   });
   it('renders all 4 tones', () => {
-    ['accent', 'warning', 'danger', 'success'].forEach((tone) => {
-      const { container } = render(<ProgressBar value={50} tone={tone as any} />);
+    const tones = ['accent', 'warning', 'danger', 'success'] as const;
+    tones.forEach((tone) => {
+      const { container } = render(<ProgressBar value={50} tone={tone} />);
       expect(innerWidth(container)).toContain('width: 50%');
     });
   });

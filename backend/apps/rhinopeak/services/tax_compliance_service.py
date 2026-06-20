@@ -171,4 +171,25 @@ def tds_summary(ws, from_date=None, to_date=None):
     return {
         "fromDate": from_date, "toDate": to_date or _now()[:10],
         "totalEntries": len(entries),
-        "totalTDSDe
+        "totalTDSDeducted": round(total_deducted, 2),
+        "totalTDSFiled": round(total_filed, 2),
+        "pendingTDS": round(pending, 2),
+        "filingRate": round((total_filed / max(1.0, total_deducted)) * 100, 2) if total_deducted else 0.0,
+    }
+
+def tax_liability(ws):
+    v_summary = vat_summary(ws)
+    t_summary = tds_summary(ws)
+    vat_payable = float(v_summary.get("netVATPayable", 0.0))
+    tds_payable = float(t_summary.get("pendingTDS", 0.0))
+    total_payable = round(vat_payable + tds_payable, 2)
+    return {
+        "asAt": _now()[:10],
+        "vatPayable": vat_payable,
+        "tdsPayable": tds_payable,
+        "totalTaxLiability": total_payable,
+        "vatCompliance": "Compliant" if vat_payable <= 10000 else "Action Required",
+        "tdsCompliance": "Compliant" if tds_payable <= 5000 else "Action Required",
+        "totalPayable": total_payable,
+        "complianceStatus": "Compliant" if total_payable <= 15000 else "Action Required",
+    }

@@ -1,7 +1,8 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
-import { Download, Plus, Trash2 } from 'lucide-react';
+import { Download, Edit3, Plus, Trash2 } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, ProGate, controlStyle } from '@/components/ui/Primitives';
+import { type Currency } from '@/lib/domain';
 import { languageName, translate, translatePaymentMethod, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { downloadTextFile } from '@/lib/utils';
@@ -73,11 +74,38 @@ export function SettingsPage() {
     reports,
     auditLogs,
     deleteAccount,
+    invoiceTemplates,
+    priceLevels,
+    exchangeRates,
+    addInvoiceTemplate,
+    updateInvoiceTemplate,
+    deleteInvoiceTemplate,
+    addPriceLevel,
+    updatePriceLevel,
+    deletePriceLevel,
+    addExchangeRate,
+    deleteExchangeRate,
   } = useAppStore();
   const [showBusinessModal, setShowBusinessModal] = useState(false);
   const [businessName, setBusinessName] = useState('');
   const [category, setCategory] = useState('');
   const [address, setAddress] = useState('');
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<string | null>(null);
+  const [templateName, setTemplateName] = useState('');
+  const [templateFormat, setTemplateFormat] = useState<'A4' | 'A5' | 'Letter' | 'Thermal'>('A4');
+  const [templateShowLogo, setTemplateShowLogo] = useState(true);
+  const [templateFooter, setTemplateFooter] = useState('');
+  const [templateTerms, setTemplateTerms] = useState('');
+  const [showPriceLevelModal, setShowPriceLevelModal] = useState(false);
+  const [editingPriceLevel, setEditingPriceLevel] = useState<string | null>(null);
+  const [priceLevelName, setPriceLevelName] = useState('');
+  const [priceLevelMultiplier, setPriceLevelMultiplier] = useState(1);
+  const [priceLevelDesc, setPriceLevelDesc] = useState('');
+  const [showExchangeRateModal, setShowExchangeRateModal] = useState(false);
+  const [erFrom, setErFrom] = useState('USD');
+  const [erTo, setErTo] = useState('NPR');
+  const [erRate, setErRate] = useState(133.5);
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
   const tx = (value: string) => uiText(settings.language, value);
 
@@ -169,6 +197,155 @@ export function SettingsPage() {
           </SettingRow>
         </div>
       </Panel>
+
+      <Panel>
+        <PanelHeader title={tx('Invoicing')} subtitle={tx('Invoice templates, price levels, and billing defaults')} />
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <SettingRow label={tx('Default Invoice Template')} desc={tx('Template used when printing or downloading bills')}>
+            <select value={settings.defaultInvoiceTemplateId} onChange={(event) => updateSettings({ defaultInvoiceTemplateId: event.target.value })} style={controlStyle}>
+              <option value="">{tx('Select template...')}</option>
+              {invoiceTemplates.map((tpl) => <option key={tpl.id} value={tpl.id}>{tx(tpl.name)} ({tpl.format})</option>)}
+            </select>
+          </SettingRow>
+          <SettingRow label={tx('Default Price Level')} desc={tx('Default pricing tier for new sales')}>
+            <select value={settings.defaultPriceLevelId} onChange={(event) => updateSettings({ defaultPriceLevelId: event.target.value })} style={controlStyle}>
+              <option value="">{tx('Retail (default)')}</option>
+              {priceLevels.map((pl) => <option key={pl.id} value={pl.id}>{tx(pl.name)} ({pl.multiplier}x)</option>)}
+            </select>
+          </SettingRow>
+
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginBottom: 12 }}>
+              <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tx('Invoice Templates')}</p>
+              <Button variant="secondary" onClick={() => { setEditingTemplate(null); setTemplateName(''); setTemplateFormat('A4'); setTemplateShowLogo(true); setTemplateFooter(settings.receiptFooter); setTemplateTerms(''); setShowTemplateModal(true); }}>
+                <Plus size={14} /> {tx('Add Template')}
+              </Button>
+            </div>
+            {invoiceTemplates.map((tpl) => (
+              <div key={tpl.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+                <div>
+                  <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 650 }}>{tx(tpl.name)}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(tpl.format)} {tpl.isDefault ? '• Default' : ''}</p>
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <Button variant="ghost" onClick={() => { setEditingTemplate(tpl.id); setTemplateName(tpl.name); setTemplateFormat(tpl.pageSize); setTemplateShowLogo(tpl.showLogo); setTemplateFooter(tpl.footer); setTemplateTerms(tpl.terms); setShowTemplateModal(true); }}>
+                    <Edit3 size={14} />
+                  </Button>
+                  <Button variant="ghost" onClick={() => deleteInvoiceTemplate(tpl.id)}>
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginBottom: 12 }}>
+              <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tx('Price Levels')}</p>
+              <Button variant="secondary" onClick={() => { setEditingPriceLevel(null); setPriceLevelName(''); setPriceLevelMultiplier(1); setPriceLevelDesc(''); setShowPriceLevelModal(true); }}>
+                <Plus size={14} /> {tx('Add Level')}
+              </Button>
+            </div>
+            {priceLevels.map((pl) => (
+              <div key={pl.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+                <div>
+                  <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 650 }}>{tx(pl.name)}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{pl.multiplier}x {pl.isDefault ? '• Default' : ''} — {tx(pl.description)}</p>
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <Button variant="ghost" onClick={() => { setEditingPriceLevel(pl.id); setPriceLevelName(pl.name); setPriceLevelMultiplier(pl.multiplier); setPriceLevelDesc(pl.description); setShowPriceLevelModal(true); }}>
+                    <Edit3 size={14} />
+                  </Button>
+                  <Button variant="ghost" onClick={() => deletePriceLevel(pl.id)}>
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Panel>
+
+      {showTemplateModal && (
+        <Modal
+          title={editingTemplate ? tx('Edit Template') : tx('Add Template')}
+          subtitle={tx('Configure invoice layout and content')}
+          onClose={() => setShowTemplateModal(false)}
+        >
+          <form onSubmit={(event) => { event.preventDefault(); if (editingTemplate) { updateInvoiceTemplate(editingTemplate, { name: templateName, pageSize: templateFormat, showLogo: templateShowLogo, footer: templateFooter, terms: templateTerms }); } else { addInvoiceTemplate({ name: templateName, format: templateFormat === 'Thermal' ? 'Thermal' : 'A4', pageSize: templateFormat, showLogo: templateShowLogo, showTaxBreakup: true, showDiscount: true, showQrCode: false, colorTheme: '#0f766e', fontSize: 'Medium', footer: templateFooter, terms: templateTerms, isDefault: false }); } setShowTemplateModal(false); }} style={{ display: 'grid', gap: 13 }}>
+            <Field label={tx('Template name')}><input value={templateName} onChange={(e) => setTemplateName(e.target.value)} style={controlStyle} required /></Field>
+            <Field label={tx('Paper size')}>
+              <select value={templateFormat} onChange={(e) => setTemplateFormat(e.target.value as typeof templateFormat)} style={controlStyle}>
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+                <option value="Letter">Letter</option>
+                <option value="Thermal">Thermal (80mm)</option>
+              </select>
+            </Field>
+            <Field label={tx('Show logo')}><Toggle active={templateShowLogo} onToggle={() => setTemplateShowLogo(!templateShowLogo)} /></Field>
+            <Field label={tx('Footer text')}><input value={templateFooter} onChange={(e) => setTemplateFooter(e.target.value)} style={controlStyle} /></Field>
+            <Field label={tx('Terms & conditions')}><textarea value={templateTerms} onChange={(e) => setTemplateTerms(e.target.value)} style={{ ...controlStyle, minHeight: 60, resize: 'vertical' }} /></Field>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button variant="secondary" onClick={() => setShowTemplateModal(false)}>{tx('Cancel')}</Button>
+              <Button type="submit">{editingTemplate ? tx('Save') : tx('Add Template')}</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {showPriceLevelModal && (
+        <Modal
+          title={editingPriceLevel ? tx('Edit Price Level') : tx('Add Price Level')}
+          subtitle={tx('Set pricing multiplier for this tier')}
+          onClose={() => setShowPriceLevelModal(false)}
+        >
+          <form onSubmit={(event) => { event.preventDefault(); if (editingPriceLevel) { updatePriceLevel(editingPriceLevel, { name: priceLevelName, multiplier: priceLevelMultiplier, description: priceLevelDesc }); } else { addPriceLevel({ name: priceLevelName, type: 'Retail', multiplier: priceLevelMultiplier, description: priceLevelDesc, isDefault: false }); } setShowPriceLevelModal(false); }} style={{ display: 'grid', gap: 13 }}>
+            <Field label={tx('Level name')}><input value={priceLevelName} onChange={(e) => setPriceLevelName(e.target.value)} style={controlStyle} required /></Field>
+            <Field label={tx('Multiplier')} hint={tx('1.0 = retail price, 0.85 = 15% off')}><input type="number" min={0.01} max={10} step={0.01} value={priceLevelMultiplier} onChange={(e) => setPriceLevelMultiplier(Number(e.target.value))} style={controlStyle} /></Field>
+            <Field label={tx('Description')}><input value={priceLevelDesc} onChange={(e) => setPriceLevelDesc(e.target.value)} style={controlStyle} /></Field>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button variant="secondary" onClick={() => setShowPriceLevelModal(false)}>{tx('Cancel')}</Button>
+              <Button type="submit">{editingPriceLevel ? tx('Save') : tx('Add Level')}</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginBottom: 12 }}>
+          <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tx('Exchange Rates')}</p>
+          <Button variant="secondary" onClick={() => { setErFrom('USD'); setErTo('NPR'); setErRate(133.5); setShowExchangeRateModal(true); }}>
+            <Plus size={14} /> {tx('Add Rate')}
+          </Button>
+        </div>
+        {exchangeRates.map((er) => (
+          <div key={er.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+            <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>1 {er.from} = {er.rate} {er.to}</p>
+            <Button variant="ghost" onClick={() => deleteExchangeRate(er.id)}><Trash2 size={14} /></Button>
+          </div>
+        ))}
+        {!exchangeRates.length && <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('No exchange rates configured.')}</p>}
+      </div>
+
+      {showExchangeRateModal && (
+        <Modal title={tx('Add Exchange Rate')} subtitle={tx('Set conversion rate between currencies')} onClose={() => setShowExchangeRateModal(false)}>
+          <form onSubmit={(event) => { event.preventDefault(); addExchangeRate({ from: erFrom as Currency, to: erTo as Currency, rate: erRate, date: new Date().toISOString().slice(0, 10) }); setShowExchangeRateModal(false); }} style={{ display: 'grid', gap: 13 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+              <Field label={tx('From')}><select value={erFrom} onChange={(e) => setErFrom(e.target.value)} style={controlStyle}>
+                {['NPR', 'USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'BDT', 'LKR', 'AED'].map((c) => <option key={c} value={c}>{c}</option>)}
+              </select></Field>
+              <Field label={tx('To')}><select value={erTo} onChange={(e) => setErTo(e.target.value)} style={controlStyle}>
+                {['NPR', 'USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'BDT', 'LKR', 'AED'].map((c) => <option key={c} value={c}>{c}</option>)}
+              </select></Field>
+              <Field label={tx('Rate')}><input type="number" min={0.0001} step={0.01} value={erRate} onChange={(e) => setErRate(Number(e.target.value))} style={controlStyle} /></Field>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button variant="secondary" onClick={() => setShowExchangeRateModal(false)}>{tx('Cancel')}</Button>
+              <Button type="submit">{tx('Add Rate')}</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       <Panel>
         <PanelHeader title={t('settings.security')} subtitle={t('settings.securityCopy')} />

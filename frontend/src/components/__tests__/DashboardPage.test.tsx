@@ -5,7 +5,7 @@ import { DashboardPage } from '@/components/pages/DashboardPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: any) => (selector ? selector(mockStore) : mockStore),
+  useAppStore: (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
   getStockStatus: (stock: number, reorderLevel: number) => {
     if (stock <= 0) return 'Out of Stock';
     if (stock <= reorderLevel) return 'Low Stock';

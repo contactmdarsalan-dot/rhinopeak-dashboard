@@ -223,6 +223,8 @@ from apps.rhinopeak.services.accounting_service import (
     profit_loss,
     balance_sheet,
     account_ledger,
+    close_period,
+    validate_accounting_equation,
 )
 from apps.rhinopeak.services.voucher_service import (
     create_voucher,
@@ -295,7 +297,7 @@ from apps.rhinopeak.services.tax_compliance_service import (
     tds_summary,
     tax_liability,
 )
-from apps.rhinopeak.services.assistant_service import handle_assistant_command
+from apps.rhinopeak.services.assistant_service import handle_assistant_command, identify_product_image
 from apps.rhinopeak.services.bill_scan_service import (
     approve_bill_scan,
     get_bill_scan,
@@ -699,6 +701,9 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
     if method == "POST" and segments == ["assistant", "command"]:
         return handle_assistant_command(user, body)
 
+    if method == "POST" and segments == ["ai", "identify-product"]:
+        return {"result": identify_product_image(str(body.get("image", "")))}
+
     if method == "POST" and segments == ["sales"]:
         return create_sale(user, body)
     if method == "PATCH" and len(segments) == 2 and segments[0] == "sales":
@@ -889,6 +894,14 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         return delete_journal_entry(user["workspaceId"], segments[2])
 
     # Accounting reports
+    if method == "POST" and segments == ["accounting", "close-period"]:
+        return close_period(
+            user["workspaceId"],
+            user["id"],
+            user["name"],
+            period_end_date=str(body.get("periodEndDate", "")) or None,
+        )
+
     if method == "GET" and segments == ["accounting", "trial-balance"]:
         return trial_balance(user["workspaceId"])
     if method == "GET" and segments == ["accounting", "profit-loss"]:
@@ -899,6 +912,8 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
         )
     if method == "GET" and segments == ["accounting", "balance-sheet"]:
         return balance_sheet(user["workspaceId"])
+    if method == "GET" and segments == ["accounting", "validate"]:
+        return validate_accounting_equation(user["workspaceId"])
     if method == "GET" and len(segments) == 4 and segments[:2] == ["accounting", "accounts"] and segments[3] == "ledger":
         return account_ledger(
             user["workspaceId"],

@@ -83,7 +83,7 @@ def reconcile_statement(ws, statement_id):
                 je_amt = float(line.get("debit", 0)) + float(line.get("credit", 0))
                 je_date = str(je.get("date", ""))[:10]
                 if abs(je_amt - se_amt) < 0.01 and abs((datetime.fromisoformat(je_date) - datetime.fromisoformat(se_date)).days) <= 3:
-                    matched.append({"statementEntry": se, "journalEntry": je, "journalId": je.get("journalId", "")})
+                    matched.append({"statementEntry": strip_mongo_id(se), "journalEntry": strip_mongo_id(je), "journalId": je.get("journalId", "")})
                     found = True
                     break
         if not found:

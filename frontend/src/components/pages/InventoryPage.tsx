@@ -1,14 +1,16 @@
 'use client';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { 
   Download, Edit3, Eye, History, Plus, Search, Tags, Trash2, Truck, 
-  Package, AlertTriangle, DollarSign, ArrowUpDown, ChevronLeft, ChevronRight 
+  Package, AlertTriangle, DollarSign, ArrowUpDown, ChevronLeft, ChevronRight,
+  Camera, Sparkles, CheckCircle2, RotateCcw 
 } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, controlStyle } from '@/components/ui/Primitives';
-import { getEntityDetail, type EntityDetail } from '@/lib/api';
-import { type InventoryProduct, type MovementReason, type StockStatus } from '@/lib/domain';
-import { translateStockStatus, uiFormat, uiText } from '@/lib/i18n';
+import { Button, Field, Modal, Panel, PanelHeader, controlStyle } from '@/components/ui/Primitives';
+import { getEntityDetail, identifyProductImageInBackend, type EntityDetail } from '@/lib/api';
+import { type InventoryProduct, type MovementReason } from '@/lib/domain';
+import { uiFormat, uiText } from '@/lib/i18n';
 import { getStockStatus, useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 
@@ -125,10 +127,13 @@ function ProductThumbnail({ productImage, name }: { productImage?: string; name:
   
   if (productImage && (productImage.startsWith('http') || productImage.startsWith('/'))) {
     return (
-      <img 
+      <Image 
         src={productImage} 
         alt={name} 
-        style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', border: '1px solid #e5e7eb' }} 
+        width={40}
+        height={40}
+        unoptimized
+        style={{ borderRadius: 8, objectFit: 'cover', border: '1px solid #e5e7eb' }} 
         onError={(e) => {
           e.currentTarget.style.display = 'none';
         }}
@@ -275,6 +280,20 @@ export function InventoryPage() {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSupplierModal, setShowSupplierModal] = useState(false);
   
+  // Quick Add (Camera Scanner) States
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [quickCameraStream, setQuickCameraStream] = useState<MediaStream | null>(null);
+  const [quickCapturedImage, setQuickCapturedImage] = useState<string | null>(null);
+  const [qaProductName, setQaProductName] = useState('');
+  const [qaDescription, setQaDescription] = useState('');
+  const [qaBuyingPrice, setQaBuyingPrice] = useState(0);
+  const [qaSellingPrice, setQaSellingPrice] = useState(0);
+  const [qaQuantity, setQaQuantity] = useState(1);
+  const [qaCategory, setQaCategory] = useState('General');
+  const [qaError, setQaError] = useState('');
+  const [qaAiLoading, setQaAiLoading] = useState(false);
+  
   // Product Form States
   const [productName, setProductName] = useState('');
   const [sku, setSku] = useState('');
@@ -307,11 +326,6 @@ export function InventoryPage() {
   const [movementDelta, setMovementDelta] = useState(1);
   const [movementReason, setMovementReason] = useState<MovementReason>('Stock In');
   const [movementNote, setMovementNote] = useState('');
-
-  // Reset pagination on filter changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, categoryFilter, statusFilter]);
 
   // Categories list extraction
   const categories = useMemo(() => {
@@ -361,7 +375,6 @@ export function InventoryPage() {
 
   // Inventory value aggregations
   const valuation = inventory.reduce((sum, product) => sum + product.stock * product.costPrice, 0);
-  const retailValue = inventory.reduce((sum, product) => sum + product.stock * product.price, 0);
   
   const canManageInventory = hasPermission('inventory.manage');
   const selectedUnit = unitMeta(unit);
@@ -375,6 +388,127 @@ export function InventoryPage() {
   ), [inventoryMovements, selected]);
   
   const detailLoading = Boolean(selected && selectedDetail?.record?.id !== selected.id && detailFailedId !== selected.id);
+
+  // ─── Quick Add Camera Scanner Functions ──────────────────────────────
+  const startQuickScanner = async () => {
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
+        setQuickCameraStream(stream);
+        setQuickCapturedImage(null);
+        setQaError('');
+        setShowQrScanner(true);
+      } catch (err) {
+        console.warn('Camera access denied:', err);
+        setQaError('Camera access denied. Please allow camera permissions or use the regular Add Product form.');
+        setShowQrScanner(false);
+      }
+    }
+  };
+
+  const captureQuickPhoto = () => {
+    const video = document.querySelector<HTMLVideoElement>('video.qa-scanner-video');
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const captured = canvas.toDataURL('image/jpeg', 0.92);
+    // Stop camera stream immediately to free resources
+    if (quickCameraStream) {
+      quickCameraStream.getTracks().forEach((track) => track.stop());
+      setQuickCameraStream(null);
+    }
+    setQuickCapturedImage(captured);
+    setShowQrScanner(false);
+    setQaAiLoading(true);
+
+    // Call AI to identify the product
+    identifyProductImageInBackend(captured)
+      .then((response) => {
+        const result = response.result;
+        if (result.name) {
+          setQaProductName(result.name);
+          setQaDescription(result.description || '');
+          if (result.category && result.category !== 'General') {
+            setQaCategory(result.category);
+          }
+        }
+        setQaAiLoading(false);
+      })
+      .catch((err) => {
+        console.warn('AI product identification failed:', err);
+        setQaAiLoading(false);
+      });
+  };
+
+  const retakeQuickPhoto = async () => {
+    setQuickCapturedImage(null);
+    setQaError('');
+    // Re-start scanner
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+    }).catch(() => null);
+    if (stream) {
+      setQuickCameraStream(stream);
+      setShowQrScanner(true);
+    } else {
+      setQaError('Camera access denied.');
+    }
+  };
+
+  const stopQuickScanner = () => {
+    if (quickCameraStream) {
+      quickCameraStream.getTracks().forEach((track) => track.stop());
+      setQuickCameraStream(null);
+    }
+    setShowQrScanner(false);
+    setQuickCapturedImage(null);
+    setShowQuickAdd(false);
+    setQaProductName('');
+    setQaDescription('');
+    setQaBuyingPrice(0);
+    setQaSellingPrice(0);
+    setQaQuantity(1);
+    setQaCategory('General');
+    setQaError('');
+  };
+
+  const submitQuickAdd = () => {
+    if (!qaProductName.trim()) {
+      setQaError('Please enter a product name.');
+      return;
+    }
+    if (qaSellingPrice <= 0) {
+      setQaError('Please enter a selling price greater than zero.');
+      return;
+    }
+    if (qaQuantity <= 0) {
+      setQaError('Please enter a quantity greater than zero.');
+      return;
+    }
+    const payload = {
+      name: qaProductName.trim(),
+      sku: '',
+      category: qaCategory || 'General',
+      unit: 'pcs',
+      stock: qaQuantity,
+      reorderLevel: 5,
+      price: qaSellingPrice,
+      costPrice: qaBuyingPrice,
+      supplier: '',
+      productImage: quickCapturedImage || '',
+      maxStock: Math.max(qaQuantity * 2, 100),
+    };
+    const ok = addInventoryProduct(payload);
+    if (ok) {
+      stopQuickScanner();
+    }
+  };
 
   // Fetch record detail on row click
   useEffect(() => {
@@ -688,7 +822,7 @@ export function InventoryPage() {
           {/* Category Filter */}
           <select 
             value={categoryFilter} 
-            onChange={(e) => setCategoryFilter(e.target.value)} 
+            onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }} 
             style={{
               background: '#ffffff',
               border: '1px solid #d1d5db',
@@ -710,7 +844,7 @@ export function InventoryPage() {
           {/* Status Filter */}
           <select 
             value={statusFilter} 
-            onChange={(e) => setStatusFilter(e.target.value)} 
+            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} 
             style={{
               background: '#ffffff',
               border: '1px solid #d1d5db',
@@ -736,7 +870,7 @@ export function InventoryPage() {
             </span>
             <input 
               value={search} 
-              onChange={(e) => setSearch(e.target.value)} 
+              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} 
               placeholder={tx('Search inventory...')} 
               style={{
                 width: '100%',
@@ -790,6 +924,32 @@ export function InventoryPage() {
           <Button variant="secondary" disabled={!canManageInventory} onClick={() => setShowSupplierModal(true)} style={{ minHeight: '38px' }}>
             <Truck size={14} /> {tx('Suppliers')}
           </Button>
+
+          {/* Quick Add Camera Button */}
+          <button
+            disabled={!canManageInventory}
+            onClick={() => {
+              setShowQuickAdd(true);
+              void startQuickScanner();
+            }}
+            style={{
+              background: canManageInventory ? '#0f766e' : '#9ca3af',
+              color: '#ffffff',
+              borderRadius: '8px',
+              padding: '8px 16px',
+              fontSize: '13px',
+              fontWeight: '600',
+              border: 'none',
+              cursor: canManageInventory ? 'pointer' : 'not-allowed',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              minHeight: '38px',
+              boxShadow: '0 2px 4px 0 rgba(15, 118, 110, 0.2)',
+            }}
+          >
+            <Camera size={15} /> {tx('Quick Add')}
+          </button>
 
           {/* Add Product Button (styled Indigo) */}
           <button 
@@ -1403,6 +1563,331 @@ export function InventoryPage() {
               <Button type="submit">{tx('Save Movement')}</Button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* ─── Quick Add: Camera Scanner Overlay ───────────────────────────── */}
+      {showQuickAdd && showQrScanner && !quickCapturedImage && (
+        <div className="qa-scanner-overlay" style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          background: '#070a13',
+          display: 'flex',
+          flexDirection: 'column',
+          color: '#fff',
+          fontFamily: 'system-ui, sans-serif'
+        }}>
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Camera size={18} style={{ color: '#2dd4bf' }} /> {tx('Quick Add — Camera Scanner')}
+            </h3>
+            <button onClick={stopQuickScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 24, padding: '0 8px', outline: 'none' }}>×</button>
+          </div>
+
+          {/* Camera Preview */}
+          <div style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <video
+              ref={(video) => {
+                if (video && quickCameraStream && !video.srcObject) {
+                  video.srcObject = quickCameraStream;
+                }
+              }}
+              className="qa-scanner-video"
+              autoPlay
+              playsInline
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+            {/* Scanner guide frame with laser effect */}
+            <div style={{
+              position: 'absolute',
+              width: '75%',
+              height: '55%',
+              border: '1px dashed rgba(255,255,255,0.3)',
+              borderRadius: 16,
+              zIndex: 5,
+              boxShadow: '0 0 0 9999px rgba(7,10,19,0.65)'
+            }}>
+              {/* Corner accents */}
+              <div style={{ position: 'absolute', top: -2, left: -2, width: 24, height: 24, borderTop: '4px solid #2dd4bf', borderLeft: '4px solid #2dd4bf', borderTopLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', top: -2, right: -2, width: 24, height: 24, borderTop: '4px solid #2dd4bf', borderRight: '4px solid #2dd4bf', borderTopRightRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -2, left: -2, width: 24, height: 24, borderBottom: '4px solid #2dd4bf', borderLeft: '4px solid #2dd4bf', borderBottomLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -2, right: -2, width: 24, height: 24, borderBottom: '4px solid #2dd4bf', borderRight: '4px solid #2dd4bf', borderBottomRightRadius: 12 }} />
+            </div>
+            {/* Scanning laser line */}
+            <div className="qa-scanner-laser" />
+            <style>{`
+              @keyframes qaScanLaser {
+                0%, 100% { top: 25%; }
+                50% { top: 75%; }
+              }
+              .qa-scanner-laser {
+                position: absolute;
+                left: 15%;
+                right: 15%;
+                height: 3px;
+                background: linear-gradient(90deg, transparent, #2dd4bf, #fff, #2dd4bf, transparent);
+                box-shadow: 0 0 12px #2dd4bf, 0 0 24px #0f766e;
+                animation: qaScanLaser 2.5s ease-in-out infinite;
+                z-index: 10;
+              }
+            `}</style>
+          </div>
+
+          {/* Bottom controls */}
+          <div style={{ background: '#0a0e1a', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <button
+              onClick={captureQuickPhoto}
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: '50%',
+                border: '4px solid #fff',
+                background: 'rgba(255,255,255,0.2)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 20px rgba(255,255,255,0.2)',
+                outline: 'none'
+              }}
+            >
+              <div style={{ width: 54, height: 54, borderRadius: '50%', background: '#fff' }} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Quick Add: Image Preview & Form Modal ─────────────────────── */}
+      {showQuickAdd && quickCapturedImage && (
+        <Modal
+          title={tx('Quick Add Product')}
+          subtitle={tx('Product photo captured. Fill in the prices and quantity to save.')}
+          onClose={stopQuickScanner}
+          width={600}
+        >
+          <div style={{ display: 'grid', gap: 20 }}>
+            {/* Error message */}
+            {qaError && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '10px 14px',
+                borderRadius: 8,
+                background: 'rgba(239,68,68,0.08)',
+                border: '1px solid rgba(239,68,68,0.25)',
+                color: '#dc2626',
+                fontSize: 13,
+                fontWeight: 500,
+              }}>
+                <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                <span>{qaError}</span>
+              </div>
+            )}
+
+            {/* AI Loading State */}
+            {qaAiLoading && (
+              <div style={{
+                padding: '24px 20px',
+                background: 'linear-gradient(135deg, #f0fdfa 0%, #f5f3ff 100%)',
+                borderRadius: 12,
+                border: '1px solid #ccfbf1',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 12,
+                textAlign: 'center',
+              }}>
+                <div className="qa-ai-pulse" style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: '50%',
+                  background: '#0f766e',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff',
+                  position: 'relative',
+                }}>
+                  <Sparkles size={22} />
+                </div>
+                <style>{`
+                  @keyframes qaAiPulse {
+                    0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.4); }
+                    50% { box-shadow: 0 0 0 16px rgba(15, 118, 110, 0); }
+                  }
+                  .qa-ai-pulse {
+                    animation: qaAiPulse 1.5s ease-in-out infinite;
+                  }
+                  @keyframes qaShimmer {
+                    0% { background-position: -200px 0; }
+                    100% { background-position: calc(200px + 100%) 0; }
+                  }
+                  .qa-shimmer {
+                    background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 50%, #e5e7eb 100%);
+                    background-size: 200px 100%;
+                    animation: qaShimmer 1.5s ease-in-out infinite;
+                    border-radius: 6px;
+                  }
+                `}</style>
+                <div>
+                  <p style={{ color: '#065f46', fontSize: 14, fontWeight: 700 }}>AI is identifying your product…</p>
+                  <p style={{ color: '#6b7280', fontSize: 12, marginTop: 4 }}>Analyzing the image with Gamma 12B</p>
+                </div>
+                {/* Shimmer skeleton fields */}
+                <div style={{ width: '100%', display: 'grid', gap: 10, marginTop: 8 }}>
+                  <div className="qa-shimmer" style={{ height: 44, width: '100%' }} />
+                  <div className="qa-shimmer" style={{ height: 44, width: '70%' }} />
+                  <div className="qa-shimmer" style={{ height: 60, width: '100%' }} />
+                </div>
+              </div>
+            )}
+
+            {/* Captured image preview */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 16,
+              padding: 16,
+              background: '#f9fafb',
+              borderRadius: 12,
+              border: '1px solid #e5e7eb'
+            }}>
+              <div style={{
+                width: 100,
+                height: 100,
+                borderRadius: 10,
+                overflow: 'hidden',
+                border: '1px solid #e5e7eb',
+                flexShrink: 0,
+                background: '#f3f4f6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Image
+                  src={quickCapturedImage}
+                  alt="Captured product"
+                  width={100}
+                  height={100}
+                  unoptimized
+                  style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+                <p style={{ color: '#111827', fontSize: 13, fontWeight: 700 }}>{qaProductName || tx('New Product')}</p>
+                <p style={{ color: '#6b7280', fontSize: 12 }}>{qaDescription || tx('No description added.')}</p>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    onClick={retakeQuickPhoto}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid #d1d5db',
+                      background: '#fff',
+                      color: '#4b5563',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <RotateCcw size={12} /> {tx('Retake Photo')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Product Name & Description */}
+            <div style={{ display: 'grid', gap: 12 }}>
+              <p style={{ color: '#0f766e', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                <Sparkles size={12} style={{ display: 'inline', marginRight: 4 }} />{tx('Product Info')}
+              </p>
+              <Field label={tx('Product Name *')} hint={tx('Enter a name for this product')}>
+                <input
+                  value={qaProductName}
+                  onChange={(e) => setQaProductName(e.target.value)}
+                  placeholder={tx('e.g. Packaged Milk')}
+                  style={{ ...controlStyle, minHeight: 44 }}
+                  required
+                />
+              </Field>
+              <Field label={tx('Category')}>
+                <select value={qaCategory} onChange={(e) => setQaCategory(e.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
+                  {categories.map((c) => <option key={c} value={c}>{tx(c)}</option>)}
+                </select>
+              </Field>
+              <Field label={tx('Description (optional)')}>
+                <textarea
+                  value={qaDescription}
+                  onChange={(e) => setQaDescription(e.target.value)}
+                  placeholder={tx('Brief description or notes')}
+                  style={{ ...controlStyle, minHeight: 60, resize: 'vertical' }}
+                />
+              </Field>
+            </div>
+
+            {/* Prices & Quantity - only user fills these */}
+            <div style={{ display: 'grid', gap: 12 }}>
+              <p style={{ color: '#0f766e', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                {tx('Pricing & Stock')}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+                <Field label={tx('Buying Price')} hint={tx('What you paid')}>
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.01}
+                    value={qaBuyingPrice}
+                    onChange={(e) => setQaBuyingPrice(Math.max(0, Number(e.target.value)))}
+                    style={{ ...controlStyle, minHeight: 44 }}
+                    placeholder="0.00"
+                  />
+                </Field>
+                <Field label={tx('Selling Price *')} hint={tx('Customer pays this')}>
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.01}
+                    value={qaSellingPrice}
+                    onChange={(e) => setQaSellingPrice(Math.max(0, Number(e.target.value)))}
+                    style={{ ...controlStyle, minHeight: 44 }}
+                    placeholder="0.00"
+                    required
+                  />
+                </Field>
+                <Field label={tx('Quantity *')} hint={tx('Current stock count')}>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={qaQuantity}
+                    onChange={(e) => setQaQuantity(Math.max(1, Number(e.target.value)))}
+                    style={{ ...controlStyle, minHeight: 44 }}
+                    placeholder="1"
+                    required
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, borderTop: '1px solid #e5e7eb', paddingTop: 16 }}>
+              <Button variant="secondary" onClick={stopQuickScanner}>
+                {tx('Cancel')}
+              </Button>
+              <Button
+                onClick={submitQuickAdd}
+                style={{ minHeight: 44, background: '#0f766e' }}
+              >
+                <CheckCircle2 size={16} /> {tx('Save Product')}
+              </Button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>

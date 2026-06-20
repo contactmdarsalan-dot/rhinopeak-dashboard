@@ -19,6 +19,9 @@ VOUCHER_TYPE_META = {
     "sales": {"name": "Sales", "prefix": "SAL", "description": "Record sales of goods/services"},
     "purchase": {"name": "Purchase", "prefix": "PUR", "description": "Record purchases of goods/services"},
     "journal": {"name": "Journal", "prefix": "JRN", "description": "Adjustment entries"},
+    "deferred_revenue": {"name": "Deferred Revenue", "prefix": "DEF", "description": "Advance from customer (unearned revenue)"},
+    "dividend": {"name": "Dividend", "prefix": "DIV", "description": "Dividend payment to owners"},
+    "inventory_writeoff": {"name": "Inventory Write-Off", "prefix": "IWO", "description": "Inventory loss / theft write-off"},
 }
 VOUCHER_TYPES = list(VOUCHER_TYPE_META.keys())
 
@@ -105,11 +108,47 @@ def create_purchase_voucher(ws, uid, uname, payload):
         if va: lines.append(_line(_get_acc(ws,va),ta,0))
     return _save(ws,uid,uname,"purchase",payload,lines)
 
+def create_deferred_revenue_voucher(ws, uid, uname, payload):
+    amt = float(payload.get("amount", 0))
+    if amt <= 0: raise AppError(400, "Amount must be >0")
+    ba = payload.get("fromAccountId", "").strip()  # cash/bank account
+    ua = payload.get("toAccountId", "").strip()    # unearned revenue account
+    if not ba or not ua: raise AppError(400, "fromAccountId (cash/bank) and toAccountId (unearned revenue) required")
+    return _save(ws, uid, uname, "deferred_revenue", payload, [
+        _line(_get_acc(ws, ba), amt, 0),
+        _line(_get_acc(ws, ua), 0, amt),
+    ])
+
+def create_dividend_voucher(ws, uid, uname, payload):
+    amt = float(payload.get("amount", 0))
+    if amt <= 0: raise AppError(400, "Amount must be >0")
+    ea = payload.get("debitAccountId", "").strip()  # retained earnings
+    ca = payload.get("creditAccountId", "").strip()  # cash/bank
+    if not ea or not ca: raise AppError(400, "debitAccountId (retained earnings) and creditAccountId (cash/bank) required")
+    return _save(ws, uid, uname, "dividend", payload, [
+        _line(_get_acc(ws, ea), amt, 0),
+        _line(_get_acc(ws, ca), 0, amt),
+    ])
+
+def create_inventory_writeoff_voucher(ws, uid, uname, payload):
+    amt = float(payload.get("amount", 0))
+    if amt <= 0: raise AppError(400, "Amount must be >0")
+    ea = payload.get("debitAccountId", "").strip()  # inventory loss expense
+    ia = payload.get("creditAccountId", "").strip()  # inventory account
+    if not ea or not ia: raise AppError(400, "debitAccountId (inventory loss expense) and creditAccountId (inventory) required")
+    return _save(ws, uid, uname, "inventory_writeoff", payload, [
+        _line(_get_acc(ws, ea), amt, 0),
+        _line(_get_acc(ws, ia), 0, amt),
+    ])
+
 VOUCHER_CREATORS = {
     "payment": create_payment_voucher, "receipt": create_receipt_voucher,
     "contra": create_contra_voucher, "credit_note": create_credit_note_voucher,
     "debit_note": create_debit_note_voucher, "sales": create_sales_voucher,
     "purchase": create_purchase_voucher,
+    "deferred_revenue": create_deferred_revenue_voucher,
+    "dividend": create_dividend_voucher,
+    "inventory_writeoff": create_inventory_writeoff_voucher,
 }
 
 def create_voucher(ws, uid, uname, payload):

@@ -1,6 +1,7 @@
 import type {
   AccountGroup,
   AccountLedgerResponse,
+  AccountingValidationResponse,
   BalanceSheetResponse,
   ProfitLossResponse,
   TrialBalanceResponse,
@@ -40,16 +41,18 @@ import type {
 export interface BackendSettings {
   businessName: string;
   panVatNumber: string;
-  currency: 'NPR' | 'USD' | 'EUR';
+  currency: string;
   language: AppLanguage;
   timezone: string;
-  fiscalYearStart: 'January' | 'April' | 'July' | 'October';
+  fiscalYearStart: string;
   dateFormat: string;
   numberFormat: string;
   taxRate: number;
   invoicePrefix: string;
+  defaultInvoiceTemplateId?: string;
+  defaultPriceLevelId?: string;
   receiptFooter: string;
-  defaultPaymentMethod: 'Cash' | 'Card' | 'eSewa' | 'FonePay' | 'Khalti' | 'Bank' | 'Credit';
+  defaultPaymentMethod: string;
   compactTables: boolean;
   lowStockAlerts: boolean;
   dailySalesSummary: boolean;
@@ -1189,6 +1192,17 @@ export async function deleteVoucherInBackend(voucherId: string) {
   return request<{ ok: boolean }>(`/accounting/vouchers/${voucherId}`, { method: 'DELETE' });
 }
 
+export async function closePeriodInBackend(periodEndDate?: string) {
+  return request<{ journalEntry: Record<string, unknown> }>('/accounting/close-period', {
+    method: 'POST',
+    body: JSON.stringify({ periodEndDate }),
+  });
+}
+
+export async function validateAccountingEquationInBackend() {
+  return request<AccountingValidationResponse>('/accounting/validate');
+}
+
 export async function getAccountLedgerInBackend(accountId: string, params?: { fromDate?: string; toDate?: string; page?: number; pageSize?: number }) {
   const search = new URLSearchParams();
   if (params?.fromDate) search.set('fromDate', params.fromDate);
@@ -1466,6 +1480,24 @@ export async function manualMatchInBackend(statementId: string, statementEntryId
 
 export async function getReconciliationSummaryInBackend() {
   return request<import('@/lib/domain').ReconciliationSummary>('/bank-reconciliation/summary');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// AI Product Identification API
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface ProductIdentificationResult {
+  name: string;
+  description: string;
+  category: string;
+  confidence: number;
+}
+
+export async function identifyProductImageInBackend(imageDataUrl: string) {
+  return request<{ result: ProductIdentificationResult }>('/ai/identify-product', {
+    method: 'POST',
+    body: JSON.stringify({ image: imageDataUrl }),
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════

@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  AlertCircle, BookOpen, Calculator, ChevronDown,
+  AlertCircle, BookOpen, Calculator, Calendar, CheckCircle2, ChevronDown,
   ChevronRight, FileText, Filter, Hash, LayoutDashboard, Loader2,
-  MinusCircle, Plus, PlusCircle, Receipt, RefreshCw, Trash2,
+  Lock, MinusCircle, Plus, PlusCircle, Receipt, RefreshCw, Trash2,
 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { uiText } from '@/lib/i18n';
@@ -12,6 +12,7 @@ import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
 import {
   type AccountGroup,
+  type AccountingValidationResponse,
   type AccountLedgerResponse,
   type BalanceSheetResponse,
   type ProfitLossResponse,
@@ -24,20 +25,20 @@ import {
   listAccountsInBackend,
   listAccountGroupsInBackend,
   createAccountInBackend,
-  updateAccountInBackend,
   deleteAccountInBackend,
   createJournalEntryInBackend,
   listJournalEntriesInBackend,
-  getJournalEntryInBackend,
   deleteJournalEntryInBackend,
   getTrialBalanceInBackend,
   getProfitLossInBackend,
   getBalanceSheetInBackend,
   getAccountLedgerInBackend,
+  closePeriodInBackend,
   listVoucherTypesInBackend,
   createVoucherInBackend,
   listVouchersInBackend,
   deleteVoucherInBackend,
+  validateAccountingEquationInBackend,
 } from '@/lib/api';
 
 type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger';
@@ -71,8 +72,47 @@ function sumBy<T>(items: T[], fn: (item: T) => number): number {
 
 function OverviewTab() {
   const tx = useCallback((v: string) => uiText(useAppStore.getState().settings.language, v), []);
-  const { sales, customers, suppliers, purchases, expenses, cashBankAccounts, settings } = useAppStore();
-  const language = settings.language;
+  const { sales, customers, suppliers, purchases, expenses, cashBankAccounts } = useAppStore();
+
+  // Period-end closing state
+  const [closeDate, setCloseDate] = useState(todayStr());
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [closeLoading, setCloseLoading] = useState(false);
+  const [closeError, setCloseError] = useState('');
+  const [closeSuccess, setCloseSuccess] = useState('');
+
+  // Equation validation state
+  const [eqValid, setEqValid] = useState<AccountingValidationResponse | null>(null);
+  const [eqLoading, setEqLoading] = useState(false);
+
+  const checkEquation = useCallback(async () => {
+    setEqLoading(true);
+    try {
+      const res = await validateAccountingEquationInBackend();
+      setEqValid(res);
+    } catch {
+      setEqValid(null);
+    } finally {
+      setEqLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { checkEquation(); }, [checkEquation]);
+
+  const handleClosePeriod = async () => {
+    setCloseLoading(true);
+    setCloseError('');
+    setCloseSuccess('');
+    try {
+      await closePeriodInBackend(closeDate);
+      setCloseSuccess(tx('Period closed successfully!'));
+      setShowCloseConfirm(false);
+    } catch (e: unknown) {
+      setCloseError(e instanceof Error ? e.message : tx('Failed to close period'));
+    } finally {
+      setCloseLoading(false);
+    }
+  };
 
   const metrics = useMemo(() => {
     const activeSales = sales.filter((s) => !s.deletedAt && s.status !== 'Refunded');
@@ -118,6 +158,73 @@ function OverviewTab() {
         </div>
       </Panel>
 
+      {/* Accounting Equation Validation */}
+      <Panel>
+        <PanelHeader title={tx('Accounting Equation')} subtitle={tx('Assets - Contra Assets = Liabilities + Equity + Net Profit')} />
+        <div style={{ padding: 16 }}>
+          {eqLoading ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontSize: 13 }}>
+              <Loader2 size={15} className="animate-spin" /> {tx('Validating...')}
+            </div>
+          ) : eqValid ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {eqValid.valid ? (
+                  <Badge tone="success">{tx('✓ Balanced')}</Badge>
+                ) : (
+                  <Badge tone="danger">{tx('✗ Out of Balance')}</Badge>
+                )}
+                <button onClick={checkEquation}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <RefreshCw size={12} /> {tx('Refresh')}
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Assets')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--success)' }}>{cg(eqValid.equation.assets)}</div>
+                </div>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Contra Assets')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--warning)' }}>{cg(eqValid.equation.contraAssets)}</div>
+                </div>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Assets')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--accent)' }}>{cg(eqValid.equation.netAssets)}</div>
+                </div>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Liabilities')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.liabilities)}</div>
+                </div>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Equity')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.equity)}</div>
+                </div>
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Profit')}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: eqValid.equation.netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>{cg(eqValid.equation.netProfit)}</div>
+                </div>
+              </div>
+              {eqValid.unbalancedCount > 0 && (
+                <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 12 }}>
+                  {tx(`${eqValid.unbalancedCount} unbalanced journal entries found`)}
+                </div>
+              )}
+              {eqValid.errors.length > 0 && eqValid.errors.map((err, i) => (
+                <div key={i} style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.08)', color: 'var(--danger)', fontSize: 12 }}>
+                  {err}
+                </div>
+              ))}
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'right' }}>
+                {tx('As of')} {eqValid.asAt}
+              </div>
+            </div>
+          ) : (
+            <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Could not validate equation')}</div>
+          )}
+        </div>
+      </Panel>
+
       <Panel>
         <PanelHeader title={tx('Compliance checklist')} subtitle={tx('For Nepal-style bills and VAT records')} />
         <div style={{ padding: '14px 16px', display: 'grid', gap: 8 }}>
@@ -136,6 +243,157 @@ function OverviewTab() {
           ))}
         </div>
       </Panel>
+
+      {/* Period-End Closing */}
+      <Panel>
+        <PanelHeader
+          title={tx('Period-End Closing')}
+          subtitle={tx('Close income & expense accounts to Retained Earnings')}
+        />
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {closeError && (
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <AlertCircle size={15} /> {closeError}
+            </div>
+          )}
+          {closeSuccess && (
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(34,197,94,0.1)', color: 'var(--success)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={15} /> {closeSuccess}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label style={{ fontSize: 11, fontWeight: 650, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                {tx('Period end date')}
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '6px 12px' }}>
+                <Calendar size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                <input
+                  type="date"
+                  value={closeDate}
+                  onChange={(e) => { setCloseDate(e.target.value); setCloseSuccess(''); }}
+                  style={{
+                    background: 'transparent', border: 'none', color: 'var(--text-primary)',
+                    fontSize: 13, outline: 'none', width: '100%', padding: 0,
+                  }}
+                />
+              </div>
+            </div>
+            <button
+              onClick={() => setShowCloseConfirm(true)}
+              disabled={closeLoading}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '8px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
+                background: 'var(--warning)', color: '#000',
+                fontSize: 13, fontWeight: 700, transition: 'opacity 0.15s',
+                opacity: closeLoading ? 0.6 : 1,
+              }}
+              onMouseEnter={(e) => { if (!closeLoading) e.currentTarget.style.opacity = '0.85'; }}
+              onMouseLeave={(e) => { if (!closeLoading) e.currentTarget.style.opacity = '1'; }}
+            >
+              {closeLoading ? (
+                <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
+              ) : (
+                <><Lock size={15} /> {tx('Close Period')}</>
+              )}
+            </button>
+          </div>
+
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, padding: '8px 12px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+            <strong style={{ color: 'var(--text-secondary)' }}>{tx('What this does:')}</strong>{' '}
+            {tx('Creates a closing entry that debits all income accounts and credits all expense accounts, transferring the net profit/loss to Retained Earnings. This ensures the complete accounting chain: Inventory → COGS → Profit → Retained Earnings.')}
+          </div>
+
+          <div style={{ fontSize: 11, color: 'var(--warning)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <AlertCircle size={13} />
+            {tx('This action cannot be undone automatically. The period can only be closed once per date.')}
+          </div>
+        </div>
+      </Panel>
+
+      {/* Confirmation Dialog */}
+      <AnimatePresence>
+        {showCloseConfirm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{
+              position: 'fixed', inset: 0, zIndex: 1000,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)',
+              padding: 16,
+            }}
+            onClick={() => setShowCloseConfirm(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 10 }}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                background: 'var(--bg-card)', borderRadius: 16,
+                padding: 24, maxWidth: 460, width: '100%',
+                boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+                display: 'flex', flexDirection: 'column', gap: 16,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(245,158,11,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Lock size={22} style={{ color: 'var(--warning)' }} />
+                </div>
+                <div>
+                  <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>{tx('Close Period')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('This will create a period-end closing journal entry.')}</p>
+                </div>
+              </div>
+
+              <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(245,158,11,0.08)', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                <p style={{ fontWeight: 700, color: 'var(--warning)', marginBottom: 4 }}>{tx('What will happen:')}</p>
+                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <li>{tx('All income accounts will be debited to zero')}</li>
+                  <li>{tx('All expense accounts will be credited to zero')}</li>
+                  <li>{tx('Net profit/loss transfers to Retained Earnings')}</li>
+                </ul>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button
+                  onClick={() => setShowCloseConfirm(false)}
+                  style={{
+                    padding: '8px 18px', borderRadius: 10, border: '1px solid var(--border)',
+                    background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer',
+                    fontSize: 13, fontWeight: 600, transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-card-hover)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                >
+                  {tx('Cancel')}
+                </button>
+                <button
+                  onClick={handleClosePeriod}
+                  disabled={closeLoading}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    padding: '8px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
+                    background: 'var(--warning)', color: '#000',
+                    fontSize: 13, fontWeight: 700, transition: 'opacity 0.15s',
+                    opacity: closeLoading ? 0.6 : 1,
+                  }}
+                >
+                  {closeLoading ? (
+                    <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
+                  ) : (
+                    <><Lock size={15} /> {tx('Confirm Close Period')}</>
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -322,13 +580,15 @@ function COATab() {
                     <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{accs.length} {tx('accounts')}</span>
                     <span style={{ fontWeight: 700, fontSize: 13 }}>{cg(balance)}</span>
                   </button>
-                  {isExpanded && accs.map((a) => {
+                    {isExpanded && accs.map((a) => {
                     const aid = String(a.accountId ?? a.id ?? '');
                     const bal = parseFloat(String(a.currentBalance ?? a.openingBalance ?? 0));
+                    const normalBal = String(a.normalBalance ?? (a.nature === 'Asset' || a.nature === 'Expense' ? 'D' : 'C'));
                     return (
                       <div key={aid} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 14px 7px 38px', borderTop: '1px solid var(--border-subtle)' }}>
                         <span style={{ color: 'var(--text-muted)', fontSize: 11, fontFamily: 'monospace', minWidth: 50 }}>{String(a.code ?? '')}</span>
                         <span style={{ flex: 1, color: 'var(--text-primary)', fontSize: 13 }}>{String(a.name ?? '')}</span>
+                        <span style={{ display: 'inline-flex', padding: '2px 6px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: normalBal === 'D' ? 'rgba(59,130,246,0.15)' : 'rgba(245,158,11,0.15)', color: normalBal === 'D' ? '#3b82f6' : '#f59e0b' }}>{normalBal}</span>
                         {!!a.system && <Badge tone="neutral">{tx('System')}</Badge>}
                         <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 650, minWidth: 100, textAlign: 'right' }}>{cg(bal)}</span>
                         {!a.system && (
@@ -946,6 +1206,37 @@ function BalanceSheetTab() {
           </div>
         </Panel>
 
+        {/* Contra Assets */}
+        {data.contraAssets && data.contraAssets.rows.length > 0 && (
+          <Panel>
+            <PanelHeader title={tx('Less: Contra Assets')} subtitle={`${data.contraAssets.rows.length} ${tx('accounts')}`} />
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.contraAssets.rows.map((row, idx) => (
+                    <tr key={row.accountId ?? idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <td style={{ padding: '8px 12px', color: 'var(--text-primary)' }}>{row.name}</td>
+                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--danger)', fontWeight: 650 }}>({cg(row.amount)})</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr style={{ borderTop: '2px solid var(--border)' }}>
+                    <td style={{ padding: '8px 12px', fontWeight: 800, color: 'var(--text-primary)' }}>{tx('Total Contra Assets')}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--danger)' }}>({cg(data.contraAssets.total)})</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </Panel>
+        )}
+
         {/* Liabilities & Equity */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Panel>
@@ -1008,12 +1299,25 @@ function BalanceSheetTab() {
 
       <Panel>
         <PanelHeader title={tx('Balance Sheet Summary')} />
-        <div style={{ padding: 16, display: 'flex', justifyContent: 'center', gap: 40, flexWrap: 'wrap' }}>
+        <div style={{ padding: 16, display: 'flex', justifyContent: 'center', gap: 32, flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Total Assets')}</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--success)' }}>{cg(data.totalAssets)}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Gross Assets')}</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-muted)' }}>{cg(data.assets.total)}</div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>=</div>
+          {data.contraAssets && data.contraAssets.rows.length > 0 && (
+            <>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Contra')}</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--danger)' }}>(-{cg(data.contraAssets.total)})</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: 20 }}>=</div>
+            </>
+          )}
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Net Assets')}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--success)' }}>{cg(data.netAssets ?? data.totalAssets)}</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: 20 }}>=</div>
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Liabilities + Equity')}</div>
             <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--accent)' }}>{cg(data.totalLiabilitiesEquity)}</div>
@@ -1184,12 +1488,14 @@ function LedgerTab() {
 const VOUCHER_TYPE_ICONS: Record<string, string> = {
   payment: '→', receipt: '←', contra: '⇄',
   credit_note: 'CN', debit_note: 'DN', sales: 'S', purchase: 'P', journal: 'J',
+  deferred_revenue: 'DR', dividend: 'DIV', inventory_writeoff: 'IWO',
 };
 
 const VOUCHER_COLORS: Record<string, string> = {
   payment: '#ef4444', receipt: '#22c55e', contra: '#f59e0b',
   credit_note: '#a855f7', debit_note: '#f97316', sales: '#3b82f6',
   purchase: '#ec4899', journal: '#06b6d4',
+  deferred_revenue: '#8b5cf6', dividend: '#14b8a6', inventory_writeoff: '#f43f5e',
 };
 
 function VouchersTab() {
@@ -1306,6 +1612,9 @@ function VouchersTab() {
                 { slug:'sales', name:'Sales', prefix:'SAL', description:'Goods/services sold' },
                 { slug:'purchase', name:'Purchase', prefix:'PUR', description:'Goods/services bought' },
                 { slug:'journal', name:'Journal', prefix:'JRN', description:'Adjustment entries' },
+                { slug:'deferred_revenue', name:'Deferred Revenue', prefix:'DEF', description:'Advance from customer' },
+                { slug:'dividend', name:'Dividend', prefix:'DIV', description:'Dividend to owners' },
+                { slug:'inventory_writeoff', name:'Inventory Write-Off', prefix:'IWO', description:'Loss / theft write-off' },
               ]).map(t => {
                 const isSel = selType === t.slug;
                 const color = VOUCHER_COLORS[t.slug] || 'var(--accent)';
@@ -1374,6 +1683,9 @@ function VouchersTab() {
                 {selType === 'debit_note' && <>{sel(fPayable, setFPayable, 'Payable Account')}{sel(fPurchaseRet, setFPurchaseRet, 'Purchase Return Account')}</>}
                 {selType === 'sales' && <>{sel(fDebit, setFDebit, 'Debit / Receivable Account')}{sel(fSales, setFSales, 'Sales Account')}</>}
                 {selType === 'purchase' && <>{sel(fPurchase, setFPurchase, 'Purchase Account')}{sel(fCredit, setFCredit, 'Credit / Payable Account')}</>}
+                {selType === 'deferred_revenue' && <>{sel(fFrom, setFFrom, 'Cash/Bank Account')}{sel(fTo, setFTo, 'Unearned Revenue Account')}</>}
+                {selType === 'dividend' && <>{sel(fDebit, setFDebit, 'Retained Earnings')}{sel(fCredit, setFCredit, 'Cash/Bank Account')}</>}
+                {selType === 'inventory_writeoff' && <>{sel(fDebit, setFDebit, 'Inventory Loss Expense')}{sel(fCredit, setFCredit, 'Inventory Account')}</>}
                 {selType === 'journal' && <>
                   <Field label={tx('Debit Account')}>{sel(fDebit, setFDebit, '')}</Field>
                   <Field label={tx('Credit Account')}>{sel(fCredit, setFCredit, '')}</Field>

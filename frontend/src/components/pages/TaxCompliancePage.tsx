@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, FileText, Loader2, PlusCircle, RefreshCw, Trash2, Calendar, DollarSign, Percent, CheckCircle } from 'lucide-react';
+import { AlertCircle, FileText, Loader2, PlusCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
-import { formatCurrency } from '@/lib/utils';
+import { formatCompactCurrency, formatCurrency } from '@/lib/utils';
 import type { VATSummary, VATFilingReport, TDSRecord, TDSSummary, TaxLiabilityResponse, TDSStatus } from '@/lib/domain';
 import { 
   getVATSummaryInBackend, 
@@ -20,7 +21,7 @@ import {
 const cg = (v: number) => formatCurrency(v);
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
-function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function VATTab({ tx }: { tx: (v: string) => string }) {
   const [summary, setSummary] = useState<VATSummary | null>(null);
   const [filing, setFiling] = useState<VATFilingReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,22 +31,23 @@ function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   const [period, setPeriod] = useState('');
   const [showFiling, setShowFiling] = useState(false);
 
-  const fetch = useCallback(async () => {
-    setLoading(true); 
+  const refresh = useCallback(() => {
+    setLoading(true);
     setError('');
-    try {
-      const r = await getVATSummaryInBackend(fromDate || undefined, toDate);
-      setSummary(r);
-    } catch (e: any) { 
-      setError(e.message); 
-    } finally { 
-      setLoading(false); 
-    }
+    return getVATSummaryInBackend(fromDate || undefined, toDate)
+      .then(r => setSummary(r))
+      .catch(e => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoading(false));
   }, [fromDate, toDate]);
 
-  useEffect(() => { 
-    fetch(); 
-  }, [fetch]);
+  useEffect(() => {
+    let cancelled = false;
+    getVATSummaryInBackend(fromDate || undefined, toDate)
+      .then(r => { if (!cancelled) setSummary(r); })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [fromDate, toDate]);
 
   const handleFiling = async () => {
     if (!period.trim()) return;
@@ -54,8 +56,8 @@ function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
       const r = await getVATFilingReportInBackend(period.trim(), fromDate || todayStr(), toDate);
       setFiling(r);
       setShowFiling(true);
-    } catch (e: any) { 
-      setError(e.message); 
+    } catch (e: unknown) { 
+      setError(e instanceof Error ? e.message : String(e)); 
     } finally { 
       setLoading(false); 
     }
@@ -68,7 +70,7 @@ function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
       <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
         <Field label={tx('From')}><input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
         <Field label={tx('To')}><input type="date" value={toDate} onChange={e=>setToDate(e.target.value)} style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
-        <Button variant="ghost" onClick={fetch}><RefreshCw size={15}/>{tx('Refresh')}</Button>
+        <Button variant="ghost" onClick={refresh}><RefreshCw size={15}/>{tx('Refresh')}</Button>
       </div>
 
       {loading ? <div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:60,gap:10}}><Loader2 size={20} className="animate-spin" style={{color:'var(--text-muted)'}}/><span style={{color:'var(--text-muted)',fontSize:14}}>{tx('Loading VAT data...')}</span></div>
@@ -82,6 +84,56 @@ function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
             <StatTile label={tx('Taxable Purchases')} value={cg(summary.taxablePurchases)} tone="accent"/>
             <StatTile label={tx('VAT Rate')} value={summary.vatRate+'%'} tone="neutral"/>
           </div>
+
+          <Panel style={{padding:'20px 24px'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+              <div>
+                <p style={{color:'var(--text-primary)',fontWeight:650,fontSize:14}}>{tx('VAT Breakdown')}</p>
+                <p style={{color:'var(--text-muted)',fontSize:12}}>{tx('Output, Input & Net VAT')}</p>
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={[
+                { name: tx('Output VAT'), value: summary.outputVAT, fill: '#f59e0b' },
+                { name: tx('Input VAT'), value: summary.inputVAT, fill: '#7c3aed' },
+                { name: tx('Net VAT'), value: Math.abs(summary.netVATPayable), fill: summary.netVATPayable > 0 ? '#ef4444' : '#10b981' },
+              ]} margin={{top:8,right:8,left:-10,bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#232333" vertical={false}/>
+                <XAxis dataKey="name" tick={{fill:'#777794',fontSize:11}} tickLine={false} axisLine={false}/>
+                <YAxis tick={{fill:'#777794',fontSize:10}} tickLine={false} axisLine={false} tickFormatter={v=>formatCompactCurrency(v).replace('NPR ','')}/>
+                <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:8,fontSize:12}} formatter={v=>[formatCurrency(Number(v??0)),'']} labelStyle={{color:'var(--text-muted)'}}/>
+                <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={120}>
+                  {[
+                    { name: tx('Output VAT'), value: summary.outputVAT, fill: '#f59e0b' },
+                    { name: tx('Input VAT'), value: summary.inputVAT, fill: '#7c3aed' },
+                    { name: tx('Net VAT'), value: Math.abs(summary.netVATPayable), fill: summary.netVATPayable > 0 ? '#ef4444' : '#10b981' },
+                  ].map((entry,idx)=><Cell key={idx} fill={entry.fill}/>)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </Panel>
+
+          <Panel style={{padding:'20px 24px'}}>
+            <div style={{marginBottom:16}}>
+              <p style={{color:'var(--text-primary)',fontWeight:650,fontSize:14}}>{tx('Sales vs Purchases')}</p>
+              <p style={{color:'var(--text-muted)',fontSize:12}}>{tx('Taxable comparison')}</p>
+            </div>
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={[
+                { name: tx('Taxable Sales'), value: summary.taxableSales, fill: '#7c3aed' },
+                { name: tx('Taxable Purchases'), value: summary.taxablePurchases, fill: '#22d3ee' },
+              ]} margin={{top:8,right:8,left:-10,bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#232333" vertical={false}/>
+                <XAxis dataKey="name" tick={{fill:'#777794',fontSize:11}} tickLine={false} axisLine={false}/>
+                <YAxis tick={{fill:'#777794',fontSize:10}} tickLine={false} axisLine={false} tickFormatter={v=>formatCompactCurrency(v).replace('NPR ','')}/>
+                <Tooltip contentStyle={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:8,fontSize:12}} formatter={v=>[formatCurrency(Number(v??0)),'']} labelStyle={{color:'var(--text-muted)'}}/>
+                <Bar dataKey="value" radius={[6,6,0,0]} maxBarSize={160}>
+                  <Cell fill="#7c3aed"/>
+                  <Cell fill="#22d3ee"/>
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </Panel>
 
           <Panel><PanelHeader title={tx('VAT Summary')} subtitle={tx('Period summary')}/>
             <div style={{padding:16,display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
@@ -133,7 +185,7 @@ function VATTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   );
 }
 
-function TDSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function TDSTab({ tx }: { tx: (v: string) => string }) {
   const [entries, setEntries] = useState<TDSRecord[]>([]);
   const [summary, setSummary] = useState<TDSSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -151,23 +203,23 @@ function TDSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   const [fDueDate, setFDueDate] = useState('');
   const [fStatus, setFStatus] = useState<TDSStatus>('Pending');
 
-  const fetch = useCallback(async () => {
-    setLoading(true); 
+  const refresh = useCallback(() => {
+    setLoading(true);
     setError('');
-    try {
-      const [r1, r2] = await Promise.all([listTDSEntriesInBackend(), getTDSSummaryInBackend()]);
-      setEntries(r1.tdsEntries);
-      setSummary(r2);
-    } catch (e: any) { 
-      setError(e.message); 
-    } finally { 
-      setLoading(false); 
-    }
+    return Promise.all([listTDSEntriesInBackend(), getTDSSummaryInBackend()])
+      .then(([r1, r2]) => { setEntries(r1.tdsEntries); setSummary(r2); })
+      .catch(e => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => { 
-    fetch(); 
-  }, [fetch]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([listTDSEntriesInBackend(), getTDSSummaryInBackend()])
+      .then(([r1, r2]) => { if (!cancelled) { setEntries(r1.tdsEntries); setSummary(r2); } })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleAdd = async () => {
     if (!fName.trim() || !fPan.trim() || !fAmt) return;
@@ -185,9 +237,9 @@ function TDSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
       });
       setShowAdd(false);
       setFName(''); setFPan(''); setFAmt(''); setFDueDate('');
-      await fetch();
-    } catch (e: any) { 
-      setError(e.message); 
+      await refresh();
+    } catch (e: unknown) { 
+      setError(e instanceof Error ? e.message : String(e)); 
     } finally { 
       setSaving(false); 
     }
@@ -196,18 +248,18 @@ function TDSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   const handleStatusChange = async (id: string, newStatus: TDSStatus) => {
     try {
       await updateTDSEntryInBackend(id, { status: newStatus });
-      await fetch();
-    } catch (e: any) {
-      setError(e.message);
+      await refresh();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteTDSEntryInBackend(id);
-      await fetch();
-    } catch (e: any) {
-      setError(e.message);
+      await refresh();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -296,27 +348,19 @@ function TDSTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
   );
 }
 
-function TaxLiabilityTab({ lang, tx }: { lang: string; tx: (v: string) => string }) {
+function TaxLiabilityTab({ tx }: { tx: (v: string) => string }) {
   const [data, setData] = useState<TaxLiabilityResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetch = useCallback(async () => {
-    setLoading(true); 
-    setError('');
-    try {
-      const r = await getTaxLiabilityInBackend();
-      setData(r);
-    } catch (e: any) { 
-      setError(e.message); 
-    } finally { 
-      setLoading(false); 
-    }
+  useEffect(() => {
+    let cancelled = false;
+    getTaxLiabilityInBackend()
+      .then(r => { if (!cancelled) setData(r); })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => { 
-    fetch(); 
-  }, [fetch]);
 
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
@@ -364,9 +408,9 @@ export function TaxCompliancePage() {
         <button onClick={()=>setActiveTab('liability')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='liability'?700:500,color:activeTab==='liability'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='liability'?'2px solid var(--accent)':'none'}}>Tax Liability</button>
       </div>
       <div>
-        {activeTab === 'vat' && <VATTab lang={lang} tx={tx}/>}
-        {activeTab === 'tds' && <TDSRecordTab lang={lang} tx={tx}/>}
-        {activeTab === 'liability' && <TaxLiabilityTab lang={lang} tx={tx}/>}
+        {activeTab === 'vat' && <VATTab tx={tx}/>}
+        {activeTab === 'tds' && <TDSRecordTab tx={tx}/>}
+        {activeTab === 'liability' && <TaxLiabilityTab tx={tx}/>}
       </div>
     </div>
   );

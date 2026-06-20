@@ -1,9 +1,9 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CreditCard, Download, Edit3, Eye, Plus, Search, Trash2 } from 'lucide-react';
+import { CreditCard, Download, Edit3, Eye, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
-import { type Customer, type CustomerSegment } from '@/lib/domain';
+import { type Address, type Currency, type Customer, type CustomerSegment } from '@/lib/domain';
 import { translateCustomerSegment, translatePaymentMethod, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
@@ -34,7 +34,7 @@ function segmentTone(segment: CustomerSegment) {
 }
 
 export function CustomersPage() {
-  const { customers, sales, creditLedger, plan, addCustomer, updateCustomer, deleteCustomer, recordCreditPayment, hasPermission, settings, setActivePage } = useAppStore();
+  const { customers, sales, creditLedger, plan, addCustomer, updateCustomer, deleteCustomer, recordCreditPayment, hasPermission, settings, setActivePage, priceLevels, addCustomerAddress, updateCustomerAddress, deleteCustomerAddress } = useAppStore();
   const tx = (value: string) => uiText(settings.language, value);
   const [search, setSearch] = useState('');
   const [segment, setSegment] = useState<'All' | CustomerSegment>('All');
@@ -47,6 +47,19 @@ export function CustomersPage() {
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState('');
+  const [customerPriceLevelId, setCustomerPriceLevelId] = useState('');
+  const [customerCurrency, setCustomerCurrency] = useState<Currency>('NPR');
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+  const [addrLabel, setAddrLabel] = useState('');
+  const [addrLine1, setAddrLine1] = useState('');
+  const [addrLine2, setAddrLine2] = useState('');
+  const [addrCity, setAddrCity] = useState('');
+  const [addrState, setAddrState] = useState('');
+  const [addrZip, setAddrZip] = useState('');
+  const [addrCountry, setAddrCountry] = useState('Nepal');
+  const [addrType, setAddrType] = useState<'Billing' | 'Shipping' | 'Both'>('Billing');
+  const [addrDefault, setAddrDefault] = useState(false);
   const [showCreditModal, setShowCreditModal] = useState(false);
   const [creditCustomerId, setCreditCustomerId] = useState('');
   const [creditAmount, setCreditAmount] = useState(0);
@@ -87,6 +100,8 @@ export function CustomersPage() {
     setAddress('');
     setNotes('');
     setTags('');
+    setCustomerPriceLevelId('');
+    setCustomerCurrency(settings.currency);
   };
 
   const openCustomerModal = (customer?: Customer) => {
@@ -98,6 +113,8 @@ export function CustomersPage() {
       setAddress(customer.address);
       setNotes(customer.notes);
       setTags(customer.tags.join(', '));
+      setCustomerPriceLevelId(customer.priceLevelId ?? '');
+      setCustomerCurrency(customer.currency ?? settings.currency);
     } else {
       resetCustomerForm();
     }
@@ -131,6 +148,8 @@ export function CustomersPage() {
       address,
       notes,
       tags: tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      priceLevelId: customerPriceLevelId || undefined,
+      currency: customerCurrency !== settings.currency ? customerCurrency : undefined,
     };
     if (editingCustomerId) {
       updateCustomer(editingCustomerId, payload);
@@ -325,6 +344,37 @@ export function CustomersPage() {
                   <CreditCard size={14} /> {tx('Clear credit')}
                 </Button>
               )}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Price level')}</p>
+                  <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>
+                    {selected.priceLevelId ? priceLevels.find((pl) => pl.id === selected.priceLevelId)?.name ?? tx('Custom') : tx('Default (Retail)')}
+                  </p>
+                </div>
+                <div>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Currency')}</p>
+                  <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>{selected.currency ?? settings.currency}</p>
+                </div>
+              </div>
+              {selected.addresses && selected.addresses.length > 0 && (
+                <div>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Addresses')}</p>
+                  {selected.addresses.map((addr) => (
+                    <div key={addr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+                      <div>
+                        <p style={{ color: 'var(--text-primary)', fontSize: 12, fontWeight: 650 }}>{addr.label} <Badge>{addr.type}</Badge></p>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{addr.line1}, {addr.city}{addr.state ? `, ${addr.state}` : ''}</p>
+                      </div>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <Button variant="ghost" onClick={() => { deleteCustomerAddress(selected.id, addr.id); }}><Trash2 size={12} /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Button variant="secondary" onClick={() => { setEditingAddressId(null); setAddrLabel(''); setAddrLine1(''); setAddrLine2(''); setAddrCity(''); setAddrState(''); setAddrZip(''); setAddrCountry('Nepal'); setAddrType('Billing'); setAddrDefault(false); setShowAddressModal(true); }}>
+                <MapPin size={14} /> {tx('Add Address')}
+              </Button>
               <div>
                 <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Notes')}</p>
                 <p style={{ color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.6 }}>{selected.notes ? tx(selected.notes) : tx('No notes yet.')}</p>
@@ -374,6 +424,19 @@ export function CustomersPage() {
                 <input value={phone} onChange={(event) => setPhone(event.target.value)} style={controlStyle} />
               </Field>
             </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label={tx('Price level')} hint={tx('Default pricing tier')}>
+                <select value={customerPriceLevelId} onChange={(event) => setCustomerPriceLevelId(event.target.value)} style={controlStyle}>
+                  <option value="">{tx('Default (Retail)')}</option>
+                  {priceLevels.map((pl) => <option key={pl.id} value={pl.id}>{tx(pl.name)} ({pl.multiplier}x)</option>)}
+                </select>
+              </Field>
+              <Field label={tx('Currency')} hint={tx('Preferred transaction currency')}>
+                <select value={customerCurrency} onChange={(event) => setCustomerCurrency(event.target.value as Currency)} style={controlStyle}>
+                  {['NPR', 'USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'BDT', 'LKR', 'AED'].map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </Field>
+            </div>
             <Field label={tx('Address')}>
               <input value={address} onChange={(event) => setAddress(event.target.value)} style={controlStyle} />
             </Field>
@@ -389,6 +452,46 @@ export function CustomersPage() {
                 resetCustomerForm();
               }}>{tx('Cancel')}</Button>
               <Button type="submit">{editingCustomerId ? tx('Update Customer') : tx('Save Customer')}</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {showAddressModal && selected && (
+        <Modal
+          title={editingAddressId ? tx('Edit Address') : tx('Add Address')}
+          subtitle={tx('Billing or shipping address for this customer')}
+          onClose={() => setShowAddressModal(false)}
+        >
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const addressData = { label: addrLabel || addrType, line1: addrLine1, line2: addrLine2 || undefined, city: addrCity, state: addrState || undefined, zip: addrZip || undefined, country: addrCountry, type: addrType, isDefault: addrDefault };
+            if (editingAddressId) updateCustomerAddress(selected.id, editingAddressId, addressData);
+            else addCustomerAddress(selected.id, addressData);
+            setShowAddressModal(false);
+          }} style={{ display: 'grid', gap: 13 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label={tx('Label')} hint={tx('e.g. Office, Home')}><input value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} style={controlStyle} /></Field>
+              <Field label={tx('Type')}><select value={addrType} onChange={(e) => setAddrType(e.target.value as typeof addrType)} style={controlStyle}>
+                <option value="Billing">{tx('Billing')}</option>
+                <option value="Shipping">{tx('Shipping')}</option>
+                <option value="Both">{tx('Both')}</option>
+              </select></Field>
+            </div>
+            <Field label={tx('Address line 1')}><input value={addrLine1} onChange={(e) => setAddrLine1(e.target.value)} style={controlStyle} required /></Field>
+            <Field label={tx('Address line 2')}><input value={addrLine2} onChange={(e) => setAddrLine2(e.target.value)} style={controlStyle} /></Field>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+              <Field label={tx('City')}><input value={addrCity} onChange={(e) => setAddrCity(e.target.value)} style={controlStyle} required /></Field>
+              <Field label={tx('State')}><input value={addrState} onChange={(e) => setAddrState(e.target.value)} style={controlStyle} /></Field>
+              <Field label={tx('Zip')}><input value={addrZip} onChange={(e) => setAddrZip(e.target.value)} style={controlStyle} /></Field>
+            </div>
+            <Field label={tx('Country')}><input value={addrCountry} onChange={(e) => setAddrCountry(e.target.value)} style={controlStyle} /></Field>
+            <Field label={tx('Set as default')}>
+              <input type="checkbox" checked={addrDefault} onChange={(e) => setAddrDefault(e.target.checked)} style={{ accentColor: 'var(--accent)' }} />
+            </Field>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button variant="secondary" onClick={() => setShowAddressModal(false)}>{tx('Cancel')}</Button>
+              <Button type="submit">{editingAddressId ? tx('Update') : tx('Add Address')}</Button>
             </div>
           </form>
         </Modal>

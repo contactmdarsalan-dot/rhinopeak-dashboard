@@ -2,6 +2,9 @@ export type PlanType = 'free' | 'pro';
 export type UserRole = string;
 export type SaleStatus = 'Completed' | 'Pending' | 'Refunded';
 export type PaymentMethod = 'Cash' | 'Card' | 'eSewa' | 'FonePay' | 'Khalti' | 'Bank' | 'Credit';
+export type Currency = 'NPR' | 'USD' | 'EUR' | 'GBP' | 'INR' | 'AUD' | 'CAD' | 'BDT' | 'LKR' | 'AED';
+export type InvoiceFormatType = 'A4' | 'Thermal' | 'Mini' | 'POS' | 'Proforma' | 'Quotation' | 'Sales Order';
+export type PriceLevelType = 'Retail' | 'Wholesale' | 'Dealer' | 'Distributor' | 'Special';
 export type CustomerSegment = 'VIP' | 'Regular' | 'Occasional' | 'At-Risk';
 export type StockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock';
 export type MovementReason = 'Stock In' | 'Sale' | 'Purchase' | 'Damage' | 'Theft' | 'Return' | 'Correction' | 'Transfer';
@@ -112,6 +115,9 @@ export interface Customer {
   email: string;
   phone: string;
   address: string;
+  billingAddress?: Address;
+  shippingAddress?: Address;
+  addresses?: Address[];
   notes: string;
   tags: string[];
   totalSpent: number;
@@ -124,6 +130,8 @@ export interface Customer {
   taxId?: string;
   creditLimit?: number;
   balance?: number;
+  priceLevelId?: string;
+  currency?: Currency;
   preferredLanguage?: AppLanguage;
   createdAt?: string;
   updatedAt?: string;
@@ -248,8 +256,12 @@ export interface Sale {
   deletedAt?: string;
   auditTrail: string[];
   invoiceNo?: string;
+  invoiceSeriesId?: string;
   businessId?: string;
-  currency?: 'NPR' | 'USD' | 'EUR';
+  currency?: Currency;
+  exchangeRate?: number;
+  priceLevelId?: string;
+  priceLevelName?: string;
   subtotal?: number;
   discountTotal?: number;
   taxTotal?: number;
@@ -257,6 +269,8 @@ export interface Sale {
   vatAmount?: number;
   invoiceType?: 'Tax Invoice' | 'Abbreviated Tax Invoice' | 'Normal Bill';
   buyerPan?: string;
+  billingAddressId?: string;
+  shippingAddressId?: string;
   creditDueDate?: string;
   creditClearedAt?: string;
   notes?: string;
@@ -351,6 +365,7 @@ export type AccountGroupSlug =
   | 'current_assets'
   | 'fixed_assets'
   | 'investments'
+  | 'contra_asset'
   | 'current_liabilities'
   | 'long_term_liabilities'
   | 'capital_account'
@@ -374,6 +389,7 @@ export interface TrialBalanceRow {
   name: string;
   groupName: string;
   nature: AccountType;
+  normalBalance: NormalBalance;
   debit: number;
   credit: number;
 }
@@ -411,16 +427,47 @@ export interface BalanceSheetRow {
   groupName: string;
   amount: number;
   isNegative?: boolean;
+  normalBalance?: NormalBalance;
 }
 
 export interface BalanceSheetResponse {
   asAt: string;
   assets: { rows: BalanceSheetRow[]; total: number };
+  contraAssets?: { rows: BalanceSheetRow[]; total: number } | null;
+  netAssets?: number;
   liabilities: { rows: BalanceSheetRow[]; total: number };
   equity: { rows: BalanceSheetRow[]; total: number };
   totalAssets: number;
   totalLiabilitiesEquity: number;
   isBalanced: boolean;
+}
+
+export interface AccountingEquation {
+  assets: number;
+  contraAssets: number;
+  netAssets: number;
+  liabilities: number;
+  equity: number;
+  revenue: number;
+  expenses: number;
+  netProfit: number;
+  rightSide: number;
+  difference: number;
+}
+
+export interface UnbalancedEntry {
+  journalId: string;
+  date: string;
+  difference: number;
+}
+
+export interface AccountingValidationResponse {
+  valid: boolean;
+  equation: AccountingEquation;
+  unbalancedEntries: UnbalancedEntry[];
+  unbalancedCount: number;
+  errors: string[];
+  asAt: string;
 }
 
 export interface LedgerTransaction {
@@ -447,9 +494,11 @@ export interface AccountLedgerResponse {
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }
 
-export type AccountType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
+export type AccountType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense' | 'ContraAsset';
 
-export type VoucherType = 'payment' | 'receipt' | 'contra' | 'credit_note' | 'debit_note' | 'sales' | 'purchase' | 'journal';
+export type NormalBalance = 'D' | 'C';
+
+export type VoucherType = 'payment' | 'receipt' | 'contra' | 'credit_note' | 'debit_note' | 'sales' | 'purchase' | 'journal' | 'deferred_revenue' | 'dividend' | 'inventory_writeoff';
 
 export interface VoucherTypeMeta {
   slug: string;
@@ -503,6 +552,7 @@ export interface Account {
   type: AccountType;
   system: boolean;
   active: boolean;
+  normalBalance?: NormalBalance;
 }
 
 export interface JournalLine {
@@ -524,14 +574,62 @@ export interface JournalEntry {
   createdAt: string;
 }
 
+export interface Address {
+  id: string;
+  label: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state?: string;
+  zip?: string;
+  country: string;
+  isDefault: boolean;
+  type: 'Billing' | 'Shipping' | 'Both';
+}
+
+export interface PriceLevel {
+  id: string;
+  name: string;
+  type: PriceLevelType;
+  multiplier: number;
+  description: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface ExchangeRate {
+  id: string;
+  from: Currency;
+  to: Currency;
+  rate: number;
+  date: string;
+}
+
 export interface InvoiceTemplate {
   id: string;
   name: string;
-  format: 'A4' | 'Thermal';
+  format: InvoiceFormatType;
   showLogo: boolean;
   footer: string;
   terms: string;
   isDefault: boolean;
+  showTaxBreakup: boolean;
+  showDiscount: boolean;
+  showQrCode: boolean;
+  colorTheme: string;
+  fontSize: 'Small' | 'Medium' | 'Large';
+  pageSize: 'A4' | 'A5' | 'Letter' | 'Thermal';
+}
+
+export interface InvoiceNumberSeries {
+  id: string;
+  name: string;
+  prefix: string;
+  suffix: string;
+  nextNumber: number;
+  format: string;
+  resetFrequency: 'Never' | 'Yearly' | 'Monthly';
+  active: boolean;
 }
 
 export interface DocumentAttachment {
@@ -744,7 +842,7 @@ export interface SupportTicket {
 export interface AppSettings {
   businessName: string;
   panVatNumber: string;
-  currency: 'NPR' | 'USD' | 'EUR';
+  currency: Currency;
   language: AppLanguage;
   timezone: string;
   fiscalYearStart: 'January' | 'April' | 'July' | 'October';
@@ -752,6 +850,8 @@ export interface AppSettings {
   numberFormat: string;
   taxRate: number;
   invoicePrefix: string;
+  defaultInvoiceTemplateId: string;
+  defaultPriceLevelId: string;
   receiptFooter: string;
   defaultPaymentMethod: PaymentMethod;
   compactTables: boolean;
@@ -1271,6 +1371,8 @@ export const emptySettings: AppSettings = {
   numberFormat: 'en-NP',
   taxRate: 13,
   invoicePrefix: 'RP',
+  defaultInvoiceTemplateId: '',
+  defaultPriceLevelId: '',
   receiptFooter: 'Thank you for your business.',
   defaultPaymentMethod: 'Cash',
   compactTables: false,

@@ -86,6 +86,11 @@ import {
   type InventoryMovement,
   type InventoryProduct,
   type InvoiceTemplate,
+  type InvoiceNumberSeries,
+  type PriceLevel,
+  type ExchangeRate,
+  type Address,
+  type Currency,
   type JournalEntry,
   type MoneyMovement,
   type MoneyMovementType,
@@ -168,6 +173,11 @@ export interface NewSaleInput {
   buyerPan?: string;
   creditDueDate?: string;
   notes?: string;
+  currency?: Currency;
+  exchangeRate?: number;
+  priceLevelId?: string;
+  billingAddressId?: string;
+  shippingAddressId?: string;
   items: Array<{
     productId: string;
     quantity: number;
@@ -307,7 +317,7 @@ export interface RoleInput {
 export interface AppSettings {
   businessName: string;
   panVatNumber: string;
-  currency: 'NPR' | 'USD' | 'EUR';
+  currency: Currency;
   language: AppLanguage;
   timezone: string;
   fiscalYearStart: 'January' | 'April' | 'July' | 'October';
@@ -315,6 +325,8 @@ export interface AppSettings {
   numberFormat: string;
   taxRate: number;
   invoicePrefix: string;
+  defaultInvoiceTemplateId: string;
+  defaultPriceLevelId: string;
   receiptFooter: string;
   defaultPaymentMethod: PaymentMethod;
   compactTables: boolean;
@@ -386,6 +398,9 @@ interface AppState {
   journalEntries: JournalEntry[];
   accounts: Account[];
   invoiceTemplates: InvoiceTemplate[];
+  invoiceNumberSeries: InvoiceNumberSeries[];
+  priceLevels: PriceLevel[];
+  exchangeRates: ExchangeRate[];
   documents: DocumentAttachment[];
   billScans: BillScan[];
   reminderTemplates: ReminderTemplate[];
@@ -481,6 +496,28 @@ interface AppState {
   deleteRole: (roleId: string) => boolean;
   updateSettings: (patch: Partial<AppSettings>) => void;
   setLanguage: (language: AppLanguage) => void;
+
+  addInvoiceTemplate: (template: Omit<InvoiceTemplate, 'id'>) => InvoiceTemplate;
+  updateInvoiceTemplate: (templateId: string, patch: Partial<InvoiceTemplate>) => void;
+  deleteInvoiceTemplate: (templateId: string) => void;
+
+  addPriceLevel: (level: Omit<PriceLevel, 'id' | 'createdAt'>) => PriceLevel;
+  updatePriceLevel: (levelId: string, patch: Partial<PriceLevel>) => void;
+  deletePriceLevel: (levelId: string) => void;
+
+  addExchangeRate: (rate: Omit<ExchangeRate, 'id'>) => ExchangeRate;
+  updateExchangeRate: (rateId: string, patch: Partial<ExchangeRate>) => void;
+  deleteExchangeRate: (rateId: string) => void;
+
+  addCustomerAddress: (customerId: string, address: Omit<Address, 'id'>) => Address;
+  updateCustomerAddress: (customerId: string, addressId: string, patch: Partial<Address>) => void;
+  deleteCustomerAddress: (customerId: string, addressId: string) => void;
+
+  addInvoiceNumberSeries: (series: Omit<InvoiceNumberSeries, 'id'>) => InvoiceNumberSeries;
+  updateInvoiceNumberSeries: (seriesId: string, patch: Partial<InvoiceNumberSeries>) => void;
+  deleteInvoiceNumberSeries: (seriesId: string) => void;
+
+  convertCurrency: (amount: number, from: Currency, to: Currency, date?: string) => number;
 }
 
 export const paymentMethods: PaymentMethod[] = ['Cash', 'Card', 'eSewa', 'FonePay', 'Khalti', 'Bank', 'Credit'];
@@ -790,6 +827,12 @@ export const useAppStore = create<AppState>()(
           name: 'Nepal A4 bill',
           format: 'A4',
           showLogo: true,
+          showTaxBreakup: true,
+          showDiscount: true,
+          showQrCode: true,
+          colorTheme: '#0f766e',
+          fontSize: 'Medium',
+          pageSize: 'A4',
           footer: emptySettings.receiptFooter,
           terms: 'Goods once sold can be returned only with bill.',
           isDefault: true,
@@ -799,10 +842,138 @@ export const useAppStore = create<AppState>()(
           name: 'Thermal receipt',
           format: 'Thermal',
           showLogo: false,
+          showTaxBreakup: false,
+          showDiscount: true,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Small',
+          pageSize: 'Thermal',
           footer: emptySettings.receiptFooter,
           terms: '',
           isDefault: false,
         },
+        {
+          id: 'tpl-mini',
+          name: 'Mini bill',
+          format: 'Mini',
+          showLogo: true,
+          showTaxBreakup: false,
+          showDiscount: true,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Medium',
+          pageSize: 'A5',
+          footer: 'Thank you.',
+          terms: '',
+          isDefault: false,
+        },
+        {
+          id: 'tpl-pos',
+          name: 'POS receipt',
+          format: 'POS',
+          showLogo: false,
+          showTaxBreakup: false,
+          showDiscount: true,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Small',
+          pageSize: 'Thermal',
+          footer: 'Thank you for your visit.',
+          terms: '',
+          isDefault: false,
+        },
+        {
+          id: 'tpl-proforma',
+          name: 'Proforma invoice',
+          format: 'Proforma',
+          showLogo: true,
+          showTaxBreakup: true,
+          showDiscount: true,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Medium',
+          pageSize: 'A4',
+          footer: 'This is a proforma invoice — not a tax invoice.',
+          terms: 'Valid for 15 days from date.',
+          isDefault: false,
+        },
+        {
+          id: 'tpl-quotation',
+          name: 'Quotation',
+          format: 'Quotation',
+          showLogo: true,
+          showTaxBreakup: false,
+          showDiscount: false,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Medium',
+          pageSize: 'A4',
+          footer: 'This is a quotation — prices subject to change.',
+          terms: 'Valid for 7 days from date.',
+          isDefault: false,
+        },
+        {
+          id: 'tpl-sales-order',
+          name: 'Sales Order',
+          format: 'Sales Order',
+          showLogo: true,
+          showTaxBreakup: false,
+          showDiscount: false,
+          showQrCode: false,
+          colorTheme: '#0f766e',
+          fontSize: 'Medium',
+          pageSize: 'A4',
+          footer: 'This is a sales order — subject to final invoice.',
+          terms: '',
+          isDefault: false,
+        },
+      ],
+      invoiceNumberSeries: [
+        {
+          id: 'series-default',
+          name: 'Default Invoice Series',
+          prefix: 'RP',
+          suffix: '',
+          nextNumber: 1,
+          format: '{PREFIX}-{NUMBER}',
+          resetFrequency: 'Yearly',
+          active: true,
+        },
+        {
+          id: 'series-proforma',
+          name: 'Proforma Series',
+          prefix: 'PF',
+          suffix: '',
+          nextNumber: 1,
+          format: '{PREFIX}-{NUMBER}',
+          resetFrequency: 'Yearly',
+          active: true,
+        },
+        {
+          id: 'series-quotation',
+          name: 'Quotation Series',
+          prefix: 'QT',
+          suffix: '',
+          nextNumber: 1,
+          format: '{PREFIX}-{NUMBER}',
+          resetFrequency: 'Yearly',
+          active: true,
+        },
+      ],
+      priceLevels: [
+        { id: 'pl-retail', name: 'Retail', type: 'Retail', multiplier: 1, description: 'Standard retail price', isDefault: true, createdAt: nowStamp() },
+        { id: 'pl-wholesale', name: 'Wholesale', type: 'Wholesale', multiplier: 0.85, description: '15% discount off retail', isDefault: false, createdAt: nowStamp() },
+        { id: 'pl-dealer', name: 'Dealer', type: 'Dealer', multiplier: 0.78, description: '22% discount off retail', isDefault: false, createdAt: nowStamp() },
+        { id: 'pl-distributor', name: 'Distributor', type: 'Distributor', multiplier: 0.72, description: '28% discount off retail', isDefault: false, createdAt: nowStamp() },
+        { id: 'pl-special', name: 'Special discount', type: 'Special', multiplier: 0.9, description: '10% special discount', isDefault: false, createdAt: nowStamp() },
+      ],
+      exchangeRates: [
+        { id: 'er-1', from: 'USD', to: 'NPR', rate: 133.50, date: today() },
+        { id: 'er-2', from: 'EUR', to: 'NPR', rate: 145.20, date: today() },
+        { id: 'er-3', from: 'GBP', to: 'NPR', rate: 169.80, date: today() },
+        { id: 'er-4', from: 'INR', to: 'NPR', rate: 1.60, date: today() },
+        { id: 'er-5', from: 'AED', to: 'NPR', rate: 36.35, date: today() },
+        { id: 'er-6', from: 'USD', to: 'EUR', rate: 0.92, date: today() },
       ],
       documents: [],
       billScans: [],
@@ -870,7 +1041,7 @@ export const useAppStore = create<AppState>()(
           platformOrganizations: payload.platformOrganizations,
           featureFlags: payload.featureFlags,
           supportTickets: payload.supportTickets,
-          settings: payload.settings,
+          settings: payload.settings as unknown as AppSettings,
           backendStatus: 'online',
           backendMessage: 'Connected to MongoDB API at http://localhost:8000/api.',
         };
@@ -919,7 +1090,7 @@ export const useAppStore = create<AppState>()(
           platformOrganizations: bootstrap.platformOrganizations,
           featureFlags: bootstrap.featureFlags,
           supportTickets: bootstrap.supportTickets,
-          settings: bootstrap.settings,
+          settings: bootstrap.settings as unknown as AppSettings,
           activePage: 'dashboard',
           backendStatus: 'online',
           backendMessage: 'Connected to backend API.',
@@ -1032,15 +1203,21 @@ export const useAppStore = create<AppState>()(
           return false;
         }
 
+        const priceLevel = input.priceLevelId
+          ? state.priceLevels.find((p) => p.id === input.priceLevelId)
+          : null;
+        const priceMultiplier = priceLevel?.multiplier ?? 1;
+
         const lineItems = input.items
           .map((item) => {
             const product = state.inventory.find((entry) => entry.id === item.productId);
             if (!product) return null;
+            const basePrice = product.price * priceMultiplier;
             return {
               productId: product.id,
               productName: product.name,
               quantity: Math.max(0.01, item.quantity),
-              unitPrice: product.price,
+              unitPrice: Math.round(basePrice * 100) / 100,
               discount: Math.max(0, item.discount),
               tax: Math.max(0, item.tax),
               sku: product.sku,
@@ -1095,6 +1272,12 @@ export const useAppStore = create<AppState>()(
           buyerPan: input.buyerPan?.trim() ?? '',
           creditDueDate: input.payment === 'Credit' ? input.creditDueDate : undefined,
           notes: input.notes?.trim() ?? '',
+          currency: input.currency,
+          exchangeRate: input.exchangeRate,
+          priceLevelId: input.priceLevelId,
+          priceLevelName: priceLevel?.name,
+          billingAddressId: input.billingAddressId,
+          shippingAddressId: input.shippingAddressId,
           subtotal: lineItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
           discountTotal: lineItems.reduce((sum, item) => sum + item.discount, 0),
           taxTotal: lineItems.reduce((sum, item) => sum + item.tax, 0),
@@ -3073,6 +3256,105 @@ export const useAppStore = create<AppState>()(
             backendMessage: 'Settings are saved locally; backend sync failed.',
           }));
       },
+      addInvoiceTemplate: (template) => {
+        const newTemplate: InvoiceTemplate = { id: makeId('TPL'), ...template };
+        set((state) => ({ invoiceTemplates: [...state.invoiceTemplates, newTemplate] }));
+        return newTemplate;
+      },
+      updateInvoiceTemplate: (templateId, patch) => set((state) => ({
+        invoiceTemplates: state.invoiceTemplates.map((t) => t.id === templateId ? { ...t, ...patch } : t),
+      })),
+      deleteInvoiceTemplate: (templateId) => set((state) => ({
+        invoiceTemplates: state.invoiceTemplates.filter((t) => t.id !== templateId),
+      })),
+      addPriceLevel: (level) => {
+        const newLevel: PriceLevel = { id: makeId('PL'), createdAt: nowStamp(), ...level };
+        set((state) => ({ priceLevels: [...state.priceLevels, newLevel] }));
+        return newLevel;
+      },
+      updatePriceLevel: (levelId, patch) => set((state) => ({
+        priceLevels: state.priceLevels.map((p) => p.id === levelId ? { ...p, ...patch } : p),
+      })),
+      deletePriceLevel: (levelId) => set((state) => ({
+        priceLevels: state.priceLevels.filter((p) => p.id !== levelId),
+      })),
+      addExchangeRate: (rate) => {
+        const newRate: ExchangeRate = { id: makeId('ER'), ...rate };
+        set((state) => ({ exchangeRates: [...state.exchangeRates, newRate] }));
+        return newRate;
+      },
+      updateExchangeRate: (rateId, patch) => set((state) => ({
+        exchangeRates: state.exchangeRates.map((r) => r.id === rateId ? { ...r, ...patch } : r),
+      })),
+      deleteExchangeRate: (rateId) => set((state) => ({
+        exchangeRates: state.exchangeRates.filter((r) => r.id !== rateId),
+      })),
+      addCustomerAddress: (customerId, address) => {
+        const newAddress: Address = { id: makeId('ADDR'), ...address };
+        set((state) => ({
+          customers: state.customers.map((c) => {
+            if (c.id !== customerId) return c;
+            const newAddresses = [...(c.addresses ?? []), newAddress];
+            const update: Partial<Customer> = { addresses: newAddresses };
+            if (address.isDefault) {
+              update.billingAddress = address.type === 'Shipping' ? c.billingAddress : newAddress;
+              update.shippingAddress = address.type === 'Billing' ? c.shippingAddress : newAddress;
+              if (address.type === 'Both') { update.billingAddress = newAddress; update.shippingAddress = newAddress; }
+            }
+            return { ...c, ...update };
+          }),
+        }));
+        return newAddress;
+      },
+      updateCustomerAddress: (customerId, addressId, patch) => set((state) => ({
+        customers: state.customers.map((c) => {
+          if (c.id !== customerId) return c;
+          const updatedAddrs = (c.addresses ?? []).map((a) => a.id === addressId ? { ...a, ...patch } : a);
+          const updatedAddr = updatedAddrs.find((a) => a.id === addressId);
+          const update: Partial<Customer> = { addresses: updatedAddrs };
+          if (updatedAddr?.isDefault) {
+            if (updatedAddr.type === 'Billing' || updatedAddr.type === 'Both') update.billingAddress = updatedAddr;
+            if (updatedAddr.type === 'Shipping' || updatedAddr.type === 'Both') update.shippingAddress = updatedAddr;
+          }
+          return { ...c, ...update };
+        }),
+      })),
+      deleteCustomerAddress: (customerId, addressId) => set((state) => ({
+        customers: state.customers.map((c) => {
+          if (c.id !== customerId) return c;
+          const remaining = (c.addresses ?? []).filter((a) => a.id !== addressId);
+          const deletedAddr = (c.addresses ?? []).find((a) => a.id === addressId);
+          const update: Partial<Customer> = { addresses: remaining };
+          if (deletedAddr?.isDefault) {
+            if (deletedAddr.type === 'Billing' || deletedAddr.type === 'Both') update.billingAddress = undefined;
+            if (deletedAddr.type === 'Shipping' || deletedAddr.type === 'Both') update.shippingAddress = undefined;
+          }
+          return { ...c, ...update };
+        }),
+      })),
+      addInvoiceNumberSeries: (series) => {
+        const newSeries: InvoiceNumberSeries = { id: makeId('SER'), ...series };
+        set((state) => ({ invoiceNumberSeries: [...state.invoiceNumberSeries, newSeries] }));
+        return newSeries;
+      },
+      updateInvoiceNumberSeries: (seriesId, patch) => set((state) => ({
+        invoiceNumberSeries: state.invoiceNumberSeries.map((s) => s.id === seriesId ? { ...s, ...patch } : s),
+      })),
+      deleteInvoiceNumberSeries: (seriesId) => set((state) => ({
+        invoiceNumberSeries: state.invoiceNumberSeries.filter((s) => s.id !== seriesId),
+      })),
+      convertCurrency: (amount, from, to, date) => {
+        const state = get();
+        if (from === to) return amount;
+        const rateEntry = state.exchangeRates.find((r) => {
+          const dateMatch = date ? r.date === date : true;
+          return r.from === from && r.to === to && dateMatch;
+        }) ?? state.exchangeRates.find((r) => r.from === from && r.to === to);
+        if (rateEntry) return Math.round(amount * rateEntry.rate * 100) / 100;
+        const inverseRate = state.exchangeRates.find((r) => r.from === to && r.to === from);
+        if (inverseRate) return Math.round((amount / inverseRate.rate) * 100) / 100;
+        return amount;
+      },
       setLanguage: (language) => set((state) => ({
         settings: { ...state.settings, language },
       })),
@@ -3105,6 +3387,9 @@ export const useAppStore = create<AppState>()(
         journalEntries: state.journalEntries,
         accounts: state.accounts,
         invoiceTemplates: state.invoiceTemplates,
+        invoiceNumberSeries: state.invoiceNumberSeries,
+        priceLevels: state.priceLevels,
+        exchangeRates: state.exchangeRates,
         documents: state.documents,
         billScans: state.billScans,
         reminderTemplates: state.reminderTemplates,

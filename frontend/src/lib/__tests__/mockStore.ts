@@ -43,7 +43,16 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
     cashBankAccounts: [
       { id: 'cash-main', name: 'Shop cash', type: 'Cash' as const, institution: '', accountNumber: '', openingBalance: 5000, balance: 5000, active: true, createdAt: '' },
     ],
-    moneyMovements: [], journalEntries: [], accounts: [], invoiceTemplates: [],
+    moneyMovements: [], journalEntries: [], accounts: [],
+    invoiceTemplates: [
+      { id: 'tpl-a4', name: 'Nepal A4 bill', format: 'A4' as const, showLogo: true, showTaxBreakup: true, showDiscount: true, showQrCode: false, colorTheme: '#0f766e', fontSize: 'Medium' as const, pageSize: 'A4' as const, footer: 'Thank you.', terms: '', isDefault: true },
+    ],
+    invoiceNumberSeries: [],
+    priceLevels: [
+      { id: 'pl-retail', name: 'Retail', type: 'Retail' as const, multiplier: 1, description: 'Standard price', isDefault: true, createdAt: '' },
+      { id: 'pl-wholesale', name: 'Wholesale', type: 'Wholesale' as const, multiplier: 0.85, description: 'Wholesale price', isDefault: false, createdAt: '' },
+    ],
+    exchangeRates: [],
     documents: [], billScans: [], reminderTemplates: [], reminderLogs: [], syncOperations: [],
     customers: overrides.customers ?? [
       { id: 'CUST-001', name: 'Test Customer', email: 'test@test.com', phone: '9800000001', address: '', notes: '', tags: [], totalSpent: 0, orders: 0, lastOrder: today, segment: 'Occasional' as const, birthday: '' },
@@ -59,7 +68,7 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
     inventoryMovements: overrides.inventoryMovements ?? [],
     reports: [], auditLogs: [], billingHistory: [],
     platformOrganizations: [], featureFlags: [], supportTickets: [],
-    settings: { ...emptySettings, lowStockAlerts: overrides.lowStockAlerts ?? true },
+    settings: { ...emptySettings, lowStockAlerts: overrides.lowStockAlerts ?? true, defaultInvoiceTemplateId: '', defaultPriceLevelId: '' },
     lastNotice: null, backendStatus: 'online' as const, backendMessage: 'OK',
     clearNotice: vi.fn(), hydrateFromBackend: vi.fn(), markBackendOffline: vi.fn(),
     hasPermission: overrides.hasPermission ?? (() => true),
@@ -89,6 +98,12 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
     inviteUser: vi.fn(() => true), updateUserRole: vi.fn(), removeUser: vi.fn(),
     createRole: vi.fn(() => true), updateRole: vi.fn(), deleteRole: vi.fn(() => true),
     updateSettings: vi.fn(), setLanguage: vi.fn(),
+    addInvoiceTemplate: vi.fn(() => ({ id: 'new-tpl' })), updateInvoiceTemplate: vi.fn(), deleteInvoiceTemplate: vi.fn(),
+    addPriceLevel: vi.fn(() => ({ id: 'new-pl', createdAt: '' })), updatePriceLevel: vi.fn(), deletePriceLevel: vi.fn(),
+    addExchangeRate: vi.fn(() => ({ id: 'new-er' })), updateExchangeRate: vi.fn(), deleteExchangeRate: vi.fn(),
+    addCustomerAddress: vi.fn(() => ({ id: 'new-addr' })), updateCustomerAddress: vi.fn(), deleteCustomerAddress: vi.fn(),
+    addInvoiceNumberSeries: vi.fn(() => ({ id: 'new-ser' })), updateInvoiceNumberSeries: vi.fn(), deleteInvoiceNumberSeries: vi.fn(),
+    convertCurrency: vi.fn((amount: number) => amount),
   };
 }
 

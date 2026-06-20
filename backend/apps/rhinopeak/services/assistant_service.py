@@ -27,6 +27,127 @@ from apps.rhinopeak.services.mongo_service import (
 
 NEPALI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
+
+# ─────────────────────────────────────────────────────────
+# AI Product Image Identification
+# ─────────────────────────────────────────────────────────
+
+def identify_product_image(image_data_url: str) -> dict[str, str | float]:
+    """
+    Send a product image to the local AI model (e.g. Gamma 12B via Ollama)
+    to identify the product and return name, description, and category.
+
+    Args:
+        image_data_url: Base64 data URL (data:image/jpeg;base64,...)
+
+    Returns:
+        Dict with keys: name, description, category, confidence
+        Returns defaults if AI is unavailable.
+    """
+    import os
+    import json
+    import urllib.request
+    import base64
+
+    local_ai_url = os.environ.get("LOCAL_AI_URL", "").strip().rstrip("/")
+    local_ai_vision_model = os.environ.get("LOCAL_AI_VISION_MODEL", "gamma:12b").strip()
+
+    if not local_ai_url:
+        print("[Product AI] No LOCAL_AI_URL configured. Skipping AI identification.")
+        return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+
+    try:
+        # Decode base64 image
+        if "," not in image_data_url:
+            return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+        _, b64data = image_data_url.split(",", 1)
+
+        url = f"{local_ai_url}/api/generate"
+
+        prompt = """You are a product identification AI for a business inventory system.
+Look at this product image carefully and identify what product it is.
+Return ONLY a valid JSON object with these exact fields:
+{
+  "name": "short product name (e.g. 'Packaged Milk 1L', 'Nirma Washing Powder 1kg', 'Printing Paper A4 500 sheets')",
+  "description": "brief product description in 1-2 sentences",
+  "category": "one word category like Grocery, Dairy, Beverage, Electronics, Household, Office Supplies, Peripherals, Furniture, or General"
+}
+If you cannot identify the product, return:
+{"name": "", "description": "", "category": "General"}
+Do NOT include any other text or markdown formatting."""
+
+        payload = json.dumps({
+            "model": local_ai_vision_model,
+            "prompt": prompt,
+            "images": [b64data],
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": 0.1,
+                "top_k": 10,
+                "top_p": 0.9,
+            }
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+
+        response_text = result.get("response", "").strip()
+        if not response_text:
+            return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+
+        # Parse JSON from response
+        try:
+            parsed = _clean_and_parse_json(response_text)
+        except json.JSONDecodeError:
+            print(f"[Product AI] Failed to parse JSON response: {response_text[:200]}")
+            return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+
+        name = str(parsed.get("name", "")).strip()
+        description = str(parsed.get("description", "")).strip()
+        category = str(parsed.get("category", "General")).strip()
+
+        if not name:
+            return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+
+        print(f"[Product AI] Identified: {name} (category: {category})")
+
+        # Validate category against known categories
+        known_categories = {
+            "general", "dairy", "grocery", "beverage", "household",
+            "electronics", "peripherals", "furniture", "office supplies",
+            "food", "snacks", "cosmetics", "medicine", "clothing",
+            "tools", "hardware", "sports", "toys", "books", "stationery",
+            "packaging", "cleaning", "personal care", "baby products",
+            "automotive", "pet supplies", "garden", "kitchen", "bathroom",
+        }
+        category_lower = category.lower()
+        if category_lower not in known_categories:
+            # Try to find a partial match
+            matched = [c for c in known_categories if c in category_lower or category_lower in c]
+            if matched:
+                category = matched[0].title()
+            else:
+                category = "General"
+
+        return {
+            "name": name[:120],
+            "description": description[:300],
+            "category": category[:50],
+            "confidence": min(float(parsed.get("confidence", 0.85)), 0.99),
+        }
+
+    except Exception as e:
+        print(f"[Product AI] Error: {e}")
+        return {"name": "", "description": "", "category": "General", "confidence": 0.0}
+
 INTENT_ROUTES = {
     "scan_bill": "/scan-bill",
     "add_expense": "/expenses",

@@ -7,19 +7,18 @@ import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { AnimatePresence, motion } from 'framer-motion';
+import { NoticeBanner } from '@/components/ui/Notification';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const {
-    isAuthenticated,
-    session,
-    lastNotice,
-    backendStatus,
-    settings,
-    clearNotice,
-    hydrateFromBackend,
-    logout,
-    markBackendOffline,
-  } = useAppStore();
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const session = useAppStore((s) => s.session);
+  const lastNotice = useAppStore((s) => s.lastNotice);
+  const backendStatus = useAppStore((s) => s.backendStatus);
+  const settings = useAppStore((s) => s.settings);
+  const clearNotice = useAppStore((s) => s.clearNotice);
+  const hydrateFromBackend = useAppStore((s) => s.hydrateFromBackend);
+  const logout = useAppStore((s) => s.logout);
+  const markBackendOffline = useAppStore((s) => s.markBackendOffline);
   
   const router = useRouter();
   const pathname = usePathname();
@@ -50,22 +49,23 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (!isAuthenticated) return null;
 
   return (
-    <div className="app-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
-      <Sidebar />
-      <div className="app-content-shell" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
-        <Topbar />
-        {lastNotice && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="app-notice"
-            style={{ margin: '12px 20px 0', padding: '10px 14px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}
-          >
-            <span>{uiText(settings.language, lastNotice)}</span>
-            <button onClick={clearNotice} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 700 }}>{uiText(settings.language, 'Dismiss')}</button>
-          </motion.div>
-        )}
+      <div className="app-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+        <Sidebar />
+        <div className="app-content-shell" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+          <Topbar />
+          <NoticeBanner />
+          {lastNotice && (
+            <motion.div 
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="app-notice"
+              style={{ margin: '12px 20px 0', padding: '10px 14px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}
+            >
+              <span>{uiText(settings.language, lastNotice)}</span>
+              <button onClick={clearNotice} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 700 }}>{uiText(settings.language, 'Dismiss')}</button>
+            </motion.div>
+          )}
         <main className="app-main" style={{ flex: 1, padding: 20, overflowY: 'auto', position: 'relative' }}>
           <AnimatePresence mode="wait">
             <motion.div

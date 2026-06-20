@@ -129,6 +129,29 @@ def create_sale(user: UserAccount, payload: dict[str, Any]) -> dict[str, Any]:
                     "createdAt": today_string(),
                 },
             )
+        # Record COGS: Dr. Cost of Goods Sold, Cr. Inventory
+        total_cogs = round(sum(
+            float(item.get("quantity", 0)) * float(item.get("costPrice", 0))
+            for item in sale.get("items", [])
+        ), 2)
+        if total_cogs > 0:
+            put_record(
+                user.workspace,
+                "journal_entries",
+                {
+                    "id": make_id("JRN"),
+                    "date": sale.get("date", today_string()),
+                    "source": "Sale",
+                    "sourceId": sale.get("id", ""),
+                    "memo": f"COGS for {sale.get('id', '')}",
+                    "lines": [
+                        {"accountId": "acct-cogs", "accountName": "Cost of Goods Sold", "debit": total_cogs, "credit": 0},
+                        {"accountId": "acct-inventory", "accountName": "Inventory", "debit": 0, "credit": total_cogs},
+                    ],
+                    "locked": False,
+                    "createdBy": user.name,
+                },
+            )
     recalculate_customers(user)
     create_audit(user.workspace, user.name, "Created sale", "Sales", f"{sale.get('id')} recorded.")
     return {"sale": sale, "bootstrap": bootstrap_payload(user)}
@@ -163,6 +186,30 @@ def patch_sale(user: UserAccount, sale_id: str, patch: dict[str, Any]) -> dict[s
                     "createdAt": today_string(),
                 },
             )
+        # Reverse COGS on return: Dr. Inventory, Cr. Cost of Goods Sold
+        if direction > 0:  # old was applied but new is refunded
+            total_cogs = round(sum(
+                float(item.get("quantity", 0)) * float(item.get("costPrice", 0))
+                for item in old_sale.get("items", [])
+            ), 2)
+            if total_cogs > 0:
+                put_record(
+                    user.workspace,
+                    "journal_entries",
+                    {
+                        "id": make_id("JRN"),
+                        "date": today_string(),
+                        "source": "Sale Return",
+                        "sourceId": sale_id,
+                        "memo": f"COGS reversal for {sale_id} return",
+                        "lines": [
+                            {"accountId": "acct-inventory", "accountName": "Inventory", "debit": total_cogs, "credit": 0},
+                            {"accountId": "acct-cogs", "accountName": "Cost of Goods Sold", "debit": 0, "credit": total_cogs},
+                        ],
+                        "locked": False,
+                        "createdBy": user.name,
+                    },
+                )
     new_sale["amount"] = sale_total(new_sale.get("items", []), new_sale.get("status", "Completed"))
     sale = put_record(user.workspace, "sales", new_sale)
     recalculate_customers(user)
@@ -192,6 +239,31 @@ def create_movement(user: UserAccount, payload: dict[str, Any]) -> dict[str, Any
     require_permission(user, "inventory.manage")
     movement = put_record(user.workspace, "inventory_movements", payload)
     apply_inventory_delta(user, movement.get("productId", ""), float(movement.get("delta", 0)))
+    # Record inventory write-down journal entry for stock decreases (theft/damage/correction)
+    delta = float(movement.get("delta", 0))
+    reason = str(movement.get("reason", "Correction"))
+    if delta < 0 and reason not in ("Sale", "Return"):
+        product = get_record(user.workspace, "inventory", movement.get("productId", ""))
+        cost_price = float(product.get("costPrice", 0)) if product else 0
+        total_loss = round(abs(delta) * cost_price, 2)
+        if total_loss > 0:
+            put_record(
+                user.workspace,
+                "journal_entries",
+                {
+                    "id": make_id("JRN"),
+                    "date": today_string(),
+                    "source": f"Inventory {reason}",
+                    "sourceId": movement.get("id", ""),
+                    "memo": f"Inventory write-down: {movement.get('productName', '')} ({reason})",
+                    "lines": [
+                        {"accountId": "acct-cogs", "accountName": "Cost of Goods Sold", "debit": total_loss, "credit": 0},
+                        {"accountId": "acct-inventory", "accountName": "Inventory", "debit": 0, "credit": total_loss},
+                    ],
+                    "locked": False,
+                    "createdBy": user.name,
+                },
+            )
     create_audit(user.workspace, user.name, "Recorded stock movement", "Inventory", movement.get("productName", movement["id"]))
     return {"movement": movement, "bootstrap": bootstrap_payload(user)}
 
