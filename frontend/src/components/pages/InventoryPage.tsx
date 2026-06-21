@@ -227,6 +227,7 @@ export function InventoryPage() {
   const {
     inventory,
     suppliers,
+    parties,
     inventoryCategories,
     inventoryMovements,
     purchases,
@@ -1490,7 +1491,12 @@ export function InventoryPage() {
                 <Field label={tx('Supplier')} hint={tx('Optional. Who provides this item?')}>
                   <input list="supplier-options" value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="Wholesaler" style={{ ...controlStyle, minHeight: 44 }} />
                   <datalist id="supplier-options">
-                    {suppliers.map((item) => <option key={item.id} value={item.name} />)}
+                    {(() => {
+                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase()));
+                      const all = [...suppliers, ...partySups.map(p => ({ id: p.id, name: p.name }))];
+                      return all.map((item, i) => <option key={item.id + '-' + i} value={item.name} />);
+                    })()}
                   </datalist>
                 </Field>
               </div>
@@ -1526,11 +1532,14 @@ export function InventoryPage() {
                     style={{ ...controlStyle, minHeight: 36, fontSize: 12, flex: 1, maxWidth: 280 }}
                   >
                     <option value={supplier}>{supplier || tx('Primary supplier')}</option>
-                    {suppliers
-                      .filter((s) => s.name !== supplier)
-                      .map((s) => (
+                    {(() => {
+                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase())).map(p => ({ id: p.id, name: p.name }));
+                      const all = [...suppliers, ...partySups].filter((s) => s.name !== supplier);
+                      return all.map((s) => (
                         <option key={s.id} value={s.name}>{s.name}</option>
-                      ))}
+                      ));
+                    })()}
                   </select>
                   {billSupplier && billSupplier !== supplier && (
                     <span style={{ color: 'var(--warning)', fontSize: 11 }}>
@@ -1686,7 +1695,10 @@ export function InventoryPage() {
             </form>
 
             <Panel>
-              <PanelHeader title={tx('Supplier list')} subtitle={uiFormat(settings.language, '{count} suppliers', { count: suppliers.length })} />
+              <PanelHeader title={tx('Supplier list')} subtitle={uiFormat(settings.language, '{count} suppliers ({partyCount} from parties)', { 
+    count: [...new Map([...suppliers, ...parties.filter(p => p.type === 'Supplier' || p.type === 'Both').map(p => ({ id: p.id, name: p.name, phone: p.phone, email: p.email, address: p.address, pan: p.pan, contactPerson: '', payableBalance: 0, notes: p.notes, createdAt: p.createdAt }))].map(s => [s.name.toLowerCase(), s])).values()].length,
+    partyCount: parties.filter(p => p.type === 'Supplier' || p.type === 'Both').length 
+})} />
               <div style={{ overflowX: 'auto' }}>
                 <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
@@ -1697,10 +1709,17 @@ export function InventoryPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {suppliers.map((item, index) => (
-                      <tr key={item.id} style={{ borderBottom: index < suppliers.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                    {(() => {
+                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase())).map(p => ({ id: p.id, name: p.name, phone: p.phone, email: p.email, address: p.address, pan: p.pan, contactPerson: '', payableBalance: 0, notes: p.notes, createdAt: p.createdAt }));
+                      const allItems = [...suppliers, ...partySups];
+                      return allItems.map((item, index) => (
+                      <tr key={item.id} style={{ borderBottom: index < allItems.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
                         <td data-label={tx('Supplier')} data-card-primary="true" style={{ padding: '11px 14px' }}>
-                          <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 750 }}>{item.name}</p>
+                          <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 750 }}>
+                            {item.name}
+                            {!('contactPerson' in item && item.contactPerson !== undefined) && <span style={{ marginLeft: 6, fontSize: 9, color: 'var(--text-muted)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', padding: '1px 4px', borderRadius: 4 }}>{tx('Party')}</span>}
+                          </p>
                           <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{item.address || tx('No address')}</p>
                         </td>
                         <td data-label={tx('Contact')} style={{ padding: '11px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>
@@ -1716,8 +1735,9 @@ export function InventoryPage() {
                           </div>
                         </td>
                       </tr>
-                    ))}
-                    {!suppliers.length && (
+                    ));
+                    })()}
+                    {!suppliers.length && !parties.filter(p => p.type === 'Supplier' || p.type === 'Both').length && (
                       <tr>
                         <td colSpan={5} style={{ padding: 18, color: 'var(--text-muted)', fontSize: 13 }}>{tx('No suppliers added yet.')}</td>
                       </tr>
@@ -1758,7 +1778,12 @@ export function InventoryPage() {
                 <Field label={tx('Supplier (optional)')} hint={tx('Track which supplier this stock came from')}>
                   <select value={movementSupplier} onChange={(e) => setMovementSupplier(e.target.value)} style={controlStyle}>
                     <option value="">{tx('-- Select supplier --')}</option>
-                    {suppliers.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+                    {(() => {
+                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase())).map(p => ({ id: p.id, name: p.name }));
+                      const all = [...suppliers, ...partySups];
+                      return all.map((s) => <option key={s.id} value={s.name}>{s.name}</option>);
+                    })()}
                   </select>
                 </Field>
                 <Field label={tx('Cost per unit')} hint={tx('Optional. Affects stock valuation & avg cost')}>

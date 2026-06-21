@@ -69,7 +69,7 @@ const features = [
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
       <Navbar />
       <HeroSection />
       <BenefitsHeading />

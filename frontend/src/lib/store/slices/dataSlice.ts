@@ -915,7 +915,29 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       reminderLogs: payload.reminderLogs ?? state.reminderLogs,
       syncOperations: payload.syncOperations ?? state.syncOperations,
       customers: applyCreditBalances(payload.customers, payload.creditLedger ?? state.creditLedger),
-      suppliers: payload.suppliers ?? state.suppliers,
+      suppliers: payload.suppliers
+        ? (() => {
+            const existingNames = new Set((payload.suppliers ?? state.suppliers).map((s) => s.name.toLowerCase()));
+            const partySuppliers = (payload.parties ?? state.parties).filter(
+              (p) => (p.type === 'Supplier' || p.type === 'Both') && !existingNames.has(p.name.toLowerCase())
+            );
+            return [
+              ...(payload.suppliers ?? state.suppliers),
+              ...partySuppliers.map((p) => ({
+                id: makeId('SUP'),
+                name: p.name,
+                phone: p.phone,
+                email: p.email,
+                address: p.address,
+                pan: p.pan,
+                contactPerson: '',
+                payableBalance: Math.max(0, p.openingBalance),
+                notes: p.notes,
+                createdAt: p.createdAt || nowStamp(),
+              } satisfies Supplier)),
+            ];
+          })()
+        : state.suppliers,
       creditLedger: payload.creditLedger ?? state.creditLedger,
       inventory: payload.inventory,
       inventoryCategories: inventoryCategoriesFrom([...(state.inventoryCategories ?? []), ...(payload.inventoryCategories ?? [])], payload.inventory),
@@ -1292,8 +1314,23 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       balance: Math.max(0, input.openingBalance),
       createdAt: nowStamp(),
     };
+    // When party type is Supplier or Both, also create a Supplier record for inventory
+    const isSupplier = input.type === 'Supplier' || input.type === 'Both';
+    const supplier = isSupplier ? {
+      id: makeId('SUP'),
+      name: input.name.trim() || 'Party',
+      phone: input.phone.trim(),
+      email: input.email.trim(),
+      address: input.address.trim(),
+      pan: input.pan.trim(),
+      contactPerson: '',
+      payableBalance: Math.max(0, input.openingBalance),
+      notes: input.notes.trim(),
+      createdAt: nowStamp(),
+    } satisfies Supplier : null;
     set((current) => ({
       parties: applyPartyBalances([party, ...current.parties], current.partyLedger),
+      suppliers: supplier ? [supplier, ...current.suppliers] : current.suppliers,
       auditLogs: addAudit(current, 'Created party', 'Parties', `${party.name} added as ${party.type}.`, { amount: party.openingBalance, entityType: 'Party', entityId: party.id }),
       lastNotice: `${party.name} added.`,
     }));
@@ -1301,6 +1338,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       .then((response) => set({
         parties: applyPartyBalances(response.bootstrap.parties ?? get().parties, response.bootstrap.partyLedger ?? get().partyLedger),
         partyLedger: response.bootstrap.partyLedger ?? get().partyLedger,
+        suppliers: response.bootstrap.suppliers ?? get().suppliers,
       }))
       .catch(() => undefined);
     return true;
@@ -1312,11 +1350,38 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage parties permission to edit parties.' });
       return;
     }
+    const party = state.parties.find((p) => p.id === partyId);
+    const matchingSupplier = party ? state.suppliers.find((s) => s.name.toLowerCase() === party.name.toLowerCase()) : undefined;
+    const oldType = party?.type;
+    const newType = patch.type ?? oldType;
+    // When type changes to non-supplier, remove the matching supplier
+    const shouldRemoveSupplier = matchingSupplier && oldType !== newType && newType !== 'Supplier' && newType !== 'Both';
+    // When type changes to supplier, create a supplier record if none exists
+    const shouldAddSupplier = !matchingSupplier && (newType === 'Supplier' || newType === 'Both');
+    const newSupplier = shouldAddSupplier ? {
+      id: makeId('SUP'),
+      name: (patch.name ?? party?.name ?? '').trim(),
+      phone: (patch.phone ?? party?.phone ?? '').trim(),
+      email: (patch.email ?? party?.email ?? '').trim(),
+      address: (patch.address ?? party?.address ?? '').trim(),
+      pan: (patch.pan ?? party?.pan ?? '').trim(),
+      contactPerson: '',
+      payableBalance: 0,
+      notes: (patch.notes ?? party?.notes ?? '').trim(),
+      createdAt: nowStamp(),
+    } satisfies Supplier : null;
     set((current) => ({
       parties: applyPartyBalances(
-        current.parties.map((party) => party.id === partyId ? { ...party, ...patch, updatedAt: nowStamp() } : party),
+        current.parties.map((p) => p.id === partyId ? { ...p, ...patch, updatedAt: nowStamp() } : p),
         current.partyLedger
       ),
+      suppliers: shouldRemoveSupplier
+        ? current.suppliers.filter((s) => s.id !== matchingSupplier!.id)
+        : newSupplier
+          ? [newSupplier, ...current.suppliers]
+          : (matchingSupplier && patch.name
+            ? current.suppliers.map((s) => s.id === matchingSupplier.id ? { ...s, name: patch.name!.trim(), updatedAt: nowStamp() } : s)
+            : current.suppliers),
       auditLogs: addAudit(current, 'Updated party', 'Parties', `${partyId} changed.`, { entityType: 'Party', entityId: partyId }),
       lastNotice: 'Party updated.',
     }));
@@ -1324,6 +1389,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       .then((response) => set({
         parties: applyPartyBalances(response.bootstrap.parties ?? get().parties, response.bootstrap.partyLedger ?? get().partyLedger),
         partyLedger: response.bootstrap.partyLedger ?? get().partyLedger,
+        suppliers: response.bootstrap.suppliers ?? get().suppliers,
       }))
       .catch(() => undefined);
   },
@@ -1334,9 +1400,12 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage parties permission to delete parties.' });
       return false;
     }
+    const party = state.parties.find((p) => p.id === partyId);
+    const matchingSupplier = party ? state.suppliers.find((s) => s.name.toLowerCase() === party.name.toLowerCase()) : undefined;
     set((current) => ({
-      parties: current.parties.filter((party) => party.id !== partyId),
+      parties: current.parties.filter((p) => p.id !== partyId),
       partyLedger: current.partyLedger.filter((entry) => entry.partyId !== partyId),
+      suppliers: matchingSupplier ? current.suppliers.filter((s) => s.id !== matchingSupplier.id) : current.suppliers,
       auditLogs: addAudit(current, 'Deleted party', 'Parties', partyId, { entityType: 'Party', entityId: partyId }),
       lastNotice: 'Party deleted.',
     }));
@@ -1344,6 +1413,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       .then((response) => set({
         parties: response.bootstrap.parties ?? get().parties,
         partyLedger: response.bootstrap.partyLedger ?? get().partyLedger,
+        suppliers: response.bootstrap.suppliers ?? get().suppliers,
       }))
       .catch(() => undefined);
     return true;
@@ -2119,12 +2189,34 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       notes: input.notes.trim(),
       createdAt: nowStamp(),
     };
+    const party: Party = {
+      id: makeId('PTY'),
+      name,
+      type: 'Supplier',
+      phone: input.phone.trim(),
+      email: input.email.trim(),
+      address: input.address.trim(),
+      pan: input.pan.trim(),
+      openingBalance: Math.max(0, input.payableBalance),
+      creditLimit: 0,
+      dueDays: 0,
+      notes: input.notes.trim(),
+      balance: Math.max(0, input.payableBalance),
+      createdAt: nowStamp(),
+    };
     set((current) => ({
       suppliers: [supplier, ...current.suppliers],
+      parties: applyPartyBalances([party, ...current.parties], current.partyLedger),
       auditLogs: addAudit(current, 'Created supplier', 'Inventory', `${supplier.name} supplier added.`, { amount: supplier.payableBalance, entityType: 'Supplier', entityId: supplier.id }),
       lastNotice: `${supplier.name} supplier added.`,
     }));
-    void createSupplierInBackend(supplier).catch(() => undefined);
+    void createSupplierInBackend(supplier)
+      .then((response) => set((current) => ({
+        suppliers: response.bootstrap.suppliers ?? current.suppliers,
+        parties: applyPartyBalances(response.bootstrap.parties ?? current.parties, response.bootstrap.partyLedger ?? current.partyLedger),
+        partyLedger: response.bootstrap.partyLedger ?? current.partyLedger,
+      })))
+      .catch(() => undefined);
     return true;
   },
 
@@ -2134,16 +2226,22 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage inventory permission to edit suppliers.' });
       return;
     }
+    const supplier = state.suppliers.find((s) => s.id === supplierId);
+    const matchingParty = supplier ? state.parties.find((p) => p.name.toLowerCase() === supplier.name.toLowerCase() && (p.type === 'Supplier' || p.type === 'Both')) : undefined;
     set((current) => ({
-      suppliers: current.suppliers.map((supplier) => (
-        supplier.id === supplierId
-          ? { ...supplier, ...patch, payableBalance: Math.max(0, patch.payableBalance ?? supplier.payableBalance), updatedAt: nowStamp() }
-          : supplier
+      suppliers: current.suppliers.map((s) => (
+        s.id === supplierId
+          ? { ...s, ...patch, payableBalance: Math.max(0, patch.payableBalance ?? s.payableBalance), updatedAt: nowStamp() }
+          : s
       )),
+      parties: matchingParty && patch.name
+        ? current.parties.map((p) => p.id === matchingParty.id ? { ...p, name: patch.name!.trim(), updatedAt: nowStamp() } : p)
+        : current.parties,
       auditLogs: addAudit(current, 'Updated supplier', 'Inventory', `${supplierId} supplier edited.`, { entityType: 'Supplier', entityId: supplierId }),
       lastNotice: 'Supplier updated.',
     }));
     void patchSupplierInBackend(supplierId, patch).catch(() => undefined);
+    if (matchingParty && patch.name) void patchPartyInBackend(matchingParty.id, { name: patch.name.trim() }).catch(() => undefined);
   },
 
   deleteSupplier: (supplierId) => {
@@ -2154,12 +2252,21 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     }
     const supplier = state.suppliers.find((item) => item.id === supplierId);
     if (!supplier) return false;
+    // Also remove matching Party record
+    const matchingParty = state.parties.find((p) => p.name.toLowerCase() === supplier.name.toLowerCase() && (p.type === 'Supplier' || p.type === 'Both'));
     set((current) => ({
       suppliers: current.suppliers.filter((item) => item.id !== supplierId),
+      parties: matchingParty ? current.parties.filter((p) => p.id !== matchingParty.id) : current.parties,
+      partyLedger: matchingParty ? current.partyLedger.filter((entry) => entry.partyId !== matchingParty.id) : current.partyLedger,
       auditLogs: addAudit(current, 'Deleted supplier', 'Inventory', `${supplier.name} supplier deleted.`, { entityType: 'Supplier', entityId: supplierId }),
       lastNotice: `${supplier.name} supplier deleted.`,
     }));
-    void deleteSupplierInBackend(supplierId).catch(() => undefined);
+    void deleteSupplierInBackend(supplierId)
+      .then((response) => set((current) => ({
+        parties: response.bootstrap.parties ?? current.parties,
+        partyLedger: response.bootstrap.partyLedger ?? current.partyLedger,
+      })))
+      .catch(() => undefined);
     return true;
   },
 

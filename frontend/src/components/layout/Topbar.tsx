@@ -9,6 +9,7 @@ import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useMediaQuery } from '@/lib/hooks';
 
 const pageTitleKey: Record<string, Parameters<typeof translate>[1]> = {
   '/dashboard': 'nav.dashboard',
@@ -114,6 +115,7 @@ export function Topbar() {
   
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 760px)');
   const pathname = usePathname();
   const router = useRouter();
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
@@ -295,18 +297,17 @@ export function Topbar() {
         <Badge tone={backendStatus === 'online' ? 'success' : backendStatus === 'offline' ? 'danger' : 'info'}>
           {backendStatus === 'online' ? t('topbar.dbOnline') : backendStatus === 'offline' ? t('topbar.dbOffline') : t('topbar.dbCheck')}
         </Badge>
-      </span>
-
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => updateSettings({ language: settings.language === 'ne' ? 'en' : 'ne' })}
-        className="topbar-language"
-        title={languageName(settings.language)}
-      >
-        <Languages size={15} />
-        {settings.language === 'ne' ? 'NE' : 'EN'}
-      </Button>
+      </span>        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => updateSettings({ language: settings.language === 'ne' ? 'en' : 'ne' })}
+          className="topbar-language"
+          title={languageName(settings.language)}
+          style={{ minWidth: 72, padding: '7px 14px', gap: 6 }}
+        >
+          <Languages size={15} />
+          {settings.language === 'ne' ? 'NE' : 'EN'}
+        </Button>
 
 
 
@@ -337,54 +338,106 @@ export function Topbar() {
 
         <AnimatePresence>
           {showNotifs && (
-            <motion.div
-              className="topbar-popover topbar-notification-popover"
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: 44,
-                width: 330,
-                background: 'var(--bg-glass)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 16,
-                boxShadow: 'var(--shadow-popover)',
-                zIndex: 100,
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                <div>
-                  <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{t('topbar.notifications')}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+            isMobile ? (
+              <>
+                <motion.div
+                  className="topbar-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setShowNotifs(false)}
+                />
+                <motion.div
+                  className="topbar-bottom-sheet"
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                >
+                  <div className="bottom-sheet-handle" />
+                  <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                    <div>
+                      <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 15 }}>{t('topbar.notifications')}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+                    </div>
+                    <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
+                      <X size={14} />
+                    </Button>
+                  </div>
+                  <div style={{ overflowY: 'auto', maxHeight: 'calc(85dvh - 60px)' }}>
+                    {notifications.length ? notifications.map((alert) => (
+                      <div key={alert.id} style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 12 }}>
+                        <div
+                          style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: '50%',
+                            marginTop: 5,
+                            flexShrink: 0,
+                            background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
+                          }}
+                        />
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.5 }}>{alert.message}</p>
+                      </div>
+                    )) : (
+                      <div style={{ padding: '20px', textAlign: 'center' }}>
+                        <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{t('topbar.noNotifications')}</p>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </>
+            ) : (
+              <motion.div
+                className="topbar-popover topbar-notification-popover"
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 44,
+                  width: 330,
+                  background: 'var(--bg-glass)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 16,
+                  boxShadow: 'var(--shadow-popover)',
+                  zIndex: 100,
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{t('topbar.notifications')}</p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+                  </div>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
+                    <X size={14} />
+                  </Button>
                 </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
-                  <X size={14} />
-                </Button>
-              </div>
-              {notifications.length ? notifications.map((alert) => (
-                <div key={alert.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 10 }}>
-                  <div
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      marginTop: 5,
-                      flexShrink: 0,
-                      background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
-                    }}
-                  />
-                  <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>{alert.message}</p>
-                </div>
-              )) : (
-                <p style={{ color: 'var(--text-muted)', fontSize: 12, padding: 16 }}>{t('topbar.noNotifications')}</p>
-              )}
-            </motion.div>
+                {notifications.length ? notifications.map((alert) => (
+                  <div key={alert.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 10 }}>
+                    <div
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        marginTop: 5,
+                        flexShrink: 0,
+                        background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
+                      }}
+                    />
+                    <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>{alert.message}</p>
+                  </div>
+                )) : (
+                  <p style={{ color: 'var(--text-muted)', fontSize: 12, padding: 16 }}>{t('topbar.noNotifications')}</p>
+                )}
+              </motion.div>
+            )
           )}
         </AnimatePresence>
       </div>
@@ -404,56 +457,112 @@ export function Topbar() {
         </Button>
         <AnimatePresence>
           {showProfile && (
-            <motion.div
-              className="topbar-popover topbar-profile-popover"
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: 44,
-                width: 240,
-                background: 'var(--bg-glass)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 16,
-                boxShadow: 'var(--shadow-popover)',
-                overflow: 'hidden',
-                zIndex: 100,
-              }}
-            >
-              <div style={{ padding: 14, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                <div>
-                  <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{currentUser.name}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(currentUser.role)} - {currentUser.email}</p>
-                </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => setShowProfile(false)}>
-                  <X size={14} />
-                </Button>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  router.push('/settings');
-                  setShowProfile(false);
+            isMobile ? (
+              <>
+                <motion.div
+                  className="topbar-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setShowProfile(false)}
+                />
+                <motion.div
+                  className="topbar-bottom-sheet"
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                >
+                  <div className="bottom-sheet-handle" />
+                  <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                    <div>
+                      <p style={{ color: 'var(--text-primary)', fontSize: 16, fontWeight: 700 }}>{currentUser.name}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>{tx(currentUser.role)}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{currentUser.email}</p>
+                    </div>
+                    <Button variant="ghost" size="icon-sm" onClick={() => setShowProfile(false)}>
+                      <X size={14} />
+                    </Button>
+                  </div>
+                  <div style={{ padding: '12px 16px', display: 'grid', gap: 6 }}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        router.push('/settings');
+                        setShowProfile(false);
+                      }}
+                      className="w-full justify-start"
+                      style={{ fontSize: 14, padding: '12px 14px', borderRadius: 12 }}
+                    >
+                      <Settings size={16} style={{ marginRight: 10 }} />
+                      {t('topbar.accountSettings')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={logout}
+                      className="w-full justify-start"
+                      style={{ fontSize: 14, padding: '12px 14px', borderRadius: 12, color: 'var(--danger)' }}
+                    >
+                      <LogOut size={16} style={{ marginRight: 10 }} /> {t('topbar.logout')}
+                    </Button>
+                  </div>
+                </motion.div>
+              </>
+            ) : (
+              <motion.div
+                className="topbar-popover topbar-profile-popover"
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 44,
+                  width: 240,
+                  background: 'var(--bg-glass)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 16,
+                  boxShadow: 'var(--shadow-popover)',
+                  overflow: 'hidden',
+                  zIndex: 100,
                 }}
-                className="w-full justify-start"
               >
-                {t('topbar.accountSettings')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={logout}
-                className="w-full justify-start text-[var(--danger)] hover:bg-[var(--danger-glow)]"
-              >
-                <LogOut size={14} /> {t('topbar.logout')}
-              </Button>
-            </motion.div>
+                <div style={{ padding: 14, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{currentUser.name}</p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(currentUser.role)} - {currentUser.email}</p>
+                  </div>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setShowProfile(false)}>
+                    <X size={14} />
+                  </Button>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    router.push('/settings');
+                    setShowProfile(false);
+                  }}
+                  className="w-full justify-start"
+                >
+                  {t('topbar.accountSettings')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  className="w-full justify-start text-[var(--danger)] hover:bg-[var(--danger-glow)]"
+                >
+                  <LogOut size={14} /> {t('topbar.logout')}
+                </Button>
+              </motion.div>
+            )
           )}
         </AnimatePresence>
       </div>

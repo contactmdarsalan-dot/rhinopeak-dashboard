@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import type { Supplier, Party } from './domain';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -81,4 +82,45 @@ export function safeDate(value: string): Date {
 export function daysBetween(start: string, end: string): number {
   const ms = safeDate(end).getTime() - safeDate(start).getTime();
   return Math.max(1, Math.ceil(ms / (1000 * 60 * 60 * 24)));
+}
+
+export interface MergedSupplier {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  pan: string;
+  contactPerson: string;
+  payableBalance: number;
+  notes: string;
+  createdAt: string;
+  isParty: boolean;
+}
+
+export function mergeSuppliers(suppliers: Supplier[], parties: Party[]): MergedSupplier[] {
+  const supNames = new Set(suppliers.map((s) => s.name.toLowerCase()));
+  const partySups = parties
+    .filter((p) => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase()))
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      phone: p.phone,
+      email: p.email,
+      address: p.address,
+      pan: p.pan,
+      contactPerson: '',
+      payableBalance: 0,
+      notes: p.notes,
+      createdAt: p.createdAt || '',
+      isParty: true,
+    }));
+
+  return [
+    ...suppliers.map((s) => ({
+      ...s,
+      isParty: false as const,
+    })),
+    ...partySups,
+  ];
 }

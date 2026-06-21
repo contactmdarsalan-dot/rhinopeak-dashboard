@@ -464,21 +464,21 @@ export async function deleteCustomerInBackend(customerId: string) {
 }
 
 export async function createSupplierInBackend(supplier: Supplier) {
-  return request<{ supplier: Supplier }>('/suppliers', {
+  return request<{ supplier: Supplier; bootstrap: BackendBootstrap }>('/suppliers', {
     method: 'POST',
     body: JSON.stringify(supplier),
   });
 }
 
 export async function patchSupplierInBackend(supplierId: string, patch: Partial<Supplier>) {
-  return request<{ supplier: Supplier }>(`/suppliers/${supplierId}`, {
+  return request<{ supplier: Supplier; bootstrap: BackendBootstrap }>(`/suppliers/${supplierId}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),
   });
 }
 
 export async function deleteSupplierInBackend(supplierId: string) {
-  return request<{ ok: boolean }>(`/suppliers/${supplierId}`, { method: 'DELETE' });
+  return request<{ ok: boolean; bootstrap: BackendBootstrap }>(`/suppliers/${supplierId}`, { method: 'DELETE' });
 }
 
 export async function createCreditEntryInBackend(entry: CreditLedgerEntry) {

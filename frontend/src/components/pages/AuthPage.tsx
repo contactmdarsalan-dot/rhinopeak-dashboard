@@ -493,7 +493,7 @@ function LandingFlow() {
   ];
 
   return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]">
+    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
       <PublicHeader copy={copy} isAuthenticated={isAuthenticated} />
 
       {/* Hero Section */}        {/* Announcement Bar */}
@@ -1136,7 +1136,7 @@ function LoginFlow() {
   };
 
   return (
-    <main className="rhinopeak-connect-public grid min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] lg:grid-cols-[1.08fr_0.92fr]">
+    <main className="rhinopeak-connect-public grid min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] lg:grid-cols-[1.08fr_0.92fr]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
       <section className="relative hidden overflow-hidden bg-[#071819] lg:block">
         <Image
           src={PRODUCT_IMAGE}
@@ -1333,7 +1333,7 @@ function RegisterFlow() {
 
 
   return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]">
+    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
       <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Brand compact copy={copy} />
         <div className="flex items-center gap-3">
