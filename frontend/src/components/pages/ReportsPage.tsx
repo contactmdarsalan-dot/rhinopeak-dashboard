@@ -133,7 +133,7 @@ export function ReportsPage() {
         ['Revenue', formatCurrency(revenue)],
         ['Average order value', formatCurrency(completedSales.length ? revenue / completedSales.length : 0)],
         ['VAT collected', formatCurrency(completedSales.reduce((sum, sale) => sum + (sale.vatAmount ?? sale.taxTotal ?? 0), 0))],
-        ['Top product', completedSales.length > 0 ? completedSales.flatMap(s => s.items).reduce((best, item) => (item.quantity > (best?.quantity ?? 0) ? item : best), completedSales[0]?.items?.[0])?.name || '' : 'N/A'],
+        ['Top product', completedSales.length > 0 ? completedSales.flatMap(s => s.items).reduce((best, item) => (item.quantity > (best?.quantity ?? 0) ? item : best), completedSales[0]?.items?.[0])?.productName || '' : 'N/A'],
         ['Gross profit estimate', formatCurrency(grossProfit)],
       ],
       Purchases: [

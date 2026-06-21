@@ -708,7 +708,7 @@ export function ExpensesPage() {
               <select style={controlStyle} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
                 {categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
               </select>
-              <Button variant="link" size="sm" onClick={() => setIsManageCategoriesOpen(true)} style={{ marginTop: 4 }}>{tx('Manage categories')}</Button>
+              <Button variant="ghost" size="sm" onClick={() => setIsManageCategoriesOpen(true)} style={{ marginTop: 4 }}>{tx('Manage categories')}</Button>
             </Field>
             <Field label="Vendor"><input style={controlStyle} value={form.vendor} onChange={(event) => setForm({ ...form, vendor: event.target.value })} placeholder={tx('Landlord, transport, repair shop')} /></Field>
             <Field label="Amount"><input style={controlStyle} type="number" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></Field>

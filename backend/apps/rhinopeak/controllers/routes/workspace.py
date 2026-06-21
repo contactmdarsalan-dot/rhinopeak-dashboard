@@ -7,7 +7,7 @@ from django.http import HttpRequest
 
 from apps.rhinopeak.controllers.shared import _cached_json, _invalidate_workspace_cache, _query_int, validated_payload as _validated_payload, bearer_token
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.domain.validation import AccountCreateRequest, AccountUpdateRequest, JournalEntryCreateRequest, VoucherCreateRequest
+from apps.rhinopeak.domain.validation import AccountCreateRequest, AccountUpdateRequest, JournalEntryCreateRequest
 from apps.rhinopeak.services.accounting_service import (
     account_ledger,
     balance_sheet,
