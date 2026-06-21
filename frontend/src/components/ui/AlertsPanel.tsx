@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AlertTriangle, Info, X, XCircle } from 'lucide-react';
 import { Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { planLimits } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
@@ -85,20 +86,13 @@ export function AlertsPanel() {
               <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5, flex: 1 }}>
                 {alert.message}
               </p>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => setDismissed((items) => [...items, alert.id])}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--text-muted)',
-                  flexShrink: 0,
-                  padding: 2,
-                  lineHeight: 1,
-                }}
               >
                 <X size={13} />
-              </button>
+              </Button>
             </div>
           );
         })}

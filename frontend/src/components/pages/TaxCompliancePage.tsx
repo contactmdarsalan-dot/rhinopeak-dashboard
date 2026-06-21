@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, FileText, Loader2, PlusCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -405,9 +406,9 @@ export function TaxCompliancePage() {
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       <div style={{display:'flex',gap:4,borderBottom:'1px solid var(--border)',paddingBottom:4,justifyContent:'center'}}>
-        <button onClick={()=>setActiveTab('vat')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='vat'?700:500,color:activeTab==='vat'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='vat'?'2px solid var(--accent)':'none'}}>VAT / GST</button>
-        <button onClick={()=>setActiveTab('tds')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='tds'?700:500,color:activeTab==='tds'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='tds'?'2px solid var(--accent)':'none'}}>TDS</button>
-        <button onClick={()=>setActiveTab('liability')} style={{padding:'8px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:13,fontWeight:activeTab==='liability'?700:500,color:activeTab==='liability'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='liability'?'2px solid var(--accent)':'none'}}>Tax Liability</button>
+        <UIButton variant="ghost" onClick={()=>setActiveTab('vat')} style={{fontWeight:activeTab==='vat'?700:500,color:activeTab==='vat'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='vat'?'2px solid var(--accent)':'none',borderRadius:0}}>VAT / GST</UIButton>
+        <UIButton variant="ghost" onClick={()=>setActiveTab('tds')} style={{fontWeight:activeTab==='tds'?700:500,color:activeTab==='tds'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='tds'?'2px solid var(--accent)':'none',borderRadius:0}}>TDS</UIButton>
+        <UIButton variant="ghost" onClick={()=>setActiveTab('liability')} style={{fontWeight:activeTab==='liability'?700:500,color:activeTab==='liability'?'var(--accent)':'var(--text-muted)',borderBottom:activeTab==='liability'?'2px solid var(--accent)':'none',borderRadius:0}}>Tax Liability</UIButton>
       </div>
       <div>
         {activeTab === 'vat' && <VATTab tx={tx}/>}

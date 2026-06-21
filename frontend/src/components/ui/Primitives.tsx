@@ -87,10 +87,17 @@ const variantMap: Record<string, 'default' | 'outline' | 'destructive' | 'ghost'
   ghost: 'ghost',
 };
 
+const sizeMap: Record<string, 'default' | 'sm' | 'lg'> = {
+  default: 'default',
+  sm: 'sm',
+  lg: 'lg',
+};
+
 export function Button({
   children,
   onClick,
   variant = 'primary',
+  size = 'default',
   type = 'button',
   disabled,
   title,
@@ -99,6 +106,7 @@ export function Button({
   children: ReactNode;
   onClick?: () => void;
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  size?: 'default' | 'sm' | 'lg';
   type?: 'button' | 'submit';
   disabled?: boolean;
   title?: string;
@@ -109,14 +117,11 @@ export function Button({
     <ShadcnButton
       type={type}
       variant={variantMap[variant] ?? 'default'}
+      size={sizeMap[size] ?? 'default'}
       onClick={onClick}
       disabled={disabled}
       title={title}
       style={style}
-      className={cn(
-        'cursor-pointer gap-2 px-4 py-2 text-sm font-semibold',
-        variant === 'primary' && 'shadow-[0_4px_14px_oklch(0.63_0.21_45/0.15)]',
-      )}
     >
       {translateNode(language, children)}
     </ShadcnButton>

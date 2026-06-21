@@ -2,7 +2,8 @@
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CreditCard, Download, Edit3, Eye, MapPin, Plus, Search, Trash2 } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { type Currency, type Customer, type CustomerSegment } from '@/lib/domain';
 import { translateCustomerSegment, translatePaymentMethod, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, useAppStore } from '@/lib/store';
@@ -187,22 +188,14 @@ export function CustomersPage() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search customers, tags, email, phone...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
           </label>
           {segments.map((item) => (
-            <button
+            <Button
               key={item}
+              variant={segment === item ? 'default' : 'outline'}
+              size="sm"
               onClick={() => setSegment(item)}
-              style={{
-                padding: '8px 11px',
-                borderRadius: 8,
-                border: '1px solid var(--border)',
-                background: segment === item ? 'var(--accent-glow)' : 'transparent',
-                color: segment === item ? 'var(--accent)' : 'var(--text-secondary)',
-                cursor: 'pointer',
-                fontSize: 12,
-                fontWeight: 700,
-              }}
             >
               {translateCustomerSegment(settings.language, item)}
-            </button>
+            </Button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -332,7 +325,7 @@ export function CustomersPage() {
                 <Button variant="secondary" disabled={!canManageCustomers} onClick={() => openCustomerModal(selected)}>
                   <Edit3 size={14} /> {tx('Edit')}
                 </Button>
-                <Button variant="danger" disabled={!canManageCustomers} onClick={() => {
+                <Button variant="destructive" disabled={!canManageCustomers} onClick={() => {
                   const ok = deleteCustomer(selected.id);
                   if (ok) setSelected(null);
                 }}>

@@ -181,32 +181,6 @@
     color: var(--text-primary);
   }
 
-  .btn-primary {
-    background: var(--color-brand-orange-500);
-    border: 1px solid var(--color-brand-orange-500);
-    color: #fff;
-    font-weight: 700;
-    border-radius: 9999px;
-    transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-    box-shadow: 0 4px 14px oklch(0.63 0.21 45 / 0.15);
-  }
-
-  .btn-primary:hover {
-    background: var(--color-brand-orange-600);
-    box-shadow: 0 10px 24px oklch(0.63 0.21 45 / 0.25);
-    transform: translateY(-1px);
-  }
-
-  .btn-primary:active {
-    transform: translateY(0);
-  }
-
-  .btn-primary:disabled {
-    cursor: not-allowed;
-    opacity: 0.64;
-    transform: none;
-  }
-
   .rhinopeak-connect-public {
     --text-primary: oklch(22% 0.035 224);
     --text-secondary: oklch(44% 0.03 224);
@@ -286,6 +260,35 @@
     --info: oklch(0.60 0.15 250);
     --shadow-soft: 0 16px 48px oklch(0.03 0.01 155 / 0.55);
     --shadow-glow: 0 0 24px oklch(0.65 0.2 55 / 0.1);
+    
+    /* Redefine shadcn theme variables locally to inherit dark-green portal variables */
+    --background: var(--bg-primary);
+    --foreground: var(--text-primary);
+    --card: var(--bg-card);
+    --card-foreground: var(--text-primary);
+    --popover: var(--bg-card);
+    --popover-foreground: var(--text-primary);
+    --secondary: var(--bg-card-hover);
+    --secondary-foreground: var(--text-secondary);
+    --muted: var(--bg-card-hover);
+    --muted-foreground: var(--text-muted);
+    --border: var(--border);
+    --input: var(--border-subtle);
+
+    /* Redefine Tailwind v4 theme color variables locally for correct button/utility rendering */
+    --color-background: var(--bg-primary);
+    --color-foreground: var(--text-primary);
+    --color-card: var(--bg-card);
+    --color-card-foreground: var(--text-primary);
+    --color-popover: var(--bg-card);
+    --color-popover-foreground: var(--text-primary);
+    --color-secondary: var(--bg-card-hover);
+    --color-secondary-foreground: var(--text-secondary);
+    --color-muted: var(--bg-card-hover);
+    --color-muted-foreground: var(--text-muted);
+    --color-border: var(--border);
+    --color-input: var(--border-subtle);
+    
     font-family: var(--font-sans);
   }
 

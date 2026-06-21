@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button';
 
 interface FooterProps {
   className?: string;
@@ -113,12 +114,9 @@ export function Footer({ className = '' }: FooterProps) {
                   className="flex-1 px-3 text-gray-900 placeholder-gray-500 focus:outline-none min-w-0"
                   required
                 />
-                <button
-                  type="submit"
-                  className="bg-brand-orange-500 hover:bg-brand-green-500 text-white px-6 py-2 rounded-full whitespace-nowrap h-12 transition-all duration-200 font-semibold cursor-pointer"
-                >
+                <Button type="submit" size="lg">
                   Subscribe
-                </button>
+                </Button>
               </div>
             </form>
           </div>

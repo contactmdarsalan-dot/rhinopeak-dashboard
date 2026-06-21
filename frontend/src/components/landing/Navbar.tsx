@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '@/lib/store';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#' },
@@ -68,12 +69,8 @@ export function Navbar() {
         {/* Desktop Auth Buttons */}
         <div className="hidden items-center gap-4 lg:flex">
           {showDashboard ? (
-            <Link
-              href="/dashboard"
-              className="inline-flex h-12 items-center rounded-full bg-brand-green-500 px-6 py-3 text-base
-                font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
-            >
-              Dashboard
+            <Link href="/dashboard">
+              <Button size="lg">Dashboard</Button>
             </Link>
           ) : (
             <>
@@ -83,23 +80,20 @@ export function Navbar() {
               >
                 Login
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex h-12 items-center rounded-full bg-brand-green-500 px-6 py-3 text-base
-                  font-semibold text-white transition-colors duration-200 hover:bg-brand-green-600"
-              >
-                Start Free Trial
+              <Link href="/register">
+                <Button size="lg">Start Free Trial</Button>
               </Link>
             </>
           )}
         </div>
 
         {/* Mobile Hamburger Button */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={toggleMenu}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700
-            transition-colors hover:bg-gray-100 lg:hidden"
+          className="lg:hidden"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
         >
@@ -126,7 +120,7 @@ export function Navbar() {
               </>
             )}
           </svg>
-        </button>
+        </Button>
       </nav>
 
       {/* Mobile Menu Overlay */}
@@ -159,11 +153,8 @@ export function Navbar() {
                 <Link
                   href="/dashboard"
                   onClick={closeMenu}
-                  className="mt-1 inline-flex h-12 items-center justify-center rounded-full
-                    bg-brand-green-500 px-6 py-3 text-base font-semibold text-white
-                    transition-colors duration-200 hover:bg-brand-green-600"
                 >
-                  Dashboard
+                  <Button size="lg" className="w-full mt-1">Dashboard</Button>
                 </Link>
               ) : (
                 <>
@@ -178,11 +169,8 @@ export function Navbar() {
                   <Link
                     href="/register"
                     onClick={closeMenu}
-                    className="mt-1 inline-flex h-12 items-center justify-center rounded-full
-                      bg-brand-green-500 px-6 py-3 text-base font-semibold text-white
-                      transition-colors duration-200 hover:bg-brand-green-600"
                   >
-                    Start Free Trial
+                    <Button size="lg" className="w-full mt-1">Start Free Trial</Button>
                   </Link>
                 </>
               )}

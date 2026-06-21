@@ -9,6 +9,7 @@ import { sp, br } from '@/lib/layout';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 import { NoticeBanner } from '@/components/ui/Notification';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -65,7 +66,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               style={{ margin: `${sp.lg}px ${sp['2xl']}px 0`, padding: '10px 14px', borderRadius: br.lg, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', gap: sp.xl, fontSize: 13 }}
             >
               <span>{uiText(settings.language, lastNotice)}</span>
-              <button onClick={clearNotice} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 700 }}>{uiText(settings.language, 'Dismiss')}</button>
+              <Button variant="ghost" size="sm" onClick={clearNotice}>{uiText(settings.language, 'Dismiss')}</Button>
             </motion.div>
           )}
         <main className="app-main" style={{ flex: 1, padding: sp['2xl'], overflowY: 'auto', position: 'relative' }}>

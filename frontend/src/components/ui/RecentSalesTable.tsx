@@ -1,5 +1,6 @@
 'use client';
 import { Badge, Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { translatePaymentMethod, translateSaleStatus, uiProductList, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
@@ -23,21 +24,9 @@ export function RecentSalesTable() {
         title={tx('Recent Sales')}
         subtitle={tx('Last 10 active transactions')}
         action={
-          <button
-            onClick={() => setActivePage('sales')}
-            style={{
-              padding: '5px 12px',
-              borderRadius: 6,
-              border: '1px solid var(--border)',
-              background: 'transparent',
-              color: 'var(--accent)',
-              fontSize: 12,
-              cursor: 'pointer',
-              fontWeight: 650,
-            }}
-          >
+          <Button variant="outline" size="sm" onClick={() => setActivePage('sales')}>
             {tx('View All')}
-          </button>
+          </Button>
         }
       />
 

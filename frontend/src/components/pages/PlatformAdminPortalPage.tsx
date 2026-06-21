@@ -53,6 +53,7 @@ import {
 } from '@/lib/api';
 import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPriority, type SupportTicket } from '@/lib/domain';
 import { Badge, Button, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { downloadCsv, formatCurrency, formatNumber } from '@/lib/utils';
 
 const STORAGE_KEY = 'rhinopeak-platform-session-v1';
@@ -71,7 +72,6 @@ const supportPriorities: Array<'All' | SupportPriority> = ['All', 'Critical', 'H
 const priorityOptions: SupportPriority[] = ['Critical', 'High', 'Medium', 'Low'];
 const featureAreaOptions: FeatureFlag['area'][] = ['Platform', 'Billing', 'Reports', 'Analytics', 'Security'];
 const featureRiskOptions: FeatureFlag['risk'][] = ['Low', 'Medium', 'High'];
-const rolloutOptions = [0, 20, 35, 50, 75, 100];
 
 const navItems: Array<{ id: PortalSection; label: string; description: string; icon: LucideIcon }> = [
   { id: 'overview', label: 'Overview', description: 'Health and growth', icon: LayoutDashboard },
@@ -275,7 +275,6 @@ export function PlatformAdminPortalPage() {
   const [flagDescription, setFlagDescription] = useState('');
   const [flagArea, setFlagArea] = useState<FeatureFlag['area']>('Platform');
   const [flagRisk, setFlagRisk] = useState<FeatureFlag['risk']>('Low');
-  const [flagRollout, setFlagRollout] = useState(0);
   const [flagEnabled, setFlagEnabled] = useState(false);
 
   const [tenantSearch, setTenantSearch] = useState('');
@@ -493,7 +492,6 @@ export function PlatformAdminPortalPage() {
         description: flagDescription,
         area: flagArea,
         enabled: flagEnabled,
-        rollout: flagRollout,
         risk: flagRisk,
       });
       setBootstrap(response.bootstrap);
@@ -502,7 +500,6 @@ export function PlatformAdminPortalPage() {
       setFlagDescription('');
       setFlagArea('Platform');
       setFlagRisk('Low');
-      setFlagRollout(0);
       setFlagEnabled(false);
       setMessage(`${response.featureFlag.name} created.`);
     } catch (requestError) {
@@ -705,12 +702,9 @@ export function PlatformAdminPortalPage() {
         <div className="platform-auth-shell">
           <section className="platform-auth-copy">
             <div>
-              <div className="platform-owner-brand" style={{ padding: 0, border: 0 }}>
-                <span className="platform-owner-logo"><Zap size={16} fill="currentColor" /></span>
-                <div>
-                  <p style={{ fontWeight: 900, fontSize: 18 }}>RhinoKhata Platform</p>
-                  <p className="platform-muted" style={{ fontSize: 12 }}>SaaS owner console</p>
-                </div>
+              <div className="platform-owner-brand" style={{ padding: 0, border: 0, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+                <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 36, width: 'auto', objectFit: 'contain' }} />
+                <p className="platform-muted" style={{ fontSize: 12, paddingLeft: 4 }}>SaaS owner console</p>
               </div>
               <div style={{ marginTop: 86 }}>
                 <Badge tone="accent">Platform owner portal</Badge>
@@ -1190,15 +1184,21 @@ export function PlatformAdminPortalPage() {
                     <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{ticket.subject}</p>
                     <p className="platform-muted" style={{ fontSize: 12 }}>{ticket.orgName} - {ticket.channel ?? 'Portal'}</p>
                   </td>
-                  <td>
-                    <select value={ticket.priority} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { priority: event.target.value as SupportPriority })} style={{ ...controlStyle, minHeight: 32, width: 116, padding: '5px 8px' }}>
-                      {priorityOptions.map((item) => <option key={item}>{item}</option>)}
-                    </select>
+                                    <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Badge tone={priorityTone(ticket.priority)}>{ticket.priority}</Badge>
+                      <select value={ticket.priority} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { priority: event.target.value as SupportPriority })} style={{ ...controlStyle, minHeight: 32, width: 116, padding: '5px 8px' }}>
+                        {priorityOptions.map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </div>
                   </td>
                   <td>
-                    <select value={ticket.status} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { status: event.target.value as SupportTicket['status'] })} style={{ ...controlStyle, minHeight: 32, width: 122, padding: '5px 8px' }}>
-                      {supportStatuses.filter((item) => item !== 'All').map((item) => <option key={item}>{item}</option>)}
-                    </select>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Badge tone={ticketTone(ticket.status)}>{ticket.status}</Badge>
+                      <select value={ticket.status} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { status: event.target.value as SupportTicket['status'] })} style={{ ...controlStyle, minHeight: 32, width: 122, padding: '5px 8px' }}>
+                        {supportStatuses.filter((item) => item !== 'All').map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </div>
                   </td>
                   <td>
                     <input
@@ -1212,11 +1212,7 @@ export function PlatformAdminPortalPage() {
                     />
                   </td>
                   <td>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <Badge tone={priorityTone(ticket.priority)}>{ticket.priority}</Badge>
-                      <Badge tone={ticketTone(ticket.status)}>{ticket.status}</Badge>
-                      <span>{readableDate(ticket.lastUpdatedAt ?? ticket.createdAt)}</span>
-                    </div>
+                    <span className="platform-muted" style={{ fontSize: 12 }}>{readableDate(ticket.lastUpdatedAt ?? ticket.createdAt)}</span>
                   </td>
                   <td>
                     <Button variant="danger" disabled={isSubmitting} onClick={() => void removeTicket(ticket)}>
@@ -1259,7 +1255,7 @@ export function PlatformAdminPortalPage() {
                 <th>Feature</th>
                 <th>Area</th>
                 <th>Risk</th>
-                <th>Rollout</th>
+                <th>Auto-score</th>
                 <th>State</th>
                 <th>Updated</th>
                 <th>Actions</th>
@@ -1273,17 +1269,22 @@ export function PlatformAdminPortalPage() {
                     <p className="platform-muted" style={{ fontSize: 12, maxWidth: 480 }}>{flag.description}</p>
                   </td>
                   <td><Badge tone="info">{flag.area}</Badge></td>
-                  <td>
-                    <select value={flag.risk} disabled={!canManageFeatures || isSubmitting} onChange={(event) => void updateFeatureFlag(flag.id, { risk: event.target.value as FeatureFlag['risk'] })} style={{ ...controlStyle, minHeight: 32, width: 104, padding: '5px 8px' }}>
-                      {featureRiskOptions.map((item) => <option key={item}>{item}</option>)}
-                    </select>
-                  </td>
-                  <td style={{ minWidth: 180 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <select value={flag.rollout} disabled={!canManageFeatures || isSubmitting} onChange={(event) => void updateFeatureFlag(flag.id, { rollout: Number(event.target.value) })} style={{ ...controlStyle, minHeight: 32, width: 92, padding: '5px 8px' }}>
-                        {rolloutOptions.map((item) => <option key={item} value={item}>{item}%</option>)}
-                      </select>
-                      <ProgressBar value={flag.rollout} tone={flag.rollout < 50 ? 'warning' : 'success'} />
+                                    <td><Badge tone={riskTone(flag.risk)}>{flag.risk}</Badge></td>
+                  <td style={{ minWidth: 200 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{flag.recommendedRollout ?? flag.rollout}%</span>
+                        <ProgressBar value={flag.recommendedRollout ?? flag.rollout} tone={(flag.recommendedRollout ?? flag.rollout) < 50 ? 'warning' : 'success'} />
+                      </div>
+                      {flag.rolloutFactors && (
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 10, color: 'var(--text-muted)' }}>
+                          <span>Adopt:{flag.rolloutFactors.adoption}%</span>
+                          <span>Health:{flag.rolloutFactors.avgHealth}</span>
+                          <span>Tickets:{flag.rolloutFactors.ticketImpact}%</span>
+                          <span>Ramp:{flag.rolloutFactors.timeRamp}%</span>
+                          <span>Cap:{flag.rolloutFactors.riskCap}%</span>
+                        </div>
+                      )}
                     </div>
                   </td>
                   <td>
@@ -1293,8 +1294,7 @@ export function PlatformAdminPortalPage() {
                     </Button>
                   </td>
                   <td>
-                    <Badge tone={riskTone(flag.risk)}>{flag.risk} risk</Badge>
-                    <p className="platform-muted" style={{ fontSize: 12, marginTop: 5 }}>{readableDate(flag.updatedAt)}</p>
+                    <span className="platform-muted" style={{ fontSize: 12 }}>{readableDate(flag.updatedAt)}</span>
                   </td>
                   <td>
                     <Button variant="danger" disabled={!canManageFeatures || isSubmitting} onClick={() => void removeFeatureFlag(flag)}>
@@ -1465,19 +1465,16 @@ export function PlatformAdminPortalPage() {
     <main className="platform-owner-portal">
       <div className="platform-owner-shell">
         <aside className="platform-owner-sidebar">
-          <div className="platform-owner-brand">
-            <span className="platform-owner-logo"><Zap size={16} fill="currentColor" /></span>
-            <div>
-              <p style={{ fontWeight: 900, fontSize: 16 }}>RhinoKhata</p>
-              <p className="platform-muted" style={{ fontSize: 12 }}>SaaS owner portal</p>
-            </div>
+          <div className="platform-owner-brand" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+            <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+            <p className="platform-muted" style={{ fontSize: 12, paddingLeft: 4 }}>SaaS owner portal</p>
           </div>
           <nav className="platform-owner-nav" aria-label="Platform owner navigation">
             {navItems.map((item) => (
-              <button key={item.id} type="button" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => setActivePage(item.id)}>
+              <UIButton key={item.id} variant="ghost" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => setActivePage(item.id)}>
                 <item.icon size={16} />
                 <span>{item.label}</span>
-              </button>
+              </UIButton>
             ))}
           </nav>
           <div className="platform-owner-user">
@@ -1613,11 +1610,6 @@ export function PlatformAdminPortalPage() {
               <Field label="Risk">
                 <select value={flagRisk} onChange={(event) => setFlagRisk(event.target.value as FeatureFlag['risk'])} style={controlStyle}>
                   {featureRiskOptions.map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </Field>
-              <Field label="Rollout">
-                <select value={flagRollout} onChange={(event) => setFlagRollout(Number(event.target.value))} style={controlStyle}>
-                  {rolloutOptions.map((item) => <option key={item} value={item}>{item}%</option>)}
                 </select>
               </Field>
             </div>

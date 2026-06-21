@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import {
   Archive,
   BarChart2,
@@ -76,8 +77,10 @@ export function MobileBottomNav() {
   return (
     <>
       {open && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           className="mobile-nav-backdrop"
           aria-label="Close menu"
           onClick={() => setOpen(false)}
@@ -89,9 +92,9 @@ export function MobileBottomNav() {
             <p>{uiText(settings.language, 'More')}</p>
             <span>{uiText(settings.language, 'Reports, roles, billing, and settings')}</span>
           </div>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu">
+          <Button variant="ghost" size="icon-sm" onClick={() => setOpen(false)} aria-label="Close menu">
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <div className="mobile-more-grid">
           {visibleSecondary.map(({ id, href, labelKey, icon: Icon }) => {
@@ -124,8 +127,10 @@ export function MobileBottomNav() {
           );
         })}
         {!!visibleSecondary.length && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             className={`mobile-bottom-item ${open || secondaryActive ? 'active' : ''}`}
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
@@ -134,7 +139,7 @@ export function MobileBottomNav() {
               <MoreHorizontal size={20} />
             </span>
             <span>{uiText(settings.language, 'More')}</span>
-          </button>
+          </Button>
         )}
       </nav>
     </>

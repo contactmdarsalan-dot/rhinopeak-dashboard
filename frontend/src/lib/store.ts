@@ -437,6 +437,7 @@ interface AppState {
   markBackendOffline: (message: string) => void;
   hasPermission: (permission: PermissionKey) => boolean;
   canAccessPage: (page: ActivePage) => boolean;
+  isFeatureEnabled: (flagId: string) => boolean;
 
   addSale: (input: NewSaleInput) => boolean;
   updateSale: (saleId: string, patch: Partial<Sale>) => void;
@@ -1123,6 +1124,11 @@ export const useAppStore = create<AppState>()(
       canAccessPage: (page) => {
         const state = get();
         return roleCan(state.roleDefinitions, state.currentUser.role, pagePermissionMap[page]);
+      },
+      isFeatureEnabled: (flagId) => {
+        const state = get();
+        const flag = state.featureFlags.find((f) => f.id === flagId);
+        return flag ? flag.enabled : false;
       },
 
       logout: () => {
@@ -2937,6 +2943,12 @@ export const useAppStore = create<AppState>()(
         }
         if (state.plan !== 'pro') {
           set({ lastNotice: 'PDF reports and scheduled exports are Pro features.' });
+          return false;
+        }
+
+        const isScheduledOrPdf = input.scheduled || input.template !== 'Minimal';
+        if (isScheduledOrPdf && !state.isFeatureEnabled('pf-advanced-reports')) {
+          set({ lastNotice: 'Advanced reports and scheduled exports are disabled.' });
           return false;
         }
 

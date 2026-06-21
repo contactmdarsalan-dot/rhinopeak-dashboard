@@ -9,6 +9,7 @@ import {
   Monitor, MousePointer2, Armchair, Printer, Laptop, X, Droplets, UtensilsCrossed, Coffee,
 } from 'lucide-react';
 import { Button, Field, Modal, Panel, PanelHeader, controlStyle } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { getEntityDetail, identifyProductImageInBackend, type EntityDetail } from '@/lib/api';
 import { type InventoryProduct, type MovementReason } from '@/lib/domain';
 import { uiFormat, uiText } from '@/lib/i18n';
@@ -870,24 +871,7 @@ export function InventoryPage() {
         {/* Sort & Actions & Add Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {/* Sort toggle */}
-          <button 
-            onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} 
-            style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border)',
-              borderRadius: br.md,
-              width: 38,
-              height: 38,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-            }}
-            title={tx('Toggle Sort Order')}
-          >
-            <ArrowUpDown size={15} />
-          </button>
+          <UIButton variant="outline" size="icon-sm" onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} title={tx('Toggle Sort Order')}><ArrowUpDown size={15} /></UIButton>
 
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-inventory.csv', exportRows)} style={{ minHeight: '38px' }}>
             <Download size={14} /> {tx('Export')}
@@ -906,53 +890,10 @@ export function InventoryPage() {
           </Button>
 
           {/* Quick Add Camera Button */}
-          <button
-            disabled={!canManageInventory}
-            onClick={() => {
-              setShowQuickAdd(true);
-              void startQuickScanner();
-            }}
-            style={{
-              background: canManageInventory ? 'var(--accent)' : 'var(--text-muted)',
-              color: 'var(--accent-contrast)',
-              borderRadius: br.md,
-              padding: `${sp.md}px ${sp.xl}px`,
-              fontSize: fs.lg,
-              fontWeight: 600,
-              border: 'none',
-              cursor: canManageInventory ? 'pointer' : 'not-allowed',
-              display: 'flex',
-              alignItems: 'center',
-              gap: sp.sm,
-              minHeight: 38,
-              boxShadow: '0 2px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent)',
-            }}
-          >
-            <Camera size={15} /> {tx('Quick Add')}
-          </button>
+          <UIButton variant="default" disabled={!canManageInventory} onClick={() => { setShowQuickAdd(true); void startQuickScanner(); }}><Camera size={15} /> {tx('Quick Add')}</UIButton>
 
           {/* Add Product Button (styled accent) */}
-          <button 
-            disabled={!canManageInventory} 
-            onClick={() => openProductModal()} 
-            style={{
-              background: canManageInventory ? 'var(--accent)' : 'var(--text-muted)',
-              color: 'var(--accent-contrast)',
-              borderRadius: br.md,
-              padding: `${sp.md}px ${sp.xl}px`,
-              fontSize: fs.lg,
-              fontWeight: 600,
-              border: 'none',
-              cursor: canManageInventory ? 'pointer' : 'not-allowed',
-              display: 'flex',
-              alignItems: 'center',
-              gap: sp.sm,
-              minHeight: 38,
-              boxShadow: '0 2px 4px 0 color-mix(in srgb, var(--accent) 40%, transparent)',
-            }}
-          >
-            <Plus size={15} /> {tx('Add Product')}
-          </button>
+          <UIButton variant="default" disabled={!canManageInventory} onClick={() => openProductModal()}><Plus size={15} /> {tx('Add Product')}</UIButton>
         </div>
       </div>
 
@@ -1061,49 +1002,8 @@ export function InventoryPage() {
                       {/* Actions Column (styled as nice square action blocks) */}
                       <td data-label={tx('Actions')} style={{ padding: '12px 16px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: sp.sm, justifyContent: 'flex-end' }}>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openProductModal(product);
-                            }}
-                            style={{
-                              width: 32,
-                              height: 32,
-                              borderRadius: br.sm,
-                              border: '1px solid var(--border)',
-                              background: 'var(--bg-card)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              color: 'var(--text-secondary)',
-                              cursor: 'pointer',
-                            }}
-                            title={tx('Edit')}
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteInventoryProduct(product.id);
-                              if (selected?.id === product.id) setSelected(null);
-                            }}
-                            style={{
-                              width: 32,
-                              height: 32,
-                              borderRadius: br.sm,
-                              border: '1px solid var(--border)',
-                              background: 'var(--bg-card)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              color: 'var(--danger)',
-                              cursor: 'pointer',
-                            }}
-                            title={tx('Delete')}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); openProductModal(product); }} title={tx('Edit')}><Edit3 size={14} /></UIButton>
+                          <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); deleteInventoryProduct(product.id); if (selected?.id === product.id) setSelected(null); }} title={tx('Delete')} style={{ color: 'var(--danger)' }}><Trash2 size={14} /></UIButton>
                         </div>
                       </td>
                     </tr>
@@ -1134,42 +1034,8 @@ export function InventoryPage() {
               {tx('Showing')} {startItem}-{endItem} {tx('of')} {totalItems.toLocaleString()}
             </span>
             <div style={{ display: 'flex', gap: 4 }}>
-              <button
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: br.sm,
-                  border: '1px solid var(--border)',
-                  background: currentPage === 1 ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: currentPage === 1 ? 'var(--text-muted)' : 'var(--text-secondary)',
-                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                }}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: br.sm,
-                  border: '1px solid var(--border)',
-                  background: currentPage === totalPages ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: currentPage === totalPages ? 'var(--text-muted)' : 'var(--text-secondary)',
-                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                }}
-              >
-                <ChevronRight size={16} />
-              </button>
+              <UIButton variant="outline" size="icon-sm" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft size={16} /></UIButton>
+              <UIButton variant="outline" size="icon-sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight size={16} /></UIButton>
             </div>
           </div>
         </Panel>
@@ -1240,23 +1106,9 @@ export function InventoryPage() {
               <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {presets.map((preset) => (
-                  <button
-                    key={preset.name}
-                    type="button"
-                    onClick={() => applyPreset(preset)}
-                    style={{
-                      background: 'var(--bg-card)',
-                      border: '1px solid var(--border)',
-                      borderRadius: 6,
-                      padding: '4px 8px',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: 'var(--text-secondary)',
-                      cursor: 'pointer',
-                    }}
-                  >
+                  <UIButton key={preset.name} type="button" variant="outline" size="sm" onClick={() => applyPreset(preset)}>
                     {preset.name.split(' ')[0]} {preset.name.includes('Monitor') ? 'Monitor' : preset.name.includes('Mouse') ? 'Mouse' : preset.name.includes('Chair') ? 'Chair' : preset.name.includes('LaserJet') ? 'Printer' : 'Macbook'}
-                  </button>
+                  </UIButton>
                 ))}
               </div>
             </div>
@@ -1298,9 +1150,7 @@ export function InventoryPage() {
                       {tx('Product Image (optional)')}
                     </span>
                     {productImage && (
-                      <button type="button" onClick={() => setProductImage('')} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontWeight: 600, padding: 0 }}>
-                        <RotateCcw size={12} /> {tx('Clear')}
-                      </button>
+                      <UIButton type="button" variant="ghost" size="sm" onClick={() => setProductImage('')}><RotateCcw size={12} /> {tx('Clear')}</UIButton>
                     )}
                   </div>
 
@@ -1325,9 +1175,7 @@ export function InventoryPage() {
                             <ImageIcon size={14} color="var(--text-muted)" />
                             <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:preset" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 36, padding: 0 }} />
                           </div>
-                          <button type="button" onClick={() => fileInputRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                            <Upload size={14} /> {tx('Upload')}
-                          </button>
+                          <UIButton type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}><Upload size={14} /> {tx('Upload')}</UIButton>
                         </div>
                       </div>
                     ) : (
@@ -1347,15 +1195,9 @@ export function InventoryPage() {
 
                   <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
                     {mockPresets.map((preset) => (
-                      <button type="button" key={preset.id} onClick={() => setProductImage(preset.id)} style={{
-                        display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 8,
-                        border: `1px solid ${productImage === preset.id ? 'var(--accent)' : 'var(--border-subtle)'}`,
-                        background: productImage === preset.id ? 'var(--accent-glow)' : 'var(--bg-card)',
-                        color: productImage === preset.id ? 'var(--accent)' : 'var(--text-secondary)',
-                        cursor: 'pointer', fontSize: 11, fontWeight: 600, transition: 'all 0.15s ease',
-                      }}>
+                      <UIButton type="button" key={preset.id} variant={productImage === preset.id ? 'default' : 'outline'} size="sm" onClick={() => setProductImage(preset.id)}>
                         <preset.icon size={16} /> {preset.label}
-                      </button>
+                      </UIButton>
                     ))}
                   </div>
                 </div>
@@ -1630,7 +1472,7 @@ export function InventoryPage() {
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Camera size={18} style={{ color: '#2dd4bf' }} /> {tx('Quick Add — Camera Scanner')}
             </h3>
-            <button onClick={stopQuickScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', padding: '4px 8px', outline: 'none' }}><X size={22} /></button>
+            <UIButton variant="ghost" onClick={stopQuickScanner} style={{ color: '#888' }}><X size={22} /></UIButton>
           </div>
 
           {/* Camera Preview */}
@@ -1684,7 +1526,8 @@ export function InventoryPage() {
 
           {/* Bottom controls */}
           <div style={{ background: '#0a0e1a', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <button
+            <UIButton
+              variant="ghost"
               onClick={captureQuickPhoto}
               style={{
                 width: 72,
@@ -1692,16 +1535,12 @@ export function InventoryPage() {
                 borderRadius: '50%',
                 border: '4px solid #fff',
                 background: 'rgba(255,255,255,0.2)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 boxShadow: '0 0 20px rgba(255,255,255,0.2)',
-                outline: 'none'
+                padding: 0,
               }}
             >
               <div style={{ width: 54, height: 54, borderRadius: '50%', background: '#fff' }} />
-            </button>
+            </UIButton>
           </div>
         </div>
       )}
@@ -1827,24 +1666,7 @@ export function InventoryPage() {
                 <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{qaProductName || tx('New Product')}</p>
                 <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{qaDescription || tx('No description added.')}</p>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button
-                    onClick={retakeQuickPhoto}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      padding: '4px 10px',
-                      borderRadius: 6,
-                      border: '1px solid #d1d5db',
-                      background: '#fff',
-                      color: '#4b5563',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <RotateCcw size={12} /> {tx('Retake Photo')}
-                  </button>
+                  <UIButton variant="outline" size="sm" onClick={retakeQuickPhoto}><RotateCcw size={12} /> {tx('Retake Photo')}</UIButton>
                 </div>
               </div>
             </div>

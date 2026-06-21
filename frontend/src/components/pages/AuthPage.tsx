@@ -31,6 +31,7 @@ import {
   UtensilsCrossed,
   Wrench,
 } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword, loginWithGoogleInBackend } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -429,16 +430,17 @@ function LanguageButton() {
   const next = settings.language === 'ne' ? 'en' : 'ne';
   const label = settings.language === 'ne' ? 'EN' : 'NE';
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="sm"
       onClick={() => setLanguage(next)}
       data-label={label}
       aria-label={settings.language === 'ne' ? 'Switch to English' : 'Switch to Nepali'}
-      className="language-toggle rounded-lg px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
       title={languageName(settings.language)}
     >
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -455,16 +457,16 @@ function PublicHeader({ copy, isAuthenticated }: { copy: PublicCopy; isAuthentic
         <div className="flex items-center gap-2">
           <LanguageButton />
           {isAuthenticated ? (
-            <Link href="/dashboard" className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-strong)]">
-              {copy.nav.dashboard}
+            <Link href="/dashboard">
+              <Button size="sm">{copy.nav.dashboard}</Button>
             </Link>
           ) : (
             <>
-              <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] sm:inline-flex">
-                {copy.nav.login}
+              <Link href="/login">
+                <Button variant="ghost" size="sm">{copy.nav.login}</Button>
               </Link>
-              <Link href="/register" className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-strong)]">
-                {copy.nav.start}
+              <Link href="/register">
+                <Button size="sm">{copy.nav.start}</Button>
               </Link>
             </>
           )}
@@ -535,16 +537,16 @@ function LandingFlow() {
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row justify-center w-full max-w-xs sm:max-w-none">
               {isAuthenticated ? (
-                <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
-                  {copy.hero.dashboard} <ArrowRight size={16} />
+                <Link href="/dashboard">
+                  <Button size="lg">{copy.hero.dashboard} <ArrowRight size={16} /></Button>
                 </Link>
               ) : (
                 <>
-                  <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-contrast)] transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
-                    {copy.hero.primary} <ArrowRight size={16} />
+                  <Link href="/register">
+                    <Button size="lg">{copy.hero.primary} <ArrowRight size={16} /></Button>
                   </Link>
-                  <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-6 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02] active:scale-[0.98]">
-                    {copy.hero.secondary}
+                  <Link href="/login">
+                    <Button variant="outline" size="lg">{copy.hero.secondary}</Button>
                   </Link>
                 </>
               )}
@@ -1197,9 +1199,9 @@ function LoginFlow() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label className="text-sm font-medium text-[var(--text-secondary)]">{copy.login.resetCode}</label>
-                  <button type="button" onClick={sendResetToken} disabled={loading || !email.trim()} className="text-sm font-semibold text-[var(--accent)]">
+                  <Button type="button" variant="link" size="sm" onClick={sendResetToken} disabled={loading || !email.trim()}>
                     {copy.login.sendCode}
-                  </button>
+                  </Button>
                 </div>
                 <input
                   value={resetToken}
@@ -1214,9 +1216,9 @@ function LoginFlow() {
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="text-sm font-medium text-[var(--text-secondary)]">{mode === 'reset' ? copy.login.newPassword : copy.login.password}</label>
-                <button type="button" onClick={() => setMode(mode === 'reset' ? 'login' : 'reset')} className="text-sm font-semibold text-[var(--accent)]">
+                <Button type="button" variant="link" size="sm" onClick={() => setMode(mode === 'reset' ? 'login' : 'reset')}>
                   {mode === 'reset' ? copy.login.backToLogin : copy.login.resetLink}
-                </button>
+                </Button>
               </div>
               <div className="relative">
                 <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -1230,20 +1232,22 @@ function LoginFlow() {
                   minLength={8}
                   required
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                  className="absolute right-1 top-1/2 -translate-y-1/2"
                   aria-label={showPassword ? copy.login.hidePassword : copy.login.showPassword}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                </Button>
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-bold">
+            <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? copy.login.working : mode === 'reset' ? <>{copy.login.resetSubmit} <ArrowRight size={16} /></> : <>{copy.login.submit} <ArrowRight size={16} /></>}
-            </button>
+            </Button>
 
             {mode === 'login' && (
               <>
@@ -1426,9 +1430,9 @@ function RegisterFlow() {
             </div>
           )}
 
-          <button type="submit" disabled={loading} className="btn-primary mt-6 flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-bold">
+          <Button type="submit" disabled={loading} size="lg" className="w-full mt-6">
             {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
-          </button>
+          </Button>
 
           <div className="relative flex py-2 items-center">
             <div className="flex-grow border-t border-[var(--border-subtle)]"></div>

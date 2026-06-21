@@ -1017,7 +1017,7 @@ export async function createPlatformFeatureFlag(accessToken: string, input: {
   description?: string;
   area: FeatureFlag['area'];
   enabled: boolean;
-  rollout: number;
+  rollout?: number;
   risk: FeatureFlag['risk'];
 }) {
   return platformRequest<{ featureFlag: FeatureFlag; bootstrap: PlatformBootstrap }>('/platform/feature-flags', accessToken, {

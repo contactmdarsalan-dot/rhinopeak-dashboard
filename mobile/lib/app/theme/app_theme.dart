@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF0A6E46); // Forest Green
-  static const Color primaryDark = Color(0xFF085435); // Darker Forest Green
-  static const Color accent = Color(0xFFFFA733); // Warm Orange
-  static const Color warning = Color(0xFFDB8014);
+  static const Color primary = Color(0xFF0B4635);
+  static const Color primaryDark = Color(0xFF083528);
+  static const Color accent = Color(0xFFF17316);
+  static const Color warning = Color(0xFFD85C0B);
   static const Color success = Color(0xFF0FA871);
   static const Color danger = Color(0xFFD43C42);
   static const Color ink = Color(0xFF0F101A);
@@ -30,12 +30,10 @@ class AppTheme {
       primary: primary,
       secondary: accent,
       error: danger,
-      surface: const Color(0xFF191A26), // oklch(0.16 0.02 280) approx
+      surface: const Color(0xFF0A221C),
     );
     return _base(colorScheme).copyWith(
-      scaffoldBackgroundColor: const Color(
-        0xFF0F101A,
-      ), // oklch(0.12 0.01 280) approx
+      scaffoldBackgroundColor: const Color(0xFF03140F),
     );
   }
 
@@ -78,7 +76,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: isDark
-            ? const Color(0xFF191A26)
+            ? const Color(0xFF0A221C)
             : colorScheme.surfaceContainerHighest.withValues(alpha: 0.25),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

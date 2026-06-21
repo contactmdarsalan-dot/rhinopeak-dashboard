@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Loader2, Trash2, Upload, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
@@ -152,7 +153,7 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
                   <Badge tone={s.status==='Reconciled'?'success':s.status==='Partially Reconciled'?'warning':'neutral'}>{tx(s.status)}</Badge>
                 </td>
                 <td style={{padding:'8px 12px',textAlign:'center'}}>
-                  <button onClick={(e)=>{e.stopPropagation(); handleDelete(s.statementId);}} style={{background:'transparent',border:'none',color:'var(--danger)',cursor:'pointer',padding:4}}><Trash2 size={14}/></button>
+                  <UIButton variant="ghost" size="icon-sm" onClick={(e)=>{e.stopPropagation(); handleDelete(s.statementId);}}><Trash2 size={14}/></UIButton>
                 </td>
               </tr>
             ))}</tbody>

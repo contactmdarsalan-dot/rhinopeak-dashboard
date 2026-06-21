@@ -8,6 +8,7 @@ import {
   ArrowRight, ArrowLeft, ArrowLeftRight,
 } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
@@ -182,10 +183,9 @@ function OverviewTab() {
                 ) : (
                   <Badge tone="danger">{tx('✗ Out of Balance')}</Badge>
                 )}
-                <button onClick={checkEquation}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <UIButton variant="ghost" size="sm" onClick={checkEquation}>
                   <RefreshCw size={12} /> {tx('Refresh')}
-                </button>
+                </UIButton>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                 <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
@@ -288,25 +288,18 @@ function OverviewTab() {
                 />
               </div>
             </div>
-            <button
+            <UIButton
+              variant="default"
               onClick={() => setShowCloseConfirm(true)}
               disabled={closeLoading}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '8px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: 'var(--warning)', color: '#000',
-                fontSize: 13, fontWeight: 700, transition: 'opacity 0.15s',
-                opacity: closeLoading ? 0.6 : 1,
-              }}
-              onMouseEnter={(e) => { if (!closeLoading) e.currentTarget.style.opacity = '0.85'; }}
-              onMouseLeave={(e) => { if (!closeLoading) e.currentTarget.style.opacity = '1'; }}
+              style={{ background: 'var(--warning)', color: '#000', border: 'none' }}
             >
               {closeLoading ? (
                 <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
               ) : (
                 <><Lock size={15} /> {tx('Close Period')}</>
               )}
-            </button>
+            </UIButton>
           </div>
 
           <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, padding: '8px 12px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
@@ -368,35 +361,21 @@ function OverviewTab() {
               </div>
 
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-                <button
-                  onClick={() => setShowCloseConfirm(false)}
-                  style={{
-                    padding: '8px 18px', borderRadius: 10, border: '1px solid var(--border)',
-                    background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer',
-                    fontSize: 13, fontWeight: 600, transition: 'all 0.15s',
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-card-hover)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                >
+                <UIButton variant="ghost" onClick={() => setShowCloseConfirm(false)}>
                   {tx('Cancel')}
-                </button>
-                <button
+                </UIButton>
+                <UIButton
+                  variant="default"
                   onClick={handleClosePeriod}
                   disabled={closeLoading}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    padding: '8px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                    background: 'var(--warning)', color: '#000',
-                    fontSize: 13, fontWeight: 700, transition: 'opacity 0.15s',
-                    opacity: closeLoading ? 0.6 : 1,
-                  }}
+                  style={{ background: 'var(--warning)', color: '#000', border: 'none' }}
                 >
                   {closeLoading ? (
                     <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
                   ) : (
                     <><Lock size={15} /> {tx('Confirm Close Period')}</>
                   )}
-                </button>
+                </UIButton>
               </div>
             </motion.div>
           </motion.div>
@@ -588,16 +567,14 @@ function COATab() {
               const balance = sumBy(accs, (a) => parseFloat(String(a.currentBalance ?? a.openingBalance ?? 0)));
               return (
                 <div key={slug} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <button onClick={() => toggleGroup(slug)}
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: 'transparent', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 13, fontWeight: 650, transition: 'background 0.15s' }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  <UIButton variant="ghost" onClick={() => toggleGroup(slug)}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', color: 'var(--text-primary)', fontSize: 13, fontWeight: 650, borderRadius: 0, justifyContent: 'flex-start' }}
                   >
                     {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     <span style={{ flex: 1, textAlign: 'left' }}>{grp?.name ?? slug} ({grp?.nature ?? ''})</span>
                     <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{accs.length} {tx('accounts')}</span>
                     <span style={{ fontWeight: 700, fontSize: 13 }}>{cg(balance)}</span>
-                  </button>
+                  </UIButton>
                     {isExpanded && accs.map((a) => {
                     const aid = String(a.accountId ?? a.id ?? '');
                     const bal = parseFloat(String(a.currentBalance ?? a.openingBalance ?? 0));
@@ -610,14 +587,9 @@ function COATab() {
                         {!!a.system && <Badge tone="neutral">{tx('System')}</Badge>}
                         <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 650, minWidth: 100, textAlign: 'right' }}>{cg(bal)}</span>
                         {!a.system && (
-                          <button onClick={() => handleDelete(aid)}
-                            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, borderRadius: 6 }}
-                            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--danger)'}
-                            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
-                            title={tx('Delete account')}
-                          >
+                          <UIButton variant="ghost" size="icon-sm" onClick={() => handleDelete(aid)} title={tx('Delete account')}>
                             <Trash2 size={13} />
-                          </button>
+                          </UIButton>
                         )}
                       </div>
                     );
@@ -806,10 +778,9 @@ function JournalTab() {
                           </td>
                           <td style={{ padding: '6px 8px' }}>
                             {entryLines.length > 1 && (
-                              <button onClick={() => removeLine(idx)}
-                                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}>
+                              <UIButton variant="ghost" size="icon-sm" onClick={() => removeLine(idx)}>
                                 <MinusCircle size={14} />
-                              </button>
+                              </UIButton>
                             )}
                           </td>
                         </tr>
@@ -818,9 +789,9 @@ function JournalTab() {
                     <tfoot>
                       <tr>
                         <td style={{ padding: '8px 10px' }}>
-                          <button onClick={addLine} style={{ background: 'transparent', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <UIButton variant="ghost" size="sm" onClick={addLine}>
                             <Plus size={12} /> {tx('Add line')}
-                          </button>
+                          </UIButton>
                         </td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: 13 }}>{cg(totalDebit)}</td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: 13 }}>{cg(totalCredit)}</td>
@@ -887,12 +858,9 @@ function JournalTab() {
                       <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontWeight: 650 }}>{cg(debitTotal)}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontWeight: 650 }}>{cg(creditTotal)}</td>
                       <td style={{ padding: '10px 12px' }}>
-                        <button onClick={() => handleDeleteEntry(eid)}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, borderRadius: 6 }}
-                          onMouseEnter={(e) => e.currentTarget.style.color = 'var(--danger)'}
-                          onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => handleDeleteEntry(eid)}>
                           <Trash2 size={13} />
-                        </button>
+                        </UIButton>
                       </td>
                     </tr>
                   );
@@ -902,14 +870,10 @@ function JournalTab() {
             {pagination.totalPages > 1 && (
               <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'center', gap: 8 }}>
                 {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((p) => (
-                  <button key={p} onClick={() => fetchEntries(p)}
-                    style={{
-                      width: 32, height: 32, borderRadius: 8, border: '1px solid var(--border)', cursor: 'pointer',
-                      background: pagination.page === p ? 'var(--accent)' : 'var(--bg-card)',
-                      color: pagination.page === p ? 'var(--accent-contrast)' : 'var(--text-secondary)',
-                      fontSize: 12, fontWeight: 700,
-                    }}
-                  >{p}</button>
+                  <UIButton key={p} variant={pagination.page === p ? 'default' : 'ghost'} size="sm" onClick={() => fetchEntries(p)}
+                    style={{ width: 32, height: 32, padding: 0, borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                    {p}
+                  </UIButton>
                 ))}
               </div>
             )}
@@ -1533,14 +1497,10 @@ function LedgerTab() {
             {data.pagination.totalPages > 1 && (
               <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'center', gap: 8 }}>
                 {Array.from({ length: data.pagination.totalPages }, (_, i) => i + 1).slice(0, 10).map((p) => (
-                  <button key={p} onClick={() => setPage(p)}
-                    style={{
-                      width: 32, height: 32, borderRadius: 8, border: '1px solid var(--border)', cursor: 'pointer',
-                      background: page === p ? 'var(--accent)' : 'var(--bg-card)',
-                      color: page === p ? '#fff' : 'var(--text-secondary)',
-                      fontSize: 12, fontWeight: 700,
-                    }}
-                  >{p}</button>
+                  <UIButton key={p} variant={page === p ? 'default' : 'ghost'} size="sm" onClick={() => setPage(p)}
+                    style={{ width: 32, height: 32, padding: 0, borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                    {p}
+                  </UIButton>
                 ))}
               </div>
             )}
@@ -1707,24 +1667,21 @@ function VouchersTab() {
                 const isSel = selType === t.slug;
                 const color = VOUCHER_COLORS[t.slug] || 'var(--accent)';
                 return (
-                  <button key={t.slug} onClick={() => setSelType(t.slug as VoucherType)}
+                  <UIButton key={t.slug} variant="ghost" onClick={() => setSelType(t.slug as VoucherType)}
                     style={{
                       display:'flex', flexDirection:'column', alignItems:'center', gap:6,
-                      padding:'14px 10px', borderRadius:12, cursor:'pointer',
+                      padding:'14px 10px', borderRadius:12, height:'auto',
                       background: isSel ? voucherBg(color, 10) : 'var(--bg-card)',
                       border: isSel ? `2px solid ${color}` : '1px solid var(--border)',
                       color: 'var(--text-primary)', fontSize:12, fontWeight:600,
-                      transition:'all 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.background = voucherBg(color, 4); }}
-                    onMouseLeave={e => { if (!isSel) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-card)'; } }}
                   >
                     <div style={{ width:36, height:36, borderRadius:'50%', background:voucherBg(color, 13), color, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:14 }}>
                       {VOUCHER_TYPE_ICONS[t.slug] || t.slug[0].toUpperCase()}
                     </div>
                     <span>{tx(t.name)}</span>
                     <span style={{ color:'var(--text-muted)', fontSize:10, fontWeight:400, textAlign:'center', lineHeight:1.3 }}>{tx(t.description)}</span>
-                  </button>
+                  </UIButton>
                 );
               })}
             </div>
@@ -1863,11 +1820,9 @@ function VouchersTab() {
                       </td>
                       <td style={{ padding:'8px 12px', textAlign:'center' }}>
                         {!v.locked && (
-                          <button onClick={() => handleDelete(vid)}
-                            style={{ background:'transparent', border:'none', color:'var(--text-muted)', cursor:'pointer', padding:4, borderRadius:6 }}
-                            onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
-                            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
-                          ><Trash2 size={13} /></button>
+                          <UIButton variant="ghost" size="icon-sm" onClick={() => handleDelete(vid)}>
+                            <Trash2 size={13} />
+                          </UIButton>
                         )}
                       </td>
                     </tr>
@@ -1878,14 +1833,10 @@ function VouchersTab() {
             {pg.totalPages > 1 && (
               <div style={{ padding:'10px 12px', borderTop:'1px solid var(--border)', display:'flex', justifyContent:'center', gap:8 }}>
                 {Array.from({ length: pg.totalPages }, (_, i) => i + 1).map(p => (
-                  <button key={p} onClick={() => fetchList(p)}
-                    style={{
-                      width:32, height:32, borderRadius:8, border:'1px solid var(--border)', cursor:'pointer',
-                      background: pg.page === p ? 'var(--accent)' : 'var(--bg-card)',
-                      color: pg.page === p ? '#fff' : 'var(--text-secondary)',
-                      fontSize:12, fontWeight:700,
-                    }}
-                  >{p}</button>
+                  <UIButton key={p} variant={pg.page === p ? 'default' : 'ghost'} size="sm" onClick={() => fetchList(p)}
+                    style={{ width:32, height:32, padding:0, borderRadius:8, fontSize:12, fontWeight:700 }}>
+                    {p}
+                  </UIButton>
                 ))}
               </div>
             )}
@@ -1936,8 +1887,9 @@ export function AccountingPage() {
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
           return (
-            <button
+            <UIButton
               key={id}
+              variant="ghost"
               onClick={() => setActiveTab(id)}
               style={{
                 display: 'flex',
@@ -1945,24 +1897,20 @@ export function AccountingPage() {
                 gap: 6,
                 padding: '8px 14px',
                 borderRadius: '8px 8px 0 0',
-                border: 'none',
-                cursor: 'pointer',
                 background: isActive ? 'var(--accent-glow)' : 'transparent',
                 color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                 fontSize: 12,
                 fontWeight: isActive ? 700 : 500,
                 whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease',
                 position: 'relative',
                 borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
                 marginBottom: -1,
+                height: 'auto',
               }}
-              onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-secondary)'; }}
-              onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-muted)'; }}
             >
               <Icon size={15} strokeWidth={isActive ? 2.5 : 1.5} />
               <span>{tx(label)}</span>
-            </button>
+            </UIButton>
           );
         })}
       </div>

@@ -844,6 +844,14 @@ export interface FeatureFlag {
   area: 'Billing' | 'Reports' | 'Analytics' | 'Security' | 'Platform';
   enabled: boolean;
   rollout: number;
+  recommendedRollout?: number;
+  rolloutFactors?: {
+    adoption: number;
+    avgHealth: number;
+    ticketImpact: number;
+    timeRamp: number;
+    riskCap: number;
+  };
   risk: 'Low' | 'Medium' | 'High';
   description?: string;
   createdAt?: string;

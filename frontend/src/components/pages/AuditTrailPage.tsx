@@ -7,8 +7,10 @@ import {
   Receipt, ShoppingBag, Wallet, Users, Package, Building2, Settings, LogIn, LogOut, ShieldAlert,
 } from 'lucide-react';
 import { Badge, Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency, downloadCsv } from '@/lib/utils';
+import { uiText } from '@/lib/i18n';
 
 type AuditView = 'all' | 'financial' | 'platform';
 type ActionCategory = 'create' | 'update' | 'delete' | 'auth' | 'payment' | 'other';
@@ -55,7 +57,8 @@ function actionCategory(action: string): ActionCategory {
 const MODULE_ORDER = ['Sales', 'Purchases', 'Expenses', 'Parties', 'Cash & Bank', 'Customers', 'Inventory', 'Auth', 'Settings', 'Team', 'Reports', 'AI Assistant', 'Documents', 'Reminders', 'Billing', 'Sync', 'Smart Bill Scanner'];
 
 export function AuditTrailPage() {
-  const { auditLogs } = useAppStore();
+  const { auditLogs, settings } = useAppStore();
+  const tx = (value: string) => uiText(settings.language, value);
   const [search, setSearch] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
   const [view, setView] = useState<AuditView>('all');
@@ -123,22 +126,17 @@ export function AuditTrailPage() {
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
       <h2 style={{ color: 'var(--text-primary)', fontSize: 18, fontWeight: 800, margin: 0 }}>Audit Trail</h2>
-      <button onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--accent)', border: 'none', borderRadius: 8, padding: '7px 14px', color: 'var(--accent-contrast)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-        <Download size={14} /> Export CSV
-      </button>
+      <Button size="sm" onClick={handleExport}>
+        <Download size={14} /> {tx('Export CSV')}
+      </Button>
     </div>
 
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <div style={{ display: 'flex', gap: 4, background: 'var(--bg-card)', borderRadius: 10, padding: 3, border: '1px solid var(--border)' }}>
         {(['all', 'financial', 'platform'] as const).map(v => (
-          <button key={v} onClick={() => setView(v)} style={{
-            background: view === v ? 'var(--accent)' : 'transparent',
-            color: view === v ? 'var(--accent-contrast)' : 'var(--text-muted)',
-            border: 'none', borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: 4,
-          }}>
+          <Button key={v} variant={view === v ? 'default' : 'ghost'} size="sm" onClick={() => setView(v)}>
             {v === 'all' ? <><Filter size={12} /> All</> : v === 'financial' ? <><DollarSign size={12} /> Financial</> : <><ShieldAlert size={12} /> Platform</>}
-          </button>
+          </Button>
         ))}
       </div>
 

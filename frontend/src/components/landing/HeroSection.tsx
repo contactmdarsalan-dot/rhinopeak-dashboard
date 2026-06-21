@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { buttonVariants } from '@/components/ui/button';
 
 export function HeroSection() {
   return (
@@ -63,14 +64,14 @@ export function HeroSection() {
             >
               <Link
                 href="/register"
-                className="inline-flex h-14 w-full sm:w-auto items-center justify-center rounded-full bg-brand-orange-500 px-8 text-base font-semibold text-white shadow-lg shadow-brand-orange-500/10 hover:shadow-brand-orange-500/20 hover:bg-brand-orange-600 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
+                className={buttonVariants({ size: "xl" })}
               >
                 Start My Free 14-Day Trial
               </Link>
               
               <a
                 href="#features"
-                className="inline-flex h-14 w-full sm:w-auto items-center justify-center rounded-full border border-gray-200 bg-white px-8 text-base font-semibold text-gray-700 hover:bg-gray-50 hover:text-brand-green-500 hover:border-brand-green-100 transition-all duration-300"
+                className={buttonVariants({ variant: "outline", size: "xl", className: "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-brand-green-500 hover:border-brand-green-100" })}
               >
                 See Features
               </a>

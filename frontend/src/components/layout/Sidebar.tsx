@@ -8,6 +8,7 @@ import {
 import { sp, br } from '@/lib/layout';
 import { type ActivePage, useAppStore } from '@/lib/store';
 import { translate } from '@/lib/i18n';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -98,28 +99,12 @@ export function Sidebar() {
           minHeight: 64,
         }}
       >
-        <div
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: br.md,
-            background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: '0 0 12px oklch(0.48 0.15 170 / 0.4)',
-          }}
-        >
-          <Zap size={16} color="#fff" fill="#fff" />
-        </div>
-        {!sidebarCollapsed && (
-          <div style={{ overflow: 'hidden' }}>
-            <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, lineHeight: 1.2, whiteSpace: 'nowrap', fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.5px' }}>
-              RhinoKhata
-            </p>
-            <p style={{ color: 'var(--text-muted)', fontSize: 10, whiteSpace: 'nowrap' }}>{t('app.subtitle')}</p>
-            <p style={{ color: plan === 'pro' ? 'var(--success)' : 'var(--warning)', fontSize: 10, whiteSpace: 'nowrap', fontWeight: 700 }}>
+        {sidebarCollapsed ? (
+          <img src="/favicon.png" alt="Logo Icon" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+            <p style={{ color: plan === 'pro' ? 'var(--success)' : 'var(--warning)', fontSize: 10, whiteSpace: 'nowrap', fontWeight: 700, paddingLeft: 4 }}>
               {plan === 'pro' ? t('workspace.pro') : t('workspace.free')}
             </p>
           </div>
@@ -254,22 +239,12 @@ export function Sidebar() {
           {!sidebarCollapsed && <span style={{ fontSize: 13 }}>{t('nav.settings')}</span>}
         </Link>
         )}
-        <button
+        <Button
+          variant="ghost"
+          size={sidebarCollapsed ? 'icon' : 'sm'}
           onClick={toggleSidebar}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            width: '100%',
-            padding: sidebarCollapsed ? '10px 16px' : '10px 12px',
-            borderRadius: 8,
-            border: 'none',
-            cursor: 'pointer',
-            background: 'transparent',
-            color: 'var(--text-muted)',
-            justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
-            transition: 'all 0.15s ease',
-          }}
+          className="w-full justify-start"
+          style={{ color: 'var(--text-muted)' }}
         >
           <ChevronLeft
             size={18}
@@ -279,7 +254,7 @@ export function Sidebar() {
             }}
           />
           {!sidebarCollapsed && <span style={{ fontSize: 13 }}>{t('nav.collapse')}</span>}
-        </button>
+        </Button>
       </div>
     </aside>
   );

@@ -2,7 +2,8 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Eye, FileDown, Plus, Printer, Search, Share2, Trash2, Upload, Zap } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { getEntityDetail, type EntityDetail } from '@/lib/api';
 import { type Currency, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
@@ -386,7 +387,7 @@ export function SalesPage() {
                         <Link href={`/details/sales/${sale.id}`} style={detailLinkStyle}>
                           <Eye size={14} /> {tx('View')}
                         </Link>
-                        <Button variant="danger" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Soft delete sale') : tx('Delete sales permission required')}>
+                        <Button variant="destructive" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Soft delete sale') : tx('Delete sales permission required')}>
                           <Trash2 size={14} /> {tx('Delete')}
                         </Button>
                       </span>
@@ -498,30 +499,24 @@ export function SalesPage() {
 
             {/* Quick Sale / Inventory toggle */}
             <div style={{ display: 'flex', gap: 8 }}>
-              <button
+              <Button
                 type="button"
+                variant={quickSaleMode ? 'outline' : 'default'}
+                size="sm"
                 onClick={() => setQuickSaleMode(false)}
-                style={{
-                  flex: 1, padding: '10px', borderRadius: 8, border: quickSaleMode ? '1px solid var(--border)' : '1px solid var(--accent)',
-                  background: quickSaleMode ? 'var(--bg-card)' : 'var(--accent-glow)',
-                  color: quickSaleMode ? 'var(--text-secondary)' : 'var(--accent)',
-                  fontWeight: 700, fontSize: 12, cursor: 'pointer', textAlign: 'center',
-                }}
+                style={{ flex: 1 }}
               >
                 {inventory.length ? tx('Select from Inventory') : tx('Inventory mode')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={quickSaleMode ? 'default' : 'outline'}
+                size="sm"
                 onClick={() => setQuickSaleMode(true)}
-                style={{
-                  flex: 1, padding: '10px', borderRadius: 8, border: quickSaleMode ? '1px solid var(--accent)' : '1px solid var(--border)',
-                  background: quickSaleMode ? 'var(--accent-glow)' : 'var(--bg-card)',
-                  color: quickSaleMode ? 'var(--accent)' : 'var(--text-secondary)',
-                  fontWeight: 700, fontSize: 12, cursor: 'pointer', textAlign: 'center',
-                }}
+                style={{ flex: 1 }}
               >
-                <Zap size={14} style={{ display: 'inline', marginRight: 4 }} />{tx('Quick Sale')}
-              </button>
+                <Zap size={14} />{tx('Quick Sale')}
+              </Button>
             </div>
 
             {quickSaleMode ? (
@@ -570,17 +565,15 @@ export function SalesPage() {
             </div>
 
             {/* Advanced toggle */}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '8px 0',
-                background: 'transparent', border: 'none', cursor: 'pointer',
-                color: 'var(--text-muted)', fontSize: 12, fontWeight: 650,
-              }}
+              style={{ color: 'var(--text-muted)', fontSize: 12, fontWeight: 650 }}
             >
               {showAdvanced ? '▾' : '▸'} {tx('Advanced options')}
-            </button>
+            </Button>
 
             {showAdvanced && (
               <>

@@ -1,7 +1,8 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
 import { KeyRound, Plus, Save, ShieldCheck, Trash2, UserCog } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, ProGate, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Field, Modal, Panel, PanelHeader, ProGate, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import {
   permissionCatalog,
   type PermissionArea,
@@ -254,27 +255,21 @@ export function TeamPage() {
             {roleDefinitions.map((item) => {
               const selected = item.id === selectedRole?.id;
               return (
-                <button
+                <Button
                   key={item.id}
+                  variant={selected ? 'default' : 'outline'}
+                  size="sm"
                   onClick={() => setSelectedRoleId(item.id)}
-                  style={{
-                    border: `1px solid ${selected ? 'var(--accent)' : 'var(--border)'}`,
-                    background: selected ? 'var(--accent-glow)' : 'var(--bg-primary)',
-                    color: 'var(--text-primary)',
-                    borderRadius: 10,
-                    padding: 12,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
+                  style={{ width: '100%', textAlign: 'left', padding: 12, height: 'auto' }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', width: '100%' }}>
                     <span style={{ fontSize: 13, fontWeight: 800 }}>{tx(item.name)}</span>
                     <Badge tone={item.systemRole ? 'neutral' : 'accent'}>{item.systemRole ? 'System' : 'Custom'}</Badge>
                   </div>
                   <p style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 5 }}>
                     {uiFormat(settings.language, '{permissions} permissions, {users} users', { permissions: item.permissions.length, users: roleUsage[item.name] ?? 0 })}
                   </p>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -291,7 +286,7 @@ export function TeamPage() {
                   <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.6, marginTop: 5 }}>{tx(selectedRole.description)}</p>
                 </div>
                 <Button
-                  variant="danger"
+                  variant="destructive"
                   disabled={!canManageRoles || selectedRole.systemRole}
                   onClick={() => deleteRole(selectedRole.id)}
                   title={selectedRole.systemRole ? 'System roles cannot be deleted' : 'Delete role and move assigned users to Staff'}

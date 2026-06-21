@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 
 export function CTASection() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -59,12 +60,13 @@ export function CTASection() {
               control — all from one simple dashboard.
             </p>
 
-            <button
+            <Button
               type="button"
-              className="bg-white text-brand-green-900 hover:bg-brand-orange-500 hover:text-white rounded-full h-14 px-8 text-lg inline-flex items-center justify-center font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+              size="xl"
+              className="bg-white text-brand-green-900 hover:bg-brand-orange-500 hover:text-white hover:scale-[1.02]"
             >
               Start my free trial
-            </button>
+            </Button>
           </div>
 
           {/* Right Column - spacer for visual balance with the SVG */}

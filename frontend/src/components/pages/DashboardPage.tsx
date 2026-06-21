@@ -8,6 +8,7 @@ import { RecentSalesTable } from '@/components/ui/RecentSalesTable';
 import { AlertsPanel } from '@/components/ui/AlertsPanel';
 import { OnboardingWizard } from '@/components/ui/OnboardingWizard';
 import { Badge, Panel, PanelHeader, ProgressBar, StatTile } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { planLimits } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
@@ -164,9 +165,7 @@ export function DashboardPage() {
               <p style={{ color: 'var(--text-muted)', fontSize: 12, margin: '2px 0 0 0' }}>{tx('Instantly extract and post expense receipts, supplier bills, or sales invoices with custom character-level GPT.')}</p>
             </div>
           </div>
-          <button onClick={goToScanBill} style={{ border: 'none', borderRadius: 8, background: 'var(--accent)', color: 'var(--accent-contrast)', padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all 0.2s ease' }}>
-            <BrainCircuit size={15} /> {tx('Scan Bill')}
-          </button>
+          <Button variant="default" onClick={goToScanBill}><BrainCircuit size={15} /> {tx('Scan Bill')}</Button>
         </div>
       </Panel>
 
@@ -182,12 +181,8 @@ export function DashboardPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: sp.md }}>
-            <button onClick={() => setActivePage('sales')} style={{ border: '1px solid var(--border)', borderRadius: br.md, background: 'transparent', color: 'var(--text-primary)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-              {tx('New Invoice')}
-            </button>
-            <button onClick={() => setActivePage('settings')} style={{ border: 'none', borderRadius: br.md, background: 'var(--accent)', color: 'var(--accent-contrast)', padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-              {tx('Templates')}
-            </button>
+            <Button variant="outline" onClick={() => setActivePage('sales')}>{tx('New Invoice')}</Button>
+            <Button variant="default" onClick={() => setActivePage('settings')}>{tx('Templates')}</Button>
           </div>
         </div>
         <div style={{ display: 'flex', gap: sp.xl, marginTop: sp.lg, flexWrap: 'wrap' }}>
@@ -206,9 +201,7 @@ export function DashboardPage() {
                 {uiFormat(settings.language, '{count} of {limit} monthly sales entries used. Pro removes usage limits and unlocks reports, team roles, and comparison tools.', { count: activeMonthSales, limit: planLimits.salesEntries })}
               </p>
             </div>
-            <button onClick={goToBilling} style={{ border: 'none', borderRadius: 8, background: 'var(--accent)', color: '#fff', padding: '8px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-              {tx('Upgrade to Pro')}
-            </button>
+            <Button variant="default" onClick={goToBilling}>{tx('Upgrade to Pro')}</Button>
           </div>
           <ProgressBar value={usage} tone={usage >= 85 ? 'warning' : 'accent'} />
         </Panel>
@@ -237,9 +230,7 @@ export function DashboardPage() {
               <Badge tone={lowStock.length ? 'danger' : 'success'}>{lowStock.length}</Badge>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: sp.sm }}>
-              <button onClick={goToAnalytics} style={{ border: '1px solid var(--border)', borderRadius: br.md, background: 'var(--accent-glow)', color: 'var(--accent)', padding: '8px 16px', cursor: 'pointer', fontWeight: 650, fontSize: 13 }}>
-                {tx('Open Analytics')}
-              </button>
+              <Button variant="outline" onClick={goToAnalytics}>{tx('Open Analytics')}</Button>
             </div>
           </div>
         </Panel>

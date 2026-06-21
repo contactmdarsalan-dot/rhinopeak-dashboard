@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { sp, br, fs } from '@/lib/layout';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -99,18 +100,6 @@ export function OnboardingTour() {
 
   if (!active) return null;
 
-  // ─── Shared skip button styling ─────────────────────────────────────────────
-  const skipBtnStyle = {
-    background: 'transparent',
-    border: '1px solid var(--border)',
-    borderRadius: br.md,
-    padding: `${sp.sm}px ${sp.lg}px`,
-    color: 'var(--text-muted)',
-    fontSize: fs.md,
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-  };
-
   // ─── Mobile: centered modal ─────────────────────────────────────────────────
   const mobileContent = isMobile && (
     <div
@@ -156,14 +145,9 @@ export function OnboardingTour() {
         <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, lineHeight: 1.6, textAlign: 'center' }}>
           Tap <strong style={{ color: 'var(--accent)' }}>More</strong> at the bottom, then tap <strong style={{ color: 'var(--accent)' }}>Getting Started</strong> to begin the interactive tour.
         </p>
-        <button
-          onClick={skipAction}
-          style={skipBtnStyle}
-          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-card-hover)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-muted)'; }}
-        >
+        <Button variant="outline" size="sm" onClick={skipAction}>
           Skip tour
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -241,14 +225,9 @@ export function OnboardingTour() {
           </p>
 
           <div style={{ display: 'flex', gap: sp.md, alignItems: 'center' }}>
-            <button
-              onClick={skipAction}
-              style={skipBtnStyle}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-card-hover)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-muted)'; }}
-            >
+            <Button variant="outline" size="sm" onClick={skipAction}>
               Skip tour
-            </button>
+            </Button>
             <p style={{ color: 'var(--text-muted)', fontSize: fs.sm, marginLeft: 'auto' }}>
               Click &quot;Getting Started&quot; above
             </p>

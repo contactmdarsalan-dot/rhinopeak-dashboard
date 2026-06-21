@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BrainCircuit, Building2, CheckCircle2, Eye, Mic, Plus, ReceiptText, Send, Sparkles, Square, Trash2, Upload, WalletCards } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { sp, grids, detailLink } from '@/lib/layout';
 import { formatCurrency } from '@/lib/utils';
 import { defaultExpenseCategories, paymentMethods, useAppStore } from '@/lib/store';
@@ -331,7 +332,7 @@ export function PartiesPage() {
               {parties.map((party) => (
                 <tr key={party.id} style={{ borderTop: '1px solid var(--border-subtle)' }}>
                   <td data-label={tx('Party')} data-card-primary="true" style={{ padding: '12px 14px' }}>
-                    <button onClick={() => setSelected(party.id)} style={{ background: 'transparent', border: 0, color: 'var(--text-primary)', fontWeight: 800, cursor: 'pointer', padding: 0 }}>{tx(party.name)}</button>
+                    <UIButton variant="ghost" onClick={() => setSelected(party.id)} style={{ fontWeight: 800, padding: 0 }}>{tx(party.name)}</UIButton>
                     <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{party.id}</p>
                   </td>
                   <td data-label={tx('Type')} data-align="center" style={{ padding: '12px 14px' }}><Badge tone="info">{tx(party.type)}</Badge></td>

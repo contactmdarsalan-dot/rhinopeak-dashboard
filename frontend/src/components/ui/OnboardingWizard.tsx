@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Building2, PackageCheck, TrendingUp, Users, X, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 
 const STEPS = [
@@ -99,26 +100,15 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
         }}
       >
         {/* Close button */}
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onClick={onClose}
           aria-label="Close onboarding"
-          style={{
-            position: 'absolute',
-            top: 16,
-            right: 16,
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--text-muted)',
-            padding: 4,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 6,
-          }}
+          style={{ position: 'absolute', top: 16, right: 16, color: 'var(--text-muted)' }}
         >
           <X size={18} />
-        </button>
+        </Button>
 
         {/* Progress bar */}
         <div style={{ display: 'flex', gap: 6, marginBottom: 28 }}>
@@ -193,81 +183,38 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
         {/* Action buttons */}
         <div style={{ display: 'flex', gap: 10 }}>
           {!isFirst && (
-            <button
-              onClick={() => setStep((s) => s - 1)}
-              style={{
-                flex: '0 0 auto',
-                padding: '11px 18px',
-                background: 'transparent',
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                fontSize: 14,
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={() => setStep((s) => s - 1)}>
               Back
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
+            variant="default"
+            size="sm"
             onClick={handleAction}
-            style={{
-              flex: 1,
-              padding: '12px 20px',
-              background: current.color,
-              color: 'white',
-              border: 'none',
-              borderRadius: 10,
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
+            style={{ flex: 1, background: current.color }}
           >
             {actionLabel}
             {step === 0 && <ArrowRight size={16} />}
-          </button>
+          </Button>
 
           {isLast && (
-            <button
-              onClick={onClose}
-              style={{
-                flex: '0 0 auto',
-                padding: '11px 18px',
-                background: 'transparent',
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                fontSize: 14,
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={onClose}>
               Skip
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Global skip link (non-last steps) */}
         {!isLast && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            style={{
-              width: '100%',
-              marginTop: 12,
-              padding: '8px',
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-muted)',
-              cursor: 'pointer',
-              fontSize: 12,
-            }}
+            style={{ width: '100%', marginTop: 12, color: 'var(--text-muted)', fontSize: 12 }}
           >
             Skip setup for now
-          </button>
+          </Button>
         )}
       </motion.div>
     </div>

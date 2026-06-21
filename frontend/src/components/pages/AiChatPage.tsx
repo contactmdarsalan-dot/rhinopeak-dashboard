@@ -3,7 +3,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send, Mic, MicOff, Sparkles, User, Bot, AlertTriangle, ArrowRight, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Badge, Button, Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Badge, Button as PrimitivesButton, Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { runAssistantCommandInBackend, type AssistantCommandResult } from '@/lib/api';
@@ -211,7 +212,7 @@ export function AiChatPage() {
           title={tx('AI Chat Assistant')} 
           subtitle={tx('Manage your business through natural language')} 
           action={
-            <Button variant="ghost" onClick={clearChat} style={{ color: 'var(--text-muted)' }}>
+            <Button variant="ghost" size="icon-sm" onClick={clearChat}>
               <Trash2 size={16} />
             </Button>
           }
@@ -331,18 +332,18 @@ export function AiChatPage() {
                 {activeCommand.requiresConfirmation && activeCommand.canExecute && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
                     <Button 
-                      variant="secondary" 
+                      variant="outline"
+                      size="sm"
                       onClick={() => setActiveCommand(null)}
-                      style={{ fontSize: 12, minHeight: 32 }}
                     >
                       {tx('Cancel')}
                     </Button>
                     <Button 
+                      size="sm"
                       onClick={() => submitCommand(activeCommand.transcript, true)} 
                       disabled={isWorking}
-                      style={{ fontSize: 12, minHeight: 32 }}
                     >
-                      {tx('Confirm & Execute')} <ArrowRight size={14} style={{ marginLeft: 4 }} />
+                      {tx('Confirm & Execute')} <ArrowRight size={14} />
                     </Button>
                   </div>
                 )}
@@ -374,34 +375,22 @@ export function AiChatPage() {
               boxShadow: 'var(--shadow-soft)'
             }}
           />
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={isListening ? stopListening : startListening}
-            style={{
-              position: 'absolute',
-              right: 14,
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: isListening ? 'var(--danger)' : 'var(--text-muted)'
-            }}
+            className="absolute right-2"
             title={isListening ? tx('Stop Listening') : tx('Start Speech Dictation')}
+            style={{ color: isListening ? 'var(--danger)' : 'var(--text-muted)' }}
           >
             {isListening ? <MicOff size={18} /> : <Mic size={18} />}
-          </button>
+          </Button>
         </div>
         
         <Button
+          size="icon"
           onClick={() => submitCommand()}
           disabled={isWorking || !input.trim()}
-          style={{
-            minHeight: 44,
-            width: 44,
-            padding: 0,
-            borderRadius: 14,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
         >
           <Send size={16} />
         </Button>

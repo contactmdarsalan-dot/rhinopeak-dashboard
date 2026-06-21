@@ -1,7 +1,8 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
 import { Download, Edit3, Plus, Trash2 } from 'lucide-react';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, ProGate, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Field, Modal, Panel, PanelHeader, ProGate, controlStyle } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { type Currency } from '@/lib/domain';
 import { languageName, translate, translatePaymentMethod, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -9,14 +10,15 @@ import { downloadTextFile } from '@/lib/utils';
 
 function Toggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="sm"
       onClick={onToggle}
       style={{
         width: 44,
         height: 24,
         borderRadius: 12,
-        border: 'none',
-        cursor: 'pointer',
+        padding: 0,
         background: active ? 'var(--accent)' : 'var(--border)',
         position: 'relative',
         flexShrink: 0,
@@ -35,7 +37,7 @@ function Toggle({ active, onToggle }: { active: boolean; onToggle: () => void })
           boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
         }}
       />
-    </button>
+    </Button>
   );
 }
 
@@ -379,7 +381,7 @@ export function SettingsPage() {
             <Button variant="secondary" onClick={() => downloadTextFile('rhinokhata-account-export.json', accountExport, 'application/json;charset=utf-8')}>
               <Download size={14} /> {t('settings.exportData')}
             </Button>
-            <Button variant="danger" onClick={deleteAccount}>
+            <Button variant="destructive" onClick={deleteAccount}>
               <Trash2 size={14} /> {t('settings.deleteAccount')}
             </Button>
           </div>

@@ -312,6 +312,8 @@ from apps.rhinopeak.services.bill_scan_service import (
 from apps.rhinopeak.services.mongo_service import (
     accept_invite,
     authenticate_access_token,
+    check_workspace_billing_automation,
+    is_platform_feature_enabled_for_workspace,
     authenticate_platform_token,
     bootstrap_payload,
     complete_payment_session,
@@ -636,6 +638,27 @@ def dispatch(request: HttpRequest, route: str) -> dict[str, Any]:
 
     token = bearer_token(request, required=True)
     user = authenticate_access_token(token)
+
+    # 1. Gate mobile endpoints behind pf-mobile-api check
+    if segments[:1] == ["mobile"]:
+        if not is_platform_feature_enabled_for_workspace("pf-mobile-api", user["workspaceId"]):
+            raise AppError(403, "Mobile API access is disabled.")
+
+    # 2. Check billing automation if active
+    if is_platform_feature_enabled_for_workspace("pf-billing-automation", user["workspaceId"]):
+        check_workspace_billing_automation(user["workspaceId"])
+        
+        from apps.rhinopeak.data.mongo import collection
+        workspace = collection("workspaces").find_one({"id": user["workspaceId"]})
+        status = workspace.get("status", "Trial") if workspace else "Trial"
+        if status in {"Expired", "Suspended"}:
+            is_billing_route = (
+                (method == "PATCH" and segments == ["billing", "plan"]) or
+                (method == "POST" and segments == ["payments", "initiate"]) or
+                (method == "POST" and segments in [["payments", "esewa", "verify"], ["payments", "khalti", "verify"]])
+            )
+            if method in {"POST", "PATCH", "DELETE"} and not is_billing_route:
+                raise AppError(402, f"Your workspace status is {status}. Payment required.")
 
     if method == "GET" and segments == ["bootstrap"]:
         key = _cache_key(user["workspaceId"], "bootstrap", user["id"])

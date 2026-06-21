@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
 import { planLimits } from '@/lib/domain';
 import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
@@ -73,7 +74,9 @@ function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: ()
   return (
     <div>
       {results.map(({ label, href, icon: Icon }) => (
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           key={href}
           onClick={() => {
             router.push(href);
@@ -81,24 +84,11 @@ function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: ()
           }}
           onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
           onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            gap: sp.md,
-            padding: '10px 14px',
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            textAlign: 'left',
-            color: 'var(--text-primary)',
-            fontSize: 13,
-            transition: 'background 0.15s ease',
-          }}
+          style={{ width: '100%', justifyContent: 'flex-start', gap: sp.md, color: 'var(--text-primary)', fontSize: 13 }}
         >
           <Icon size={15} color="var(--text-muted)" />
           <span>{label}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -307,53 +297,26 @@ export function Topbar() {
         </Badge>
       </span>
 
-      <motion.button
-        className="topbar-icon-button topbar-language"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+      <Button
+        variant="outline"
+        size="sm"
         onClick={() => updateSettings({ language: settings.language === 'ne' ? 'en' : 'ne' })}
-        style={{
-          minWidth: 58,
-          height: 36,
-          borderRadius: br.md,
-          border: '1px solid var(--border)',
-          background: 'var(--bg-card)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: sp.sm,
-          cursor: 'pointer',
-          color: 'var(--text-secondary)',
-          fontSize: 12,
-          fontWeight: 700,
-        }}
+        className="topbar-language"
         title={languageName(settings.language)}
       >
         <Languages size={15} />
         {settings.language === 'ne' ? 'NE' : 'EN'}
-      </motion.button>
+      </Button>
 
 
 
       <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
-        <motion.button
-          className="topbar-icon-button"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <Button
+          variant="outline"
+          size="icon"
           onClick={() => setShowNotifs(!showNotifs)}
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: br.md,
-            border: '1px solid var(--border)',
-            background: 'var(--bg-card)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            color: 'var(--text-secondary)',
-            position: 'relative',
-          }}
+          className="topbar-icon-button"
+          style={{ position: 'relative' }}
         >
           <Bell size={16} />
           {notifications.length > 0 && (
@@ -370,7 +333,7 @@ export function Topbar() {
               }}
             />
           )}
-        </motion.button>
+        </Button>
 
         <AnimatePresence>
           {showNotifs && (
@@ -422,26 +385,18 @@ export function Topbar() {
       </div>
 
       <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
-        <motion.button
-          className="topbar-icon-button"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <Button
+          variant="default"
+          size="icon"
           onClick={() => setShowProfile(!showProfile)}
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: br.md,
-            border: 'none',
-            background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-          }}
+          className="topbar-icon-button"
           title={tx('Profile')}
+          style={{
+            background: 'linear-gradient(135deg, oklch(0.50 0.14 170), oklch(0.55 0.12 175))',
+          }}
         >
           <User size={16} color="#fff" />
-        </motion.button>
+        </Button>
         <AnimatePresence>
           {showProfile && (
             <motion.div
@@ -469,25 +424,25 @@ export function Topbar() {
                 <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{currentUser.name}</p>
                 <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(currentUser.role)} - {currentUser.email}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   router.push('/settings');
                   setShowProfile(false);
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--border-subtle)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                style={{ width: '100%', padding: '10px 14px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', textAlign: 'left', cursor: 'pointer', fontSize: 13, transition: 'background 0.2s ease' }}
+                className="w-full justify-start"
               >
                 {t('topbar.accountSettings')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={logout}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'var(--danger-glow)'}
-                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                style={{ width: '100%', padding: '10px 14px', background: 'transparent', border: 'none', color: 'var(--danger)', textAlign: 'left', cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8, transition: 'background 0.2s ease' }}
+                className="w-full justify-start text-[var(--danger)] hover:bg-[var(--danger-glow)]"
               >
                 <LogOut size={14} /> {t('topbar.logout')}
-              </button>
+              </Button>
             </motion.div>
           )}
         </AnimatePresence>

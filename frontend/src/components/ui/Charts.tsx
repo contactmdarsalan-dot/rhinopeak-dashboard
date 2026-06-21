@@ -16,6 +16,7 @@ import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCompactCurrency, formatCurrency } from '@/lib/utils';
 import { Panel } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/button';
 
 const ACCENT = '#0B7C66';
 const CYAN = '#0D9488';
@@ -95,20 +96,13 @@ export function RevenueChart({
           <p style={{ color: 'var(--text-primary)', fontWeight: 650, fontSize: 14 }}>{tx(title)}</p>
           <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx(subtitle)}</p>
         </div>
-        <button
+        <Button
+          variant={showPrev ? 'default' : 'outline'}
+          size="sm"
           onClick={() => setShowPrev(!showPrev)}
-          style={{
-            padding: '5px 12px',
-            borderRadius: 6,
-            border: '1px solid var(--border)',
-            background: showPrev ? 'var(--accent-glow)' : 'transparent',
-            color: showPrev ? 'var(--accent)' : 'var(--text-secondary)',
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
         >
           {tx(comparisonLabel)}
-        </button>
+        </Button>
       </div>
       <ResponsiveContainer width="100%" height={218}>
         <AreaChart data={data} margin={{ top: 4, right: 4, left: -10, bottom: 0 }}>

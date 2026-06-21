@@ -4,6 +4,7 @@ import {
   Download, FileDown, Plus, Printer, Search, Share2, Trash2, Palette,
 } from 'lucide-react';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { InvoicePreview } from '@/components/ui/InvoicePreview';
 import { type Currency, type InvoiceTemplate, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
@@ -213,22 +214,6 @@ export function InvoicingPage() {
     return 'left';
   }
 
-  const detailLinkStyle = {
-    minHeight: 34,
-    padding: '7px 10px',
-    borderRadius: 8,
-    border: '1px solid var(--border)',
-    background: 'var(--bg-card)',
-    color: 'var(--text-secondary)',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    fontSize: 12,
-    fontWeight: 750,
-    textDecoration: 'none',
-  } as const;
-
   const [templateName, setTemplateName] = useState('');
   const [templateColor, setTemplateColor] = useState('#0B7C66');
   const [templateFormat, setTemplateFormat] = useState<'A4' | 'Thermal' | 'Mini'>('A4');
@@ -367,15 +352,9 @@ export function InvoicingPage() {
                     <td data-label={tx('Date')} style={{ padding: '10px 14px', color: 'var(--text-muted)', fontSize: 12 }}>{sale.date}</td>
                     <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '10px 14px' }}>
                       <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
-                        <button onClick={() => printInvoice(sale)} style={detailLinkStyle} title={tx('Print')}>
-                          <Printer size={14} />
-                        </button>
-                        <button onClick={() => downloadInvoicePdf(sale)} style={detailLinkStyle} title={tx('Download PDF')}>
-                          <FileDown size={14} />
-                        </button>
-                        <button onClick={() => shareWhatsApp(sale)} style={{ ...detailLinkStyle, background: '#25D366', color: '#fff', border: 'none', minWidth: 34 }} title={tx('Share via WhatsApp')}>
-                          <Share2 size={14} />
-                        </button>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => printInvoice(sale)} title={tx('Print')}><Printer size={14} /></UIButton>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => downloadInvoicePdf(sale)} title={tx('Download PDF')}><FileDown size={14} /></UIButton>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => shareWhatsApp(sale)} style={{ background: '#25D366', color: '#fff' }} title={tx('Share via WhatsApp')}><Share2 size={14} /></UIButton>
                         <Button variant="danger" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Delete invoice') : ''}>
                           <Trash2 size={14} />
                         </Button>

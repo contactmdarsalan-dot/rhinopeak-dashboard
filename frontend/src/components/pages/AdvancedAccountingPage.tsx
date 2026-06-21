@@ -7,6 +7,7 @@ import {
   Calculator 
 } from "lucide-react";
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from "@/components/ui/Primitives";
+import { Button as UIButton } from "@/components/ui/button";
 import { uiText } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import { formatCurrency } from "@/lib/utils";
@@ -290,7 +291,7 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
                   style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',borderRadius:8,background:isSelected?'var(--accent-glow)':'transparent',cursor:'pointer',marginBottom:4}}
                 >
                   <span style={{fontSize:13,fontWeight:isSelected?700:500,color:'var(--text-primary)'}}>{cc.name}</span>
-                  <button onClick={(e)=>{e.stopPropagation(); handleDelete(cc.costCenterId);}} style={{background:'transparent',border:'none',padding:4,color:'var(--danger)',cursor:'pointer'}}><Trash2 size={13}/></button>
+                  <UIButton variant="ghost" size="icon-sm" onClick={(e)=>{e.stopPropagation(); handleDelete(cc.costCenterId);}}><Trash2 size={13}/></UIButton>
                 </div>
               );
             })}
@@ -436,7 +437,7 @@ function BudgetsTab({ tx }: { tx: (v: string) => string }) {
                     <Badge tone={b.status==='Under Budget'?'success':b.status==='On Track'?'info':'warning'}>{tx(b.status)}</Badge>
                   </td>
                   <td style={{padding:'8px 12px',textAlign:'center'}}>
-                    <button onClick={()=>handleDelete(b.budgetId)} style={{background:'transparent',border:'none',color:'var(--danger)',cursor:'pointer',padding:4}}><Trash2 size={14}/></button>
+                    <UIButton variant="ghost" size="icon-sm" onClick={()=>handleDelete(b.budgetId)}><Trash2 size={14}/></UIButton>
                   </td>
                 </tr>
               ))}
@@ -565,14 +566,14 @@ export function AdvancedAccountingPage() {
         {TABS.map(({id,label,icon:Icon}) => {
           const isActive = activeTab === id;
           return (
-            <button key={id} onClick={()=>setActiveTab(id as AATab)}
-              style={{display:"flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:"8px 8px 0 0",border:"none",cursor:"pointer",
+            <UIButton key={id} variant="ghost" onClick={()=>setActiveTab(id as AATab)}
+              style={{borderRadius:"8px 8px 0 0",
                 background:isActive?"var(--accent-glow)":"transparent",
-                color:isActive?"var(--text-primary)":"var(--text-muted)",fontSize:12,
-                fontWeight:isActive?700:500,whiteSpace:"nowrap",transition:"all 0.15s ease",
+                color:isActive?"var(--text-primary)":"var(--text-muted)",
+                fontWeight:isActive?700:500,
                 borderBottom:isActive?"2px solid var(--accent)":"2px solid transparent",marginBottom:-1
               }}
-            ><Icon size={15}/><span>{label}</span></button>
+            ><Icon size={15}/><span>{label}</span></UIButton>
           );
         })}
       </div>

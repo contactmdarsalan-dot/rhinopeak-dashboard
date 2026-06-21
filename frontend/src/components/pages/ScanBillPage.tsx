@@ -8,6 +8,7 @@ import type { BillScan, ParsedBillScan, BillScanItem } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 import { uiCurrency, uiDate, uiDateTime, uiDigits, uiFormat, uiNumber, uiPercent, uiRecordText, uiText } from '@/lib/i18n';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 
 type SaveTarget = 'Expense' | 'Purchase' | 'Sale';
 
@@ -566,19 +567,15 @@ export function ScanBillPage() {
               </span>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {templates.map((tmpl, idx) => (
-                  <button
+                  <UIButton
                     key={tmpl.name}
+                    variant="secondary"
                     onClick={() => selectTemplate(idx)}
                     className="template-badge"
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: 20,
-                      fontSize: 12,
-                      fontWeight: 650,
-                    }}
+                    style={{ borderRadius: 20, fontSize: 12, fontWeight: 650 }}
                   >
                     {tx(tmpl.name)}
-                  </button>
+                  </UIButton>
                 ))}
               </div>
             </div>
@@ -820,13 +817,7 @@ export function ScanBillPage() {
                   <Field label="Total">
                     <input style={controlStyle} type="number" value={item.lineTotal} onChange={(event) => updateItem(index, { lineTotal: Number(event.target.value) || 0 })} />
                   </Field>
-                  <button
-                    aria-label={tx('Remove item')}
-                    onClick={() => removeItem(index)}
-                    style={{ minHeight: 38, border: '1px solid rgba(239,68,68,0.24)', color: 'var(--danger)', background: 'rgba(239,68,68,0.08)', borderRadius: 8, cursor: 'pointer' }}
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  <UIButton variant="ghost" size="icon-sm" aria-label={tx('Remove item')} onClick={() => removeItem(index)}><Trash2 size={15} /></UIButton>
                 </div>
               ))}
               
@@ -1299,7 +1290,7 @@ export function ScanBillPage() {
           {/* Scanner Header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{tx('KaroBrain Camera Scanner')}</h3>
-            <button onClick={stopScanner} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', padding: '4px 8px', outline: 'none' }}><X size={22} /></button>
+            <UIButton variant="ghost" onClick={stopScanner} style={{ color: '#888' }}><X size={22} /></UIButton>
           </div>
 
           {/* Main Preview Area */}
@@ -1344,7 +1335,8 @@ export function ScanBillPage() {
           <div style={{ background: '#0a0e1a', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             {!capturedImage ? (
               <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <button
+                <UIButton
+                  variant="ghost"
                   onClick={capturePhoto}
                   style={{
                     width: 72,
@@ -1352,16 +1344,12 @@ export function ScanBillPage() {
                     borderRadius: '50%',
                     border: '4px solid #fff',
                     background: 'rgba(255,255,255,0.2)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
                     boxShadow: '0 0 20px rgba(255,255,255,0.2)',
-                    outline: 'none'
+                    padding: 0
                   }}
                 >
                   <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#fff' }} />
-                </button>
+                </UIButton>
               </div>
             ) : (
               <>
@@ -1372,14 +1360,14 @@ export function ScanBillPage() {
                     { key: 'magic', label: 'Magic Color' },
                     { key: 'bw', label: 'B&W Doc' }
                   ].map((f) => (
-                    <button
+                    <UIButton
                       key={f.key}
+                      variant="ghost"
                       onClick={(e) => {
                         e.stopPropagation();
                         setScannerFilter(f.key as typeof scannerFilter);
                       }}
                       style={{
-                        padding: '8px 16px',
                         borderRadius: 20,
                         border: '1px solid',
                         borderColor: scannerFilter === f.key ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
@@ -1387,58 +1375,47 @@ export function ScanBillPage() {
                         color: scannerFilter === f.key ? 'var(--accent)' : '#fff',
                         fontWeight: 600,
                         fontSize: 12,
-                        cursor: 'pointer',
-                        outline: 'none'
                       }}
                     >
                       {tx(f.label)}
-                    </button>
+                    </UIButton>
                   ))}
                 </div>
 
                 {/* Confirm / Retake Buttons */}
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <button
+                  <UIButton
+                    variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       setCapturedImage(null);
                     }}
                     style={{
                       flex: 1,
-                      padding: '12px',
                       borderRadius: 12,
                       border: '1px solid rgba(255,255,255,0.15)',
-                      background: 'transparent',
                       color: '#fff',
                       fontWeight: 700,
                       fontSize: 14,
-                      cursor: 'pointer',
-                      outline: 'none'
                     }}
                   >
                     {tx('Retake')}
-                  </button>
-                  <button
+                  </UIButton>
+                  <UIButton
+                    variant="default"
                     onClick={(e) => {
                       e.stopPropagation();
                       confirmScannerPhoto();
                     }}
                     style={{
                       flex: 1,
-                      padding: '12px',
                       borderRadius: 12,
-                      border: 'none',
-                      background: 'var(--accent)',
-                      color: 'var(--accent-contrast)',
                       fontWeight: 700,
                       fontSize: 14,
-                      cursor: 'pointer',
-                      boxShadow: '0 4px 15px rgba(45,212,191,0.25)',
-                      outline: 'none'
                     }}
                   >
                     {tx('Confirm & Scan')}
-                  </button>
+                  </UIButton>
                 </div>
               </>
             )}

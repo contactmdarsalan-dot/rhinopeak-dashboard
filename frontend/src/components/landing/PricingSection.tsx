@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 type BillingPeriod = 'monthly' | 'yearly';
 type Currency = 'NPR' | 'USD' | 'GBP' | 'EUR';
@@ -89,29 +90,23 @@ export function PricingSection() {
           {/* Top bar: toggle + currency */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12 relative">
             {/* Toggle */}
-            <div className="bg-gray-50 border border-gray-200/60 rounded-full p-2.5 inline-flex gap-1.5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-              <button
+            <div className="bg-gray-50 border border-gray-200/60 rounded-full p-1 inline-flex gap-1 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+              <Button
                 type="button"
+                size="sm"
+                variant={billing === 'monthly' ? 'default' : 'ghost'}
                 onClick={() => setBilling('monthly')}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-all cursor-pointer ${
-                  billing === 'monthly'
-                    ? 'bg-brand-green-500 text-white shadow-sm'
-                    : 'bg-transparent text-gray-600 hover:text-gray-900'
-                }`}
               >
                 Monthly
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="sm"
+                variant={billing === 'yearly' ? 'default' : 'ghost'}
                 onClick={() => setBilling('yearly')}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-all cursor-pointer ${
-                  billing === 'yearly'
-                    ? 'bg-brand-green-500 text-white shadow-sm'
-                    : 'bg-transparent text-gray-600 hover:text-gray-900'
-                }`}
               >
                 Yearly
-              </button>
+              </Button>
             </div>
 
             {/* Currency select */}
@@ -183,7 +178,7 @@ export function PricingSection() {
               {/* CTA */}
               <a
                 href="/signup"
-                className="flex items-center justify-center bg-brand-green-900 text-white hover:bg-brand-green-600 rounded-full h-12 px-6 w-full mt-auto font-semibold text-sm transition-all duration-200"
+                className={buttonVariants({ size: "lg", className: "bg-brand-green-900 hover:bg-brand-green-600 w-full mt-auto" })}
               >
                 Start My Free 14-Day Trial
               </a>
@@ -237,7 +232,7 @@ export function PricingSection() {
               {/* CTA */}
               <a
                 href="/signup"
-                className="flex items-center justify-center bg-brand-orange-500 text-white hover:bg-brand-orange-600 rounded-full h-12 px-6 w-full mt-auto font-semibold text-sm shadow-md transition-all duration-300"
+                className={buttonVariants({ size: "lg", className: "w-full mt-auto shadow-md" })}
               >
                 Start My Free 14-Day Trial
               </a>
@@ -279,7 +274,7 @@ export function PricingSection() {
               {/* CTA */}
               <a
                 href="/contact"
-                className="flex items-center justify-center bg-brand-green-900 text-white hover:bg-brand-green-600 rounded-full h-12 px-6 w-full mt-auto font-semibold text-sm transition-all duration-205"
+                className={buttonVariants({ size: "lg", className: "bg-brand-green-900 hover:bg-brand-green-600 w-full mt-auto" })}
               >
                 Contact us
               </a>

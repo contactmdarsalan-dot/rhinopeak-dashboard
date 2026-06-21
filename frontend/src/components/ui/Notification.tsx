@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, AlertCircle, CheckCircle, Info, AlertTriangle } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { Button } from '@/components/ui/button';
 
 const noticeStyles: Record<string, { icon: typeof AlertCircle; bg: string; border: string; color: string }> = {
   success: { icon: CheckCircle, bg: 'color-mix(in srgb, var(--success) 8%, transparent)', border: 'color-mix(in srgb, var(--success) 25%, transparent)', color: 'var(--success)' },
@@ -65,21 +66,15 @@ export function NoticeBanner() {
       `}</style>
       <Icon size={18} style={{ flexShrink: 0 }} />
       <span style={{ flex: 1, lineHeight: 1.4 }}>{lastNotice}</span>
-      <button
+      <Button
+        variant="ghost"
+        size="icon-sm"
         onClick={() => { setDismissed(true); setTimeout(() => clearNotice(), 300); }}
-        style={{
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          color: cfg.color,
-          padding: 2,
-          opacity: 0.6,
-          display: 'flex',
-        }}
         aria-label="Dismiss"
+        style={{ color: cfg.color, opacity: 0.6 }}
       >
         <X size={16} />
-      </button>
+      </Button>
     </div>
   );
 }

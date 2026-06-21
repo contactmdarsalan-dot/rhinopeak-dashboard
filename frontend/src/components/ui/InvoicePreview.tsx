@@ -1,6 +1,7 @@
 'use client';
 
 import { Printer, Download, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { type Sale, type Customer, type Business, type InvoiceTemplate, type AppSettings, type Currency, type Address } from '@/lib/domain';
 import { amountToWords } from '@/lib/invoiceEngine';
 
@@ -235,9 +236,9 @@ export function InvoicePreview({
 
       {/* Action Buttons */}
       <div style={{ display: 'flex', gap: 10, marginTop: 10, justifyContent: 'flex-end' }} className="no-print">
-        {onPrint && <button onClick={onPrint} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><Printer size={14} /> Print</button>}
-        {onDownload && <button onClick={onDownload} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><Download size={14} /> Download</button>}
-        {onWhatsApp && <button onClick={onWhatsApp} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#25D366', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 650, display: 'flex', alignItems: 'center', gap: 6 }}><MessageSquare size={14} /> WhatsApp</button>}
+        {onPrint && <Button variant="outline" onClick={onPrint}><Printer size={14} /> Print</Button>}
+        {onDownload && <Button variant="outline" onClick={onDownload}><Download size={14} /> Download</Button>}
+        {onWhatsApp && <Button variant="default" onClick={onWhatsApp} style={{ background: '#25D366', borderColor: '#25D366' }}><MessageSquare size={14} /> WhatsApp</Button>}
       </div>
     </div>
   );

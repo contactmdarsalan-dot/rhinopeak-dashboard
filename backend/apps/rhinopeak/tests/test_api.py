@@ -963,6 +963,14 @@ class TenantWorkflowApiTests(RhinoPeakApiTestCase):
             1,
         )
 
+        # Enable pf-advanced-reports flag for the test workspace
+        from apps.rhinopeak.data.mongo import collection
+        collection("platform_feature_flags").update_one(
+            {"id": "pf-advanced-reports"},
+            {"$set": {"enabled": True, "rollout": 100}},
+            upsert=True,
+        )
+
         report = self.assert_status(
             self.api(
                 "POST",
@@ -1294,3 +1302,139 @@ class PlatformOwnerApiTests(RhinoPeakApiTestCase):
         self.assertIn(session_id, session_ids)
         self.assertTrue(self.assert_status(self.api("PATCH", f"/platform/sessions/{session_id}", {}, token=owner_token), 200)["ok"])
         self.assert_status(self.api("GET", "/platform/bootstrap", token=owner_token), 401)
+
+
+class FeatureFlagAndBillingEnforcementTests(RhinoPeakApiTestCase):
+    def test_feature_flags_and_billing_gates(self):
+        # 1. Register a user/workspace to test
+        resp = self.assert_status(
+            self.api(
+                "POST",
+                "/auth/register",
+                {
+                    "businessName": f"Test Flag Org {self.suffix}",
+                    "name": "Jane User",
+                    "email": f"jane_{self.suffix}@example.com",
+                    "password": "StrongPassword123!",
+                },
+            ),
+            200,
+        )
+        token = resp["session"]["accessToken"]
+        from apps.rhinopeak.data.mongo import collection
+        user_doc = collection("users").find_one({"email": f"jane_{self.suffix}@example.com"})
+        workspace_id = user_doc["workspaceId"]
+
+        # Ensure platform admin setup for managing flags
+        setup_resp = self.assert_status(
+            self.api(
+                "POST",
+                "/platform/auth/setup-owner",
+                {
+                    "setupToken": self.platform_setup_token,
+                    "name": "Owner Admin",
+                    "email": f"owner_admin_{self.suffix}@example.com",
+                    "password": "AdminPassword123!",
+                },
+            ),
+            200,
+        )
+        owner_token = setup_resp["session"]["accessToken"]
+
+        # Helper to set flag enabled and rollout values
+        def set_flag(flag_id, enabled, rollout):
+            self.assert_status(
+                self.api(
+                    "PATCH",
+                    f"/platform/feature-flags/{flag_id}",
+                    {"enabled": enabled, "rollout": rollout},
+                    token=owner_token,
+                ),
+                200,
+            )
+
+        # ----------------------------------------------------
+        # Test 1: pf-mobile-api Gating
+        # ----------------------------------------------------
+        # A. Disable pf-mobile-api (rollout=0, enabled=False)
+        set_flag("pf-mobile-api", False, 0)
+        self.assert_status(self.api("GET", "/mobile/bootstrap", token=token), 403)
+
+        # B. Enable pf-mobile-api (rollout=100, enabled=True)
+        set_flag("pf-mobile-api", True, 100)
+        self.assert_status(self.api("GET", "/mobile/bootstrap", token=token), 200)
+
+        # ----------------------------------------------------
+        # Test 2: pf-advanced-reports Gating
+        # ----------------------------------------------------
+        # By default plan is free, which blocks reports anyway because it needs pro.
+        # Let's upgrade plan to pro
+        collection("workspaces").update_one(
+            {"id": workspace_id},
+            {"$set": {"plan": "pro"}}
+        )
+
+        # A. Disable pf-advanced-reports
+        set_flag("pf-advanced-reports", False, 0)
+        # Verify creating advanced report (Executive/Detailed or Scheduled) fails with 403
+        self.assert_status(
+            self.api("POST", "/reports", {"title": "Monthly KPI", "template": "Executive", "status": "Ready"}, token=token),
+            403
+        )
+        self.assert_status(
+            self.api("POST", "/reports", {"title": "Scheduled KPI", "template": "Minimal", "status": "Scheduled", "scheduledAt": "2026-06-30"}, token=token),
+            403
+        )
+        # Basic report (Minimal template, not scheduled) should succeed
+        self.assert_status(
+            self.api("POST", "/reports", {"title": "Simple KPI", "template": "Minimal", "status": "Ready"}, token=token),
+            200
+        )
+
+        # B. Enable pf-advanced-reports
+        set_flag("pf-advanced-reports", True, 100)
+        self.assert_status(
+            self.api("POST", "/reports", {"title": "Monthly KPI Pro", "template": "Executive", "status": "Ready"}, token=token),
+            200
+        )
+
+        # ----------------------------------------------------
+        # Test 3: pf-billing-automation & Auto-expiration / 402 gating
+        # ----------------------------------------------------
+        # A. Disable pf-billing-automation, set trial to yesterday
+        set_flag("pf-billing-automation", False, 0)
+        from django.utils import timezone
+        from datetime import timedelta
+        yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
+        collection("workspaces").update_one(
+            {"id": workspace_id},
+            {"$set": {"trialEndsAt": yesterday, "status": "Trial"}}
+        )
+
+        # Even though trial ended, billing automation is disabled, so modifying request should still work
+        self.assert_status(
+            self.api("POST", "/parties", {"name": "Test Party", "type": "Customer"}, token=token),
+            200
+        )
+
+        # B. Enable pf-billing-automation (it should trigger auto-expiration on next request)
+        set_flag("pf-billing-automation", True, 100)
+
+        # Any request (like GET bootstrap) should process the billing automation check and auto-expire workspace
+        self.assert_status(self.api("GET", "/bootstrap", token=token), 200)
+
+        # Verify status is Expired in db
+        workspace = collection("workspaces").find_one({"id": workspace_id})
+        self.assertEqual(workspace.get("status"), "Expired")
+
+        # Now any modifying request should fail with 402 Payment Required
+        self.assert_status(
+            self.api("POST", "/parties", {"name": "Blocked Party", "type": "Customer"}, token=token),
+            402
+        )
+
+        # Billing route (like POST payment initiate or PATCH billing plan) should NOT be blocked
+        self.assert_status(
+            self.api("POST", "/payments/initiate", {"gateway": "esewa", "plan": "pro", "billingCycle": "monthly", "amount": 1499}, token=token),
+            200
+        )

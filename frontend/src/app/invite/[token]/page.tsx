@@ -6,6 +6,7 @@ import { CheckCircle2, Mountain, Users, ShieldCheck, ArrowRight } from 'lucide-r
 import Link from 'next/link';
 import { acceptInviteInBackend, getInviteInBackend } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
+import { Button } from '@/components/ui/button';
 
 export default function InviteAcceptPage() {
   const params = useParams();
@@ -269,34 +270,22 @@ export default function InviteAcceptPage() {
                 </div>
               )}
 
-              <button
+              <Button
                 type="submit"
+                variant="default"
+                size="lg"
                 disabled={status === 'accepting'}
-                style={{
-                  background: '#0B7C66',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: 10,
-                  padding: '13px 20px',
-                  fontWeight: 700,
-                  fontSize: 14,
-                  cursor: status === 'accepting' ? 'not-allowed' : 'pointer',
-                  opacity: status === 'accepting' ? 0.7 : 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                }}
+                style={{ width: '100%' }}
               >
                 {status === 'accepting' ? (
                   'Joining workspace...'
                 ) : (
                   <>
-                    <span>Accept &amp; Join Workspace</span>
+                    <span>Accept & Join Workspace</span>
                     <ArrowRight size={16} />
                   </>
                 )}
-              </button>
+              </Button>
             </form>
 
             <p

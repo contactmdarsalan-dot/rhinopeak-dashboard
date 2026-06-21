@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Building2, CreditCard, Download, Edit3, FileText, Package, Printer, ReceiptText, ShoppingCart, Trash2, Users, WalletCards } from 'lucide-react';
 import { deleteBillScanInBackend } from '@/lib/api';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Button as UIButton } from '@/components/ui/button';
 import { sp, br, fs } from '@/lib/layout';
 import type { CashBankAccountType, CustomerSegment, MoneyMovementType, PartyType, PaymentMethod, PurchaseStatus, SaleStatus } from '@/lib/domain';
 import { uiProductList, uiRecordText, uiText } from '@/lib/i18n';
@@ -423,12 +424,8 @@ function DocumentPreview({ document }: { document: DetailDocument }) {
         subtitle={tx('Preview the record as a structured bill.')}
         action={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={printDocument} style={documentActionStyle}>
-              <Printer size={14} /> {tx('Print')}
-            </button>
-            <button type="button" onClick={downloadDocument} style={documentActionStyle}>
-              <Download size={14} /> {tx('Download')}
-            </button>
+            <UIButton variant="outline" size="sm" onClick={printDocument}><Printer size={14} /> {tx('Print')}</UIButton>
+            <UIButton variant="outline" size="sm" onClick={downloadDocument}><Download size={14} /> {tx('Download')}</UIButton>
           </div>
         }
       />
@@ -609,22 +606,6 @@ function DocumentPartyBlock({ title, fields }: { title: string; fields: Document
     </div>
   );
 }
-
-const documentActionStyle = {
-  minHeight: 34,
-  padding: '7px 10px',
-  borderRadius: 8,
-  border: '1px solid var(--border)',
-  background: 'var(--bg-primary)',
-  color: 'var(--text-secondary)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 7,
-  fontSize: 12,
-  fontWeight: 750,
-  cursor: 'pointer',
-} as const;
 
 function primaryDocumentName(document: DetailDocument) {
   return document.from.find((field) => ['Business', 'Vendor', 'Supplier', 'Paid from', 'Account'].includes(field.label))?.value
