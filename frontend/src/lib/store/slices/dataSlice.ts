@@ -282,7 +282,7 @@ export interface RoleInput {
 
 export type AppSettings = DomainAppSettings;
 
-import { defaultExpenseCategories, paymentMethods, saleStatuses, userRoles, reportTemplates } from './uiSlice';
+import { defaultExpenseCategories } from './uiSlice';
 
 const defaultInventoryCategories = ['General', 'Dairy', 'Grocery', 'Beverage', 'Household'];
 
@@ -895,7 +895,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
             email: syncedMember.email,
             role: syncedMember.role,
           }
-        : (state as any).currentUser,
+        : state.currentUser,
       sales: payload.sales,
       parties: applyPartyBalances(payload.parties ?? state.parties, payload.partyLedger ?? state.partyLedger),
       partyLedger: payload.partyLedger ?? state.partyLedger,

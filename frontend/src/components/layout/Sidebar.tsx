@@ -1,7 +1,7 @@
 'use client';
 import {
   LayoutDashboard, ShoppingCart, BarChart2, Users, Calculator,
-  Package, FileText, Settings, ChevronLeft, Zap, CreditCard, ShieldCheck,
+  Package, FileText, Settings, ChevronLeft, CreditCard, ShieldCheck,
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
   BrainCircuit, MessageSquare, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText,
 } from 'lucide-react';

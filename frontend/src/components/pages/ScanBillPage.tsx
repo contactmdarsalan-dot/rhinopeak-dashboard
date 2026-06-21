@@ -6,7 +6,7 @@ import { BrainCircuit, Camera, CheckCircle2, Plus, Trash2, Sparkles, RefreshCw, 
 import { approveBillScanInBackend, parseBillScanInBackend, uploadBillScanInBackend, deleteBillScanInBackend } from '@/lib/api';
 import type { BillScan, ParsedBillScan, BillScanItem } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
-import { uiCurrency, uiDate, uiDateTime, uiDigits, uiFormat, uiNumber, uiPercent, uiRecordText, uiText } from '@/lib/i18n';
+import { uiCurrency, uiDate, uiDigits, uiFormat, uiNumber, uiPercent, uiRecordText, uiText } from '@/lib/i18n';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile, controlStyle, Modal } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 
@@ -27,8 +27,6 @@ const emptyParsed: ParsedBillScan = {
   notes: '',
   rawText: '',
 };
-
-const templates: any[] = [];
 
 const detailLinkStyle = {
   minHeight: 32,
@@ -79,7 +77,6 @@ export function ScanBillPage() {
   const tx = (value: string) => uiText(settings.language, value);
   const tv = (value: string | null | undefined) => uiRecordText(settings.language, value);
   const td = (value: string | null | undefined) => uiDate(settings.language, value);
-  const tdt = (value: string | null | undefined) => uiDateTime(settings.language, value);
   const tn = (value: number, options?: Intl.NumberFormatOptions) => uiNumber(settings.language, value, options);
   const tc = (value: number) => uiCurrency(settings.language, value);
   const tp = (value: number) => uiPercent(settings.language, value);

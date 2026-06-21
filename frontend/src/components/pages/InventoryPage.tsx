@@ -114,7 +114,7 @@ const presets = [
 function ProductThumbnail({ productImage, name }: { productImage?: string; name: string }) {
   const cleanName = name.toLowerCase();
   
-  if (productImage && (productImage.startsWith('http') || productImage.startsWith('/'))) {
+  if (productImage && (productImage.startsWith('http') || productImage.startsWith('/') || productImage.startsWith('data:'))) {
     return (
       <Image 
         src={productImage} 

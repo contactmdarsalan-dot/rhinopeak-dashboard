@@ -31,7 +31,7 @@ import {
   UtensilsCrossed,
   Wrench,
 } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword, loginWithGoogleInBackend } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -408,18 +408,12 @@ function usePublicCopy() {
 function Brand({ compact = false, copy }: { compact?: boolean; copy: PublicCopy }) {
   return (
     <Link href="/" className="flex items-center gap-2" aria-label={`${copy.brand} home`}>
-      <div className="relative flex items-center justify-center">
-        <img
-          src="/RhinoKhataLabs_transparent.png"
-          alt="RhinoKhata Labs Logo"
-          style={{ width: compact ? 34 : 40, height: compact ? 34 : 40, objectFit: 'contain' }}
-          className="object-contain"
-        />
-      </div>
-      <span>
-        <span className="block text-sm font-bold tracking-tight text-[var(--text-primary)]">{copy.brand}</span>
-        {!compact && <span className="block text-xs text-[var(--text-muted)]">{copy.subtitle}</span>}
-      </span>
+      <img
+        src="/rhinokhata_logo.png"
+        alt="RhinoKhata Logo"
+        style={{ height: compact ? 30 : 36, width: 'auto', objectFit: 'contain' }}
+        className="object-contain"
+      />
     </Link>
   );
 }

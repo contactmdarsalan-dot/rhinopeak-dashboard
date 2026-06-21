@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send, Mic, MicOff, Sparkles, User, Bot, AlertTriangle, ArrowRight, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Badge, Button as PrimitivesButton, Panel, PanelHeader } from '@/components/ui/Primitives';
+import { Badge, Panel, PanelHeader } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';

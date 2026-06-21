@@ -25,7 +25,6 @@ import {
   UserCog,
   UserPlus,
   UsersRound,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -53,7 +52,6 @@ import {
 } from '@/lib/api';
 import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPriority, type SupportTicket } from '@/lib/domain';
 import { Badge, Button, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
-import { Button as UIButton } from '@/components/ui/button';
 import { downloadCsv, formatCurrency, formatNumber } from '@/lib/utils';
 
 const STORAGE_KEY = 'rhinopeak-platform-session-v1';
