@@ -18,56 +18,33 @@ from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.security import hash_password, hash_token, make_id, new_reset_token, new_token, verify_password
 from apps.rhinopeak.models.mongo_schema import ENTITY_SCHEMAS, RECORD_SCHEMA_BY_KIND
 
+from .normalization_service import (
+    normalize_email,
+    require_text,
+    require_email,
+    stock_status,
+    sale_total,
+    days_between,
+    customer_segment,
+    slugify,
+    iso_now,
+    today_string,
+    future_iso,
+)
+from .feature_flag_service import (
+    PLATFORM_FEATURE_FLAG_DEFAULTS,
+    FEATURE_AREAS,
+    FEATURE_RISKS,
+    DEFAULT_PLATFORM_FLAG_IDS,
+    ensure_platform_feature_flags,
+    _calculate_flag_rollout,
+    platform_feature_flags,
+    is_platform_feature_enabled_for_workspace,
+    check_workspace_billing_automation,
+)
+
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 logger = logging.getLogger(__name__)
-
-PLATFORM_FEATURE_FLAG_DEFAULTS = [
-    {
-        "id": "pf-tenant-invites",
-        "name": "Tenant self-service invites",
-        "area": "Platform",
-        "description": "Allow tenant owners to invite teammates without platform support.",
-        "enabled": True,
-        "rollout": 100,
-        "risk": "Low",
-    },
-    {
-        "id": "pf-nepali-localization",
-        "name": "Nepali localization",
-        "area": "Platform",
-        "description": "Expose Nepali website, auth, dashboard labels, and local formats.",
-        "enabled": True,
-        "rollout": 100,
-        "risk": "Low",
-    },
-    {
-        "id": "pf-mobile-api",
-        "name": "Mobile API access",
-        "area": "Security",
-        "description": "Enable mobile bootstrap and token-based API access for workspace apps.",
-        "enabled": True,
-        "rollout": 75,
-        "risk": "Medium",
-    },
-    {
-        "id": "pf-advanced-reports",
-        "name": "Advanced reports",
-        "area": "Reports",
-        "description": "Roll out scheduled reports, exports, and executive report templates.",
-        "enabled": False,
-        "rollout": 35,
-        "risk": "Medium",
-    },
-    {
-        "id": "pf-billing-automation",
-        "name": "Billing automation",
-        "area": "Billing",
-        "description": "Automate subscription state, payment reminders, and plan enforcement.",
-        "enabled": False,
-        "rollout": 20,
-        "risk": "High",
-    },
-]
 
 PLATFORM_ADMIN_ROLES = {"Platform Owner", "Super Admin", "Support Admin"}
 PLATFORM_ADMIN_STATUSES = {"Active", "Invited", "Suspended"}
@@ -75,9 +52,6 @@ PLATFORM_ORG_STATUSES = {"Active", "Trial", "At Risk", "Suspended", "Expired"}
 PLATFORM_PLANS = {"free", "pro"}
 SUPPORT_PRIORITIES = {"Low", "Medium", "High", "Critical"}
 SUPPORT_STATUSES = {"Open", "Watching", "Resolved"}
-FEATURE_AREAS = {"Billing", "Reports", "Analytics", "Security", "Platform"}
-FEATURE_RISKS = {"Low", "Medium", "High"}
-DEFAULT_PLATFORM_FLAG_IDS = {item["id"] for item in PLATFORM_FEATURE_FLAG_DEFAULTS}
 
 
 def index_exists(collection_name: str, keys: list[tuple[str, int]], **options: Any) -> bool:
@@ -106,42 +80,6 @@ def create_index_if_missing(collection_name: str, keys: list[tuple[str, int]], *
         raise
 
 
-def normalize_email(email: str) -> str:
-    return email.strip().lower()
-
-
-def require_text(data: dict[str, Any], key: str, label: str | None = None) -> str:
-    value = str(data.get(key, "")).strip()
-    if not value:
-        raise AppError(400, f"{label or key} is required.")
-    return value
-
-
-def require_email(email: str) -> str:
-    if not EMAIL_RE.match(email):
-        raise AppError(400, "Enter a valid email address.")
-    return email
-
-
-def stock_status(stock: float, reorder_level: float) -> str:
-    if stock <= 0:
-        return "Out of Stock"
-    if stock <= reorder_level:
-        return "Low Stock"
-    return "In Stock"
-
-
-def sale_total(items: list[dict[str, Any]], status: str) -> float:
-    if status == "Refunded":
-        return 0
-    total = 0.0
-    for item in items:
-        total += float(item.get("quantity", 0)) * float(item.get("unitPrice", 0))
-        total -= float(item.get("discount", 0))
-        total += float(item.get("tax", 0))
-    return round(total, 2)
-
-
 def normalize_sale_items(user: dict[str, Any], items: Any) -> list[dict[str, Any]]:
     normalized: list[dict[str, Any]] = []
     if not isinstance(items, list):
@@ -165,30 +103,6 @@ def normalize_sale_items(user: dict[str, Any], items: Any) -> list[dict[str, Any
             }
         )
     return normalized
-
-
-def days_between(start: str, end: str) -> int:
-    try:
-        start_dt = datetime.fromisoformat(start[:10])
-        end_dt = datetime.fromisoformat(end[:10])
-        return (end_dt - start_dt).days
-    except ValueError:
-        return 0
-
-
-def customer_segment(total_spent: float, orders: int, last_order: str) -> str:
-    if total_spent >= 200000 or orders >= 6:
-        return "VIP"
-    if last_order and days_between(last_order, today_string()) > 21:
-        return "At-Risk"
-    if orders >= 3:
-        return "Regular"
-    return "Occasional"
-
-
-def slugify(value: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
-    return slug or "item"
 
 
 def active_business_id_for(user: dict[str, Any]) -> str:
@@ -566,18 +480,6 @@ def normalize_record_payload(kind: str, payload: dict[str, Any], existing_payloa
     return record
 
 
-def iso_now() -> str:
-    return timezone.now().isoformat(timespec="seconds")
-
-
-def today_string() -> str:
-    return timezone.localdate().isoformat()
-
-
-def future_iso(**kwargs: int) -> str:
-    return (timezone.now() + timedelta(**kwargs)).isoformat(timespec="seconds")
-
-
 def subscription_status_for_workspace_status(status: str) -> str:
     normalized = status.strip()
     if normalized == "Active":
@@ -801,6 +703,25 @@ def list_records(workspace_id: str, kind: str) -> list[dict[str, Any]]:
         dict(row.get("payload", {}))
         for row in collection("records").find({"workspaceId": workspace_id, "kind": kind}).sort("createdAt", -1)
     ]
+
+
+def paginated_query(coll, query, sort_key, sort_dir=-1, page=1, page_size=50, data_key="data"):
+    page = max(1, int(page or 1))
+    page_size = min(500, max(1, int(page_size or 50)))
+    total = coll.count_documents(query)
+    offset = (page - 1) * page_size
+    rows = list(coll.find(query).sort(sort_key, sort_dir).skip(offset).limit(page_size))
+    return {
+        data_key: [strip_mongo_id(r) for r in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 
 def list_records_page(
@@ -1244,229 +1165,6 @@ def platform_organizations() -> list[dict[str, Any]]:
             }
         )
     return organizations
-
-
-def ensure_platform_feature_flags() -> None:
-    now = iso_now()
-    for item in PLATFORM_FEATURE_FLAG_DEFAULTS:
-        collection("platform_feature_flags").update_one(
-            {"id": item["id"]},
-            {
-                "$setOnInsert": {
-                    **item,
-                    "createdAt": now,
-                    "updatedAt": now,
-                }
-            },
-            upsert=True,
-        )
-
-
-def _calculate_flag_rollout(
-    flag: dict[str, Any],
-    organizations: list[dict[str, Any]],
-    total_open_tickets: int,
-) -> tuple[int, dict[str, float]]:
-    if not flag.get("enabled", False):
-        return 0, {"adoption": 0, "avgHealth": 0, "ticketImpact": 0, "timeRamp": 0, "riskCap": 100}
-
-    total_orgs = len(organizations)
-    if total_orgs == 0:
-        return 0, {"adoption": 0, "avgHealth": 0, "ticketImpact": 0, "timeRamp": 0, "riskCap": 100}
-
-    flag_id = flag.get("id", "")
-
-    # 1. Adoption rate (30%) — % of tenants where flag resolves enabled
-    enabled_count = 0
-    health_scores = []
-    for org in organizations:
-        org_id = org.get("id", "")
-        input_str = f"{org_id}{flag_id}"
-        h = hashlib.sha256(input_str.encode("utf-8")).hexdigest()
-        val = int(h[:8], 16) % 100
-        current_rollout = int(flag.get("rollout", 0))
-        if val < current_rollout:
-            enabled_count += 1
-            health_scores.append(org.get("healthScore", 50))
-    adoption_rate = enabled_count / max(1, total_orgs)
-
-    # 2. Avg health of using tenants (25%)
-    avg_health = sum(health_scores) / max(1, len(health_scores)) if health_scores else 50
-    health_factor = avg_health / 100
-
-    # 3. Ticket impact (20%) — high ticket volume reduces rollout
-    ticket_impact = min(1, total_open_tickets / max(1, total_orgs * 0.5))
-    ticket_factor = max(0, 1 - ticket_impact)
-
-    # 4. Time-based ramp-up (15%) — linear ramp over 45 days
-    created_raw = flag.get("createdAt", "")
-    days_since = 0
-    if created_raw:
-        try:
-            created_dt = datetime.fromisoformat(created_raw)
-            now_dt = datetime.fromisoformat(iso_now())
-            days_since = max(0, (now_dt - created_dt).days)
-        except (ValueError, TypeError):
-            days_since = 45  # assume fully ramped
-    time_factor = min(1, days_since / 45)
-
-    # 5. Risk cap (10% weight + safety ceiling)
-    risk_levels = {"Low": 0, "Medium": 0.5, "High": 1.0}
-    risk_normalized = risk_levels.get(flag.get("risk", "Low"), 0)
-    risk_factor = 1 - risk_normalized
-    risk_cap = {"Low": 100, "Medium": 80, "High": 60}.get(flag.get("risk", "Low"), 100)
-
-    raw_score = (
-        adoption_rate * 30 +
-        health_factor * 25 +
-        ticket_factor * 20 +
-        time_factor * 15 +
-        risk_factor * 10
-    )
-    capped_score = int(min(raw_score, risk_cap))
-
-    factors = {
-        "adoption": round(adoption_rate * 100, 1),
-        "avgHealth": round(avg_health, 1),
-        "ticketImpact": round(ticket_impact * 100, 1),
-        "timeRamp": round(time_factor * 100, 1),
-        "riskCap": risk_cap,
-    }
-    return capped_score, factors
-
-
-def platform_feature_flags() -> list[dict[str, Any]]:
-    ensure_platform_feature_flags()
-    organizations = platform_organizations()
-    all_tickets = list(collection("records").find({"kind": "support_tickets"}))
-    total_open = len([t for t in all_tickets if t.get("status") != "Resolved"])
-
-    flags: list[dict[str, Any]] = []
-    for row in collection("platform_feature_flags").find({}).sort([("area", 1), ("name", 1)]):
-        item = strip_mongo_id(row) or {}
-        current_rollout = int(item.get("rollout", 0))
-        recommended, factors = _calculate_flag_rollout(item, organizations, total_open)
-
-        # Ratchet: rollout only ever increases
-        new_rollout = max(current_rollout, recommended)
-        if new_rollout != current_rollout:
-            now = iso_now()
-            collection("platform_feature_flags").update_one(
-                {"id": item["id"]},
-                {"$set": {"rollout": new_rollout, "updatedAt": now}},
-            )
-
-        flags.append(
-            {
-                "id": item.get("id", ""),
-                "name": item.get("name", ""),
-                "description": item.get("description", ""),
-                "area": item.get("area", "Platform"),
-                "enabled": bool(item.get("enabled", False)),
-                "rollout": new_rollout,
-                "recommendedRollout": recommended,
-                "rolloutFactors": factors,
-                "risk": item.get("risk", "Low"),
-                "createdAt": item.get("createdAt", ""),
-                "updatedAt": item.get("updatedAt", ""),
-            }
-        )
-    return flags
-
-
-def is_platform_feature_enabled_for_workspace(flag_id: str, workspace_id: str) -> bool:
-    import hashlib
-    ensure_platform_feature_flags()
-    flag = collection("platform_feature_flags").find_one({"id": flag_id})
-    if not flag:
-        flag = next((f for f in PLATFORM_FEATURE_FLAG_DEFAULTS if f["id"] == flag_id), None)
-    if not flag:
-        return False
-    if not flag.get("enabled", False):
-        return False
-    rollout = flag.get("rollout", 100)
-    if rollout >= 100:
-        return True
-    if rollout <= 0:
-        return False
-    # Deterministic rollout check
-    input_str = f"{workspace_id}{flag_id}"
-    h = hashlib.sha256(input_str.encode("utf-8")).hexdigest()
-    val = int(h[:8], 16) % 100
-    return val < rollout
-
-
-def check_workspace_billing_automation(workspace_id: str) -> None:
-    if not is_platform_feature_enabled_for_workspace("pf-billing-automation", workspace_id):
-        return
-
-    workspace = collection("workspaces").find_one({"id": workspace_id})
-    if not workspace:
-        return
-
-    trial_ends_at = workspace.get("trialEndsAt", "")
-    if not trial_ends_at:
-        return
-
-    from django.utils import timezone
-    from datetime import datetime
-    
-    try:
-        trial_date = datetime.strptime(trial_ends_at, "%Y-%m-%d").date()
-    except ValueError:
-        return
-
-    today = timezone.localdate()
-    status = workspace.get("status", "Trial")
-    
-    # Auto-expiration
-    if status == "Trial" and today > trial_date:
-        collection("workspaces").update_one(
-            {"id": workspace_id},
-            {"$set": {"status": "Expired", "subscriptionStatus": "expired", "updatedAt": iso_now()}}
-        )
-        billing_record = {
-            "description": "Subscription trial expired",
-            "gateway": "eSewa",
-            "amount": 0.0,
-            "currency": "NPR",
-            "status": "Trial",
-            "plan": workspace.get("plan", "free"),
-            "billingCycle": workspace.get("billingCycle", "monthly"),
-            "date": today.isoformat()
-        }
-        put_record(workspace_id, "billing_history", billing_record)
-        status = "Expired"
-
-    # Warning email alert (within 3 days)
-    days_left = (trial_date - today).days
-    if status == "Trial" and 0 <= days_left <= 3:
-        sent_notice = collection("records").find_one({
-            "workspaceId": workspace_id,
-            "kind": "billing_history",
-            "payload.description": "Trial expiration warning email sent"
-        })
-        if not sent_notice:
-            owner = collection("users").find_one({"workspaceId": workspace_id, "role": "Owner"})
-            if owner and owner.get("email"):
-                from apps.rhinopeak.services.email_service import send_billing_notice
-                send_billing_notice(
-                    email=owner["email"],
-                    workspace_name=workspace.get("name", "RhinoPeak Workspace"),
-                    plan=workspace.get("plan", "free"),
-                    expiry_date=trial_ends_at
-                )
-                warning_record = {
-                    "description": "Trial expiration warning email sent",
-                    "gateway": "eSewa",
-                    "amount": 0.0,
-                    "currency": "NPR",
-                    "status": "Trial",
-                    "plan": workspace.get("plan", "free"),
-                    "billingCycle": workspace.get("billingCycle", "monthly"),
-                    "date": today.isoformat()
-                }
-                put_record(workspace_id, "billing_history", warning_record)
 
 
 def platform_support_tickets() -> list[dict[str, Any]]:

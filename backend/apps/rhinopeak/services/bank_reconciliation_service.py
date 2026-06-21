@@ -39,8 +39,22 @@ def import_bank_statement(ws, payload):
     collection("bank_statements").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_bank_statements(ws):
-    return [strip_mongo_id(s) for s in collection("bank_statements").find({"workspaceId": ws}).sort("importedAt", -1)]
+def list_bank_statements(ws, page=1, page_size=50):
+    q = {"workspaceId": ws}
+    total = collection("bank_statements").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("bank_statements").find(q).sort("importedAt", -1).skip(offset).limit(page_size))
+    return {
+        "statements": [strip_mongo_id(s) for s in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def get_bank_statement(ws, statement_id):
     s = collection("bank_statements").find_one({"workspaceId": ws, "statementId": statement_id})
@@ -156,7 +170,8 @@ def manual_match(ws, statement_id, statement_entry_idx, journal_id):
 # ── RECONCILIATION SUMMARY ──────────────────────────────────────────
 def reconciliation_summary(ws):
     """Get summary of all reconciliations."""
-    statements = list_bank_statements(ws)
+    result = list_bank_statements(ws, page_size=1000)
+    statements = result["statements"]
     total_reconciled = sum(1 for s in statements if s.get("status") == "Reconciled")
     total_partial = sum(1 for s in statements if s.get("status") == "Partially Reconciled")
     total_pending = sum(1 for s in statements if s.get("status") == "Imported")

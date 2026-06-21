@@ -122,13 +122,26 @@ def create_batch(ws, payload):
     collection("batches").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_batches(ws, product_id=None, active_only=True):
+def list_batches(ws, product_id=None, active_only=True, page=1, page_size=50):
     q = {"workspaceId": ws}
     if product_id:
         q["productId"] = product_id
     if active_only:
         q["active"] = True
-    return [strip_mongo_id(b) for b in collection("batches").find(q).sort("createdAt", -1)]
+    total = collection("batches").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("batches").find(q).sort("createdAt", -1).skip(offset).limit(page_size))
+    return {
+        "batches": [strip_mongo_id(b) for b in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def update_batch(ws, batch_id, payload):
     b = collection("batches")
@@ -243,8 +256,22 @@ def create_purchase_order(ws, payload):
     collection("purchase_orders").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_purchase_orders(ws):
-    return [strip_mongo_id(p) for p in collection("purchase_orders").find({"workspaceId": ws}).sort("createdAt", -1)]
+def list_purchase_orders(ws, page=1, page_size=50):
+    q = {"workspaceId": ws}
+    total = collection("purchase_orders").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("purchase_orders").find(q).sort("createdAt", -1).skip(offset).limit(page_size))
+    return {
+        "purchaseOrders": [strip_mongo_id(p) for p in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def update_purchase_order(ws, po_id, payload):
     po = collection("purchase_orders")
@@ -282,8 +309,22 @@ def create_sales_order(ws, payload):
     collection("sales_orders").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_sales_orders(ws):
-    return [strip_mongo_id(s) for s in collection("sales_orders").find({"workspaceId": ws}).sort("createdAt", -1)]
+def list_sales_orders(ws, page=1, page_size=50):
+    q = {"workspaceId": ws}
+    total = collection("sales_orders").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("sales_orders").find(q).sort("createdAt", -1).skip(offset).limit(page_size))
+    return {
+        "salesOrders": [strip_mongo_id(s) for s in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def update_sales_order(ws, so_id, payload):
     so = collection("sales_orders")
@@ -320,8 +361,22 @@ def create_stock_transfer(ws, payload):
     collection("stock_transfers").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_stock_transfers(ws):
-    return [strip_mongo_id(t) for t in collection("stock_transfers").find({"workspaceId": ws}).sort("createdAt", -1)]
+def list_stock_transfers(ws, page=1, page_size=50):
+    q = {"workspaceId": ws}
+    total = collection("stock_transfers").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("stock_transfers").find(q).sort("createdAt", -1).skip(offset).limit(page_size))
+    return {
+        "transfers": [strip_mongo_id(t) for t in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def delete_stock_transfer(ws, transfer_id):
     collection("stock_transfers").delete_one({"workspaceId": ws, "transferId": transfer_id})

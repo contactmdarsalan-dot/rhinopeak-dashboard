@@ -265,7 +265,7 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
 
   return (
     <div style={{display:'grid',gridTemplateColumns:'280px 1fr',gap:14}}>
-      <div style={{display:'flex',flexDirection:'column',gap:12,alignItems:'center'}}>
+      <div style={{display:'flex',flexDirection:'column',gap:12,alignItems:'stretch'}}>
         <Button onClick={()=>setShowAdd(!showAdd)}><PlusCircle size={15}/>{tx('Add Cost Center')}</Button>
         
         {showAdd && (

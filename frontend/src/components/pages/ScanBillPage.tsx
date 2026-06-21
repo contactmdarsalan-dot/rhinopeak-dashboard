@@ -28,54 +28,7 @@ const emptyParsed: ParsedBillScan = {
   rawText: '',
 };
 
-const templates = [
-  {
-    name: 'Himalaya Hotel',
-    file: 'himalaya_hotel_receipt.txt',
-    text: `HIMALAYA HOTEL
-Vat No: 987654321
-Date: 2026-05-22
------------------------------
-Momo           1 x 300.00    300.00
-Coke           2 x 80.00     160.00
------------------------------
-Subtotal:                    460.00
-VAT 13%:                     0.00
-Total Amount:                460.00
-Payment Mode:                Cash`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">HIMALAYA HOTEL</text><text x="20" y="65">VAT No: 987654321</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Momo x1</text><text x="220" y="130">NPR 300.00</text><text x="20" y="155">Coke x2</text><text x="220" y="155">NPR 160.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="210">Subtotal</text><text x="220" y="210">NPR 460.00</text><text x="20" y="235">VAT 13%</text><text x="220" y="235">NPR 0.00</text><text x="20" y="270" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="200" y="270" fill="%230f766e" font-weight="bold" font-size="14">NPR 460.00</text><text x="20" y="320" fill="%236b7280">Payment: CASH</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
-  },
-  {
-    name: 'City Mart NPR',
-    file: 'city_mart_npr.txt',
-    text: `CITY MART NPR
-Vat No: 123456789
-Date: 2026-05-22
------------------------------
-Rice 5kg       1 x 800.00    800.00
-Oil 1L         2 x 250.00    500.00
------------------------------
-Subtotal:                    1300.00
-Discount:                    100.00
-VAT 13%:                     156.00
-Grand Total:                 1356.00
-Payment Mode:                eSewa`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">CITY MART NPR</text><text x="20" y="65">VAT No: 123456789</text><text x="20" y="85">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rice 5kg x1</text><text x="220" y="130">NPR 800.00</text><text x="20" y="155">Oil 1L x2</text><text x="220" y="500.00">NPR 500.00</text><line x1="20" y1="180" x2="280" y2="180" stroke="%23374151" /><text x="20" y="205">Subtotal</text><text x="220" y="205">NPR 1300.00</text><text x="20" y="225">Discount</text><text x="220" y="225">NPR 100.00</text><text x="20" y="245">VAT 13%</text><text x="220" y="245">NPR 156.00</text><text x="20" y="280" fill="%230f766e" font-weight="bold" font-size="14">Grand Total</text><text x="200" y="280" fill="%230f766e" font-weight="bold" font-size="14">NPR 1356.00</text><text x="20" y="320" fill="%236b7280">Payment: ESEWA</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
-  },
-  {
-    name: 'Office Rent Receipt',
-    file: 'office_rent_receipt.txt',
-    text: `OFFICE RENT RECEIPT
-Date: 2026-05-22
------------------------------
-Rent Payment   1 x 15000.00  15000.00
------------------------------
-Subtotal:                    15000.00
-Total Amount:                15000.00
-Payment Mode:                Bank`,
-    svg: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" style="background:%23111827;font-family:monospace;fill:%239ca3af;font-size:12px;"><text x="20" y="40" fill="%23fff" font-weight="bold" font-size="16">OFFICE RENT RECEIPT</text><text x="20" y="65">Date: 2026-05-22</text><line x1="20" y1="105" x2="280" y2="105" stroke="%23374151" /><text x="20" y="130">Rent Payment x1</text><text x="210" y="130">NPR 15000.00</text><line x1="20" y1="170" x2="280" y2="170" stroke="%23374151" /><text x="20" y="200">Subtotal</text><text x="210" y="200">NPR 15000.00</text><text x="20" y="240" fill="%230f766e" font-weight="bold" font-size="14">Total Amount</text><text x="190" y="240" fill="%230f766e" font-weight="bold" font-size="14">NPR 15000.00</text><text x="20" y="290" fill="%236b7280">Payment: BANK</text><text x="20" y="360" fill="%230f766e" font-weight="bold" font-size="10">RHINOKHATA AI SMART SCANNER</text></svg>`
-  }
-];
+const templates: any[] = [];
 
 const detailLinkStyle = {
   minHeight: 32,
@@ -347,14 +300,6 @@ export function ScanBillPage() {
     }
   };
 
-  const selectTemplate = (index: number) => {
-    const tmpl = templates[index];
-    setRawText(tmpl.text);
-    const meta = { dataUrl: tmpl.svg, name: tmpl.file, type: 'image/svg+xml', size: tmpl.text.length };
-    setFileMeta(meta);
-    handleUploadAndParse(meta, tmpl.text);
-  };
-
   const handleRealImageUpload = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -557,29 +502,9 @@ export function ScanBillPage() {
         
         {/* Left Column: Image Dropzone & Simulator */}
         <Panel className="premium-glass-panel">
-          <PanelHeader title="Scan Bill" subtitle="Powered by KaroBrain Vision Engine. Upload a receipt or pick a quick simulator." />
+          <PanelHeader title="Scan Bill" subtitle={tx('Powered by RhinokAI Vision Engine. Upload a receipt.')} />
           <div style={{ padding: 18, display: 'grid', gap: 16 }}>
             
-            {/* Template Simulator Selectors */}
-            <div style={{ display: 'grid', gap: 8 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Sparkles size={12} style={{ color: '#2dd4bf' }} /> {tx('Quick Simulator Templates')}
-              </span>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {templates.map((tmpl, idx) => (
-                  <UIButton
-                    key={tmpl.name}
-                    variant="secondary"
-                    onClick={() => selectTemplate(idx)}
-                    className="template-badge"
-                    style={{ borderRadius: 20, fontSize: 12, fontWeight: 650 }}
-                  >
-                    {tx(tmpl.name)}
-                  </UIButton>
-                ))}
-              </div>
-            </div>
-
             {/* Drag & Drop Upload Zone */}
             <div
               onDragOver={handleDragOver}
@@ -595,10 +520,35 @@ export function ScanBillPage() {
                 transition: 'all 0.25s ease',
               }}
             >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                style={{ display: 'none' }}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  handleRealImageUpload(file);
+                }}
+              />
               {fileMeta ? (
-                <div style={{ position: 'relative', width: '100%', minHeight: 240, display: 'flex', justifyContent: 'center', background: 'var(--border-subtle)', padding: 12 }}>
+                <div
+                  className="group relative cursor-pointer"
+                  style={{ position: 'relative', width: '100%', minHeight: 240, display: 'flex', justifyContent: 'center', background: 'var(--border-subtle)', padding: 12 }}
+                  onClick={startScanner}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={fileMeta.dataUrl} alt="Receipt preview" style={{ maxWidth: '100%', maxHeight: 280, objectFit: 'contain', borderRadius: 8 }} />
+                  
+                  {/* Hover Overlay */}
+                  <div
+                    className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-2 text-white"
+                  >
+                    <Camera size={24} />
+                    <span className="text-xs font-semibold">{tx('Change Image')}</span>
+                  </div>
+
                   {loading && <div className="scanning-line-overlay" />}
                 </div>
               ) : (
@@ -614,18 +564,6 @@ export function ScanBillPage() {
                     textAlign: 'center',
                   }}
                 >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    style={{ display: 'none' }}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (!file) return;
-                      handleRealImageUpload(file);
-                    }}
-                  />
                   <span style={{ width: 56, height: 56, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'rgba(15, 118, 110, 0.15)', color: 'var(--accent)', boxShadow: '0 0 15px rgba(15, 118, 110, 0.2)' }}>
                     <Camera size={26} />
                   </span>
@@ -662,13 +600,13 @@ export function ScanBillPage() {
               <div style={{ display: 'grid', gap: 10, padding: 14, background: 'var(--bg-card-hover)', borderRadius: 12, border: '1px solid var(--border-subtle)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 8, marginBottom: 4 }}>
                   <BrainCircuit size={16} style={{ color: '#2dd4bf' }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-primary)' }}>{tx('KaroBrain Vision Engine')}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-primary)' }}>{tx('RhinokAI Vision Engine')}</span>
                 </div>
 
                 {[
                   { step: 1, label: 'Uploading & decoding image' },
                   { step: 2, label: 'OpenCV preprocessing & deskew' },
-                  { step: 3, label: 'KaroBrain™ OCR + Gemini Vision' },
+                  { step: 3, label: 'RhinokAI OCR + Gemini Vision' },
                   { step: 4, label: 'AI structuring & field extraction' },
                 ].map((item) => {
                   const isActive = scanStep === item.step;
@@ -697,7 +635,7 @@ export function ScanBillPage() {
             <Panel className="premium-glass-panel">
               <PanelHeader
                 title="Scan Success Summary"
-                subtitle="The bill was parsed using KaroBrain Vision AI."
+                subtitle={tx('The bill was parsed using RhinokAI Vision AI.')}
                 action={<Badge tone={scan.status === 'Approved' ? 'success' : 'warning'}>{tx(scan.status)}</Badge>}
               />
               <div style={{ padding: 18, display: 'grid', gap: 18 }}>
@@ -1233,11 +1171,7 @@ export function ScanBillPage() {
                 );
               })()}
 
-              {/* Metadata log */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'var(--bg-card-hover)', padding: 10, borderRadius: 8, fontSize: 11, border: '1px solid rgba(255,255,255,0.03)' }}>
-                <span style={{ color: 'var(--text-muted)' }}>{tx('Scan Source')}: <strong style={{ color: 'var(--text-secondary)', textTransform: 'capitalize' }}>{tx(selectedScan.sourceType)}</strong></span>
-                <span style={{ color: 'var(--text-muted)' }}>{tx('Created At')}: <strong style={{ color: 'var(--text-secondary)' }}>{tdt(selectedScan.createdAt)}</strong></span>
-              </div>
+              {/* Metadata log hidden per user request */}
 
               {/* Action buttons */}
               <div style={{ display: 'flex', gap: 12, marginTop: 'auto', borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
@@ -1289,7 +1223,7 @@ export function ScanBillPage() {
         }}>
           {/* Scanner Header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{tx('KaroBrain Camera Scanner')}</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{tx('RhinokAI Camera Scanner')}</h3>
             <UIButton variant="ghost" onClick={stopScanner} style={{ color: '#888' }}><X size={22} /></UIButton>
           </div>
 

@@ -74,7 +74,9 @@ INSTALLED_APPS = [
     "apps.rhinopeak.apps.RhinoPeakConfig",
 ]
 
-MIDDLEWARE: list[str] = []
+MIDDLEWARE: list[str] = [
+    "apps.rhinopeak.domain.request_logging_middleware.RequestLoggingMiddleware",
+]
 ROOT_URLCONF = "rhinopeak_backend.urls"
 TEMPLATES: list[dict] = []
 WSGI_APPLICATION = "rhinopeak_backend.wsgi.application"
@@ -140,6 +142,8 @@ RATE_LIMIT_AUTH_MAX_ATTEMPTS = int(os.environ.get("RHINOPEAK_RATE_LIMIT_AUTH_MAX
 RATE_LIMIT_AUTH_WINDOW_SECONDS = int(os.environ.get("RHINOPEAK_RATE_LIMIT_AUTH_WINDOW", "60"))
 RATE_LIMIT_PASSWORD_RESET_MAX = int(os.environ.get("RHINOPEAK_RATE_LIMIT_PWRESET_MAX", "3"))
 RATE_LIMIT_PASSWORD_RESET_WINDOW = int(os.environ.get("RHINOPEAK_RATE_LIMIT_PWRESET_WINDOW", "3600"))
+RATE_LIMIT_GENERAL_MAX = int(os.environ.get("RHINOPEAK_RATE_LIMIT_GENERAL_MAX", "120"))
+RATE_LIMIT_GENERAL_WINDOW = int(os.environ.get("RHINOPEAK_RATE_LIMIT_GENERAL_WINDOW", "60"))
 
 # ── Structured Logging Configuration ───────────────────────────────────────
 import logging

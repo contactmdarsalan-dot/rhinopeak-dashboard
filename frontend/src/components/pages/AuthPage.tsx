@@ -82,7 +82,7 @@ const publicCopy = {
       tabs: {
         ocr: {
           label: 'AI Bill Scanner',
-          title: 'KaroBrain AI Bill Scanning',
+          title: 'RhinokAI AI Bill Scanning',
           desc: 'Upload any receipt or bill image. Our local vision AI parses line items, vendors, sub-totals, and taxes instantly, adding them to your inventory or accounting records without typing.',
         },
         inventory: {
@@ -150,7 +150,7 @@ const publicCopy = {
       title: 'Frequently Asked Questions',
       items: [
         { q: 'What is RhinoKhata?', a: 'RhinoKhata is a modern business operating system designed for Nepali merchants. It combines billing, inventory control, customer CRM, staff role management, and AI-powered receipt scanning into one easy-to-use cloud dashboard.' },
-        { q: 'How does the AI Bill Scanner work?', a: 'Our KaroBrain engine uses a local vision AI model to scan invoices or receipts. Simply take a photo of any receipt, and the AI automatically extracts the vendor, line items, VAT, and totals, saving you from manual data entry.' },
+        { q: 'How does the AI Bill Scanner work?', a: 'Our RhinokAI engine uses a local vision AI model to scan invoices or receipts. Simply take a photo of any receipt, and the AI automatically extracts the vendor, line items, VAT, and totals, saving you from manual data entry.' },
         { q: 'Is my data secure?', a: 'Yes, your data is stored in isolated, secure MongoDB databases. We take security seriously, ensuring your customer records, inventory costs, and sales numbers are protected and only accessible by authorized users.' },
         { q: 'Can my staff use it on their phones?', a: 'Yes, RhinoKhata is fully mobile-responsive. Cashiers can record sales, and inventory managers can update stock directly from a mobile browser or tablet.' }
       ],
@@ -251,7 +251,7 @@ const publicCopy = {
       tabs: {
         ocr: {
           label: 'AI बिल स्क्यानर',
-          title: 'KaroBrain AI बिल स्क्यानिङ',
+          title: 'RhinokAI AI बिल स्क्यानिङ',
           desc: 'कुनै भी बिल वा रसिदको फोटो अपलोड गर्नुहोस्। हाम्रो लोकल भिजन AI ले सामानको विवरण, पसलको नाम, जम्मा र कर तुरुन्तै निकाल्छ र रेकर्डमा थप्छ।',
         },
         inventory: {
@@ -319,7 +319,7 @@ const publicCopy = {
       title: 'बारम्बार सोधिने प्रश्नहरू',
       items: [
         { q: 'राइनोखाता के हो?', a: 'राइनोखाता नेपाली व्यापारीहरूका लागि बनाइएको आधुनिक व्यवसाय प्रणाली हो। यसले बिलिङ, स्टक, ग्राहक व्यवस्थापन, कर्मचारी भूमिका, र AI बिल स्क्यानिङलाई एउटै ड्यासबोर्डमा ल्याउँछ।' },
-        { q: 'AI बिल स्क्यानरले कसरी काम गर्ष?', a: 'हाम्रो KaroBrain इन्जिनले लोकल भिजन AI प्रयोग गरेर बिल स्क्यान गर्छ। रसिदको फोटो खिचेपछि यसले सामानको नाम, मूल्य, कर र जम्मा रकम आफैं रेकर्ड गर्छ।' },
+        { q: 'AI बिल स्क्यानरले कसरी काम गर्ष?', a: 'हाम्रो RhinokAI इन्जिनले लोकल भिजन AI प्रयोग गरेर बिल स्क्यान गर्छ। रसिदको फोटो खिचेपछि यसले सामानको नाम, मूल्य, कर र जम्मा रकम आफैं रेकर्ड गर्छ।' },
         { q: 'के मेरो डाटा सुरक्षित छ?', a: 'हो, तपाईंको डाटा सुरक्षित र छुट्टै MongoDB डाटाबेसमा भण्डारण गरिन्छ। हामी ग्राहक विवरण र बिक्री रेकर्डहरूको पूर्ण सुरक्षा सुनिश्चित गर्छौं।' },
         { q: 'के कर्मचारीले मोबाइलमा प्रयोग गर्न सक्छन्?', a: 'हो, राइनोखाता मोबाइलमा पूर्ण रूपमा चल्छ। क्यासियर वा स्टक म्यानेजरले मोबाइल वा ट्याब्लेटबाटै कारोबार र स्टक अपडेट गर्न सक्छन्।' }
       ],
@@ -409,11 +409,10 @@ function Brand({ compact = false, copy }: { compact?: boolean; copy: PublicCopy 
   return (
     <Link href="/" className="flex items-center gap-2" aria-label={`${copy.brand} home`}>
       <div className="relative flex items-center justify-center">
-        <Image
+        <img
           src="/RhinoKhataLabs_transparent.png"
           alt="RhinoKhata Labs Logo"
-          width={compact ? 34 : 40}
-          height={compact ? 34 : 40}
+          style={{ width: compact ? 34 : 40, height: compact ? 34 : 40, objectFit: 'contain' }}
           className="object-contain"
         />
       </div>
@@ -506,7 +505,7 @@ function LandingFlow() {
         <div className="flex justify-center pt-28 lg:pt-32">
           <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.48_0.15_170/.2)] bg-[oklch(0.48_0.15_170/.06)] px-4 py-1.5 text-xs font-medium text-[var(--accent)]">
             <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">NEW</span>
-            AI Bill Scanner now in beta &mdash; scan receipts with KaroBrain AI
+            AI Bill Scanner now in beta &mdash; scan receipts with RhinokAI
             <ArrowRight size={12} className="inline-block" />
           </div>
         </div>

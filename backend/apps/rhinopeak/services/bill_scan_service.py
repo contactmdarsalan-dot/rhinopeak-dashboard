@@ -7,6 +7,7 @@ from typing import Any
 
 from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.security import make_id
+from apps.rhinopeak.data.mongo import collection, strip_mongo_id
 from apps.rhinopeak.services.mongo_service import (
     active_business_id_for,
     bootstrap_payload,
@@ -18,6 +19,7 @@ from apps.rhinopeak.services.mongo_service import (
     get_record,
     iso_now,
     list_records,
+    paginated_query,
     patch_record,
     put_record,
     require_permission,
@@ -38,9 +40,24 @@ PAYMENT_ALIASES = {
 }
 
 
-def list_bill_scans(user: dict[str, Any]) -> dict[str, Any]:
+def list_bill_scans(user: dict[str, Any], page: int = 1, page_size: int = 50) -> dict[str, Any]:
     require_permission(user, "documents.view")
-    return {"billScans": list_records(user["workspaceId"], "bill_scans")}
+    ws = user["workspaceId"]
+    q = {"workspaceId": ws, "kind": "bill_scans", "deletedAt": None}
+    total = collection("records").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("records").find(q).sort("createdAt", -1).skip(offset).limit(page_size))
+    return {
+        "billScans": [dict(r.get("payload", {})) for r in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 
 def get_bill_scan(user: dict[str, Any], scan_id: str) -> dict[str, Any]:

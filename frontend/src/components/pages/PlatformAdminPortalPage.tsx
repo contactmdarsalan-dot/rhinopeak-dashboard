@@ -1471,10 +1471,10 @@ export function PlatformAdminPortalPage() {
           </div>
           <nav className="platform-owner-nav" aria-label="Platform owner navigation">
             {navItems.map((item) => (
-              <UIButton key={item.id} variant="ghost" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => setActivePage(item.id)}>
+              <button key={item.id} type="button" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => setActivePage(item.id)}>
                 <item.icon size={16} />
                 <span>{item.label}</span>
-              </UIButton>
+              </button>
             ))}
           </nav>
           <div className="platform-owner-user">

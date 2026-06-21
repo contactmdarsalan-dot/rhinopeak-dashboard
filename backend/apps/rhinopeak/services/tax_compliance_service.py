@@ -124,11 +124,24 @@ def create_tds_entry(ws, payload):
     collection("tds_records").insert_one(doc)
     return strip_mongo_id(doc)
 
-def list_tds_entries(ws, status=None):
+def list_tds_entries(ws, status=None, page=1, page_size=50):
     q = {"workspaceId": ws}
     if status:
         q["status"] = status
-    return [strip_mongo_id(t) for t in collection("tds_records").find(q).sort("date", -1)]
+    total = collection("tds_records").count_documents(q)
+    offset = (page - 1) * page_size
+    rows = list(collection("tds_records").find(q).sort("date", -1).skip(offset).limit(page_size))
+    return {
+        "tdsEntries": [strip_mongo_id(t) for t in rows],
+        "pagination": {
+            "page": page,
+            "pageSize": page_size,
+            "total": total,
+            "totalPages": max(1, (total + page_size - 1) // page_size) if total else 0,
+            "hasNext": offset + page_size < total,
+            "hasPrevious": page > 1,
+        },
+    }
 
 def update_tds_entry(ws, tds_id, payload):
     t = collection("tds_records")
