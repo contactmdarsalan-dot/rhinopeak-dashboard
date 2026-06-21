@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { validateEmail } from '@/lib/utils';
 import {
   ArrowRight,
   BarChart3,
@@ -1074,6 +1075,8 @@ function LoginFlow() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const emailError = validateEmail(email);
+    if (emailError) { setError(emailError); return; }
     setLoading(true);
     setMessage('');
     setError('');
@@ -1117,6 +1120,8 @@ function LoginFlow() {
 
 
   const sendResetToken = async () => {
+    const emailError = validateEmail(email);
+    if (emailError) { setError(emailError); return; }
     setLoading(true);
     setMessage('');
     setError('');
@@ -1293,6 +1298,8 @@ function RegisterFlow() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const emailError = validateEmail(form.email);
+    if (emailError) { setError(emailError); return; }
     setLoading(true);
     setError('');
     try {

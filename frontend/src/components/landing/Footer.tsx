@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+import { validateEmail } from '@/lib/utils';
 
 interface FooterProps {
   className?: string;
@@ -10,9 +11,13 @@ interface FooterProps {
 
 export function Footer({ className = '' }: FooterProps) {
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const err = validateEmail(email);
+    if (err) { setEmailError(err); return; }
+    setEmailError('');
     // TODO: integrate newsletter subscription
   };
 
@@ -109,7 +114,7 @@ export function Footer({ className = '' }: FooterProps) {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}
                   placeholder="Enter your email"
                   className="flex-1 px-3 text-gray-900 placeholder-gray-500 focus:outline-none min-w-0"
                   required
@@ -118,6 +123,7 @@ export function Footer({ className = '' }: FooterProps) {
                   Subscribe
                 </Button>
               </div>
+              {emailError && <p className="text-red-400 text-sm">{emailError}</p>}
             </form>
           </div>
         </div>

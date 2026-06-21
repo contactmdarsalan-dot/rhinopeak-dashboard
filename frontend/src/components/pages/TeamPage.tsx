@@ -11,6 +11,7 @@ import {
 } from '@/lib/domain';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
+import { validateEmail } from '@/lib/utils';
 
 function roleTone(role: UserRole) {
   if (role === 'Owner') return 'success';
@@ -95,6 +96,7 @@ export function TeamPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<UserRole>('Sales');
+  const [inviteError, setInviteError] = useState('');
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDescription, setNewRoleDescription] = useState('');
   const [newRolePermissions, setNewRolePermissions] = useState<PermissionKey[]>(['dashboard.view']);
@@ -114,6 +116,9 @@ export function TeamPage() {
 
   const submitInvite = (event: FormEvent) => {
     event.preventDefault();
+    const emailError = validateEmail(email);
+    if (emailError) { setInviteError(emailError); return; }
+    setInviteError('');
     const ok = inviteUser(name, email, role);
     if (ok) {
       setShowInvite(false);
@@ -331,7 +336,8 @@ export function TeamPage() {
         <Modal title="Invite Team Member" subtitle="Assign a tenant role with exact feature permissions" onClose={() => setShowInvite(false)}>
           <form onSubmit={submitInvite} style={{ display: 'grid', gap: 13 }}>
             <Field label="Name"><input value={name} onChange={(event) => setName(event.target.value)} style={controlStyle} required /></Field>
-            <Field label="Email"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} style={controlStyle} required /></Field>
+            <Field label="Email"><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setInviteError(''); }} style={controlStyle} required /></Field>
+            {inviteError && <p style={{ color: 'var(--danger-text)', fontSize: 12, marginTop: -8 }}>{inviteError}</p>}
             <Field label="Role">
               <select value={role} onChange={(event) => setRole(event.target.value)} style={controlStyle}>
                   {editableRoles.map((item) => <option key={item.id} value={item.name}>{tx(item.name)}</option>)}

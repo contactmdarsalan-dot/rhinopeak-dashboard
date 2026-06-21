@@ -51,7 +51,7 @@ class UserCreate(EmailValidatedModel):
         return v
 
 
-class UserLogin(BaseModel):
+class UserLogin(EmailValidatedModel):
     """Schema for user login."""
     email: str = Field(..., min_length=3, max_length=254)
     password: str = Field(..., min_length=1, max_length=128)
@@ -171,6 +171,13 @@ class PartyRequest(BaseModel):
     creditLimit: float | None = Field(default=None, ge=0)
     notes: str | None = None
 
+    @field_validator("email")
+    @classmethod
+    def optional_email_format(cls, value: str | None) -> str | None:
+        if value is not None:
+            return _validate_email(value)
+        return value
+
 
 class PartyPatchRequest(BaseModel):
     """Schema for patching a party."""
@@ -181,6 +188,13 @@ class PartyPatchRequest(BaseModel):
     balance: float | None = Field(default=None, ge=0)
     creditLimit: float | None = Field(default=None, ge=0)
     notes: str | None = None
+
+    @field_validator("email")
+    @classmethod
+    def optional_email_format(cls, value: str | None) -> str | None:
+        if value is not None:
+            return _validate_email(value)
+        return value
 
 
 # ── Purchase Schemas ────────────────────────────────────────────────────────

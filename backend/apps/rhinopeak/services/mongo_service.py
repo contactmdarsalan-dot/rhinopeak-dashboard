@@ -1560,7 +1560,7 @@ def logout(access_token: str | None, data: dict[str, Any]) -> dict[str, bool]:
 
 
 def request_password_reset(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     response: dict[str, Any] = {"ok": True, "message": "If the email exists, a reset code has been issued."}
     user = collection("users").find_one({"emailNormalized": normalize_email(email)})
     if user is None:
@@ -1589,7 +1589,7 @@ def request_password_reset(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def reset_password(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     token = require_text(data, "token", "Reset code")
     password = require_text(data, "password", "Password")
     if len(password) < 8:
@@ -3132,7 +3132,7 @@ def setup_platform_owner(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def login_platform_admin(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     password = require_text(data, "password", "Password")
     admin = strip_mongo_id(collection("platform_admins").find_one({"emailNormalized": normalize_email(email)}))
     if admin is None or not verify_password(password, admin.get("passwordSalt", ""), admin.get("passwordHash", "")):

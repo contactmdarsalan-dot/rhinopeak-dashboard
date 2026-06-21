@@ -4,6 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { DashboardPage } from '@/components/pages/DashboardPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
+vi.mock('next/navigation', () => ({
+  useRouter: vi.fn(() => ({
+    push: vi.fn(),
+  })),
+  usePathname: vi.fn(() => '/dashboard'),
+}));
+
 vi.mock('@/lib/store', () => ({
   useAppStore: (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
   getStockStatus: (stock: number, reorderLevel: number) => {

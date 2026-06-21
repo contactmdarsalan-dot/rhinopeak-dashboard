@@ -52,7 +52,7 @@ import {
 } from '@/lib/api';
 import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPriority, type SupportTicket } from '@/lib/domain';
 import { Badge, Button, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
-import { downloadCsv, formatCurrency, formatNumber } from '@/lib/utils';
+import { downloadCsv, formatCurrency, formatNumber, validateEmail } from '@/lib/utils';
 
 const STORAGE_KEY = 'rhinopeak-platform-session-v1';
 
@@ -402,6 +402,8 @@ export function PlatformAdminPortalPage() {
 
     const submitAccess = async (event: FormEvent) => {
     event.preventDefault();
+    const emailError = validateEmail(email);
+    if (emailError) { setError(emailError); setIsSubmitting(false); return; }
     setIsSubmitting(true);
     setMessage('');
     setError('');
@@ -422,6 +424,8 @@ export function PlatformAdminPortalPage() {
   const submitNewTenant = async (event: FormEvent) => {
     event.preventDefault();
     if (!session?.accessToken) return;
+    const emailError = validateEmail(tenantOwnerEmail);
+    if (emailError) { setError(emailError); return; }
     setIsSubmitting(true);
     setError('');
     try {
@@ -456,6 +460,8 @@ export function PlatformAdminPortalPage() {
   const submitNewAdmin = async (event: FormEvent) => {
     event.preventDefault();
     if (!session?.accessToken) return;
+    const emailError = validateEmail(adminEmail);
+    if (emailError) { setError(emailError); return; }
     setIsSubmitting(true);
     setError('');
     try {

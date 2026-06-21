@@ -64,6 +64,14 @@ export function downloadCsv<T extends Record<string, unknown>>(filename: string,
   downloadTextFile(filename, toCsv(rows), 'text/csv;charset=utf-8');
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateEmail(email: string): string | null {
+  if (!email.trim()) return 'Email is required';
+  if (!EMAIL_RE.test(email.trim())) return 'Enter a valid email address';
+  return null;
+}
+
 export function safeDate(value: string): Date {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? new Date() : date;

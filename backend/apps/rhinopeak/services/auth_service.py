@@ -103,7 +103,7 @@ def register_user(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def login_user(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     password = require_text(data, "password", "Password")
     user = (
         UserAccount.objects.select_related("workspace", "role_record")
@@ -148,7 +148,7 @@ def logout(access_token: str | None, data: dict[str, Any]) -> dict[str, bool]:
 
 
 def request_password_reset(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     response: dict[str, Any] = {"ok": True, "message": "If the email exists, a reset code has been issued."}
     user = UserAccount.objects.filter(email_normalized=normalize_email(email)).first()
     if user is None:
@@ -168,7 +168,7 @@ def request_password_reset(data: dict[str, Any]) -> dict[str, Any]:
 
 @transaction.atomic
 def reset_password(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     token = require_text(data, "token", "Reset code")
     password = require_text(data, "password", "Password")
     if len(password) < 8:

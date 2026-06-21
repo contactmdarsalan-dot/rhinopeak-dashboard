@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { type Currency, type Customer, type CustomerSegment } from '@/lib/domain';
 import { translateCustomerSegment, translatePaymentMethod, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, useAppStore } from '@/lib/store';
-import { downloadCsv, formatCurrency } from '@/lib/utils';
+import { downloadCsv, formatCurrency, validateEmail } from '@/lib/utils';
 
 const segments: Array<'All' | CustomerSegment> = ['All', 'VIP', 'Regular', 'Occasional', 'At-Risk'];
 
@@ -66,6 +66,7 @@ export function CustomersPage() {
   const [creditAmount, setCreditAmount] = useState(0);
   const [creditPaymentMethod, setCreditPaymentMethod] = useState(paymentMethods[0]);
   const [creditNote, setCreditNote] = useState('');
+  const [customerError, setCustomerError] = useState('');
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase();
@@ -142,6 +143,9 @@ export function CustomersPage() {
 
   const submitCustomer = (event: FormEvent) => {
     event.preventDefault();
+    const emailError = email ? validateEmail(email) : null;
+    if (emailError) { setCustomerError(emailError); return; }
+    setCustomerError('');
     const payload = {
       name,
       email,
@@ -415,8 +419,9 @@ export function CustomersPage() {
             </Field>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <Field label={tx('Email')}>
-                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} style={controlStyle} />
+                <input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setCustomerError(''); }} style={controlStyle} />
               </Field>
+              {customerError && <p style={{ color: 'var(--danger-text)', fontSize: 12 }}>{customerError}</p>}
               <Field label={tx('Phone')}>
                 <input value={phone} onChange={(event) => setPhone(event.target.value)} style={controlStyle} />
               </Field>

@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState, useCallback } from 'react';
 import { DollarSign, FileText, ShoppingBag, TrendingUp, UserPlus, BrainCircuit, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { format, subDays } from 'date-fns';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { RevenueChart, TopProductsChart, type RevenuePoint, type TopProductPoint } from '@/components/ui/Charts';
@@ -94,6 +95,7 @@ export function DashboardPage() {
   const invoiceTemplates = useAppStore((s) => s.invoiceTemplates);
   const priceLevels = useAppStore((s) => s.priceLevels);
   const exchangeRates = useAppStore((s) => s.exchangeRates);
+  const router = useRouter();
   const tx = useCallback((value: string) => uiText(settings.language, value), [settings.language]);
 
   const [showOnboarding, setShowOnboarding] = useState(() => {
@@ -130,9 +132,20 @@ export function DashboardPage() {
     localStorage.setItem('rhinopeak_onboarding_done', '1');
   }, []);
 
-  const goToScanBill = useCallback(() => setActivePage('scan-bill'), [setActivePage]);
-  const goToBilling = useCallback(() => setActivePage('billing'), [setActivePage]);
-  const goToAnalytics = useCallback(() => setActivePage('analytics'), [setActivePage]);
+  const goToScanBill = useCallback(() => {
+    setActivePage('scan-bill');
+    router.push('/scan-bill');
+  }, [setActivePage, router]);
+
+  const goToBilling = useCallback(() => {
+    setActivePage('billing');
+    router.push('/billing');
+  }, [setActivePage, router]);
+
+  const goToAnalytics = useCallback(() => {
+    setActivePage('analytics');
+    router.push('/analytics');
+  }, [setActivePage, router]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
@@ -181,8 +194,8 @@ export function DashboardPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: sp.md }}>
-            <Button variant="outline" onClick={() => setActivePage('sales')}>{tx('New Invoice')}</Button>
-            <Button variant="default" onClick={() => setActivePage('settings')}>{tx('Templates')}</Button>
+            <Button variant="outline" onClick={() => { setActivePage('sales'); router.push('/sales'); }}>{tx('New Invoice')}</Button>
+            <Button variant="default" onClick={() => { setActivePage('settings'); router.push('/settings'); }}>{tx('Templates')}</Button>
           </div>
         </div>
         <div style={{ display: 'flex', gap: sp.xl, marginTop: sp.lg, flexWrap: 'wrap' }}>

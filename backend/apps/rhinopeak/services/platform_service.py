@@ -100,7 +100,7 @@ def setup_platform_owner(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def login_platform_admin(data: dict[str, Any]) -> dict[str, Any]:
-    email = require_text(data, "email", "Email")
+    email = require_email(require_text(data, "email", "Email"))
     password = require_text(data, "password", "Password")
     admin = PlatformAdmin.objects.filter(email_normalized=normalize_email(email)).first()
     if admin is None or not verify_password(password, admin.password_salt, admin.password_hash):

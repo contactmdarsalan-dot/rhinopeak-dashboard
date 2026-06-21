@@ -15,7 +15,7 @@ import { type InventoryProduct, type MovementReason } from '@/lib/domain';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { getStockStatus, useAppStore } from '@/lib/store';
 import { sp, br, fs, grids, th, detailLink } from '@/lib/layout';
-import { downloadCsv, formatCurrency } from '@/lib/utils';
+import { downloadCsv, formatCurrency, validateEmail } from '@/lib/utils';
 
 const reasons: MovementReason[] = ['Stock In', 'Damage', 'Theft', 'Return', 'Correction'];
 const unitOptions = [
@@ -309,6 +309,7 @@ export function InventoryPage() {
   const [supplierContactPerson, setSupplierContactPerson] = useState('');
   const [supplierPayableBalance, setSupplierPayableBalance] = useState(0);
   const [supplierNotes, setSupplierNotes] = useState('');
+  const [supplierError, setSupplierError] = useState('');
 
   // Stock Movement Form States
   const [movementProductId, setMovementProductId] = useState(inventory[0]?.id ?? '');
@@ -680,6 +681,9 @@ export function InventoryPage() {
 
   const submitSupplier = (event: FormEvent) => {
     event.preventDefault();
+    const emailError = supplierEmail ? validateEmail(supplierEmail) : null;
+    if (emailError) { setSupplierError(emailError); return; }
+    setSupplierError('');
     const payload = {
       name: supplierName,
       phone: supplierPhone,
@@ -1359,8 +1363,9 @@ export function InventoryPage() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label={tx('Email')}>
-                  <input type="email" value={supplierEmail} onChange={(event) => setSupplierEmail(event.target.value)} style={{ ...controlStyle, minHeight: 44 }} />
+                  <input type="email" value={supplierEmail} onChange={(event) => { setSupplierEmail(event.target.value); setSupplierError(''); }} style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
+                {supplierError && <p style={{ color: 'var(--danger-text)', fontSize: 12 }}>{supplierError}</p>}
                 <Field label={tx('PAN / VAT No.')}>
                   <input value={supplierPan} onChange={(event) => setSupplierPan(event.target.value)} style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
