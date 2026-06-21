@@ -276,7 +276,7 @@ function AssistantCommandPanel() {
 export function PartiesPage() {
   const { settings, parties, partyLedger, addParty, deleteParty, recordPartyLedgerEntry } = useAppStore();
   const [type, setType] = useState<PartyType>('Customer');
-  const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', pan: '', openingBalance: '0', creditLimit: '0', dueDays: '7', notes: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', pan: '', openingBalance: '', creditLimit: '', dueDays: '7', notes: '' });
   const [selected, setSelected] = useState('');
   const [settleAmount, setSettleAmount] = useState('');
   const [isAddPartyOpen, setIsAddPartyOpen] = useState(false);
@@ -298,7 +298,7 @@ export function PartiesPage() {
       dueDays: Number(form.dueDays) || 0,
     });
     if (ok) {
-      setForm({ name: '', phone: '', email: '', address: '', pan: '', openingBalance: '0', creditLimit: '0', dueDays: '7', notes: '' });
+      setForm({ name: '', phone: '', email: '', address: '', pan: '', openingBalance: '', creditLimit: '', dueDays: '7', notes: '' });
       setIsAddPartyOpen(false);
     }
   };
@@ -447,7 +447,7 @@ export function PurchasesPage() {
   const { settings, suppliers, inventory, purchases, addPurchase, deletePurchase, recordSupplierPayment } = useAppStore();
   const [supplierId, setSupplierId] = useState(suppliers[0]?.id ?? '');
   const [productId, setProductId] = useState(inventory[0]?.id ?? '');
-  const [form, setForm] = useState({ supplierName: '', billNo: '', quantity: '1', unitCost: '0', discount: '0', tax: '0', payment: 'Cash', status: 'Received', dueDate: '', notes: '' });
+  const [form, setForm] = useState({ supplierName: '', billNo: '', quantity: '1', unitCost: '', discount: '', tax: '', payment: 'Cash', status: 'Received', dueDate: '', notes: '' });
   const [payingSupplier, setPayingSupplier] = useState('');
   const [paymentAmount, setPaymentAmount] = useState('');
   const [isAddPurchaseOpen, setIsAddPurchaseOpen] = useState(false);
@@ -477,7 +477,7 @@ export function PurchasesPage() {
       }],
     });
     if (ok) {
-      setForm({ supplierName: '', billNo: '', quantity: '1', unitCost: '0', discount: '0', tax: '0', payment: 'Cash', status: 'Received', dueDate: '', notes: '' });
+      setForm({ supplierName: '', billNo: '', quantity: '1', unitCost: '', discount: '', tax: '', payment: 'Cash', status: 'Received', dueDate: '', notes: '' });
       setIsAddPurchaseOpen(false);
     }
   };
@@ -547,10 +547,31 @@ export function PurchasesPage() {
           width={540}
         >
           <div style={{ display: 'grid', gap: 12 }}>
-            <Field label="Supplier"><select style={controlStyle} value={supplierId} onChange={(event) => setSupplierId(event.target.value)}><option value="">{tx('Type supplier name below')}</option>{suppliers.map((item) => <option key={item.id} value={item.id}>{tx(item.name)}</option>)}</select></Field>
-            {!supplierId && <Field label="Supplier name"><input style={controlStyle} value={form.supplierName} onChange={(event) => setForm({ ...form, supplierName: event.target.value })} /></Field>}
+            <Field label="Supplier">
+              <select style={controlStyle} value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
+                <option value="">{suppliers.length === 0 ? tx('No suppliers — type name below') : tx('Type supplier name below')}</option>
+                {suppliers.map((item) => <option key={item.id} value={item.id} style={{ color: 'var(--text-primary)' }}>{tx(item.name)}</option>)}
+              </select>
+            </Field>
+            {!supplierId && <Field label="Supplier name"><input style={controlStyle} value={form.supplierName} onChange={(event) => setForm({ ...form, supplierName: event.target.value })} placeholder={tx('Enter new supplier name')} /></Field>}
             <Field label="Bill no."><input style={controlStyle} value={form.billNo} onChange={(event) => setForm({ ...form, billNo: event.target.value })} /></Field>
-            <Field label="Item"><select style={controlStyle} value={productId} onChange={(event) => setProductId(event.target.value)}>{inventory.map((item) => <option key={item.id} value={item.id}>{tx(item.name)} ({tx(item.unit ?? 'pcs')})</option>)}</select></Field>
+            <Field label="Item">
+              <select style={controlStyle} value={productId} onChange={(event) => {
+                const id = event.target.value;
+                setProductId(id);
+                const product = inventory.find((p) => p.id === id);
+                if (product) {
+                  setForm((prev) => ({ ...prev, unitCost: String(product.costPrice ?? '') }));
+                  if (product.supplier) {
+                    const match = suppliers.find((s) => s.name.toLowerCase() === product!.supplier.toLowerCase());
+                    setSupplierId(match?.id ?? '');
+                    if (!match) setForm((prev) => ({ ...prev, supplierName: product!.supplier }));
+                  }
+                }
+              }}>
+                {inventory.map((item) => <option key={item.id} value={item.id}>{tx(item.name)} ({tx(item.unit ?? 'pcs')})</option>)}
+              </select>
+            </Field>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <Field label="Quantity"><input style={controlStyle} type="number" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} /></Field>
               <Field label="Buying cost"><input style={controlStyle} type="number" value={form.unitCost} onChange={(event) => setForm({ ...form, unitCost: event.target.value })} /></Field>
@@ -595,7 +616,7 @@ export function ExpensesPage() {
   const { settings, expenses, expenseCategories, cashBankAccounts, addExpense, deleteExpense, addExpenseCategory, renameExpenseCategory, deleteExpenseCategory } = useAppStore();
   const tx = (value: string) => uiText(settings.language, value);
   const categories = expenseCategories.length ? expenseCategories : defaultExpenseCategories;
-  const [form, setForm] = useState({ category: categories[0], vendor: '', amount: '0', taxAmount: '0', paymentAccountId: cashBankAccounts[0]?.id ?? '', paymentMethod: 'Cash', recurring: false, note: '' });
+  const [form, setForm] = useState({ category: categories[0], vendor: '', amount: '', taxAmount: '', paymentAccountId: cashBankAccounts[0]?.id ?? '', paymentMethod: 'Cash', recurring: false, note: '' });
   const [categoryForm, setCategoryForm] = useState({ name: '', editFrom: '', editTo: '' });
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = useState(false);
@@ -614,7 +635,7 @@ export function ExpensesPage() {
       note: form.note,
     });
     if (ok) {
-      setForm({ ...form, vendor: '', amount: '0', taxAmount: '0', note: '' });
+      setForm({ ...form, vendor: '', amount: '', taxAmount: '', note: '' });
       setIsAddExpenseOpen(false);
     }
   };
@@ -683,11 +704,21 @@ export function ExpensesPage() {
           width={500}
         >
           <div style={{ display: 'grid', gap: 12 }}>
-            <Field label="Category"><select style={controlStyle} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>{categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}</select></Field>
+            <Field label="Category">
+              <select style={controlStyle} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
+                {categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
+              </select>
+              <Button variant="link" size="sm" onClick={() => setIsManageCategoriesOpen(true)} style={{ marginTop: 4 }}>{tx('Manage categories')}</Button>
+            </Field>
             <Field label="Vendor"><input style={controlStyle} value={form.vendor} onChange={(event) => setForm({ ...form, vendor: event.target.value })} placeholder={tx('Landlord, transport, repair shop')} /></Field>
             <Field label="Amount"><input style={controlStyle} type="number" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></Field>
             <Field label="VAT"><input style={controlStyle} type="number" value={form.taxAmount} onChange={(event) => setForm({ ...form, taxAmount: event.target.value })} /></Field>
-            <Field label="Paid from"><select style={controlStyle} value={form.paymentAccountId} onChange={(event) => setForm({ ...form, paymentAccountId: event.target.value })}>{cashBankAccounts.map((item) => <option key={item.id} value={item.id}>{tx(item.name)}</option>)}</select></Field>
+            <Field label="Paid from">
+              <select style={controlStyle} value={form.paymentAccountId} onChange={(event) => setForm({ ...form, paymentAccountId: event.target.value })}>
+                {cashBankAccounts.length === 0 && <option value="">{tx('No accounts — add one in Cash & Bank')}</option>}
+                {cashBankAccounts.map((item) => <option key={item.id} value={item.id}>{tx(item.name)}</option>)}
+              </select>
+            </Field>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
               <Button variant="secondary" onClick={() => setIsAddExpenseOpen(false)}>{tx('Cancel')}</Button>
               <Button onClick={submit}>{tx('Save expense')}</Button>
@@ -735,10 +766,10 @@ export function ExpensesPage() {
 
 export function CashBankPage() {
   const { settings, cashBankAccounts, moneyMovements, addCashBankAccount, updateCashBankAccount, deleteCashBankAccount, recordMoneyMovement } = useAppStore();
-  const [accountForm, setAccountForm] = useState({ name: '', type: 'Cash', institution: '', accountNumber: '', openingBalance: '0' });
+  const [accountForm, setAccountForm] = useState({ name: '', type: 'Cash', institution: '', accountNumber: '', openingBalance: '' });
   const [selectedAccountId, setSelectedAccountId] = useState('');
   const [renameAccount, setRenameAccount] = useState('');
-  const [movementForm, setMovementForm] = useState({ accountId: cashBankAccounts[0]?.id ?? '', type: 'Receipt', amount: '0', note: '' });
+  const [movementForm, setMovementForm] = useState({ accountId: cashBankAccounts[0]?.id ?? '', type: 'Receipt', amount: '', note: '' });
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
   const [isManageAccountsOpen, setIsManageAccountsOpen] = useState(false);
   const [isRecordMovementOpen, setIsRecordMovementOpen] = useState(false);
@@ -768,7 +799,7 @@ export function CashBankPage() {
 
   const submitAccount = () => {
     if (addCashBankAccount({ ...accountForm, type: accountForm.type as CashBankAccountType, openingBalance: Number(accountForm.openingBalance) || 0 })) {
-      setAccountForm({ name: '', type: 'Cash', institution: '', accountNumber: '', openingBalance: '0' });
+      setAccountForm({ name: '', type: 'Cash', institution: '', accountNumber: '', openingBalance: '' });
       setIsAddAccountOpen(false);
     }
   };
@@ -782,7 +813,7 @@ export function CashBankPage() {
       note: movementForm.note,
     });
     if (ok) {
-      setMovementForm((current) => ({ ...current, amount: '0', note: '' }));
+      setMovementForm((current) => ({ ...current, amount: '', note: '' }));
       setIsRecordMovementOpen(false);
     }
   };
@@ -1025,7 +1056,7 @@ export function DocumentsPage() {
 
 export function RemindersPage() {
   const { settings, parties, reminderTemplates, reminderLogs, createReminderTemplate, sendReminder } = useAppStore();
-  const [templateForm, setTemplateForm] = useState({ name: 'Credit reminder', channel: 'WhatsApp', message: 'Namaste {name}, your due amount is NPR {amount}. Please pay by {date}.', daysOffset: '0' });
+  const [templateForm, setTemplateForm] = useState({ name: 'Credit reminder', channel: 'WhatsApp', message: 'Namaste {name}, your due amount is NPR {amount}. Please pay by {date}.', daysOffset: '' });
   const [partyId, setPartyId] = useState(parties[0]?.id ?? '');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');

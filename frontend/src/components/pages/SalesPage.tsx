@@ -81,18 +81,6 @@ export function SalesPage() {
   const [manualUnitPrice, setManualUnitPrice] = useState(0);
   const [isTaxOverridden, setIsTaxOverridden] = useState(false);
 
-  useEffect(() => {
-    if (!customerId && customers.length > 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCustomerId(customers[0].id);
-      setCustomerName(customers[0].name);
-      setCustomerContact(customers[0].phone);
-      setBuyerPan(customers[0].taxId ?? '');
-      setSalePriceLevelId(customers[0].priceLevelId ?? settings.defaultPriceLevelId ?? '');
-      setSaleCurrency(customers[0].currency ?? settings.currency);
-    }
-  }, [customerId, customers, settings]);
-
   const activeSales = useMemo(() => {
     let hasDeleted = false;
     for (let i = 0; i < sales.length; i++) { if (sales[i].deletedAt) { hasDeleted = true; break; } }
@@ -216,6 +204,9 @@ export function SalesPage() {
     });
     if (ok) {
       setShowModal(false);
+      setCustomerId('');
+      setCustomerName('');
+      setCustomerContact('');
       setQuantity(1);
       setDiscount(0);
       setTax(0);
@@ -477,8 +468,8 @@ export function SalesPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <Field label={tx('Customer')}>
                 <select value={customerId} onChange={handleCustomerChange} style={controlStyle}>
-                  <option value="">{tx('Create new customer')}</option>
-                  {customers.map((customer) => <option key={customer.id} value={customer.id}>{tx(customer.name)}</option>)}
+                  <option value="" style={{ color: 'var(--text-secondary)' }}>{tx('Create new customer')}</option>
+                  {customers.map((customer) => <option key={customer.id} value={customer.id} style={{ color: 'var(--text-primary)' }}>{tx(customer.name)}</option>)}
                 </select>
               </Field>
               <Field label={tx('Date')}>

@@ -63,7 +63,7 @@ def schema_audit_endpoint(request: HttpRequest, **kw: Any) -> dict[str, Any]:
 
 def _health_check_readiness() -> dict[str, Any]:
     from apps.rhinopeak.data.mongo import ping_mongo
-    from apps.rhinopeak.controllers.api import _get_redis_client
+    from apps.rhinopeak.controllers.shared import _get_redis_client
     checks: dict[str, Any] = {
         "database": "unknown",
         "redis": "disabled",

@@ -197,6 +197,8 @@ export interface NewInventoryInput {
   supplier: string;
   productImage?: string;
   maxStock?: number;
+  generateBill?: boolean;
+  billSupplier?: string;
 }
 
 export interface StockMovementInput {
@@ -204,6 +206,8 @@ export interface StockMovementInput {
   delta: number;
   reason: MovementReason;
   note: string;
+  supplier?: string;
+  costPerUnit?: number;
 }
 
 export interface NewPurchaseInput {
@@ -620,7 +624,7 @@ export interface DataSlice {
   updateCreditEntry: (entryId: string, patch: Partial<CreditLedgerEntry>) => void;
   deleteCreditEntry: (entryId: string) => boolean;
   addInventoryProduct: (input: NewInventoryInput) => boolean;
-  updateInventoryProduct: (productId: string, patch: Partial<InventoryProduct>) => void;
+  updateInventoryProduct: (productId: string, patch: Partial<InventoryProduct>, generateBill?: boolean, billSupplier?: string) => void;
   deleteInventoryProduct: (productId: string) => boolean;
   addInventoryCategory: (name: string) => boolean;
   renameInventoryCategory: (oldName: string, newName: string) => boolean;
@@ -761,7 +765,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       colorTheme: '#0B7C66',
       fontSize: 'Medium',
       pageSize: 'A4',
-      footer: 'This is a proforma invoice — not a tax invoice.',
+      footer: 'This is a proforma invoice â€” not a tax invoice.',
       terms: 'Valid for 15 days from date.',
       isDefault: false,
     },
@@ -776,7 +780,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       colorTheme: '#0B7C66',
       fontSize: 'Medium',
       pageSize: 'A4',
-      footer: 'This is a quotation — prices subject to change.',
+      footer: 'This is a quotation â€” prices subject to change.',
       terms: 'Valid for 7 days from date.',
       isDefault: false,
     },
@@ -791,7 +795,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       colorTheme: '#0B7C66',
       fontSize: 'Medium',
       pageSize: 'A4',
-      footer: 'This is a sales order — subject to final invoice.',
+      footer: 'This is a sales order â€” subject to final invoice.',
       terms: '',
       isDefault: false,
     },
@@ -2282,10 +2286,80 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       lastNotice: `${product.name} added to inventory.`,
     }));
     void createProductInBackend(product).catch(() => undefined);
+
+    // Auto-generate supplier bill when stock > 0, supplier is specified, and generateBill is not false
+    const billSupplierName = (input.billSupplier || input.supplier).trim();
+    if (input.stock > 0 && billSupplierName && input.generateBill !== false) {
+      const purchaseId = makeId('PUR');
+      const billNo = `PB-${Date.now().toString().slice(-6)}`;
+      const todayStr = today();
+      const lineTotal = input.stock * input.costPrice;
+      const foundSupplier = state.suppliers.find((s) => s.name.toLowerCase() === billSupplierName.toLowerCase());
+
+      const items: PurchaseLineItem[] = [{
+        productId: product.id,
+        productName: product.name,
+        quantity: input.stock,
+        unit: input.unit || 'pcs',
+        unitCost: input.costPrice,
+        discount: 0,
+        tax: 0,
+        lineTotal,
+      }];
+
+      const purchase: Purchase = {
+        id: purchaseId,
+        supplierId: foundSupplier?.id ?? '',
+        supplierName: billSupplierName,
+        billNo,
+        date: todayStr,
+        dueDate: todayStr,
+        items,
+        subtotal: lineTotal,
+        discountTotal: 0,
+        taxTotal: 0,
+        amount: lineTotal,
+        payment: 'Credit',
+        status: 'Received',
+        notes: `Auto-generated bill for initial stock of ${product.name}`,
+        attachmentIds: [],
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+      };
+
+      const movement: InventoryMovement = {
+        id: makeId('MOV'),
+        productId: product.id,
+        productName: product.name,
+        delta: input.stock,
+        reason: 'Purchase',
+        note: purchase.billNo,
+        user: state.currentUser.name,
+        createdAt: nowStamp(),
+        referenceId: purchase.id,
+      };
+
+      set((current) => ({
+        purchases: [purchase, ...current.purchases],
+        inventoryMovements: [movement, ...current.inventoryMovements],
+        journalEntries: [journalFromPurchase(purchase), ...current.journalEntries],
+        suppliers: foundSupplier
+          ? current.suppliers.map((s) =>
+              s.id === foundSupplier.id
+                ? { ...s, payableBalance: s.payableBalance + lineTotal }
+                : s
+            )
+          : current.suppliers,
+        auditLogs: addAudit(current, 'Auto-generated supplier bill', 'Purchases', `${purchase.billNo} for ${purchase.supplierName}.`, { amount: purchase.amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchase.id }),
+        lastNotice: `${product.name} added to inventory. Supplier bill ${purchase.billNo} generated.`,
+      }));
+      void createPurchaseInBackend(purchase).catch(() => undefined);
+    }
+
     return true;
   },
 
-  updateInventoryProduct: (productId, patch) => {
+  updateInventoryProduct: (productId, patch, generateBill, billSupplier) => {
     const state = get();
     if (!roleCan(state.roleDefinitions, state.currentUser.role, 'inventory.manage')) {
       set({ lastNotice: 'You need Manage inventory permission to edit products.' });
@@ -2309,6 +2383,80 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
         inventory: response.bootstrap.inventory,
       }))
       .catch(() => undefined);
+
+    // Auto-generate supplier bill when stock is increased, supplier is specified, and generateBill is not false
+    const oldStock = product.stock;
+    const newStock = patch.stock ?? oldStock;
+    const stockDelta = newStock - oldStock;
+    const defaultSupplier = (patch.supplier ?? product.supplier).trim();
+    const effectiveSupplier = (billSupplier || defaultSupplier).trim();
+    if (stockDelta > 0 && effectiveSupplier && generateBill !== false) {
+      const purchaseId = makeId('PUR');
+      const billNo = `PB-${Date.now().toString().slice(-6)}`;
+      const todayStr = today();
+      const unitCost = patch.costPrice ?? product.costPrice;
+      const lineTotal = stockDelta * unitCost;
+      const foundSupplier = state.suppliers.find((s) => s.name.toLowerCase() === effectiveSupplier.toLowerCase());
+
+      const items: PurchaseLineItem[] = [{
+        productId,
+        productName: product.name,
+        quantity: stockDelta,
+        unit: product.unit || 'pcs',
+        unitCost,
+        discount: 0,
+        tax: 0,
+        lineTotal,
+      }];
+
+      const purchase: Purchase = {
+        id: purchaseId,
+        supplierId: foundSupplier?.id ?? '',
+        supplierName: effectiveSupplier,
+        billNo,
+        date: todayStr,
+        dueDate: todayStr,
+        items,
+        subtotal: lineTotal,
+        discountTotal: 0,
+        taxTotal: 0,
+        amount: lineTotal,
+        payment: 'Credit',
+        status: 'Received',
+        notes: `Auto-generated bill for stock increase of ${product.name}\,`,
+        attachmentIds: [],
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+      };
+
+      const movement: InventoryMovement = {
+        id: makeId('MOV'),
+        productId,
+        productName: product.name,
+        delta: stockDelta,
+        reason: 'Purchase',
+        note: purchase.billNo,
+        user: state.currentUser.name,
+        createdAt: nowStamp(),
+        referenceId: purchase.id,
+      };
+
+      set((current) => ({
+        purchases: [purchase, ...current.purchases],
+        inventoryMovements: [movement, ...current.inventoryMovements],
+        journalEntries: [journalFromPurchase(purchase), ...current.journalEntries],
+        suppliers: foundSupplier
+          ? current.suppliers.map((s) =>
+              s.id === foundSupplier.id
+                ? { ...s, payableBalance: s.payableBalance + lineTotal }
+                : s
+            )
+          : current.suppliers,
+        auditLogs: addAudit(current, 'Auto-generated supplier bill', 'Purchases', `${purchase.billNo} for ${purchase.supplierName}.`, { amount: purchase.amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchase.id }),
+        lastNotice: `${product.name} updated. Supplier bill ${purchase.billNo} generated.`,
+      }));
+      void createPurchaseInBackend(purchase).catch(() => undefined);
+    }
   },
 
   deleteInventoryProduct: (productId) => {
@@ -2459,6 +2607,8 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       note: input.note,
       user: state.currentUser.name,
       createdAt: nowStamp(),
+      supplier: input.supplier,
+      costPerUnit: input.costPerUnit,
     };
 
     set({

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing } from 'lucide-react';
+import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
@@ -358,9 +358,14 @@ export function Topbar() {
                 overflow: 'hidden',
               }}
             >
-              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
-                <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{t('topbar.notifications')}</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                <div>
+                  <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{t('topbar.notifications')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+                </div>
+                <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
+                  <X size={14} />
+                </Button>
               </div>
               {notifications.length ? notifications.map((alert) => (
                 <div key={alert.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 10 }}>
@@ -420,9 +425,14 @@ export function Topbar() {
                 zIndex: 100,
               }}
             >
-              <div style={{ padding: 14, borderBottom: '1px solid var(--border)' }}>
-                <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{currentUser.name}</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(currentUser.role)} - {currentUser.email}</p>
+              <div style={{ padding: 14, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                <div>
+                  <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{currentUser.name}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{tx(currentUser.role)} - {currentUser.email}</p>
+                </div>
+                <Button variant="ghost" size="icon-sm" onClick={() => setShowProfile(false)}>
+                  <X size={14} />
+                </Button>
               </div>
               <Button
                 variant="ghost"

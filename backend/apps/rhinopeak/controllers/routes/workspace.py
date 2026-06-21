@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 from django.http import HttpRequest
 
-from apps.rhinopeak.controllers.api import _cached_json, _invalidate_workspace_cache, _query_int, _validated_payload, bearer_token
+from apps.rhinopeak.controllers.shared import _cached_json, _invalidate_workspace_cache, _query_int, validated_payload as _validated_payload, bearer_token
 from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.validation import AccountCreateRequest, AccountUpdateRequest, JournalEntryCreateRequest, VoucherCreateRequest
 from apps.rhinopeak.services.accounting_service import (
@@ -171,7 +171,7 @@ from . import delete, get, patch, post
 
 @get(["bootstrap"])
 def workspace_bootstrap(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.api import _cache_key
+    from apps.rhinopeak.controllers.shared import _cache_key
     key = _cache_key(user["workspaceId"], "bootstrap", user["id"])
     return {"bootstrap": _cached_json(key, lambda: bootstrap_payload(user))}
 
@@ -715,7 +715,7 @@ def billing_plan_update(request: HttpRequest, body: dict[str, Any], user: dict[s
 
 @post(["payments", "initiate"])
 def payments_initiate(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.api import _validated_payload
+    from apps.rhinopeak.controllers.shared import validated_payload as _validated_payload
     from apps.rhinopeak.domain.validation import PaymentInitiateRequest
     payload = _validated_payload(PaymentInitiateRequest, body)
     payment_session = create_payment_session(user, payload)
@@ -736,7 +736,7 @@ def payments_initiate(request: HttpRequest, body: dict[str, Any], user: dict[str
 
 @post(["payments", "khalti", "verify"])
 def payments_khalti_verify(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.api import _validated_payload
+    from apps.rhinopeak.controllers.shared import validated_payload as _validated_payload
     from apps.rhinopeak.domain.validation import KhaltiVerifyRequest
     payload = _validated_payload(KhaltiVerifyRequest, body)
     pidx = str(payload.get("pidx", ""))

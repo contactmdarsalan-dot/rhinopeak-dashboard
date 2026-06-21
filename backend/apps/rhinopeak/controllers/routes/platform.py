@@ -4,7 +4,7 @@ from typing import Any
 
 from django.http import HttpRequest
 
-from apps.rhinopeak.controllers.api import bearer_token
+from apps.rhinopeak.controllers.shared import bearer_token
 from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.services.mongo_service import (
     authenticate_platform_token,

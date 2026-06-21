@@ -4,7 +4,7 @@ from typing import Any
 
 from django.http import HttpRequest
 
-from apps.rhinopeak.controllers.api import _cached_json, _cache_key
+from apps.rhinopeak.controllers.shared import _cached_json, _cache_key
 from apps.rhinopeak.services.mongo_service import (
     bootstrap_payload,
     get_dashboard_kpis,

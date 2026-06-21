@@ -905,11 +905,11 @@
 
     .app-topbar {
       display: grid !important;
-      grid-template-columns: minmax(0, 1fr) repeat(4, 44px) !important;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 38px) !important;
       align-items: center !important;
-      gap: 8px !important;
-      min-height: 64px !important;
-      padding: calc(8px + env(safe-area-inset-top)) 12px 8px !important;
+      gap: 4px !important;
+      min-height: 56px !important;
+      padding: calc(6px + env(safe-area-inset-top)) 8px 6px !important;
       background: color-mix(in srgb, var(--bg-secondary) 94%, transparent) !important;
       backdrop-filter: blur(14px);
     }
@@ -1065,16 +1065,17 @@
 
     .responsive-card-table td {
       display: grid !important;
-      grid-template-columns: minmax(86px, 0.36fr) minmax(0, 1fr);
+      grid-template-columns: minmax(76px, 0.36fr) minmax(0, 1fr);
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       width: 100%;
       min-height: 0 !important;
       height: auto !important;
-      padding: 0 !important;
+      padding: 2px 0 !important;
       border: 0 !important;
       color: var(--text-secondary);
       word-break: break-word;
+      box-sizing: border-box;
     }
 
     .responsive-card-table td::before {

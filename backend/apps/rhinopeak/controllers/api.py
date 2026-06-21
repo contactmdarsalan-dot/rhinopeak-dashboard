@@ -28,7 +28,6 @@ from apps.rhinopeak.domain.validation import (
     PaymentInitiateRequest,
     RefreshRequest,
     RegisterRequest,
-    validate_request,
 )
 
 logger = logging.getLogger(__name__)
@@ -102,101 +101,21 @@ def _metric_label(value: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Redis-backed rate limiter with in-memory fallback
+# Shared utilities (rate limiter, cache helpers, request helpers)
 # ---------------------------------------------------------------------------
-_rate_limit_store: dict[str, list[float]] = defaultdict(list)
-_redis_client = None
+from .shared import (
+    _cache_key,
+    _cached_json,
+    _get_redis_client,
+    _invalidate_workspace_cache,
+    _query_int,
+    _rate_limit_store,
+    bearer_token,
+    check_rate_limit as _check_rate_limit,
+    validated_payload as _validated_payload,
+)
+
 _CACHE_PREFIX = "rhinopeak:cache"
-
-
-def _get_redis_client():
-    """Lazily connect to Redis; falls back to in-memory store on failure."""
-    global _redis_client
-    if _redis_client is None:
-        import os
-        try:
-            import redis
-            if getattr(settings, 'REDIS_ENABLED', True):
-                redis_url = os.environ.get("RHINOPEAK_REDIS_URL", "redis://localhost:6379/0")
-                _redis_client = redis.from_url(redis_url, socket_connect_timeout=2)
-                _redis_client.ping()
-        except Exception:
-            _redis_client = None
-    return _redis_client
-
-
-def _check_rate_limit(key: str, max_attempts: int, window_seconds: int) -> None:
-    """Raise AppError 429 if key exceeds max_attempts within window_seconds.
-
-    Uses Redis (via RHINOPEAK_REDIS_URL) when available; falls back to the
-    in-memory dict if Redis is unreachable so the app stays functional in dev.
-    """
-    import time as _time
-
-    redis = _get_redis_client()
-    now = _time.time()
-
-    if redis:
-        # Redis: atomic pipeline with window expiry
-        pipe = redis.pipeline()
-        pipe.zremrangebyscore(key, 0, now - window_seconds)
-        pipe.zcard(key)
-        pipe.zadd(key, {str(now): now})
-        pipe.expire(key, window_seconds)
-        results = pipe.execute()
-        current_count = int(results[1] or 0)
-        if current_count >= max_attempts:
-            logger.warning(f"Rate limit exceeded for key: {key}", extra={"key": key, "max_attempts": max_attempts})
-            raise AppError(429, "Too many attempts. Please try again later.")
-        return
-
-    # In-memory fallback for local dev without Redis
-    window_start = now - window_seconds
-    _rate_limit_store[key] = [t for t in _rate_limit_store[key] if t > window_start]
-    if len(_rate_limit_store[key]) >= max_attempts:
-        logger.warning(f"Rate limit exceeded (in-memory) for key: {key}", extra={"key": key, "max_attempts": max_attempts})
-        raise AppError(429, "Too many attempts. Please try again later.")
-    _rate_limit_store[key].append(now)
-
-
-def _cache_key(workspace_id: str, name: str, *parts: str) -> str:
-    safe_parts = [str(part).replace(":", "_") for part in (workspace_id, name, *parts)]
-    return f"{_CACHE_PREFIX}:" + ":".join(safe_parts)
-
-
-def _cached_json(key: str, loader, ttl_seconds: int | None = None) -> Any:
-    redis = _get_redis_client()
-    if not redis:
-        return loader()
-    try:
-        cached = redis.get(key)
-        if cached:
-            if isinstance(cached, bytes):
-                cached = cached.decode("utf-8")
-            return json.loads(cached)
-    except Exception as error:
-        logger.debug("Redis cache read skipped.", extra={"cache_key": key, "error_type": type(error).__name__})
-
-    value = loader()
-    try:
-        ttl = ttl_seconds or getattr(settings, "REDIS_CACHE_TTL_SECONDS", 300)
-        redis.setex(key, ttl, json.dumps(value, default=str))
-    except Exception as error:
-        logger.debug("Redis cache write skipped.", extra={"cache_key": key, "error_type": type(error).__name__})
-    return value
-
-
-def _invalidate_workspace_cache(workspace_id: str) -> None:
-    redis = _get_redis_client()
-    if not redis or not workspace_id:
-        return
-    pattern = _cache_key(workspace_id, "*")
-    try:
-        keys = list(redis.scan_iter(match=pattern, count=100))
-        if keys:
-            redis.delete(*keys)
-    except Exception as error:
-        logger.debug("Redis cache invalidation skipped.", extra={"workspace_id": workspace_id, "error_type": type(error).__name__})
 
 
 def _invalidate_cache_after_mutation(request: HttpRequest, route: str) -> None:
@@ -421,8 +340,7 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
         return response
 
 
-def _validated_payload(schema_class: Any, body: dict[str, Any]) -> dict[str, Any]:
-    return validate_request(schema_class, body).model_dump(exclude_none=True)
+from .shared import validated_payload as _validated_payload
 
 
 def _query_int(request: HttpRequest, name: str, default: int, minimum: int | None = None, maximum: int | None = None) -> int:
@@ -497,15 +415,6 @@ def read_json(request: HttpRequest) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise AppError(400, "JSON body must be an object.")
     return payload
-
-
-def bearer_token(request: HttpRequest, required: bool) -> str | None:
-    header = request.headers.get("Authorization", "")
-    if header.lower().startswith("bearer "):
-        return header.split(" ", 1)[1].strip()
-    if required:
-        raise AppError(401, "Missing bearer token.")
-    return None
 
 
 def with_cors(response: HttpResponse, request: HttpRequest) -> HttpResponse:

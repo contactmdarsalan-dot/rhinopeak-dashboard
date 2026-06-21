@@ -764,6 +764,8 @@ export interface InventoryMovement {
   stockBefore?: number;
   stockAfter?: number;
   referenceId?: string;
+  supplier?: string;
+  costPerUnit?: number;
 }
 
 export interface AuditLog {

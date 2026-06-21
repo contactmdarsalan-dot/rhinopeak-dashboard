@@ -5,7 +5,7 @@ from typing import Any
 from django.conf import settings
 from django.http import HttpRequest
 
-from apps.rhinopeak.controllers.api import _check_rate_limit, _validated_payload
+from apps.rhinopeak.controllers.shared import validated_payload as _validated_payload, check_rate_limit as _check_rate_limit
 from apps.rhinopeak.domain.validation import (
     GoogleLoginRequest,
     LoginRequest,
@@ -58,7 +58,7 @@ def auth_refresh(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[
 
 @post(["auth", "logout"])
 def auth_logout(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.api import bearer_token
+    from apps.rhinopeak.controllers.shared import bearer_token
     return logout(bearer_token(request, required=False), _validated_payload(LogoutRequest, body))
 
 

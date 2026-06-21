@@ -101,6 +101,18 @@ export function ReportsPage() {
     if (ok) setShowModal(false);
   };
 
+  const reportHeader = (report: GeneratedReport) => `
+    <div style="margin-bottom:32px">
+      <p><strong>${settings.businessName}</strong> &mdash; ${report.range}</p>
+      <p style="font-size:12px;color:#888">Generated ${new Date(report.createdAt).toLocaleDateString()} &middot; Template: ${report.template}</p>
+    </div>`;
+
+  const tableRows = (rows: string[][]) => `
+    <table>
+      <tr><th>Metric</th><th>Value</th></tr>
+      ${rows.map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`).join('')}
+    </table>`;
+
   const reportBody = (report: GeneratedReport) => {
     const summaryRows = [
       ['Sales revenue', formatCurrency(revenue)],
@@ -121,18 +133,22 @@ export function ReportsPage() {
         ['Revenue', formatCurrency(revenue)],
         ['Average order value', formatCurrency(completedSales.length ? revenue / completedSales.length : 0)],
         ['VAT collected', formatCurrency(completedSales.reduce((sum, sale) => sum + (sale.vatAmount ?? sale.taxTotal ?? 0), 0))],
+        ['Top product', completedSales.length > 0 ? completedSales.flatMap(s => s.items).reduce((best, item) => (item.quantity > (best?.quantity ?? 0) ? item : best), completedSales[0]?.items?.[0])?.name || '' : 'N/A'],
+        ['Gross profit estimate', formatCurrency(grossProfit)],
       ],
       Purchases: [
         ['Received purchase bills', completedPurchases.length.toString()],
         ['Purchase value', formatCurrency(purchaseTotal)],
         ['Supplier payable', formatCurrency(payable)],
         ['Latest purchase', completedPurchases[0]?.billNo || 'None'],
+        ['Total items purchased', completedPurchases.reduce((sum, p) => sum + p.items.reduce((s, i) => s + i.quantity, 0), 0).toString()],
       ],
       Expenses: [
         ['Total expenses', formatCurrency(expenseTotal)],
         ['Expense records', expenses.length.toString()],
         ['VAT on expenses', formatCurrency(expenses.reduce((sum, expense) => sum + expense.taxAmount, 0))],
         ['Recurring expenses', expenses.filter((expense) => expense.recurring).length.toString()],
+        ['Top category', expenses.length > 0 ? [...new Set(expenses.map(e => e.category))].sort((a, b) => expenses.filter(e => e.category === b).length - expenses.filter(e => e.category === a).length)[0] : 'N/A'],
       ],
       Parties: [
         ['Parties', parties.length.toString()],
@@ -146,6 +162,7 @@ export function ReportsPage() {
         ['Low-stock alerts', lowStock.toString()],
         ['Stock value', formatCurrency(stockValue)],
         ['Units in stock', inventory.reduce((sum, product) => sum + product.stock, 0).toString()],
+        ['Avg cost per item', inventory.length > 0 ? formatCurrency(inventory.reduce((sum, p) => sum + (p.costPrice ?? 0), 0) / inventory.length) : 'N/A'],
       ],
       Accounting: [
         ['Revenue', formatCurrency(revenue)],
@@ -154,23 +171,28 @@ export function ReportsPage() {
         ['Net profit estimate', formatCurrency(netProfit)],
         ['Cash and bank', formatCurrency(cashBalance)],
         ['Journal entries', journalEntries.length.toString()],
+        ['Gross margin', revenue > 0 ? `${((grossProfit / revenue) * 100).toFixed(1)}%` : 'N/A'],
       ],
       Customers: [
         ['Customers', customers.length.toString()],
         ['Repeat customers', customers.filter((customer) => customer.orders > 1).length.toString()],
         ['Customer LTV total', formatCurrency(customers.reduce((sum, customer) => sum + customer.totalSpent, 0))],
         ['Customer credit', formatCurrency(customers.reduce((sum, customer) => sum + (customer.balance ?? 0), 0))],
+        ['Avg LTV per customer', customers.length > 0 ? formatCurrency(customers.reduce((sum, c) => sum + c.totalSpent, 0) / customers.length) : 'N/A'],
       ],
     };
 
-    return `
-      <p><strong>Business:</strong> ${settings.businessName}</p>
-      <p><strong>Range:</strong> ${report.range}</p>
-      <table>
-        <tr><th>Metric</th><th>Value</th></tr>
-        ${rowsByType[report.type].map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`).join('')}
-      </table>
-    `;
+    const rows = rowsByType[report.type];
+    const header = reportHeader(report);
+
+    if (report.template === 'Minimal') {
+      return `${header}<div style="margin-top:16px">${tableRows(rows.slice(0, 4))}</div>`;
+    }
+    if (report.template === 'Detailed') {
+      const breakdown = rows.length > 4 ? `<h3 style="color:#1A3C5E;margin-top:24px">Breakdown</h3>${tableRows(rows)}` : '';
+      return `${header}<h3 style="color:#1A3C5E">Summary</h3>${tableRows(rows.slice(0, 4))}${breakdown}`;
+    }
+    return `${header}<h3 style="color:#1A3C5E">Executive Summary</h3>${tableRows(rows)}<p style="margin-top:24px;font-size:12px;color:#888;border-top:1px solid #eee;padding-top:12px">${settings.businessName} &mdash; Confidential business report. Generated ${new Date(report.createdAt).toLocaleDateString()}</p>`;
   };
 
   const downloadReport = (report: GeneratedReport) => {

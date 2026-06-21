@@ -493,17 +493,9 @@ export function sharePdfOnWhatsApp(filename: string, htmlContent: string, fallba
         }
       }
 
-      // Fallback: download PDF locally and redirect to WhatsApp Web
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fallbackText}\n\n(I have downloaded the invoice PDF. Please attach and send it in the chat)`)}`;
+      // Fallback: open WhatsApp Web with the invoice text
+      // (PDF attachment requires native share on mobile)
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fallbackText}\n\n📎 Please find the invoice PDF attached in the chat.`)}`;
       window.open(waUrl, '_blank');
     }).catch((err: unknown) => {
       console.error('PDF share generation error:', err);

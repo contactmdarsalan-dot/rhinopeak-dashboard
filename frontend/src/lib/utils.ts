@@ -32,9 +32,10 @@ export function toTitleCase(value: string): string {
   return value.replace(/\w\S*/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
 }
 
-export function toCsv<T extends Record<string, unknown>>(rows: T[]): string {
+export function toCsv<T extends Record<string, unknown>>(rows: T[], headers?: Record<string, string>): string {
   if (!rows.length) return '';
-  const headers = Object.keys(rows[0]);
+  const keys = Object.keys(rows[0]);
+  const headerNames = headers ? keys.map((key) => headers[key] ?? key) : keys;
   const escape = (value: unknown) => {
     const text = String(value ?? '');
     if (/[",\n]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
@@ -42,8 +43,8 @@ export function toCsv<T extends Record<string, unknown>>(rows: T[]): string {
   };
 
   return [
-    headers.join(','),
-    ...rows.map((row) => headers.map((header) => escape(row[header])).join(',')),
+    headerNames.join(','),
+    ...rows.map((row) => keys.map((key) => escape(row[key])).join(',')),
   ].join('\n');
 }
 
@@ -60,8 +61,8 @@ export function downloadTextFile(filename: string, content: string, type = 'text
   URL.revokeObjectURL(url);
 }
 
-export function downloadCsv<T extends Record<string, unknown>>(filename: string, rows: T[]): void {
-  downloadTextFile(filename, toCsv(rows), 'text/csv;charset=utf-8');
+export function downloadCsv<T extends Record<string, unknown>>(filename: string, rows: T[], headers?: Record<string, string>): void {
+  downloadTextFile(filename, toCsv(rows, headers), 'text/csv;charset=utf-8');
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

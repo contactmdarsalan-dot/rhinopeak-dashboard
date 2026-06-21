@@ -1,6 +1,6 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Loader2, Trash2, Upload, ArrowLeft, CheckCircle } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AlertCircle, Brain, FileSpreadsheet, Loader2, Trash2, Upload, ArrowLeft, CheckCircle, Sparkles } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
@@ -18,6 +18,110 @@ import {
 
 const cg = (v: number) => formatCurrency(v);
 
+function parseBankCSV(text: string): { entries: { date: string; description: string; amount: number; type: string; reference: string }[]; openingBalance: number; closingBalance: number } {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return { entries: [], openingBalance: 0, closingBalance: 0 };
+
+  const headers = lines[0].toLowerCase().split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+  const dateIdx = headers.findIndex(h => /date|trans[.-]date|value.?date|posting.?date/.test(h));
+  const descIdx = headers.findIndex(h => /desc|narr|particular|details|remark|memo|transaction.?detail/.test(h));
+  const amountIdx = headers.findIndex(h => /amount|value|sum|debit|credit|dr|cr|transaction.?amount/.test(h));
+  const refIdx = headers.findIndex(h => /ref|cheque[.-]?no|chq|check.?no|txn.?id|transaction.?id|voucher.?no/.test(h));
+  const typeIdx = headers.findIndex(h => /type|mode|transaction.?type|dr.?cr|debit.?credit/.test(h));
+  const debitIdx = headers.findIndex(h => /^debit$|^dr$|withdrawal|withdraw/.test(h));
+  const creditIdx = headers.findIndex(h => /^credit$|^cr$|deposit/.test(h));
+
+  const isAmountPositive = (val: string): boolean => {
+    const n = parseFloat(val.replace(/[₹$,()]/g, '').trim());
+    if (val.includes('(') || val.startsWith('-')) return false;
+    return n > 0;
+  };
+
+  const parsedOpening = 0;
+  const parsedClosing = 0;
+
+  const entries = lines.slice(1).map((line) => {
+    const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+    const rawDate = dateIdx >= 0 ? cols[dateIdx] || '' : '';
+    const rawDesc = descIdx >= 0 ? cols[descIdx] || '' : '';
+    const rawAmount = amountIdx >= 0 ? cols[amountIdx] || '0' : '0';
+    const rawRef = refIdx >= 0 ? cols[refIdx] || '' : '';
+    const rawType = typeIdx >= 0 ? cols[typeIdx] || '' : '';
+
+    let amount = 0;
+    let type = 'debit';
+
+    if (debitIdx >= 0 && creditIdx >= 0) {
+      const debitVal = parseFloat(cols[debitIdx]?.replace(/[₹$,()]/g, '').trim() || '0');
+      const creditVal = parseFloat(cols[creditIdx]?.replace(/[₹$,()]/g, '').trim() || '0');
+      if (creditVal > 0) { amount = creditVal; type = 'credit'; }
+      else if (debitVal > 0) { amount = debitVal; type = 'debit'; }
+    } else if (rawType) {
+      const t = rawType.toLowerCase();
+      if (/credit|cr|deposit|inward/.test(t)) { type = 'credit'; }
+      else { type = 'debit'; }
+      amount = parseFloat(rawAmount.replace(/[₹$,()]/g, '').trim()) || 0;
+    } else {
+      const parsed = parseFloat(rawAmount.replace(/[₹$,()]/g, '').trim());
+      amount = Math.abs(parsed);
+      type = isAmountPositive(rawAmount) ? 'credit' : 'debit';
+    }
+
+    return {
+      date: rawDate,
+      description: rawDesc,
+      amount,
+      type,
+      reference: rawRef,
+    };
+  }).filter(e => e.description || e.amount > 0);
+
+  return { entries, openingBalance: parsedOpening, closingBalance: parsedClosing };
+}
+
+function autoMatchEntries(
+  bankEntries: { description: string; amount: number; date: string; reference: string; type: string }[],
+  bookEntries: { journalId: string; memo?: string; date?: string; totalDebit?: number; totalCredit?: number; amount?: number }[]
+): { statementEntryIdx: number; journalId: string }[] {
+  const matches: { statementEntryIdx: number; journalId: string }[] = [];
+  const usedBook = new Set<string>();
+
+  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+
+  for (let si = 0; si < bankEntries.length; si++) {
+    const be = bankEntries[si];
+    let bestScore = 0;
+    let bestBook: string | null = null;
+
+    for (const je of bookEntries) {
+      if (usedBook.has(je.journalId)) continue;
+      const beAmount = be.amount;
+      const jeAmount = Math.abs(je.totalDebit ?? je.totalCredit ?? je.amount ?? 0);
+      const amountMatch = Math.abs(beAmount - jeAmount) < 0.01;
+
+      const beDesc = normalize(be.description || '');
+      const jeDesc = normalize(je.memo || '');
+      const descOverlap = beDesc && jeDesc ? beDesc.includes(jeDesc) || jeDesc.includes(beDesc) : false;
+
+      let score = amountMatch ? 3 : 0;
+      if (descOverlap) score += 2;
+      if (be.date && je.date && be.date === je.date) score += 1;
+
+      if (score > bestScore && score >= 3) {
+        bestScore = score;
+        bestBook = je.journalId;
+      }
+    }
+
+    if (bestBook) {
+      matches.push({ statementEntryIdx: si, journalId: bestBook });
+      usedBook.add(bestBook);
+    }
+  }
+
+  return matches;
+}
+
 function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: (s: BankStatement) => void }) {
   const [statements, setStatements] = useState<BankStatement[]>([]);
   const [summary, setSummary] = useState<ReconciliationSummary | null>(null);
@@ -30,6 +134,8 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
   const [fClose, setFClose] = useState('');
   const [fEntries, setFEntries] = useState('');
   const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [csvParseStatus, setCsvParseStatus] = useState('');
 
   const fetch = useCallback(async () => {
     setError('');
@@ -117,9 +223,40 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
             <Field label={tx('Opening Balance')}><input type="number" value={fOpen} onChange={e=>setFOpen(e.target.value)} placeholder="0" style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
             <Field label={tx('Closing Balance')}><input type="number" value={fClose} onChange={e=>setFClose(e.target.value)} placeholder="0" style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
           </div>
-          <div style={{marginTop:12}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:12}}>
             <Field label={tx('Entries (JSON)')}>
-              <textarea value={fEntries} onChange={e=>setFEntries(e.target.value)} placeholder='[{"date":"2025-01-10", "description":"Interest Paid", "amount":500, "type":"credit", "reference":"REF102"}]' style={{width:'100%',minHeight:60,background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:12,outline:'none',fontFamily:'monospace'}}/>
+              <textarea value={fEntries} onChange={e=>setFEntries(e.target.value)} placeholder='[{"date":"2025-01-10", "description":"Interest Paid", "amount":500, "type":"credit", "reference":"REF102"}]' style={{width:'100%',minHeight:80,background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:12,outline:'none',fontFamily:'monospace'}}/>
+            </Field>
+            <Field label={tx('Or upload CSV bank statement')}>
+              <input ref={fileInputRef} type="file" accept=".csv,.txt" style={{display:'none'}} onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setCsvParseStatus(tx('Parsing CSV...'));
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                  const text = ev.target?.result as string;
+                  const result = parseBankCSV(text);
+                  if (result.entries.length > 0) {
+                    setFEntries(JSON.stringify(result.entries, null, 2));
+                    if (!fOpen && result.openingBalance) setFOpen(String(result.openingBalance));
+                    if (!fClose && result.closingBalance) setFClose(String(result.closingBalance));
+                    setCsvParseStatus(tx(`Parsed ${result.entries.length} entries from CSV`));
+                  } else {
+                    setCsvParseStatus(tx('Could not parse any entries — check CSV format'));
+                  }
+                };
+                reader.readAsText(file);
+              }} />
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                style={{border:'2px dashed var(--border)',borderRadius:12,padding:'18px 12px',textAlign:'center',cursor:'pointer',color:'var(--text-muted)',fontSize:12,transition:'all 0.15s ease'}}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--accent)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--border)')}
+              >
+                <FileSpreadsheet size={24} style={{margin:'0 auto 6px',display:'block',color:'var(--accent)'}} />
+                {tx('Click to upload CSV')}
+              </div>
+              {csvParseStatus && <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>{csvParseStatus}</p>}
             </Field>
           </div>
           <div style={{display:'flex',gap:8,marginTop:14}}>
@@ -170,6 +307,8 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
   const [error, setError] = useState('');
   const [selectedBankIdx, setSelectedBankIdx] = useState<number | null>(null);
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
+  const [autoMatching, setAutoMatching] = useState(false);
+  const [autoMatchResult, setAutoMatchResult] = useState<string>('');
 
   const fetchDetail = useCallback(async () => {
     setError('');
@@ -201,6 +340,47 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
     }
   };
 
+  const handleAutoMatchAll = async () => {
+    if (!data || data.unmatchedBankEntries.length === 0 || data.unmatchedBookEntries.length === 0) return;
+    setAutoMatching(true);
+    setAutoMatchResult('');
+    try {
+      const bankEntries = data.unmatchedBankEntries.map((e: Record<string, unknown>) => ({
+        description: (e.description as string) || '',
+        amount: (e.amount as number) || 0,
+        date: (e.date as string) || '',
+        reference: (e.reference as string) || '',
+        type: (e.type as string) || 'debit',
+      }));
+      const bookEntries = data.unmatchedBookEntries.map((e: Record<string, unknown>) => ({
+        journalId: (e.journalId as string) || '',
+        memo: (e.memo as string) || '',
+        date: (e.date as string) || '',
+        totalDebit: e.totalDebit as number,
+        totalCredit: e.totalCredit as number,
+        amount: e.amount as number,
+      }));
+      const matches = autoMatchEntries(bankEntries, bookEntries);
+      if (matches.length === 0) {
+        setAutoMatchResult(tx('No matches found — try matching manually'));
+      } else {
+        let matchCount = 0;
+        for (const m of matches) {
+          try {
+            await manualMatchInBackend(statement.statementId, m.statementEntryIdx, m.journalId);
+            matchCount++;
+          } catch { /* skip conflicts */ }
+        }
+        setAutoMatchResult(tx(`Auto-matched ${matchCount} of ${matches.length} suggested entries`));
+      }
+      await fetchDetail();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setAutoMatching(false);
+    }
+  };
+
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       <div style={{display:'flex',alignItems:'center',gap:10}}>
@@ -209,6 +389,7 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
       </div>
 
       {error && <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--danger) 10%, transparent)',color:'var(--danger)',fontSize:13}}>{error}</div>}
+      {autoMatchResult && <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--accent) 10%, transparent)',color:'var(--accent)',fontSize:13,display:'flex',alignItems:'center',gap:8}}><Sparkles size={15}/>{autoMatchResult}</div>}
 
       {loading ? <div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:60,gap:8}}><Loader2 size={18} className="animate-spin" style={{color:'var(--text-muted)'}}/></div>
       : data && (
@@ -219,6 +400,15 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
             <StatTile label={tx('Difference')} value={cg(data.difference)} tone={data.difference===0?'success':'danger'}/>
             <StatTile label={tx('Matched')} value={`${data.matchedCount} entries`} tone="success"/>
           </div>
+
+          {data.unmatchedBankEntries.length > 0 && data.unmatchedBookEntries.length > 0 && (
+            <div style={{display:'flex',justifyContent:'flex-end'}}>
+              <Button onClick={handleAutoMatchAll} disabled={autoMatching}>
+                {autoMatching ? <Loader2 size={15} className="animate-spin" style={{marginRight:4}}/> : <Brain size={15} style={{marginRight:4}}/>}
+                {autoMatching ? tx('Matching...') : tx('AI Auto-Match All')}
+              </Button>
+            </div>
+          )}
 
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,alignItems:'stretch'}}>
             <Panel style={{display:'flex',flexDirection:'column',minHeight:320}}>

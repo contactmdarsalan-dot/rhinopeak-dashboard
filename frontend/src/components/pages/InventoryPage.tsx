@@ -229,6 +229,7 @@ export function InventoryPage() {
     suppliers,
     inventoryCategories,
     inventoryMovements,
+    purchases,
     plan,
     addInventoryProduct,
     addSupplier,
@@ -295,6 +296,8 @@ export function InventoryPage() {
   const [supplier, setSupplier] = useState('');
   const [productImage, setProductImage] = useState('');
   const [maxStock, setMaxStock] = useState(100);
+  const [generateBill, setGenerateBill] = useState(true);
+  const [billSupplier, setBillSupplier] = useState('');
 
   // Supplier & Category Form States
   const [newCategory, setNewCategory] = useState('');
@@ -316,6 +319,8 @@ export function InventoryPage() {
   const [movementDelta, setMovementDelta] = useState(1);
   const [movementReason, setMovementReason] = useState<MovementReason>('Stock In');
   const [movementNote, setMovementNote] = useState('');
+  const [movementSupplier, setMovementSupplier] = useState('');
+  const [movementCostPerUnit, setMovementCostPerUnit] = useState(0);
 
   // Categories list extraction
   const categories = useMemo(() => {
@@ -376,6 +381,85 @@ export function InventoryPage() {
   const productMovements = useMemo(() => (
     selected ? inventoryMovements.filter((movement) => movement.productId === selected.id).slice(0, 8) : []
   ), [inventoryMovements, selected]);
+
+  // Stock batches: purchases + stock-in movements aggregated by supplier
+  const stockBatchesBySupplier = useMemo(() => {
+    if (!selected) return [];
+    const relevant = purchases.filter((p) =>
+      p.items.some((item) => item.productId === selected.id)
+    );
+    // Include stock-in movements that have a supplier specified
+    const stockInMovements = inventoryMovements.filter(
+      (m) => m.productId === selected.id && m.reason === 'Stock In' && m.supplier
+    );
+    const supplierMap = new Map<string, { totalQty: number; totalCost: number; totalAmount: number; count: number; latestDate: string }>();
+    for (const purchase of relevant) {
+      const lineItem = purchase.items.find((item) => item.productId === selected.id);
+      if (!lineItem) continue;
+      const qty = lineItem.quantity;
+      const cost = lineItem.unitCost;
+      const existing = supplierMap.get(purchase.supplierName);
+      if (existing) {
+        existing.totalQty += qty;
+        existing.totalCost += qty * cost;
+        existing.totalAmount += qty * cost;
+        existing.count += 1;
+        if (purchase.date > existing.latestDate) existing.latestDate = purchase.date;
+      } else {
+        supplierMap.set(purchase.supplierName, {
+          totalQty: qty,
+          totalCost: qty * cost,
+          totalAmount: qty * cost,
+          count: 1,
+          latestDate: purchase.date,
+        });
+      }
+    }
+    // Merge stock-in movements into the supplier map
+    for (const mov of stockInMovements) {
+      const existing = supplierMap.get(mov.supplier!);
+      const cost = mov.costPerUnit ?? 0;
+      if (existing) {
+        existing.totalQty += mov.delta;
+        existing.totalCost += mov.delta * cost;
+        existing.totalAmount += mov.delta * cost;
+        existing.count += 1;
+      } else {
+        supplierMap.set(mov.supplier!, {
+          totalQty: mov.delta,
+          totalCost: mov.delta * cost,
+          totalAmount: mov.delta * cost,
+          count: 1,
+          latestDate: mov.createdAt.slice(0, 10),
+        });
+      }
+    }
+    const totalPurchasedQty = Array.from(supplierMap.values()).reduce((sum, s) => sum + s.totalQty, 0);
+    return Array.from(supplierMap.entries())
+      .map(([supplier, data]) => ({
+        supplier,
+        ...data,
+        avgUnitCost: data.totalCost / data.totalQty,
+        percentage: totalPurchasedQty > 0 ? (data.totalQty / totalPurchasedQty) * 100 : 0,
+      }))
+      .sort((a, b) => b.totalQty - a.totalQty);
+  }, [purchases, selected]);
+
+  // Purchase history for the selected product, grouped by supplier
+  const productPurchaseGroups = useMemo(() => {
+    if (!selected) return [];
+    const relevant = purchases
+      .filter((p) => p.items.some((item) => item.productId === selected.id))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 20);
+    const grouped = new Map<string, typeof relevant>();
+    for (const purchase of relevant) {
+      const group = grouped.get(purchase.supplierName) ?? [];
+      group.push(purchase);
+      grouped.set(purchase.supplierName, group);
+    }
+    return Array.from(grouped.entries());
+  }, [purchases, selected]);
   
   const detailLoading = Boolean(selected && selectedDetail?.record?.id !== selected.id && detailFailedId !== selected.id);
 
@@ -532,12 +616,28 @@ export function InventoryPage() {
     stock: product.stock,
     reorderLevel: product.reorderLevel,
     price: product.price,
-    costPrice: product.costPrice,
+    costPerUnit: product.costPrice,
     supplier: product.supplier,
     status: product.status,
     productImage: product.productImage || '',
     maxStock: product.maxStock || 100,
   }));
+
+  const exportHeaders: Record<string, string> = {
+    id: 'ID',
+    name: 'Name',
+    sku: 'SKU',
+    category: 'Category',
+    unit: 'Unit',
+    stock: 'Stock',
+    reorderLevel: 'Reorder Level',
+    price: 'Price',
+    costPerUnit: 'Cost/Unit',
+    supplier: 'Supplier',
+    status: 'Status',
+    productImage: 'Product Image',
+    maxStock: 'Max Stock',
+  };
 
   const resetProductForm = () => {
     setEditingProductId(null);
@@ -552,6 +652,8 @@ export function InventoryPage() {
     setSupplier('');
     setProductImage('');
     setMaxStock(100);
+    setGenerateBill(true);
+    setBillSupplier('');
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -590,6 +692,8 @@ export function InventoryPage() {
       setSupplier(product.supplier);
       setProductImage(product.productImage || '');
       setMaxStock(product.maxStock || 100);
+      setGenerateBill(true);
+      setBillSupplier(product.supplier || '');
     } else {
       resetProductForm();
     }
@@ -610,9 +714,12 @@ export function InventoryPage() {
       supplier,
       productImage,
       maxStock,
+      generateBill,
+      billSupplier,
     };
     if (editingProductId) {
-      updateInventoryProduct(editingProductId, payload);
+      const { generateBill: _, billSupplier: __, ...productPatch } = payload;
+      updateInventoryProduct(editingProductId, productPatch, generateBill, billSupplier || undefined);
       setShowProductModal(false);
       resetProductForm();
       return;
@@ -713,11 +820,15 @@ export function InventoryPage() {
       delta: signedDelta,
       reason: movementReason,
       note: movementNote,
+      supplier: movementReason === 'Stock In' ? (movementSupplier || undefined) : undefined,
+      costPerUnit: movementReason === 'Stock In' ? (movementCostPerUnit || undefined) : undefined,
     });
     if (ok) {
       setShowMovementModal(false);
       setMovementDelta(1);
       setMovementNote('');
+      setMovementSupplier('');
+      setMovementCostPerUnit(0);
     }
   };
 
@@ -877,7 +988,7 @@ export function InventoryPage() {
           {/* Sort toggle */}
           <UIButton variant="outline" size="icon-sm" onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} title={tx('Toggle Sort Order')}><ArrowUpDown size={15} /></UIButton>
 
-          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-inventory.csv', exportRows)} style={{ minHeight: '38px' }}>
+          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-inventory.csv', exportRows, exportHeaders)} style={{ minHeight: '38px' }}>
             <Download size={14} /> {tx('Export')}
           </Button>
 
@@ -1083,10 +1194,154 @@ export function InventoryPage() {
                       </p>
                       <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiFormat(settings.language, '{createdAt} by {user}', { createdAt: movement.createdAt, user: movement.user })}</p>
                       <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx(movement.note)}</p>
+                      {movement.costPerUnit ? (
+                        <div style={{ display: 'flex', gap: 12, marginTop: 4, fontSize: 11 }}>
+                          <span style={{ color: 'var(--text-muted)' }}>
+                            {tx('Cost/unit')}: {formatCurrency(movement.costPerUnit)}
+                          </span>
+                          <span style={{ color: 'var(--text-muted)' }}>
+                            {tx('Total')}: {formatCurrency(Math.abs(movement.delta) * movement.costPerUnit)}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   );
                 }) : <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('No movements recorded yet.')}</p>}
               </div>
+
+              {/* Stock Batches section - purchases + stock-ins aggregated by supplier */}
+              {stockBatchesBySupplier.length > 0 && (
+                <div>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Stock Batches')}</p>
+                  {stockBatchesBySupplier.map((batch) => (
+                    <div key={batch.supplier} style={{ border: '1px solid var(--border-subtle)', borderRadius: 10, marginBottom: 8, overflow: 'hidden' }}>
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '10px 12px',
+                        background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                      }}>
+                        <Truck size={12} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                        <span style={{ color: 'var(--text-primary)', fontSize: 12, fontWeight: 700 }}>{tx(batch.supplier)}</span>
+                        <span style={{
+                          marginLeft: 'auto',
+                          fontSize: 10,
+                          fontWeight: 700,
+                          background: 'color-mix(in srgb, var(--accent) 12%, transparent)',
+                          color: 'var(--accent)',
+                          padding: '1px 6px',
+                          borderRadius: 6,
+                        }}>
+                          {batch.count} {batch.count === 1 ? tx('batch') : tx('batches')}
+                        </span>
+                      </div>
+                      <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Quantity')}</span>
+                          <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>
+                            {formatQuantity(batch.totalQty, selected.unit, settings.language)}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Avg cost')}</span>
+                          <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 12 }}>
+                            {formatCurrency(batch.avgUnitCost)}/{tx(selected.unit === 'pcs' ? 'unit' : selected.unit || 'unit')}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Total cost')}</span>
+                          <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 12 }}>
+                            {formatCurrency(batch.totalCost)}
+                          </span>
+                        </div>
+                        {batch.percentage > 0 && (
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                              <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>{tx('Share')}</span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>{batch.percentage.toFixed(1)}%</span>
+                            </div>
+                            <div style={{ width: '100%', height: 5, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
+                              <div style={{ width: `${batch.percentage}%`, height: '100%', background: 'var(--accent)', borderRadius: 999 }} />
+                            </div>
+                          </div>
+                        )}
+                        <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>
+                          {tx('Latest')}: {batch.latestDate}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Purchase history grouped by supplier */}
+              {productPurchaseGroups.length > 0 && (
+                <div>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Purchase History')}</p>
+                  {productPurchaseGroups.map(([supplier, supplierPurchases]) => (
+                    <div key={supplier} style={{ border: '1px solid var(--border-subtle)', borderRadius: 10, marginBottom: 8, overflow: 'hidden' }}>
+                      {/* Supplier header */}
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '10px 12px',
+                        background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                      }}>
+                        <Truck size={12} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                        <span style={{ color: 'var(--text-primary)', fontSize: 12, fontWeight: 700 }}>{tx(supplier)}</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: 10, marginLeft: 'auto' }}>
+                          {supplierPurchases.length} {supplierPurchases.length === 1 ? tx('bill') : tx('bills')}
+                        </span>
+                      </div>
+                      {/* Bill rows */}
+                      {supplierPurchases.map((purchase) => {
+                        const lineItem = purchase.items.find((item) => item.productId === selected.id);
+                        return (
+                          <div key={purchase.id} style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 8,
+                            padding: '8px 12px',
+                            borderBottom: '1px solid var(--border-subtle)',
+                            fontSize: 11,
+                          }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                              <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 12 }}>
+                                {purchase.billNo}
+                              </span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>
+                                {uiFormat(settings.language, '{date} • {qty} {unit}', {
+                                  date: purchase.date,
+                                  qty: lineItem ? formatQuantity(lineItem.quantity, lineItem.unit, settings.language) : '0',
+                                  unit: '',
+                                })}
+                              </span>
+                            </div>
+                            <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
+                              <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 12 }}>
+                                {formatCurrency(lineItem ? lineItem.quantity * lineItem.unitCost : purchase.amount)}
+                              </span>
+                              <span style={{
+                                fontSize: 10,
+                                fontWeight: 600,
+                                color: purchase.status === 'Received' ? 'var(--success)' : purchase.status === 'Pending' ? 'var(--warning)' : 'var(--text-muted)',
+                              }}>
+                                {tx(purchase.status)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <DetailRelatedSections detail={selectedDetail} loading={detailLoading} tx={tx} />
             </div>
           </Panel>
@@ -1239,6 +1494,51 @@ export function InventoryPage() {
                   </datalist>
                 </Field>
               </div>
+              {/* Auto-generate supplier bill toggle */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none' }}>
+                  <input
+                    type="checkbox"
+                    checked={generateBill}
+                    onChange={(e) => setGenerateBill(e.target.checked)}
+                    disabled={!supplier.trim() || !stock}
+                    style={{ width: 16, height: 16, accentColor: 'var(--accent)', cursor: 'pointer' }}
+                  />
+                  <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 500 }}>
+                    {tx('Auto-generate supplier bill')}
+                  </span>
+                </label>
+                {(!supplier.trim() || !stock) && (
+                  <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>
+                    {tx('Requires supplier & stock')}
+                  </span>
+                )}
+              </div>
+              {/* Bill supplier picker — appears when auto-bill is active */}
+              {generateBill && supplier.trim() && stock > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, minWidth: 80 }}>
+                    {tx('Bill supplier:')}
+                  </span>
+                  <select
+                    value={billSupplier || supplier}
+                    onChange={(e) => setBillSupplier(e.target.value)}
+                    style={{ ...controlStyle, minHeight: 36, fontSize: 12, flex: 1, maxWidth: 280 }}
+                  >
+                    <option value={supplier}>{supplier || tx('Primary supplier')}</option>
+                    {suppliers
+                      .filter((s) => s.name !== supplier)
+                      .map((s) => (
+                        <option key={s.id} value={s.name}>{s.name}</option>
+                      ))}
+                  </select>
+                  {billSupplier && billSupplier !== supplier && (
+                    <span style={{ color: 'var(--warning)', fontSize: 11 }}>
+                      {tx('Bill will go to')} {billSupplier}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
@@ -1432,7 +1732,7 @@ export function InventoryPage() {
 
       {/* Stock movement modal */}
       {showMovementModal && (
-        <Modal title={tx('Record Stock Movement')} subtitle={tx('Stock-in, adjustment, damage, theft, or return')} onClose={() => setShowMovementModal(false)}>
+        <Modal title={tx('Record Stock Movement')} subtitle={tx('Stock-in, adjustment, damage, theft, or return')} onClose={() => { setShowMovementModal(false); setMovementSupplier(""); setMovementCostPerUnit(0); }}>
           <form onSubmit={submitMovement} style={{ display: 'grid', gap: 13 }}>
             <Field label={tx('Product')}>
               <select value={movementProductId} onChange={(event) => setMovementProductId(event.target.value)} style={controlStyle}>
@@ -1452,8 +1752,26 @@ export function InventoryPage() {
             <Field label={tx('Reason note')}>
               <textarea value={movementNote} onChange={(event) => setMovementNote(event.target.value)} style={{ ...controlStyle, minHeight: 90, resize: 'vertical' }} />
             </Field>
+            {/* Supplier & Cost Price fields - only shown for Stock In */}
+            {movementReason === 'Stock In' && (
+              <>
+                <Field label={tx('Supplier (optional)')} hint={tx('Track which supplier this stock came from')}>
+                  <select value={movementSupplier} onChange={(e) => setMovementSupplier(e.target.value)} style={controlStyle}>
+                    <option value="">{tx('-- Select supplier --')}</option>
+                    {suppliers.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+                  </select>
+                </Field>
+                <Field label={tx('Cost per unit')} hint={tx('Optional. Affects stock valuation & avg cost')}>
+                  <input type="number" min={0} step={0.01} inputMode="decimal" value={movementCostPerUnit} onChange={(e) => setMovementCostPerUnit(Math.max(0, Number(e.target.value)))} style={controlStyle} placeholder="0.00" />
+                </Field>
+              </>
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <Button variant="secondary" onClick={() => setShowMovementModal(false)}>{tx('Cancel')}</Button>
+              <Button variant="secondary" onClick={() => {
+                setShowMovementModal(false);
+                setMovementSupplier('');
+                setMovementCostPerUnit(0);
+              }}>{tx('Cancel')}</Button>
               <Button type="submit">{tx('Save Movement')}</Button>
             </div>
           </form>
