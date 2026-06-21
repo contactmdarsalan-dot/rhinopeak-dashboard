@@ -278,7 +278,33 @@ function validateAuthResponse(value: unknown): AuthResponse {
   };
 }
 
+// ── In-memory store token (avoids race condition with localStorage persist writes) ──
+// The Zustand store sets this during initialization so that api.ts always reads
+// the latest session token from memory rather than waiting for localStorage I/O.
+let _storeGetState: (() => { session?: { accessToken?: string } | null }) | null = null;
+
+/**
+ * Register the Zustand store's getState so api.ts can read the live session token.
+ * Called once from store/index.ts to break the circular import.
+ */
+export function registerStoreGetState(
+  getState: () => { session?: { accessToken?: string } | null },
+): void {
+  _storeGetState = getState;
+}
+
 function persistedAccessToken() {
+  // 1. In-memory Zustand store first (always up-to-date — no I/O race)
+  try {
+    const state = _storeGetState?.();
+    if (state?.session?.accessToken) {
+      return state.session.accessToken;
+    }
+  } catch {
+    // ignore
+  }
+
+  // 2. Fallback to localStorage (may be stale if persist flushed async)
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem('rhinopeak-saas-state-v2');

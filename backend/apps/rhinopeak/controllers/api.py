@@ -242,7 +242,7 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
             else:
                 platform_admin = None
                 # Will be handled inside route handlers via platform_admin kwarg
-        if segments and segments[0] in ("health", "metrics"):
+        if segments and segments[0] in ("health", "metrics", "version", "schema"):
             result = dispatch_segments(request, body, None, None, segments)
         elif segments[:1] == ["platform"]:
             segs = segments[1:] if segments[0] == "platform" else segments
@@ -252,6 +252,8 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
             else:
                 platform_admin = authenticate_platform_token(bearer_token(request, required=True))
                 result = dispatch_segments(request, body, None, platform_admin, segments)
+        elif segments[:1] in (["auth"], ["invites"]):
+            result = dispatch_segments(request, body, None, None, segments)
         else:
             # Authenticated user routes
             token = bearer_token(request, required=True)

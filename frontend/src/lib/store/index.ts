@@ -45,11 +45,19 @@ export type AppState = UiSlice & AuthSlice & DataSlice;
 
 export const useAppStore = create<AppState>()(
   persist(
-    (...a) => ({
-      ...createUiSlice(...a),
-      ...createAuthSlice(...a),
-      ...createDataSlice(...a),
-    }),
+    (...a) => {
+      const store = {
+        ...createUiSlice(...a),
+        ...createAuthSlice(...a),
+        ...createDataSlice(...a),
+      };
+      // Register the in-memory getState so api.ts can read the live session token
+      // without depending on (potentially-deferred) localStorage writes.
+      import('@/lib/api').then(({ registerStoreGetState }) =>
+        registerStoreGetState(() => useAppStore.getState()),
+      );
+      return store;
+    },
     {
       name: 'rhinopeak-saas-state-v2',
       storage: createJSONStorage(() => localStorage),

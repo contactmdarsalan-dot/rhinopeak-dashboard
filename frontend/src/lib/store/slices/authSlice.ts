@@ -50,14 +50,18 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
   },
 
   logout: () => {
-    logoutFromBackend();
+    // Fire-and-forget backend request — local cleanup is synchronous
+    logoutFromBackend().catch(() => {
+      // Backend may be unreachable; local logout is already complete
+    });
     set({
       isAuthenticated: false,
       currentUser: ownerUser,
       session: null,
     });
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('rhinopeak-store');
+      // Clear the persist storage so a subsequent page load doesn't rehydrate stale state
+      localStorage.removeItem('rhinopeak-saas-state-v2');
     }
   },
 
