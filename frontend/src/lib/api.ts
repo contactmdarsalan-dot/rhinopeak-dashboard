@@ -279,18 +279,111 @@ function validateAuthResponse(value: unknown): AuthResponse {
 }
 
 // ── In-memory store token (avoids race condition with localStorage persist writes) ──
-// The Zustand store sets this during initialization so that api.ts always reads
+// The Zustand store sets these during initialization so that api.ts always reads
 // the latest session token from memory rather than waiting for localStorage I/O.
-let _storeGetState: (() => { session?: { accessToken?: string } | null }) | null = null;
+let _storeGetState: (() => { session?: { accessToken?: string; refreshToken?: string } | null }) | null = null;
+let _storeSetState: ((partial: { session?: { accessToken: string; refreshToken: string; expiresAt: string } | null }) => void) | null = null;
 
 /**
  * Register the Zustand store's getState so api.ts can read the live session token.
  * Called once from store/index.ts to break the circular import.
  */
 export function registerStoreGetState(
-  getState: () => { session?: { accessToken?: string } | null },
+  getState: () => { session?: { accessToken?: string; refreshToken?: string } | null },
 ): void {
   _storeGetState = getState;
+}
+
+/**
+ * Register the Zustand store's setState so api.ts can update the session
+ * after a successful token refresh.
+ */
+export function registerStoreSetState(
+  setState: (partial: { session?: { accessToken: string; refreshToken: string; expiresAt: string } | null }) => void,
+): void {
+  _storeSetState = setState;
+}
+
+// ── User token refresh ──
+// Promise-based lock so concurrent 401 requests all wait for one refresh and retry.
+let _refreshPromise: Promise<boolean> | null = null;
+
+async function _tryRefreshToken(): Promise<boolean> {
+  if (_refreshPromise) return _refreshPromise;
+
+  _refreshPromise = _doRefresh();
+
+  try {
+    return await _refreshPromise;
+  } finally {
+    _refreshPromise = null;
+  }
+}
+
+async function _doRefresh(): Promise<boolean> {
+  try {
+    const state = _storeGetState?.();
+    const refreshToken = state?.session?.refreshToken;
+    if (!refreshToken) return false;
+
+    const res = await fetch(apiUrl('/auth/refresh'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) return false;
+
+    const authResponse = validateAuthResponse(payload);
+    _storeSetState?.({ session: authResponse.session });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ── Platform token refresh ──
+// Platform sessions have NO refreshToken, so a 401 means the session expired.
+// On 401 we clear the stored session and signal the platform portal component
+// to return to the login form. The promise lock prevents redundant clears.
+const PLATFORM_STORAGE_KEY = 'rhinopeak-platform-session-v1';
+
+let _platformRefreshPromise: Promise<boolean> | null = null;
+let _platformSessionClear: (() => void) | null = null;
+
+/**
+ * Register a callback that the platform portal component calls to clear its
+ * in-memory session state when the token expires.
+ */
+export function registerPlatformSessionClear(clear: () => void): void {
+  _platformSessionClear = clear;
+}
+
+async function _tryRefreshPlatformToken(): Promise<boolean> {
+  if (_platformRefreshPromise) return _platformRefreshPromise;
+
+  _platformRefreshPromise = _doPlatformRefresh();
+
+  try {
+    return await _platformRefreshPromise;
+  } finally {
+    _platformRefreshPromise = null;
+  }
+}
+
+async function _doPlatformRefresh(): Promise<boolean> {
+  try {
+    // Platform sessions can't be refreshed — clear the stale token so the
+    // portal component returns to the login form on next re-render.
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
+    }
+    _platformSessionClear?.();
+    return false; // Signal that the caller should NOT retry; show the login form
+  } catch {
+    return false;
+  }
 }
 
 function persistedAccessToken() {
@@ -332,6 +425,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    // Token expired — attempt a token refresh and retry the original request.
+    // Concurrent 401s all await the same in-flight refresh via the promise lock.
+    if (response.status === 401) {
+      const refreshed = await _tryRefreshToken();
+      if (refreshed) {
+        // Retry once with the new access token
+        return request(path, options);
+      }
+    }
     throw new Error(payload.error ?? `API request failed with status ${response.status}`);
   }
 
@@ -371,6 +473,13 @@ async function platformRequest<T>(path: string, accessToken?: string, options: R
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    // Platform session expired — clear the stored session so the portal
+    // component returns to the login form automatically.
+    if (response.status === 401) {
+      await _tryRefreshPlatformToken();
+      // Don't retry — the token cannot be refreshed.
+      // The platform portal component will show the login form.
+    }
     throw new Error(payload.error ?? `API request failed with status ${response.status}`);
   }
 
@@ -1529,6 +1638,21 @@ export async function manualMatchInBackend(statementId: string, statementEntryId
 
 export async function getReconciliationSummaryInBackend() {
   return request<import('@/lib/domain').ReconciliationSummary>('/bank-reconciliation/summary');
+}
+
+export async function parseBankStatementPDF(pdfBase64: string) {
+  return request<{
+    bankName: string;
+    period: string;
+    openingBalance: number;
+    closingBalance: number;
+    entries: { date: string; description: string; amount: number; type: string; reference: string }[];
+    totalEntries: number;
+    extractedText: string;
+  }>('/bank-reconciliation/parse-pdf', {
+    method: 'POST',
+    body: JSON.stringify({ pdfBase64 }),
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════

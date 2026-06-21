@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Brain, FileSpreadsheet, Loader2, Trash2, Upload, ArrowLeft, CheckCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, Brain, FileSpreadsheet, FileText, Loader2, Trash2, Upload, ArrowLeft, CheckCircle, Sparkles, Plus, X } from 'lucide-react';
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
@@ -13,7 +13,8 @@ import {
   deleteBankStatementInBackend, 
   reconcileStatementInBackend, 
   manualMatchInBackend, 
-  getReconciliationSummaryInBackend 
+  getReconciliationSummaryInBackend,
+  parseBankStatementPDF,
 } from '@/lib/api';
 
 const cg = (v: number) => formatCurrency(v);
@@ -122,6 +123,169 @@ function autoMatchEntries(
   return matches;
 }
 
+type EditableEntry = { date: string; description: string; amount: number; type: string; reference: string; _key: string };
+
+function EntryPreviewTable({ entries, onUpdate, tx }: { entries: EditableEntry[]; onUpdate: (e: EditableEntry[]) => void; tx: (v: string) => string }) {
+  const [editingCell, setEditingCell] = useState<{ row: number; field: string } | null>(null);
+
+  const updateCell = (row: number, field: string, value: string | number) => {
+    const updated = entries.map((e, i) => {
+      if (i !== row) return e;
+      return { ...e, [field]: value };
+    });
+    onUpdate(updated);
+  };
+
+  const removeRow = (row: number) => {
+    onUpdate(entries.filter((_, i) => i !== row));
+  };
+
+  const addRow = () => {
+    const newKey = `entry-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    onUpdate([...entries, { date: '', description: '', amount: 0, type: 'debit', reference: '', _key: newKey }]);
+  };
+
+  return (
+    <div style={{marginTop: 12}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+        <span style={{fontSize:13,fontWeight:600,color:'var(--text-primary)'}}>
+          {tx('Entries')} <span style={{color:'var(--text-muted)',fontWeight:400}}>({entries.length})</span>
+        </span>
+        <button onClick={addRow}
+          style={{display:'flex',alignItems:'center',gap:4,background:'none',border:'1px dashed var(--border)',borderRadius:8,padding:'5px 10px',color:'var(--accent)',fontSize:12,cursor:'pointer',transition:'all 0.15s ease'}}
+          onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
+          onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+        >
+          <Plus size={13}/> {tx('Add Row')}
+        </button>
+      </div>
+      <div style={{overflowX:'auto',border:'1px solid var(--border)',borderRadius:10}}>
+        <table style={{width:'100%',borderCollapse:'collapse',fontSize:12}}>
+          <thead>
+            <tr style={{borderBottom:'1px solid var(--border)',background:'var(--bg-subtle)'}}>
+              <th style={{padding:'7px 8px',textAlign:'center',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase',width:28}}>#</th>
+              <th style={{padding:'7px 8px',textAlign:'left',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase'}}>{tx('Date')}</th>
+              <th style={{padding:'7px 8px',textAlign:'left',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase'}}>{tx('Description')}</th>
+              <th style={{padding:'7px 8px',textAlign:'left',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase',width:80}}>{tx('Type')}</th>
+              <th style={{padding:'7px 8px',textAlign:'right',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase',width:110}}>{tx('Amount')}</th>
+              <th style={{padding:'7px 8px',textAlign:'left',color:'var(--text-muted)',fontSize:10,fontWeight:650,textTransform:'uppercase',width:110}}>{tx('Reference')}</th>
+              <th style={{width:32}}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry, rowIdx) => {
+              const isEditing = editingCell?.row === rowIdx;
+              return (
+                <tr key={entry._key}
+                  style={{borderBottom:'1px solid var(--border-subtle)',transition:'background 0.1s'}}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-subtle)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                >
+                  <td style={{padding:'6px 8px',textAlign:'center',color:'var(--text-muted)',fontSize:11}}>{rowIdx + 1}</td>
+                  <td style={{padding:'6px 8px'}}>
+                    {isEditing && editingCell.field === 'date' ? (
+                      <input autoFocus value={entry.date} onChange={e => updateCell(rowIdx, 'date', e.target.value)}
+                        onBlur={() => setEditingCell(null)}
+                        onKeyDown={e => e.key === 'Enter' && setEditingCell(null)}
+                        style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--accent)',borderRadius:6,padding:'4px 6px',color:'var(--text-primary)',fontSize:12,outline:'none'}}
+                      />
+                    ) : (
+                      <span onClick={() => setEditingCell({ row: rowIdx, field: 'date' })}
+                        style={{cursor:'pointer',color:'var(--text-primary)',padding:'2px 4px',borderRadius:4,display:'inline-block',minWidth:60}}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >{entry.date || <span style={{color:'var(--text-muted)',fontStyle:'italic'}}>{tx('Click to edit')}</span>}</span>
+                    )}
+                  </td>
+                  <td style={{padding:'6px 8px'}}>
+                    {isEditing && editingCell.field === 'description' ? (
+                      <input autoFocus value={entry.description} onChange={e => updateCell(rowIdx, 'description', e.target.value)}
+                        onBlur={() => setEditingCell(null)}
+                        onKeyDown={e => e.key === 'Enter' && setEditingCell(null)}
+                        style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--accent)',borderRadius:6,padding:'4px 6px',color:'var(--text-primary)',fontSize:12,outline:'none'}}
+                      />
+                    ) : (
+                      <span onClick={() => setEditingCell({ row: rowIdx, field: 'description' })}
+                        style={{cursor:'pointer',color:'var(--text-primary)',padding:'2px 4px',borderRadius:4,display:'inline-block',minWidth:80}}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >{entry.description || <span style={{color:'var(--text-muted)',fontStyle:'italic'}}>{tx('Click to edit')}</span>}</span>
+                    )}
+                  </td>
+                  <td style={{padding:'6px 8px'}}>
+                    <select value={entry.type} onChange={e => updateCell(rowIdx, 'type', e.target.value)}
+                      style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:6,padding:'4px 6px',color:entry.type==='credit'?'var(--success)':'var(--danger)',fontSize:12,fontWeight:600,outline:'none',cursor:'pointer'}}
+                    >
+                      <option value="debit">Debit</option>
+                      <option value="credit">Credit</option>
+                    </select>
+                  </td>
+                  <td style={{padding:'6px 8px'}}>
+                    <input type="number" step="0.01" value={entry.amount}
+                      onChange={e => updateCell(rowIdx, 'amount', parseFloat(e.target.value) || 0)}
+                      style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:6,padding:'4px 6px',color:'var(--text-primary)',fontSize:12,outline:'none',textAlign:'right',fontWeight:600}}
+                      onFocus={e => e.currentTarget.style.borderColor = 'var(--accent)'}
+                      onBlur={e => e.currentTarget.style.borderColor = 'var(--border)'}
+                    />
+                  </td>
+                  <td style={{padding:'6px 8px'}}>
+                    {isEditing && editingCell.field === 'reference' ? (
+                      <input autoFocus value={entry.reference} onChange={e => updateCell(rowIdx, 'reference', e.target.value)}
+                        onBlur={() => setEditingCell(null)}
+                        onKeyDown={e => e.key === 'Enter' && setEditingCell(null)}
+                        style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--accent)',borderRadius:6,padding:'4px 6px',color:'var(--text-primary)',fontSize:12,outline:'none'}}
+                      />
+                    ) : (
+                      <span onClick={() => setEditingCell({ row: rowIdx, field: 'reference' })}
+                        style={{cursor:'pointer',color:'var(--text-muted)',padding:'2px 4px',borderRadius:4,display:'inline-block',minWidth:50}}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >{entry.reference || <span style={{color:'var(--text-muted)',fontStyle:'italic'}}>{tx('-')}</span>}</span>
+                    )}
+                  </td>
+                  <td style={{padding:'6px 8px',textAlign:'center'}}>
+                    <button onClick={() => removeRow(rowIdx)}
+                      style={{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer',padding:2,borderRadius:4,display:'flex',transition:'all 0.15s ease'}}
+                      onMouseEnter={e => {e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'color-mix(in srgb, var(--danger) 10%, transparent)'}}
+                      onMouseLeave={e => {e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'}}
+                    ><X size={13}/></button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          {entries.length > 0 && (
+            <tfoot>
+              <tr style={{borderTop:'2px solid var(--border)'}}>
+                <td colSpan={4} style={{padding:'8px 10px',textAlign:'right',fontSize:12,fontWeight:700,color:'var(--text-primary)'}}>{tx('Totals')}</td>
+                <td style={{padding:'8px 10px',textAlign:'right',fontSize:13,fontWeight:800,color:'var(--text-primary)'}}>
+                  <span>{cg(entries.reduce((s, e) => s + e.amount, 0))}</span>
+                </td>
+                <td colSpan={2}></td>
+              </tr>
+              <tr>
+                <td colSpan={4} style={{padding:'4px 10px 8px',textAlign:'right',fontSize:11,color:'var(--text-muted)'}}>{tx('Debit')}</td>
+                <td style={{padding:'4px 10px 8px',textAlign:'right',fontSize:12,fontWeight:600,color:'var(--danger)'}}>
+                  {cg(entries.filter(e => e.type === 'debit').reduce((s, e) => s + e.amount, 0))}
+                </td>
+                <td colSpan={2}></td>
+              </tr>
+              <tr>
+                <td colSpan={4} style={{padding:'0 10px 8px',textAlign:'right',fontSize:11,color:'var(--text-muted)'}}>{tx('Credit')}</td>
+                <td style={{padding:'0 10px 8px',textAlign:'right',fontSize:12,fontWeight:600,color:'var(--success)'}}>
+                  {cg(entries.filter(e => e.type === 'credit').reduce((s, e) => s + e.amount, 0))}
+                </td>
+                <td colSpan={2}></td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
 function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: (s: BankStatement) => void }) {
   const [statements, setStatements] = useState<BankStatement[]>([]);
   const [summary, setSummary] = useState<ReconciliationSummary | null>(null);
@@ -136,6 +300,31 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [csvParseStatus, setCsvParseStatus] = useState('');
+  const pdfFileInputRef = useRef<HTMLInputElement>(null);
+  const [pdfParseStatus, setPdfParseStatus] = useState('');
+  const [pdfParsing, setPdfParsing] = useState(false);
+
+  // Sync between fEntries JSON string and the editable preview entries
+  // _key is kept in the serialized JSON for stable React keys during inline editing
+  const parsedEntries: EditableEntry[] = (() => {
+    try {
+      const arr = JSON.parse(fEntries || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.map((e: Record<string, unknown>, i: number) => ({
+        date: String(e.date ?? ''),
+        description: String(e.description ?? ''),
+        amount: Number(e.amount) || 0,
+        type: String(e.type ?? 'debit'),
+        reference: String(e.reference ?? ''),
+        _key: String(e._key ?? `entry-${i}`),
+      }));
+    } catch { return []; }
+  })();
+
+  const handleEntriesUpdate = (updated: EditableEntry[]) => {
+    // Keep _key in serialized JSON so React keys stay stable across re-renders
+    setFEntries(JSON.stringify(updated, null, 2));
+  };
 
   const fetch = useCallback(async () => {
     setError('');
@@ -223,10 +412,12 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
             <Field label={tx('Opening Balance')}><input type="number" value={fOpen} onChange={e=>setFOpen(e.target.value)} placeholder="0" style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
             <Field label={tx('Closing Balance')}><input type="number" value={fClose} onChange={e=>setFClose(e.target.value)} placeholder="0" style={{width:'100%',background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:13,outline:'none'}}/></Field>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:12}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr',gap:12,marginTop:12}}>
             <Field label={tx('Entries (JSON)')}>
               <textarea value={fEntries} onChange={e=>setFEntries(e.target.value)} placeholder='[{"date":"2025-01-10", "description":"Interest Paid", "amount":500, "type":"credit", "reference":"REF102"}]' style={{width:'100%',minHeight:80,background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',color:'var(--text-primary)',fontSize:12,outline:'none',fontFamily:'monospace'}}/>
             </Field>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
             <Field label={tx('Or upload CSV bank statement')}>
               <input ref={fileInputRef} type="file" accept=".csv,.txt" style={{display:'none'}} onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -258,7 +449,62 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
               </div>
               {csvParseStatus && <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>{csvParseStatus}</p>}
             </Field>
+            <Field label={tx('Or upload PDF bank statement')}>
+              <input ref={pdfFileInputRef} type="file" accept=".pdf" style={{display:'none'}} onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setPdfParseStatus(tx('Parsing PDF...'));
+                setPdfParsing(true);
+                try {
+                  // Use FileReader.readAsDataURL to safely convert large PDFs to base64
+                  const base64 = await new Promise<string>((resolve, reject) => {
+                    const fr = new FileReader();
+                    fr.onload = () => {
+                      const dataUrl = fr.result as string;
+                      resolve(dataUrl.split(',')[1]); // strip data:application/pdf;base64, prefix
+                    };
+                    fr.onerror = () => reject(new Error('Failed to read PDF file'));
+                    fr.readAsDataURL(file);
+                  });
+                  const result = await parseBankStatementPDF(base64);
+                  if (result.entries.length > 0) {
+                    setFEntries(JSON.stringify(result.entries, null, 2));
+                    if (result.bankName && !fBank) setFBank(result.bankName);
+                    if (result.period && !fPeriod) setFPeriod(result.period);
+                    if (result.openingBalance) setFOpen(String(result.openingBalance));
+                    if (result.closingBalance) setFClose(String(result.closingBalance));
+                    setPdfParseStatus(tx(`Parsed ${result.totalEntries} entries from PDF`));
+                  } else {
+                    setPdfParseStatus(tx('Could not parse any entries from PDF — check file format or paste JSON manually'));
+                  }
+                } catch (err) {
+                  setPdfParseStatus(tx(`PDF parse error: ${err instanceof Error ? err.message : String(err)}`));
+                } finally {
+                  setPdfParsing(false);
+                }
+                // Reset file input so the same file can be re-selected
+                if (pdfFileInputRef.current) pdfFileInputRef.current.value = '';
+              }} />
+              <div
+                onClick={() => !pdfParsing && pdfFileInputRef.current?.click()}
+                style={{border:'2px dashed var(--border)',borderRadius:12,padding:'18px 12px',textAlign:'center',cursor:pdfParsing?'wait':'pointer',color:'var(--text-muted)',fontSize:12,transition:'all 0.15s ease',opacity:pdfParsing?0.6:1}}
+                onMouseEnter={e => {if(!pdfParsing)e.currentTarget.style.borderColor = 'var(--accent)'}}
+                onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+              >
+                {pdfParsing ? (
+                  <Loader2 size={24} className="animate-spin" style={{margin:'0 auto 6px',display:'block',color:'var(--accent)'}} />
+                ) : (
+                  <FileText size={24} style={{margin:'0 auto 6px',display:'block',color:'var(--accent)'}} />
+                )}
+                {pdfParsing ? tx('Parsing PDF...') : tx('Click to upload PDF')}
+              </div>
+              <p style={{fontSize:10,color:'var(--text-muted)',marginTop:4}}>{tx('Supports multi-page PDF bank statements')}</p>
+              {pdfParseStatus && <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>{pdfParseStatus}</p>}
+            </Field>
           </div>
+          {parsedEntries.length > 0 && (
+            <EntryPreviewTable entries={parsedEntries} onUpdate={handleEntriesUpdate} tx={tx} />
+          )}
           <div style={{display:'flex',gap:8,marginTop:14}}>
             <Button onClick={handleImport} disabled={!fBank.trim()||!fPeriod.trim()||saving}>{saving?tx('Importing...'):tx('Import Statement')}</Button>
             <Button variant="ghost" onClick={()=>setShowImport(false)}>{tx('Cancel')}</Button>

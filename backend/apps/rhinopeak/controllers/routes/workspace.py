@@ -52,6 +52,7 @@ from apps.rhinopeak.services.bank_reconciliation_service import (
     import_bank_statement,
     list_bank_statements,
     manual_match,
+    parse_bank_statement_pdf,
     reconcile_statement,
     reconciliation_summary,
 )
@@ -877,6 +878,11 @@ def bank_recon_statements_list(request: HttpRequest, body: dict[str, Any], user:
 @post(["bank-reconciliation", "statements"])
 def bank_recon_statements_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
     return {"statement": import_bank_statement(user["workspaceId"], body)}
+
+
+@post(["bank-reconciliation", "parse-pdf"])
+def bank_recon_parse_pdf(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return parse_bank_statement_pdf(body)
 
 
 @get(["bank-reconciliation", "statements", "None"])

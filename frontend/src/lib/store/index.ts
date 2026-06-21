@@ -51,11 +51,13 @@ export const useAppStore = create<AppState>()(
         ...createAuthSlice(...a),
         ...createDataSlice(...a),
       };
-      // Register the in-memory getState so api.ts can read the live session token
-      // without depending on (potentially-deferred) localStorage writes.
-      import('@/lib/api').then(({ registerStoreGetState }) =>
-        registerStoreGetState(() => useAppStore.getState()),
-      );
+      // Register the in-memory getState/setState so api.ts can read the live
+      // session token without depending on (potentially-deferred) localStorage
+      // writes, and can update the session after a token refresh.
+      import('@/lib/api').then(({ registerStoreGetState, registerStoreSetState }) => {
+        registerStoreGetState(() => useAppStore.getState());
+        registerStoreSetState((partial) => useAppStore.setState(partial));
+      });
       return store;
     },
     {

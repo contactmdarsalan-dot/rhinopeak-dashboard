@@ -44,6 +44,7 @@ import {
   patchPlatformFeatureFlag,
   patchPlatformOrganization,
   patchPlatformSupportTicket,
+  registerPlatformSessionClear,
   revokePlatformSession,
   type PlatformAdminUser,
   type PlatformBootstrap,
@@ -281,6 +282,18 @@ export function PlatformAdminPortalPage() {
   const [ticketSearch, setTicketSearch] = useState('');
   const [ticketStatus, setTicketStatus] = useState<'All' | SupportTicket['status']>('All');
   const [ticketPriorityFilter, setTicketPriorityFilter] = useState<'All' | SupportPriority>('All');
+
+  // Register the session-clear callback so platformRequest() can signal
+  // session expiry and return the UI to the login form automatically.
+  useEffect(() => {
+    registerPlatformSessionClear(() => {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      }
+      setSession(null);
+      setBootstrap(null);
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
