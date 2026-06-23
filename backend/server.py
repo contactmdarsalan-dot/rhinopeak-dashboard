@@ -10,6 +10,15 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+# Load .env file before Django starts
+env_path = BASE_DIR / ".env"
+if env_path.exists():
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(env_path)
+    except ImportError:
+        pass
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rhinopeak_backend.settings")
 
 
