@@ -5,19 +5,36 @@ from html import escape
 import logging
 import os
 
-BREVO_SMTP_HOST = os.environ.get('BREVO_SMTP_HOST', 'smtp-relay.brevo.com')
-BREVO_SMTP_PORT = int(os.environ.get('BREVO_SMTP_PORT', '587'))
-BREVO_SMTP_USER = os.environ.get('BREVO_SMTP_USER', '')
-BREVO_SMTP_PASS = os.environ.get('BREVO_SMTP_PASS', '')
+# ── Generic SMTP Configuration ─────────────────────────────────────────
+# Supports both SSL (port 465) and STARTTLS (port 587) connections.
+# Set these environment variables in docker-compose or Coolify:
+#
+#   RHINOPEAK_EMAIL_HOST=smtp.hostinger.com
+#   RHINOPEAK_EMAIL_PORT=465
+#   RHINOPEAK_EMAIL_USE_SSL=true
+#   RHINOPEAK_EMAIL_USE_TLS=false
+#   RHINOPEAK_EMAIL_HOST_USER=info@rhinopeak.academy
+#   RHINOPEAK_EMAIL_HOST_PASSWORD=your-password
+#
+#   RHINOPEAK_FROM_EMAIL=info@rhinopeak.academy
+#   RHINOPEAK_FROM_NAME=RhinoPeak Academy
+
+EMAIL_HOST = os.environ.get('RHINOPEAK_EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('RHINOPEAK_EMAIL_PORT', '587'))
+EMAIL_USE_SSL = os.environ.get('RHINOPEAK_EMAIL_USE_SSL', '') == 'true'
+EMAIL_USE_TLS = os.environ.get('RHINOPEAK_EMAIL_USE_TLS', '') == 'true'
+EMAIL_HOST_USER = os.environ.get('RHINOPEAK_EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('RHINOPEAK_EMAIL_HOST_PASSWORD', '')
 FROM_EMAIL = os.environ.get('RHINOPEAK_FROM_EMAIL', 'noreply@rhinopeak.com')
 FROM_NAME = os.environ.get('RHINOPEAK_FROM_NAME', 'RhinoPeak Business')
 FRONTEND_URL = os.environ.get('RHINOPEAK_FRONTEND_URL', 'http://localhost:3000')
+
 logger = logging.getLogger(__name__)
 
 
 def _send_email(to_email: str, subject: str, html_body: str) -> bool:
-    """Send email via Brevo SMTP. Returns True on success, False on failure."""
-    if not BREVO_SMTP_USER or not BREVO_SMTP_PASS:
+    """Send email via configured SMTP. Returns True on success, False on failure."""
+    if not EMAIL_HOST or not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD:
         logger.warning("SMTP not configured; skipped email.", extra={"to_email": to_email, "subject": subject})
         return False
     try:
@@ -26,11 +43,22 @@ def _send_email(to_email: str, subject: str, html_body: str) -> bool:
         msg['From'] = f'{FROM_NAME} <{FROM_EMAIL}>'
         msg['To'] = to_email
         msg.attach(MIMEText(html_body, 'html'))
-        with smtplib.SMTP(BREVO_SMTP_HOST, BREVO_SMTP_PORT) as server:
-            server.ehlo()
-            server.starttls()
-            server.login(BREVO_SMTP_USER, BREVO_SMTP_PASS)
-            server.sendmail(FROM_EMAIL, to_email, msg.as_string())
+
+        if EMAIL_USE_SSL:
+            # Port 465 — immediate SSL wrapper
+            with smtplib.SMTP_SSL(EMAIL_HOST, EMAIL_PORT) as server:
+                server.login(EMAIL_HOST_USER, EMAIL_HOST_PASSWORD)
+                server.sendmail(FROM_EMAIL, to_email, msg.as_string())
+        else:
+            # Port 587 (or any other) — plain connect then STARTTLS
+            with smtplib.SMTP(EMAIL_HOST, EMAIL_PORT) as server:
+                server.ehlo()
+                if EMAIL_USE_TLS or EMAIL_PORT == 587:
+                    server.starttls()
+                    server.ehlo()
+                server.login(EMAIL_HOST_USER, EMAIL_HOST_PASSWORD)
+                server.sendmail(FROM_EMAIL, to_email, msg.as_string())
+
         logger.info("Email sent.", extra={"to_email": to_email, "subject": subject})
         return True
     except Exception as e:
