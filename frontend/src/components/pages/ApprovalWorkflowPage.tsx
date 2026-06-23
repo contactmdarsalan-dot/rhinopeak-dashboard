@@ -116,8 +116,6 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
       if ((pendingData?.pendingApprovals as Record<string, unknown>[])?.length) setApprovals(pendingData?.pendingApprovals as PendingApproval[]);
     } catch {
       // Keep preset data
-    } catch {
-      // Keep preset data
     }
   }, []);
 
@@ -221,20 +219,6 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
         )}
       </Panel>
 
-      {approvalLoading && (
-        <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)' }}>
-          {tx('Loading...')}
-        </div>
-      )}
-
-      {approvalError && (
-        <Panel>
-          <div style={{ padding: sp.xl, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
-            {tx('Error')}: {approvalError}
-          </div>
-        </Panel>
-      )}
-
       {showModal && selectedApproval && (
         <Modal
           title={modalAction === 'approve' ? tx('Approve Document') : tx('Reject Document')}
@@ -320,8 +304,6 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
             : c
         ));
       }
-    } catch {
-      // Keep preset data
     } catch {
       // Keep preset data
     }
