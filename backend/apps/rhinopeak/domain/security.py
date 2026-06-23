@@ -96,9 +96,7 @@ def _get_signing_key() -> tuple[str, str]:
         if getattr(settings, 'PRODUCTION', False):
             raise RuntimeError(
                 "RS256 JWT algorithm configured but RSA private key not found at "
-                f"{settings.RSA_PRIVATE_KEY_PATH}. Generate a key pair with:
-"
-                "    python manage.py genkeys"
+                f"{settings.RSA_PRIVATE_KEY_PATH}. Generate a key pair with:\n    python manage.py genkeys"
             )
         logger.warning("RS256 configured but RSA private key not found, falling back to HS256")
 
@@ -123,9 +121,7 @@ def _get_verification_key() -> tuple[str, str]:
         if getattr(settings, 'PRODUCTION', False):
             raise RuntimeError(
                 "RS256 JWT algorithm configured but RSA public key not found at "
-                f"{settings.RSA_PUBLIC_KEY_PATH}. Generate a key pair with:
-"
-                "    python manage.py genkeys"
+                f"{settings.RSA_PUBLIC_KEY_PATH}. Generate a key pair with:\n    python manage.py genkeys"
             )
         logger.warning("RS256 configured but RSA public key not found, falling back to HS256")
 
