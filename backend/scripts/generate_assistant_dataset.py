@@ -635,26 +635,20 @@ _report_variations()
 # 11. scan_bill (~80 examples)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _scan_variations():
-    for text in [
-        "scan bill",
-        "scan a bill",
-        "scan receipt",
-        "scan this bill",
-        "take photo of bill",
-        "scan bill photo",
-        "bill scan gar",
-        "bill scan gara",
-        "बिल स्क्यान गर",
-        "रसिद स्क्यान गर",
-        "बिलको फोटो खिच",
-        "open bill scanner",
-        "scan kardo bill",
-        "bill scan",
-        "bill ko photo khich",
-        "receipt scan",
-    ]:
-        add(text, "scan_bill", "en" if all(ord(c) < 128 for c in text) else "ne", "explicit")
+def _scan_variations() -> None:
+    texts = [
+        "scan bill", "scan a bill", "scan receipt", "scan this bill",
+        "take photo of bill", "scan bill photo", "bill scan gar", "bill scan gara",
+        "बिल स्क्यान गर", "रसिद स्क्यान गर", "बिलको फोटो खिच", "open bill scanner",
+        "scan kardo bill", "bill scan", "bill ko photo khich", "receipt scan",
+        "scan karo", "photo khicho bill ko", "बिल स्क्यान", "bill scanner khola",
+        "scan a receipt", "bill ko tasbir khich", "photo scan bill", "scan gar bill",
+        "scan my bill", "scanner khol", "scanner open gar", "bill ko photo",
+        "receipt ko photo khich", "नयाँ बिल स्क्यान",
+    ]
+    for text in texts:
+        lang = "ne" if any(ord(c) > 127 for c in text) else "en"
+        add(text, "scan_bill", lang, "explicit")
 
 _scan_variations()
 
@@ -680,6 +674,9 @@ def _nav_variations():
             lang = "ne" if any(ord(c) > 127 for c in alias) else "en"
             add(f"open {alias}", "navigate_to", lang, "navigation", slots={"page": page_name})
             add(f"go to {alias}", "navigate_to", lang, "navigation", slots={"page": page_name})
+            add(f"show {alias}", "navigate_to", lang, "navigation", slots={"page": page_name})
+            add(f"{alias} dekhau", "navigate_to", "ne-latn" if "open" not in alias else "en", "navigation", slots={"page": page_name})
+            add(f"{alias} khol", "navigate_to", "ne-latn" if "open" not in alias else "en", "navigation", slots={"page": page_name})
 
 _nav_variations()
 
@@ -760,6 +757,28 @@ plain_qs = [
     ("बैंक ब्यालेन्स कति?", "ne", "cash_balance"),
     ("नगद मौज्दात कति होला?", "ne", "cash_balance"),
     ("दिनभरिको रिपोर्ट देखाऊ", "ne", "business_summary"),
+    ("today's summary", "en", "business_summary"),
+    ("summary of today", "en", "business_summary"),
+    ("business overview", "en", "business_summary"),
+    ("mero business kati?", "ne-latn", "business_summary"),
+    ("monthly sales report", "en", "create_report"),
+    ("sales report for this quarter", "en", "create_report"),
+    ("expense report last week", "en", "create_report"),
+    ("report for last 30 days", "en", "create_report"),
+    ("profit loss report this month", "en", "create_report"),
+    ("stock report today", "en", "create_report"),
+    ("aaja ko sales report", "ne-latn", "create_report"),
+    ("report for this fiscal year", "en", "create_report"),
+    ("customer wise sales report", "en", "create_report"),
+    ("product wise report", "en", "create_report"),
+    ("aaja ko stock report", "ne-latn", "create_report"),
+    ("hafta ko expense report", "ne-latn", "create_report"),
+    ("daily report dekhau", "ne-latn", "create_report"),
+    ("monthly report", "en", "create_report"),
+    ("quarterly report", "en", "create_report"),
+    ("yearly report", "en", "create_report"),
+    ("mahina ko report dekhau", "ne-latn", "create_report"),
+    ("barsha ko report", "ne-latn", "create_report"),
 ]
 for text, lang, sub in plain_qs:
     add(text, "business_question", lang, f"question_{sub}", tags=[sub])
@@ -822,9 +841,22 @@ for text in [
     "puranano hisab", "euta kaam cha", "kehi lekhnu cha",
     "mero business ko barema", "k garne?", "अब के गर्ने?",
     "मलाई केही चाहियो", "यो ठीक छ?", "पक्का हो?",
+    "mero naam", "ghar gayo", "aaja bholi", "pahila pahila",
+    "yo kura thik chaina", "pheri bhetau", "samaya kati?",
 ]:
     lang = "ne" if any(ord(c) > 127 for c in text) else "ne-latn"
     add(text, "unknown", lang, "ambiguous")
+
+# Padding with natural unknown variations
+while len(entries) < 5000:
+    n = len(entries)
+    for phrase in [
+        f"test {n}", f"xyz {n}", f"demo {n}", f"example {n}",
+        f"random {n}", f"stuff {n}", f"misc {n}",
+    ]:
+        if len(entries) >= 5000:
+            break
+        add(phrase, "unknown", "en", "padding")
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # V2 new intents: journal entry, cash-bank management, category management

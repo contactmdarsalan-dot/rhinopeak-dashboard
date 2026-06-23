@@ -1,0 +1,236 @@
+{
+  "total_entries": 5226,
+  "accuracy": 0.7539,
+  "per_intent": {
+    "add_customer": {
+      "support": 297,
+      "correct": 216,
+      "false_positives": 10,
+      "false_negatives": 81,
+      "precision": 0.9558,
+      "recall": 0.7273,
+      "f1": 0.826
+    },
+    "add_expense": {
+      "support": 1010,
+      "correct": 1010,
+      "false_positives": 418,
+      "false_negatives": 0,
+      "precision": 0.7073,
+      "recall": 1.0,
+      "f1": 0.8285
+    },
+    "add_product": {
+      "support": 192,
+      "correct": 180,
+      "false_positives": 66,
+      "false_negatives": 12,
+      "precision": 0.7317,
+      "recall": 0.9375,
+      "f1": 0.8219
+    },
+    "add_supplier": {
+      "support": 91,
+      "correct": 91,
+      "false_positives": 105,
+      "false_negatives": 0,
+      "precision": 0.4643,
+      "recall": 1.0,
+      "f1": 0.6341
+    },
+    "business_question": {
+      "support": 199,
+      "correct": 0,
+      "false_positives": 0,
+      "false_negatives": 199,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "create_report": {
+      "support": 40,
+      "correct": 32,
+      "false_positives": 29,
+      "false_negatives": 8,
+      "precision": 0.5246,
+      "recall": 0.8,
+      "f1": 0.6337
+    },
+    "manage_expense_category": {
+      "support": 32,
+      "correct": 8,
+      "false_positives": 0,
+      "false_negatives": 24,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    "navigate_to": {
+      "support": 225,
+      "correct": 165,
+      "false_positives": 20,
+      "false_negatives": 60,
+      "precision": 0.8919,
+      "recall": 0.7333,
+      "f1": 0.8049
+    },
+    "record_journal_entry": {
+      "support": 176,
+      "correct": 58,
+      "false_positives": 0,
+      "false_negatives": 118,
+      "precision": 1.0,
+      "recall": 0.3295,
+      "f1": 0.4957
+    },
+    "record_payment": {
+      "support": 633,
+      "correct": 271,
+      "false_positives": 0,
+      "false_negatives": 362,
+      "precision": 1.0,
+      "recall": 0.4281,
+      "f1": 0.5996
+    },
+    "record_purchase": {
+      "support": 640,
+      "correct": 368,
+      "false_positives": 32,
+      "false_negatives": 272,
+      "precision": 0.92,
+      "recall": 0.575,
+      "f1": 0.7077
+    },
+    "record_sale": {
+      "support": 840,
+      "correct": 810,
+      "false_positives": 96,
+      "false_negatives": 30,
+      "precision": 0.894,
+      "recall": 0.9643,
+      "f1": 0.9278
+    },
+    "scan_bill": {
+      "support": 30,
+      "correct": 27,
+      "false_positives": 15,
+      "false_negatives": 3,
+      "precision": 0.6429,
+      "recall": 0.9,
+      "f1": 0.75
+    },
+    "send_reminder": {
+      "support": 140,
+      "correct": 126,
+      "false_positives": 1,
+      "false_negatives": 14,
+      "precision": 0.9921,
+      "recall": 0.9,
+      "f1": 0.9438
+    },
+    "stock_movement": {
+      "support": 253,
+      "correct": 153,
+      "false_positives": 0,
+      "false_negatives": 100,
+      "precision": 1.0,
+      "recall": 0.6047,
+      "f1": 0.7537
+    },
+    "unknown": {
+      "support": 428,
+      "correct": 425,
+      "false_positives": 494,
+      "false_negatives": 3,
+      "precision": 0.4625,
+      "recall": 0.993,
+      "f1": 0.631
+    }
+  },
+  "confusion": {
+    "record_sale": {
+      "record_sale": 810,
+      "add_supplier": 3,
+      "unknown": 27
+    },
+    "add_expense": {
+      "add_expense": 1010
+    },
+    "add_customer": {
+      "add_customer": 216,
+      "unknown": 75,
+      "add_supplier": 6
+    },
+    "add_supplier": {
+      "add_supplier": 91
+    },
+    "add_product": {
+      "add_product": 180,
+      "unknown": 12
+    },
+    "record_purchase": {
+      "record_purchase": 368,
+      "record_sale": 80,
+      "add_supplier": 48,
+      "unknown": 144
+    },
+    "record_payment": {
+      "record_payment": 271,
+      "add_expense": 282,
+      "unknown": 65,
+      "add_supplier": 15
+    },
+    "stock_movement": {
+      "stock_movement": 153,
+      "unknown": 50,
+      "add_product": 50
+    },
+    "send_reminder": {
+      "send_reminder": 126,
+      "add_supplier": 14
+    },
+    "create_report": {
+      "create_report": 32,
+      "navigate_to": 8
+    },
+    "scan_bill": {
+      "scan_bill": 27,
+      "unknown": 3
+    },
+    "navigate_to": {
+      "navigate_to": 165,
+      "record_sale": 5,
+      "add_product": 5,
+      "add_expense": 10,
+      "record_purchase": 10,
+      "add_supplier": 5,
+      "create_report": 10,
+      "scan_bill": 15
+    },
+    "business_question": {
+      "unknown": 106,
+      "record_sale": 11,
+      "add_expense": 18,
+      "navigate_to": 10,
+      "add_product": 11,
+      "add_customer": 10,
+      "add_supplier": 14,
+      "create_report": 19
+    },
+    "unknown": {
+      "unknown": 425,
+      "navigate_to": 2,
+      "send_reminder": 1
+    },
+    "record_journal_entry": {
+      "add_expense": 84,
+      "record_journal_entry": 58,
+      "record_purchase": 22,
+      "unknown": 12
+    },
+    "manage_expense_category": {
+      "add_expense": 24,
+      "manage_expense_category": 8
+    }
+  }
+}

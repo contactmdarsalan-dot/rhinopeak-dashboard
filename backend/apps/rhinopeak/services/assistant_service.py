@@ -10,6 +10,7 @@ from apps.rhinopeak.services.mongo_service import (
     create_audit,
     create_customer,
     create_expense,
+    create_expense_category,
     create_movement,
     create_party,
     create_party_ledger_entry,
@@ -19,10 +20,13 @@ from apps.rhinopeak.services.mongo_service import (
     create_reminder_log,
     create_sale,
     create_supplier,
+    delete_expense_category,
     iso_now,
     list_records,
     today_string,
+    update_expense_category,
 )
+from apps.rhinopeak.services.accounting_service import create_journal_entry
 
 
 import json
@@ -227,6 +231,36 @@ TOOL_DEFINITIONS = [
                     "source": {"type": "string", "enum": ["camera", "gallery"], "description": "Camera or gallery"},
                 },
                 "required": ["source"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "record_journal_entry",
+            "description": "Record a journal entry for accounting (debit/credit).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "description": {"type": "string", "description": "Journal entry description"},
+                    "amount": {"type": "number", "description": "Amount in NPR"},
+                },
+                "required": ["description", "amount"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "manage_expense_category",
+            "description": "Add rename or delete expense categories.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Category name"},
+                    "action": {"type": "string", "enum": ["add", "rename", "delete"], "description": "Action to perform"},
+                },
+                "required": ["name", "action"],
             },
         },
     },
@@ -1029,6 +1063,8 @@ INTENT_ROUTES = {
     "record_payment": "/parties",
     "send_reminder": "/reminders",
     "create_report": "/reports",
+    "record_journal_entry": "/advanced-accounting",
+    "manage_expense_category": "/expenses",
     "open_dashboard": "/dashboard",
     "open_analytics": "/analytics",
     "business_question": "/dashboard",
@@ -1046,6 +1082,8 @@ SAFE_EXECUTION_INTENTS = {
     "record_payment",
     "send_reminder",
     "create_report",
+    "record_journal_entry",
+    "manage_expense_category",
 }
 ROUTE_ACTION_INTENTS = {"scan_bill", "open_dashboard", "open_analytics"}
 
@@ -1246,6 +1284,8 @@ ACTION_SLOT_ORDER = {
     "record_payment": ["partyName", "amount", "paymentMethod"],
     "send_reminder": ["partyName", "message"],
     "create_report": ["range"],
+    "record_journal_entry": ["description", "amount"],
+    "manage_expense_category": ["name", "action"],
 }
 
 OPTIONAL_ACTION_SLOTS = {
@@ -1259,6 +1299,8 @@ OPTIONAL_ACTION_SLOTS = {
     "record_payment": {"paymentMethod"},
     "send_reminder": set(),
     "create_report": {"range"},
+    "record_journal_entry": set(),
+    "manage_expense_category": set(),
 }
 
 GUIDED_INTENTS = set(ACTION_SLOT_ORDER)
@@ -1283,6 +1325,8 @@ SLOT_PROMPTS = {
         "movementType": "Is this stock in or stock out?",
         "message": "What reminder message should I prepare?",
         "range": "Which report range should I use: today, this month, or this year?",
+        "description": "What is the journal entry for?",
+        "action": "Do you want to add a new category or rename an existing one?",
     },
     "ne": {
         "amount": "ठीक छ, म रेकर्ड बनाउँदैछु। रकम कति हो?",
@@ -1303,6 +1347,8 @@ SLOT_PROMPTS = {
         "movementType": "स्टक भित्र आएको हो कि बाहिर गएको हो?",
         "message": "रिमाइन्डरमा के मेसेज पठाउने?",
         "range": "रिपोर्ट कुन अवधिको चाहिन्छ: आज, यो महिना, कि यो वर्ष?",
+        "description": "जर्नल प्रविष्टि कुन शीर्षकको हो?",
+        "action": "नयाँ कोटी थप्ने कि पुरानोको नाम परिवर्तन गर्ने?",
     },
 }
 
@@ -1318,6 +1364,8 @@ START_REPLIES = {
         "record_payment": "Okay, I am recording the payment.",
         "send_reminder": "Okay, I am preparing a payment reminder.",
         "create_report": "Okay, I am preparing a report.",
+        "record_journal_entry": "Okay, I am recording a journal entry.",
+        "manage_expense_category": "Okay, I am managing expense categories.",
     },
     "ne": {
         "add_expense": "ठीक छ, म नयाँ खर्च बनाउँदैछु।",
@@ -1330,6 +1378,8 @@ START_REPLIES = {
         "record_payment": "ठीक छ, म भुक्तानी रेकर्ड गर्दैछु।",
         "send_reminder": "ठीक छ, म भुक्तानी रिमाइन्डर तयार गर्दैछु।",
         "create_report": "ठीक छ, म रिपोर्ट तयार गर्दैछु।",
+        "record_journal_entry": "ठीक छ, म जर्नल प्रविष्टि रेकर्ड गर्दैछु।",
+        "manage_expense_category": "ठीक छ, म खर्च कोटी व्यवस्थापन गर्दैछु।",
     },
 }
 
@@ -2307,6 +2357,28 @@ def execute_assistant_command(user: dict[str, Any], command: dict[str, Any], ove
                 "sentAt": "",
             },
         )
+    elif intent == "record_journal_entry":
+        result = create_journal_entry(
+            user,
+            {
+                "description": slots.get("description", "Assistant entry"),
+                "amount": to_float(slots.get("amount")),
+                "date": slots.get("date", today_string()),
+                "creditAccount": "Expenses",
+                "debitAccount": "Cash",
+                "note": "Created from assistant command.",
+            },
+        )
+    elif intent == "manage_expense_category":
+        action = str(slots.get("action", "add"))
+        name = str(slots.get("name", "General"))
+        if action == "add":
+            result = create_expense_category(user, {"name": name})
+        elif action == "rename":
+            old_name = str(slots.get("oldName", name))
+            result = update_expense_category(user, old_name, name)
+        else:
+            result = delete_expense_category(user, name)
     else:
         result = create_report(
             user,
@@ -2409,10 +2481,22 @@ def detect_intent(text: str) -> str:
         return "add_product"
 
     if (
-        has_any(text, ["add stock", "stock in", "stock update", "inventory update"])
-        or (has_any(text, ["स्टक", "इन्भेन्टरी"]) and has_any(text, ["थप", "मिलाउ", "अपडेट", "इन", "आउट"]))
+        has_any(text, ["stock in", "stock update", "inventory update", "stock adjustment", "adjust stock", "expired", "damaged stock", "hatayo"])
+        or (has_any(text, ["स्टक", "इन्भेन्टरी"]) and has_any(text, ["थप", "मिलाउ", "अपडेट", "इन", "आउट", "हटाऊ"]))
     ):
         return "stock_movement"
+
+    if (
+        has_any(text, ["journal entry", "journal voucher", "transfer cash", "debit cash credit", "जर्नल प्रविष्टि", "जर्नल"])
+        or (has_any(text, ["journal", "make journal"]) and has_any(text, ["entry", "voucher", "debit", "credit"]))
+    ):
+        return "record_journal_entry"
+
+    if (
+        has_any(text, ["expense category", "खर्च कोटी", "category banau", "category thapa"])
+        or (has_any(text, ["कोटी", "category"]) and has_any(text, ["थप", "नयाँ", "बन", "manage"]))
+    ):
+        return "manage_expense_category"
 
     if (
         has_any(text, ["expense", "spent", "paid"])
