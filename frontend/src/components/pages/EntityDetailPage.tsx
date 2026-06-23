@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowLeft, Building2, CreditCard, Download, Edit3, FileText, Package, Printer, ReceiptText, ShoppingCart, Trash2, Users, WalletCards } from 'lucide-react';
+import { ArrowLeft, Building2, CreditCard, Download, Edit3, FileText, Loader2, Package, Printer, ReceiptText, ShoppingCart, Trash2, Users, WalletCards } from 'lucide-react';
 import { deleteBillScanInBackend } from '@/lib/api';
 import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
@@ -408,6 +408,8 @@ function DocumentPreview({ document }: { document: DetailDocument }) {
     popup.print();
   };
 
+  const isPdfBusy = useAppStore((s) => s.pdfGenerating);
+
   const downloadDocument = () => {
     const filename = `${document.documentNo || document.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-');
     downloadPdf(filename, makeDocumentHtml(document, template, language));
@@ -425,7 +427,7 @@ function DocumentPreview({ document }: { document: DetailDocument }) {
         action={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <UIButton variant="outline" size="sm" onClick={printDocument}><Printer size={14} /> {tx('Print')}</UIButton>
-            <UIButton variant="outline" size="sm" onClick={downloadDocument}><Download size={14} /> {tx('Download')}</UIButton>
+            <UIButton variant="outline" size="sm" disabled={isPdfBusy} onClick={downloadDocument}>{isPdfBusy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {tx('Download')}</UIButton>
           </div>
         }
       />

@@ -99,6 +99,8 @@ export interface UiSlice {
   markBackendOnline: () => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  pdfGenerating: boolean;
+  setPdfGenerating: (generating: boolean) => void;
 }
 
 export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get) => ({
@@ -126,4 +128,6 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
     localStorage.setItem('rhinopeak-theme', theme);
     set({ theme });
   },
+  pdfGenerating: false,
+  setPdfGenerating: (generating) => set({ pdfGenerating: generating }),
 });

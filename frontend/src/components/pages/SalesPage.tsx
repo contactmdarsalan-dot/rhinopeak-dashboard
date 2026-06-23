@@ -1,7 +1,7 @@
 'use client';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Eye, FileDown, Plus, Printer, Search, Share2, Trash2, Upload, Zap } from 'lucide-react';
+import { Download, Eye, FileDown, Loader2, Plus, Printer, Search, Share2, Trash2, Upload, Zap } from 'lucide-react';
 import { Badge, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { getEntityDetail, type EntityDetail } from '@/lib/api';
@@ -80,6 +80,8 @@ export function SalesPage() {
   const [manualProductName, setManualProductName] = useState('');
   const [manualUnitPrice, setManualUnitPrice] = useState(0);
   const [isTaxOverridden, setIsTaxOverridden] = useState(false);
+  const pdfGenerating = useAppStore((s) => s.pdfGenerating);
+
   const [shareModalSale, setShareModalSale] = useState<Sale | null>(null);
   const [shareModalHtml, setShareModalHtml] = useState('');
 
@@ -445,18 +447,19 @@ export function SalesPage() {
                 <Button variant="secondary" onClick={() => printSelectedBill(selected)}>
                   <Printer size={14} /> {tx('Print bill')}
                 </Button>
-                <Button variant="secondary" onClick={() => downloadSelectedBillPdf(selected)}>
-                  <FileDown size={14} /> {tx('Download PDF')}
+                <Button variant="secondary" disabled={pdfGenerating} onClick={() => downloadSelectedBillPdf(selected)}>
+                  {pdfGenerating ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />} {tx('Download PDF')}
                 </Button>
                 <Button variant="secondary" onClick={() => downloadSelectedBillHtml(selected)}>
                   <Download size={14} /> {tx('Download HTML bill')}
                 </Button>
                 <Button
                   variant="secondary"
+                  disabled={pdfGenerating}
                   onClick={() => shareWhatsApp(selected)}
                   style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
                 >
-                  <Share2 size={14} /> {tx('Share via WhatsApp')}
+                  {pdfGenerating ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} {tx('Share via WhatsApp')}
                 </Button>
               </div>
               <div>
@@ -678,14 +681,15 @@ export function SalesPage() {
               <Button variant="secondary" onClick={() => { if (shareModalSale) printSelectedBill(shareModalSale); }}>
                 <Printer size={14} /> {tx('Print')}
               </Button>
-              <Button variant="secondary" onClick={doDownloadPdf}>
-                <FileDown size={14} /> {tx('Download PDF')}
+              <Button variant="secondary" disabled={pdfGenerating} onClick={doDownloadPdf}>
+                {pdfGenerating ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />} {tx('Download PDF')}
               </Button>
               <Button
+                disabled={pdfGenerating}
                 onClick={doShareOnWhatsApp}
                 style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
               >
-                <Share2 size={14} /> {tx('Share via WhatsApp')}
+                {pdfGenerating ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />} {tx('Share via WhatsApp')}
               </Button>
             </div>
           </div>

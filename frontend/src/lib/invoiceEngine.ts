@@ -419,6 +419,7 @@ async function generatePdfOnServer(htmlContent: string, filename: string): Promi
 }
 
 export async function downloadPdf(filename: string, htmlContent: string) {
+  useAppStore.getState().setPdfGenerating(true);
   try {
     const blob = await generatePdfOnServer(htmlContent, filename);
     const url = URL.createObjectURL(blob);
@@ -432,10 +433,13 @@ export async function downloadPdf(filename: string, htmlContent: string) {
   } catch (err) {
     console.error('PDF generation failed:', err);
     useAppStore.setState({ lastNotice: 'PDF generation failed. Check console or try again.' });
+  } finally {
+    useAppStore.getState().setPdfGenerating(false);
   }
 }
 
 export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, fallbackText: string) {
+  useAppStore.getState().setPdfGenerating(true);
   try {
     useAppStore.setState({ lastNotice: 'Generating PDF...' });
     const blob = await generatePdfOnServer(htmlContent, filename);
@@ -482,5 +486,7 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
   } catch (err) {
     console.error('PDF share generation failed:', err);
     useAppStore.setState({ lastNotice: 'Failed to generate PDF for sharing. Please try downloading instead.' });
+  } finally {
+    useAppStore.getState().setPdfGenerating(false);
   }
 }
