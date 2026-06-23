@@ -349,7 +349,7 @@ export function IrdCompliancePage() {
     setIrdError('');
     try {
       const statusRes = await getIRDComplianceStatusInBackend();
-      const checksData = (statusRes as Record<string, unknown>)?.checks as Record<string, unknown>[] | undefined;
+      const checksData = (statusRes as unknown as Record<string, unknown>)?.checks as unknown as Record<string, unknown>[] | undefined;
       if (checksData) {
         const checks: ComplianceItem[] = checksData.map((c: Record<string, unknown>) => ({
           label: String(c.label ?? ''),
@@ -375,9 +375,9 @@ export function IrdCompliancePage() {
         setIrdLoading(true);
         try {
           const res = await getVATReturnSummaryInBackend(fiscalYear, 'monthly');
-          const vatRes = res as Record<string, unknown>;
+          const vatRes = res as unknown as Record<string, unknown>;
           if (vatRes?.vatReturn) {
-            setVatData(vatRes?.vatReturn as VatReturnData);
+            setVatData(vatRes?.vatReturn as unknown as VatReturnData);
           }
         } catch {
           // Fallback to preset data

@@ -91,7 +91,7 @@ export function IoTDashboardPage() {
         });
       }
       if (machRes?.machines) {
-        const machineList = machRes.machines as Record<string, unknown>[];
+        const machineList = machRes.machines as unknown as Record<string, unknown>[];
         setMachines(machineList.map((m: Record<string, unknown>) => ({
           id: String(m.id ?? m.machineCode ?? ''),
           name: String(m.name ?? ''), machineCode: String(m.machineCode ?? ''), type: String(m.type ?? ''),
@@ -101,7 +101,7 @@ export function IoTDashboardPage() {
         })));
       }
       if (cntRes?.counters) {
-        const counterList = cntRes.counters as Record<string, unknown>[];
+        const counterList = cntRes.counters as unknown as Record<string, unknown>[];
         setCounters(counterList.map((c: Record<string, unknown>) => ({
           id: String(c.id ?? ''), machine: String(c.machineId ?? ''),
           goodCount: Number(c.goodCount), rejectCount: Number(c.rejectCount), totalCount: Number(c.totalCount),
