@@ -111,6 +111,8 @@ export const useAppStore = create<AppState>()(
         supportTickets: state.supportTickets,
         settings: state.settings,
         lastNotice: state.lastNotice,
+        backendStatus: state.backendStatus,
+        backendMessage: state.backendMessage,
       }),
     }
   )

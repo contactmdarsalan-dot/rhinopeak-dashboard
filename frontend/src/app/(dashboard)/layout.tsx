@@ -61,8 +61,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isAuthenticated || !session?.accessToken) return;
-    if (backendStatus === 'idle') doBootstrap(session.accessToken);
-  }, [backendStatus, doBootstrap, isAuthenticated, session?.accessToken]);
+    if (backendStatus === 'idle') {
+      doBootstrap(session.accessToken);
+    } else if (backendStatus === 'online') {
+      // Quick health check on page refresh — if it fails, mark offline
+      // so the periodic retry can recover.
+      import('@/lib/api').then(({ getBackendHealth }) => {
+        getBackendHealth().catch(() => {
+          markBackendOffline('Backend API is not reachable.');
+        });
+      });
+    }
+  }, [backendStatus, doBootstrap, isAuthenticated, markBackendOffline, session?.accessToken]);
 
   // Periodic health check — retry if offline so badge recovers when backend comes back
   useEffect(() => {
