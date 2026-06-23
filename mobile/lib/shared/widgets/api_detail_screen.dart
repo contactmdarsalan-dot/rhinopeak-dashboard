@@ -208,11 +208,11 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppTheme.primary, Color(0xFF0A5C4E), AppTheme.accent],
-          stops: [0.0, 0.55, 1.0],
+          colors: [AppTheme.primary, const Color(0xFF0A5C4E), AppTheme.accent],
+          stops: const [0.0, 0.55, 1.0],
         ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [

@@ -523,11 +523,11 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
           useAppStore.setState({ lastNotice: '' });
           return;
         }
-        console.warn('Web Share API declined, falling back to download:', shareErr);
+        console.warn('Web Share API declined, falling back to download + WhatsApp:', shareErr);
       }
     }
 
-    // Fallback: download the PDF and tell the user to attach it manually
+    // Download the PDF first
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = downloadUrl;
@@ -535,10 +535,16 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(downloadUrl);
+
+    // Also open WhatsApp with the invoice details so user can quickly attach
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(fallbackText + '\n\n📎 Please find the attached invoice PDF.')}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+    // Cleanup blob URL after a short delay
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
 
     useAppStore.setState({
-      lastNotice: `PDF saved as ${filename}. Open WhatsApp, attach this file, and send.`,
+      lastNotice: 'Invoice downloaded and WhatsApp opened. Attach the PDF file and send.',
     });
   } catch (err) {
     console.error('PDF share generation failed:', err);

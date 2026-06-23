@@ -5,8 +5,10 @@ import { HeroSection } from './HeroSection';
 import { BenefitsHeading } from './BenefitsHeading';
 import { BenefitsGrid } from './BenefitsGrid';
 import { ShowcaseSection } from './ShowcaseSection';
+import { IndustriesSection } from './IndustriesSection';
 import { FeaturesHeading } from './FeaturesHeading';
 import { FeatureSection } from './FeatureSection';
+import { ManufacturingFeaturesSection } from './ManufacturingFeaturesSection';
 import { FAQSection } from './FAQSection';
 import { PricingSection } from './PricingSection';
 import { CTASection } from './CTASection';
@@ -75,12 +77,14 @@ export function LandingPage() {
       <BenefitsHeading />
       <BenefitsGrid />
       <ShowcaseSection />
+      <IndustriesSection />
       <div id="features">
         <FeaturesHeading />
         {features.map((feature) => (
           <FeatureSection key={feature.title} {...feature} />
         ))}
       </div>
+      <ManufacturingFeaturesSection />
       <div id="faq">
         <FAQSection />
       </div>

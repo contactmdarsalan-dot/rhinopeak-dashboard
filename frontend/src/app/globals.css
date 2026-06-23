@@ -890,6 +890,10 @@
     vertical-align: middle;
   }
 
+  .responsive-card-table th {
+    text-align: left;
+  }
+
   .responsive-card-table th[data-align="center"],
   .responsive-card-table td[data-align="center"] {
     text-align: center !important;

@@ -663,6 +663,17 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(uiText(language, document.title))} - ${escapeHtml(document.documentNo)}</title>
     <style>
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8fafc;
+        --border: #e2e8f0;
+        --border-subtle: #f1f5f9;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --accent: #0B7C66;
+        --accent-glow: rgba(11,124,102,0.08);
+        --accent-contrast: #ffffff;
+      }
       * { box-sizing: border-box; }
       @page { size: ${compact ? '80mm auto' : 'A4'}; margin: ${compact ? '4mm' : '12mm'}; }
       body {

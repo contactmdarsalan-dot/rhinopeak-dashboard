@@ -69,6 +69,7 @@ export const th = {
   fontWeight: 650,
   textTransform: "uppercase" as const,
   whiteSpace: "nowrap" as const,
+  textAlign: "left" as const,
 };
 
 export const td = {

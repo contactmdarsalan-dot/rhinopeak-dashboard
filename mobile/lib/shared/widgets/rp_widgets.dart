@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_strings.dart';
 import '../../app/state/app_controller.dart';
+import '../../app/theme/app_theme.dart';
 
 String tr(WidgetRef ref, String key) {
   return AppStrings.tr(ref.watch(appControllerProvider).language, key);
@@ -80,6 +81,7 @@ class RpPage extends StatelessWidget {
     this.child,
     this.slivers,
     this.action,
+    this.subtitle,
     super.key,
   }) : assert(child != null || slivers != null);
 
@@ -87,6 +89,7 @@ class RpPage extends StatelessWidget {
   final Widget? child;
   final List<Widget>? slivers;
   final Widget? action;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -97,33 +100,59 @@ class RpPage extends StatelessWidget {
         child: CustomScrollView(
           physics: const ClampingScrollPhysics(),
           slivers: [
-            SliverAppBar(
-              pinned: false,
-              floating: true,
-              snap: true,
-              backgroundColor: theme.scaffoldBackgroundColor,
-              surfaceTintColor: Colors.transparent,
-              title: Text(
-                title,
-                style: theme.appBarTheme.titleTextStyle?.copyWith(
-                  letterSpacing: 0,
-                  fontWeight: FontWeight.w900,
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spLg,
+                  AppTheme.spSm,
+                  AppTheme.spLg,
+                  AppTheme.spXs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          subtitle!,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        ),
+                        if (action != null) action!,
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              actions: action == null
-                  ? null
-                  : [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16),
-                        child: action,
-                      ),
-                    ],
             ),
             if (slivers != null)
               ...slivers!
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spLg,
+                  AppTheme.spSm,
+                  AppTheme.spLg,
+                  AppTheme.sp4xl,
+                ),
                 sliver: SliverToBoxAdapter(child: child!),
               ),
           ],
@@ -134,10 +163,11 @@ class RpPage extends StatelessWidget {
 }
 
 class RpCard extends StatelessWidget {
-  const RpCard({required this.child, this.onTap, super.key});
+  const RpCard({required this.child, this.onTap, this.padding, super.key});
 
   final Widget child;
   final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -146,45 +176,33 @@ class RpCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: isDark ? 0.15 : 0.4,
-          ),
+          color: colorScheme.outline.withValues(alpha: isDark ? 0.2 : 0.5),
           width: 1,
         ),
-        boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: colorScheme.primary.withValues(alpha: 0.04),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.04),
+            blurRadius: isDark ? 16 : 12,
+            offset: Offset(0, isDark ? 6 : 4),
+          ),
+        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            splashColor: colorScheme.primary.withValues(alpha: 0.05),
-            highlightColor: colorScheme.primary.withValues(alpha: 0.02),
-            borderRadius: BorderRadius.circular(24),
-            child: Padding(padding: const EdgeInsets.all(20), child: child),
+            splashColor: colorScheme.primary.withValues(alpha: 0.06),
+            highlightColor: colorScheme.primary.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+            child: Padding(
+              padding: padding ?? const EdgeInsets.all(AppTheme.spLg),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -193,10 +211,16 @@ class RpCard extends StatelessWidget {
 }
 
 class RpTag extends StatelessWidget {
-  const RpTag({required this.label, this.color, super.key});
+  const RpTag({
+    required this.label,
+    this.color,
+    this.backgroundColor,
+    super.key,
+  });
 
   final String label;
   final Color? color;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -205,22 +229,25 @@ class RpTag extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spSm),
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: isDark ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(30), // Pill/Capsule shape
+        color: backgroundColor ?? baseColor.withValues(alpha: isDark ? 0.15 : 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusFull),
         border: Border.all(
-          color: baseColor.withValues(alpha: isDark ? 0.25 : 0.15),
-          width: 1,
+          color: baseColor.withValues(alpha: isDark ? 0.3 : 0.15),
+          width: 0.5,
         ),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: baseColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.2,
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            color: baseColor,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
         ),
       ),
     );
@@ -233,6 +260,7 @@ class StatCard extends StatelessWidget {
     required this.value,
     required this.icon,
     this.color,
+    this.subtitle,
     super.key,
   });
 
@@ -240,6 +268,7 @@ class StatCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color? color;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -247,67 +276,72 @@ class StatCard extends StatelessWidget {
     final primaryColor = color ?? scheme.primary;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return RpCard(
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spLg),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        border: Border.all(
+          color: scheme.outline.withValues(alpha: isDark ? 0.2 : 0.5),
+          width: 1,
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Beautiful Double Border Glass Icon Container
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: isDark ? 0.12 : 0.08),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: primaryColor.withValues(alpha: isDark ? 0.25 : 0.18),
-                    width: 1.5,
-                  ),
+                  color: primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
-                child: Icon(icon, size: 20, color: primaryColor),
+                child: Icon(icon, size: 16, color: primaryColor),
               ),
-              // Subtle dynamic status dot
+              const Spacer(),
               Container(
-                width: 6,
-                height: 6,
+                width: 5,
+                height: 5,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primaryColor.withValues(alpha: 0.6),
+                  color: primaryColor.withValues(alpha: 0.5),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
-            ],
+          const SizedBox(height: AppTheme.spMd),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1,
+              color: scheme.onSurface,
+              letterSpacing: -0.5,
+            ),
           ),
+          const SizedBox(height: AppTheme.spXs),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: AppTheme.spXs),
+            Text(
+              subtitle!,
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -324,26 +358,26 @@ class ErrorBanner extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppTheme.spLg),
+      padding: const EdgeInsets.all(AppTheme.spLg),
       decoration: BoxDecoration(
         color: scheme.errorContainer.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
           color: scheme.error.withValues(alpha: 0.3),
-          width: 1,
         ),
       ),
       child: Row(
         children: [
-          Icon(Icons.error_outline, color: scheme.error),
-          const SizedBox(width: 12),
+          Icon(Icons.error_outline, color: scheme.error, size: 18),
+          const SizedBox(width: AppTheme.spMd),
           Expanded(
             child: Text(
               error,
               style: TextStyle(
                 color: scheme.onErrorContainer,
                 fontWeight: FontWeight.w600,
+                fontSize: 13,
               ),
             ),
           ),

@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../services/invoice_pdf_service.dart';
+import '../../../services/share_service.dart';
 import '../../../shared/models/rhino_models.dart';
 import '../../../shared/widgets/api_detail_screen.dart';
 import '../../../shared/widgets/mobile_record_editor.dart';
@@ -22,7 +26,7 @@ class SalesScreen extends ConsumerWidget {
       title: tr(ref, 'sales'),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spSm, AppTheme.spLg, 0),
           sliver: SliverToBoxAdapter(
             child: _SalesSummaryBanner(
               helpText: tr(ref, 'easySaleHelp'),
@@ -35,7 +39,7 @@ class SalesScreen extends ConsumerWidget {
         ),
         if (sales.isEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spXl, AppTheme.spLg, 120),
             sliver: SliverToBoxAdapter(
               child: _EmptyState(
                 icon: Icons.point_of_sale_outlined,
@@ -45,11 +49,11 @@ class SalesScreen extends ConsumerWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spXl, AppTheme.spLg, 120),
             sliver: SliverList.builder(
               itemCount: sales.length * 2 - 1,
               itemBuilder: (context, index) {
-                if (index.isOdd) return const SizedBox(height: 12);
+                if (index.isOdd) return const SizedBox(height: AppTheme.spMd);
                 return _SaleCard(sale: sales[index ~/ 2]);
               },
             ),
@@ -77,7 +81,7 @@ class _SalesSummaryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spXl, vertical: AppTheme.spLg + 2),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -87,7 +91,7 @@ class _SalesSummaryBanner extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.radius3xl),
         border: Border.all(
           color: colorScheme.primary.withValues(alpha: isDark ? 0.3 : 0.15),
         ),
@@ -95,7 +99,7 @@ class _SalesSummaryBanner extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppTheme.spSm + 2),
             decoration: BoxDecoration(
               color: colorScheme.primary.withValues(alpha: 0.15),
               shape: BoxShape.circle,
@@ -107,10 +111,10 @@ class _SalesSummaryBanner extends StatelessWidget {
             child: Icon(
               Icons.receipt_long_rounded,
               color: colorScheme.primary,
-              size: 20,
+              size: AppTheme.spXl,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppTheme.spMd + 2),
           Expanded(
             child: Text(
               helpText,
@@ -154,6 +158,18 @@ class _SaleCard extends ConsumerWidget {
 
   final Sale sale;
 
+  Future<File> _generatePdf(WidgetRef ref) async {
+    final bootstrap = ref.read(appControllerProvider).bootstrap;
+    final service = InvoicePdfService();
+    final file = await service.generateInvoice(
+      sale: sale,
+      businessName: bootstrap?.settings.businessName ?? 'RhinoPeak',
+      currency: bootstrap?.settings.currency ?? 'NPR',
+      invoicePrefix: bootstrap?.settings.invoicePrefix ?? 'RP',
+    );
+    return file;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -186,11 +202,11 @@ class _SaleCard extends ConsumerWidget {
                 ),
                 child: Icon(
                   Icons.person_outline_rounded,
-                  size: 16,
+                  size: AppTheme.spLg,
                   color: colorScheme.primary,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +218,7 @@ class _SaleCard extends ConsumerWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppTheme.spXs - 1),
                     Text(
                       trProductList(ref, sale.products),
                       style: TextStyle(
@@ -217,7 +233,7 @@ class _SaleCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppTheme.spSm + 2),
               Text(
                 money(sale.amount),
                 style: TextStyle(
@@ -242,24 +258,73 @@ class _SaleCard extends ConsumerWidget {
                   if (value == 'delete') {
                     _confirmDeleteSale(context, ref, sale);
                   }
+                  if (value == 'pdf') {
+                    _generatePdf(ref).then((file) {
+                      final shareService = ShareService();
+                      shareService.openPdfFile(file);
+                    });
+                  }
+                  if (value == 'share') {
+                    _generatePdf(ref).then((file) {
+                      final shareService = ShareService();
+                      shareService.sharePdf(file);
+                    });
+                  }
+                  if (value == 'whatsapp') {
+                    _generatePdf(ref).then((file) {
+                      final shareService = ShareService();
+                      shareService.shareOnWhatsApp(file);
+                    });
+                  }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'pdf',
+                    child: Row(
+                      children: [
+                        Icon(Icons.picture_as_pdf_outlined, size: 18),
+                        SizedBox(width: AppTheme.spSm + 2),
+                        Text('Download PDF'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'share',
+                    child: Row(
+                      children: [
+                        Icon(Icons.share_outlined, size: 18),
+                        SizedBox(width: AppTheme.spSm + 2),
+                        Text('Share'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'whatsapp',
+                    child: Row(
+                      children: [
+                        Icon(Icons.chat_outlined, size: 18),
+                        SizedBox(width: AppTheme.spSm + 2),
+                        Text('WhatsApp'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
                         Icon(Icons.edit_outlined, size: 18),
-                        SizedBox(width: 10),
+                        SizedBox(width: AppTheme.spSm + 2),
                         Text('Edit'),
                       ],
                     ),
                   ),
-                  PopupMenuItem(
+                  const PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
                         Icon(Icons.delete_outline, size: 18),
-                        SizedBox(width: 10),
+                        SizedBox(width: AppTheme.spSm + 2),
                         Text('Delete'),
                       ],
                     ),
@@ -268,10 +333,10 @@ class _SaleCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spMd),
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
+            spacing: AppTheme.spSm,
+            runSpacing: AppTheme.spXs + 2,
             children: [
               _StatusTag(
                 label: trValue(ref, sale.payment),
@@ -310,18 +375,18 @@ class _StatusTag extends StatelessWidget {
       case _TagType.payment:
         baseColor = colorScheme.primary;
       case _TagType.success:
-        baseColor = const Color(0xFF10B981);
+        baseColor = AppTheme.success;
       case _TagType.danger:
-        baseColor = const Color(0xFFEF4444);
+        baseColor = AppTheme.danger;
       case _TagType.muted:
         baseColor = colorScheme.onSurfaceVariant;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spSm + 2, vertical: 5),
       decoration: BoxDecoration(
         color: baseColor.withValues(alpha: isDark ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(AppTheme.radiusFull),
         border: Border.all(
           color: baseColor.withValues(alpha: isDark ? 0.3 : 0.2),
           width: 1,
@@ -352,10 +417,10 @@ class _EmptyState extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: AppTheme.sp2xl),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.radius3xl),
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(
             alpha: isDark ? 0.15 : 0.35,
@@ -366,7 +431,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppTheme.spLg + 2),
             decoration: BoxDecoration(
               color: colorScheme.primary.withValues(
                 alpha: isDark ? 0.12 : 0.07,
@@ -379,7 +444,7 @@ class _EmptyState extends StatelessWidget {
               color: colorScheme.primary.withValues(alpha: 0.6),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spLg),
           Text(
             message,
             textAlign: TextAlign.center,

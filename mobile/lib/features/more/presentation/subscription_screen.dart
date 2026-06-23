@@ -76,10 +76,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final tierName = tier['name'].toString();
     setState(() => _checkingOut = true);
     try {
+      final planName = tierName.toLowerCase().replaceAll(' ', '-');
       final checkout = await ref.read(mobileRepositoryProvider).initiatePayment(
             gateway: gateway,
             amount: amount,
-            plan: 'pro',
+            plan: planName,
             billingCycle: _isAnnual ? 'annual' : 'monthly',
           );
       if (!mounted) return;
@@ -302,6 +303,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bootstrap = ref.watch(appControllerProvider).bootstrap;
+    final plan = bootstrap?.plan ?? 'free';
+    final billingCycle = bootstrap?.billingCycle ?? '';
+    final currency = bootstrap?.settings.currency ?? 'NPR';
+    final isTrial = plan == 'free' || plan == 'trial';
+    final trialEnds = bootstrap?.trialEndsAt ?? '';
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
       appBar: AppBar(
@@ -333,7 +341,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Current Subscription Plan',
                           style: TextStyle(
                               fontSize: 12,
@@ -341,21 +349,35 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                               fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Free Trial Standard',
-                          style: TextStyle(
+                        Text(
+                          '${plan.toUpperCase()}${billingCycle.isNotEmpty ? ' - $billingCycle' : ''}',
+                          style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                               color: Color(0xFF0F101A)),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Expires in 8 days. Upgrade to unlock all limits.',
-                          style: TextStyle(
-                              fontSize: 11.5,
-                              color: Colors.red.shade600,
-                              fontWeight: FontWeight.bold),
-                        ),
+                        if (isTrial && trialEnds.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'Trial ends $trialEnds. Upgrade to unlock limits.',
+                              style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: Colors.red.shade600,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        if (!isTrial)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              currency == 'NPR' ? 'NPR' : currency,
+                              style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF0FA871),
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
                       ],
                     ),
                   ),

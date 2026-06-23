@@ -23,17 +23,6 @@ class DashboardScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: state.loading
-            ? null
-            : () => ref.read(appControllerProvider.notifier).refreshBootstrap(),
-        child: const Icon(Icons.sync),
-        tooltip: tr(ref, 'sync'),
-        elevation: 4,
-        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      ),
-      // Elevate the FAB so it sits above the bottom nav bar (Thumb zone alignment)
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: RpPage(
         title: tr(ref, 'dashboard'),
         action: IconButton(
@@ -48,15 +37,15 @@ class DashboardScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _WelcomeCard(bootstrap: bootstrap),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTheme.spXl),
             const _DashboardActions(),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTheme.spXl),
             _StatGrid(bootstrap: bootstrap),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTheme.spXl),
             _RecentSales(bootstrap: bootstrap),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTheme.spXl),
             _LowStock(bootstrap: bootstrap),
-            const SizedBox(height: 80), // Padding for the FAB and Bottom Nav
+            const SizedBox(height: AppTheme.sp4xl * 2),
           ],
         ),
       ),
@@ -78,7 +67,7 @@ class _WelcomeCard extends ConsumerWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0A6E46), Color(0xFF0E8757)],
+          colors: [AppTheme.primaryDark, AppTheme.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -95,7 +84,6 @@ class _WelcomeCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            // Abstract visual terrain element inside card background
             Positioned(
               right: -20,
               bottom: -20,
@@ -128,7 +116,7 @@ class _WelcomeCard extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spSm),
                             const Icon(
                               Icons.verified,
                               color: Colors.white,
@@ -136,7 +124,7 @@ class _WelcomeCard extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spXs + 2),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -188,7 +176,7 @@ class _DashboardActions extends ConsumerWidget {
               letterSpacing: 0,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppTheme.spMd + 2),
           Row(
             children: [
               Expanded(
@@ -204,7 +192,7 @@ class _DashboardActions extends ConsumerWidget {
                   },
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppTheme.spSm + 2),
               Expanded(
                 child: _DashboardActionButton(
                   icon: Icons.auto_awesome_rounded,
@@ -224,12 +212,12 @@ class _DashboardActions extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppTheme.spSm + 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: scheme.primary.withValues(alpha: isDark ? 0.12 : 0.07),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTheme.radiusXl),
               border: Border.all(
                 color: scheme.primary.withValues(alpha: isDark ? 0.22 : 0.14),
               ),
@@ -241,7 +229,7 @@ class _DashboardActions extends ConsumerWidget {
                   size: 16,
                   color: scheme.primary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spSm),
                 Expanded(
                   child: Text(
                     tr(ref, 'reviewAndSave'),
@@ -285,14 +273,14 @@ class _DashboardActionButton extends StatelessWidget {
         : scheme.primary.withValues(alpha: 0.08);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 122),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.radiusXl),
           border: Border.all(
             color: primary
                 ? scheme.primary
@@ -303,7 +291,7 @@ class _DashboardActionButton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: foreground, size: 22),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spMd),
             Text(
               title,
               maxLines: 1,
@@ -314,7 +302,7 @@ class _DashboardActionButton extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: AppTheme.spXs + 1),
             Text(
               subtitle,
               maxLines: 2,
@@ -373,8 +361,8 @@ class _StatGrid extends ConsumerWidget {
       itemCount: stats.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
+        crossAxisSpacing: AppTheme.spMd,
+        mainAxisSpacing: AppTheme.spMd,
         childAspectRatio: 1.25,
       ),
       itemBuilder: (_, index) => stats[index],
@@ -402,7 +390,6 @@ class _RecentSales extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
-                // Glowing mini indicator green shopping icon
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -415,7 +402,7 @@ class _RecentSales extends ConsumerWidget {
                     color: AppTheme.success,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,7 +416,7 @@ class _RecentSales extends ConsumerWidget {
                           fontSize: 14.5,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppTheme.spXxs),
                       Row(
                         children: [
                           Flexible(
@@ -445,8 +432,7 @@ class _RecentSales extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          // Payment capsule badge
+                          const SizedBox(width: AppTheme.spSm),
                           RpTag(
                             label: trValue(ref, sale.payment),
                             color: sale.payment == 'Cash'
@@ -460,7 +446,7 @@ class _RecentSales extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spMd),
                 Text(
                   money(sale.amount),
                   style: const TextStyle(
@@ -500,7 +486,6 @@ class _LowStock extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
-                // Glowing orange warning icon
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -513,7 +498,7 @@ class _LowStock extends ConsumerWidget {
                     color: AppTheme.danger,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,7 +512,7 @@ class _LowStock extends ConsumerWidget {
                           fontSize: 14.5,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppTheme.spXxs),
                       Text(
                         '${trValue(ref, product.category)} - ${trValue(ref, product.supplier)}',
                         maxLines: 1,
@@ -540,7 +525,7 @@ class _LowStock extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spMd),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -552,7 +537,7 @@ class _LowStock extends ConsumerWidget {
                         color: AppTheme.danger,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppTheme.spXxs),
                     Text(
                       '${tr(ref, 'limit')}: ${trQuantity(ref, product.reorderLevel, product.unit)}',
                       style: TextStyle(
@@ -587,7 +572,6 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return RpCard(
       child: Column(
@@ -596,7 +580,7 @@ class _SectionCard extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 20, color: scheme.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spSm),
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -606,7 +590,7 @@ class _SectionCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppTheme.spMd + 2),
           if (children.isEmpty)
             Container(
               width: double.infinity,
@@ -618,7 +602,7 @@ class _SectionCard extends StatelessWidget {
                     size: 38,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTheme.spSm),
                   Text(
                     empty,
                     textAlign: TextAlign.center,
@@ -637,9 +621,7 @@ class _SectionCard extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: children.length,
               separatorBuilder: (_, __) => Divider(
-                color: scheme.outlineVariant.withValues(
-                  alpha: isDark ? 0.15 : 0.3,
-                ),
+                color: AppTheme.border,
                 height: 1,
               ),
               itemBuilder: (_, index) => children[index],

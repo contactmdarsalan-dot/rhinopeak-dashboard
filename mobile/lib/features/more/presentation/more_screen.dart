@@ -6,6 +6,14 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/api_detail_screen.dart';
 import '../../../shared/widgets/mobile_record_editor.dart';
 import '../../../shared/widgets/rp_widgets.dart';
+import '../../../features/purchases/presentation/purchases_screen.dart';
+import '../../../features/expenses/presentation/expenses_screen.dart';
+import '../../../features/cash_bank/presentation/cash_bank_screen.dart';
+import '../../../features/accounting/presentation/accounting_screen.dart';
+import '../../../features/documents/presentation/documents_screen.dart';
+import '../../../features/reminders/presentation/reminders_screen.dart';
+import '../../../features/reports/presentation/reports_screen.dart';
+import '../../../features/team/presentation/team_screen.dart';
 import 'analytics_screen.dart';
 import 'device_hub_screen.dart';
 import 'integrations_screen.dart';
@@ -60,13 +68,13 @@ class MoreScreen extends ConsumerWidget {
         Icons.shopping_bag_outlined,
         'purchases',
         'purchasesModuleHelp',
-        module: 'purchases',
+        customOnTap: () => _push(context, const PurchasesScreen()),
       ),
       createAction(
         Icons.folder_copy_outlined,
         'documents',
         'documentsModuleHelp',
-        module: 'documents',
+        customOnTap: () => _push(context, const DocumentsScreen()),
       ),
     ];
 
@@ -81,19 +89,19 @@ class MoreScreen extends ConsumerWidget {
         Icons.wallet_outlined,
         'expenses',
         'expensesModuleHelp',
-        module: 'expenses',
+        customOnTap: () => _push(context, const ExpensesScreen()),
       ),
       createAction(
         Icons.account_balance_outlined,
         'cashBank',
         'cashBankModuleHelp',
-        module: 'cashBank',
+        customOnTap: () => _push(context, const CashBankScreen()),
       ),
       createAction(
         Icons.book_outlined,
         'accounting',
         'accountingModuleHelp',
-        module: 'accounting',
+        customOnTap: () => _push(context, const AccountingScreen()),
       ),
       createAction(
         Icons.receipt_outlined,
@@ -108,27 +116,19 @@ class MoreScreen extends ConsumerWidget {
         Icons.notifications_active_outlined,
         'reminders',
         'remindersModuleHelp',
-        module: 'reminders',
+        customOnTap: () => _push(context, const RemindersScreen()),
       ),
       createAction(
         Icons.insights_rounded,
         'biAnalytics',
         'biAnalyticsHelp',
-        customOnTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
-          );
-        },
+        customOnTap: () => _push(context, const AnalyticsScreen()),
       ),
       createAction(
         Icons.workspace_premium_rounded,
         'subscription',
         'subscriptionModuleHelp',
-        customOnTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
-          );
-        },
+        customOnTap: () => _push(context, const SubscriptionScreen()),
       ),
     ];
 
@@ -137,27 +137,19 @@ class MoreScreen extends ConsumerWidget {
         Icons.admin_panel_settings_outlined,
         'teamRoles',
         'teamModuleHelp',
-        module: 'team',
+        customOnTap: () => _push(context, const TeamScreen()),
       ),
       createAction(
         Icons.hub_outlined,
         'integrations',
         'integrationsModuleHelp',
-        customOnTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const IntegrationsScreen()),
-          );
-        },
+        customOnTap: () => _push(context, const IntegrationsScreen()),
       ),
       createAction(
         Icons.sensors_rounded,
         'deviceHub',
         'deviceHubModuleHelp',
-        customOnTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const DeviceHubScreen()),
-          );
-        },
+        customOnTap: () => _push(context, const DeviceHubScreen()),
       ),
       createAction(
         Icons.fact_check_outlined,
@@ -226,6 +218,10 @@ class MoreScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
   void _openModule(BuildContext context, _MoreAction action) {

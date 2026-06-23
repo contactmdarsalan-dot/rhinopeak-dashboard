@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../services/deep_link_service.dart';
 import '../../../services/push_notification_service.dart';
 import '../../../shared/widgets/rp_widgets.dart';
@@ -103,14 +105,16 @@ class _AppShellState extends ConsumerState<AppShell> {
         builder: (_, scrollController) => Container(
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppTheme.radius2xl),
+            ),
           ),
           child: Column(
             children: [
               Container(
                 width: 40,
                 height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
+                margin: const EdgeInsets.symmetric(vertical: AppTheme.spMd),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
@@ -188,58 +192,59 @@ class _MobileBottomNav extends ConsumerWidget {
     final items = [
       _NavItem(icon: Icons.grid_view_rounded, label: tr(ref, 'home')),
       _NavItem(icon: Icons.people_outline_rounded, label: tr(ref, 'parties')),
-      _NavItem(
-        icon: Icons.add_rounded,
-        label: tr(ref, 'add'),
-        primary: true,
-      ),
+      _NavItem(icon: Icons.add_rounded, label: tr(ref, 'add'), primary: true),
       _NavItem(icon: Icons.inventory_2_outlined, label: tr(ref, 'stock')),
       _NavItem(icon: Icons.more_horiz, label: tr(ref, 'more')),
     ];
 
-    return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Container(
-        height: 84,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: scheme.surface.withValues(alpha: isDark ? 0.88 : 0.94),
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-              blurRadius: 28,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: scheme.primary.withValues(alpha: isDark ? 0.04 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-          border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: isDark ? 0.15 : 0.4),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: _NavButton(
-                  item: items[i],
-                  selected: _isButtonSelected(currentIndex, i),
-                  onTap: () => onTap(i),
-                ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spSm + 2,
+        0,
+        AppTheme.spSm + 2,
+        AppTheme.spSm + 2,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spSm),
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: isDark ? 0.9 : 0.85),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: scheme.outline.withValues(alpha: isDark ? 0.15 : 0.3),
               ),
-          ],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                  blurRadius: 28,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavButton(
+                      item: items[i],
+                      selected: _isButtonSelected(currentIndex, i),
+                      onTap: () => onTap(i),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _NavButton extends StatefulWidget {
+class _NavButton extends StatelessWidget {
   const _NavButton({
     required this.item,
     required this.selected,
@@ -251,57 +256,27 @@ class _NavButton extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_NavButton> createState() => _NavButtonState();
-}
-
-class _NavButtonState extends State<_NavButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 150),
-      lowerBound: 0.88,
-      upperBound: 1.0,
-      value: 1.0,
-    );
-    _scaleAnimation = _controller;
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final activeColor = scheme.primary;
-    final inactiveColor = scheme.onSurfaceVariant.withValues(alpha: 0.7);
+    final inactiveColor = scheme.onSurfaceVariant.withValues(alpha: 0.6);
 
-    final color = widget.item.primary
+    final color = item.primary
         ? Colors.white
-        : widget.selected
+        : selected
             ? activeColor
             : inactiveColor;
 
-    Widget navItemContent;
-
-    if (widget.item.primary) {
-      // Glow capsule for the Quick Add FAB
-      navItemContent = Container(
-        width: 56,
-        height: 56,
+    Widget child;
+    if (item.primary) {
+      child = Container(
+        width: 48,
+        height: 48,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [scheme.primary, scheme.secondary],
+            colors: [scheme.primary, scheme.primary.withValues(alpha: 0.8)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -309,44 +284,44 @@ class _NavButtonState extends State<_NavButton>
           boxShadow: [
             BoxShadow(
               color: scheme.primary.withValues(alpha: isDark ? 0.5 : 0.35),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Icon(widget.item.icon, color: Colors.white, size: 28),
+        child: Icon(item.icon, color: Colors.white, size: 24),
       );
     } else {
-      navItemContent = Column(
+      child = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const SizedBox(height: AppTheme.spSm),
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             width: 44,
-            height: 38,
+            height: 36,
             decoration: BoxDecoration(
-              color: widget.selected
+              color: selected
                   ? scheme.primary.withValues(alpha: isDark ? 0.15 : 0.08)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Icon(
-              widget.item.icon,
+              item.icon,
               color: color,
-              size: widget.selected ? 24 : 22,
+              size: selected ? 22 : 20,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
-            widget.item.label,
+            item.label,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight:
-                      widget.selected ? FontWeight.w900 : FontWeight.w700,
-                  fontSize: 10.5,
-                  letterSpacing: 0.1,
-                ),
+            style: TextStyle(
+              color: color,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+              fontSize: 10,
+              letterSpacing: 0.2,
+            ),
           ),
         ],
       );
@@ -354,22 +329,14 @@ class _NavButtonState extends State<_NavButton>
 
     return Semantics(
       button: true,
-      selected: widget.selected,
-      label: widget.item.label,
+      selected: selected,
+      label: item.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _controller.reverse(),
-        onTapUp: (_) {
-          _controller.forward();
-          widget.onTap();
-        },
-        onTapCancel: () => _controller.forward(),
-        child: ScaleTransition(
-          scale: _scaleAnimation,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Center(child: navItemContent),
-          ),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spXs),
+          child: Center(child: child),
         ),
       ),
     );

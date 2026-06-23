@@ -325,10 +325,37 @@ export function Topbar() {
       <span className="topbar-plan-badge">
         <Badge tone={plan === 'pro' ? 'success' : 'warning'}>{plan === 'pro' ? tx('Pro') : tx('Free')}</Badge>
       </span>
-      <span className="topbar-db-badge" title={backendMessage}>
-        <Badge tone={backendStatus === 'online' ? 'success' : backendStatus === 'offline' ? 'danger' : 'info'}>
+      <span
+        className="topbar-db-badge"
+        title={backendMessage || (backendStatus === 'online' ? t('topbar.dbOnline') : backendStatus === 'offline' ? t('topbar.dbOffline') : t('topbar.dbCheck'))}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 8px',
+          borderRadius: 6,
+          background: backendStatus === 'online' ? 'rgba(34,197,94,0.08)' : backendStatus === 'offline' ? 'rgba(239,68,68,0.08)' : 'rgba(234,179,8,0.08)',
+          fontSize: 11,
+          fontWeight: 500,
+          color: backendStatus === 'online' ? 'rgb(22,163,74)' : backendStatus === 'offline' ? 'rgb(220,38,38)' : 'rgb(161,98,7)',
+          cursor: 'help',
+          transition: 'background 0.3s ease',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            background: backendStatus === 'online' ? 'rgb(34,197,94)' : backendStatus === 'offline' ? 'rgb(239,68,68)' : 'rgb(234,179,8)',
+            flexShrink: 0,
+            animation: backendStatus === 'offline' ? 'pulse 2s infinite' : 'none',
+          }}
+        />
+        <span>
           {backendStatus === 'online' ? t('topbar.dbOnline') : backendStatus === 'offline' ? t('topbar.dbOffline') : t('topbar.dbCheck')}
-        </Badge>
+        </span>
       </span>
         <Button
           variant="outline"
