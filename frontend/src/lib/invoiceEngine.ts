@@ -462,12 +462,24 @@ function pdfGenerationOptions(filename: string) {
 }
 
 function runHtml2Pdf(html2pdf: Html2PdfFunction, htmlContent: string): Promise<{ element: HTMLElement; remove: () => void }> {
+  // Keep element fully opaque and on-screen for html2canvas to capture correctly.
+  // z-index: -1 pushes it behind all other content so users don't see it.
+  // Do NOT use opacity, visibility, or display — those affect html2canvas rendering.
   const element = document.createElement('div');
   element.innerHTML = htmlContent;
-  element.style.position = 'absolute';
-  element.style.left = '-9999px';
-  element.style.top = '-9999px';
+  element.style.cssText = `
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    background: #ffffff;
+    z-index: -1;
+    pointer-events: none;
+  `;
   document.body.appendChild(element);
+
+  // Force a style/layout recalculation so html2canvas picks up computed styles
+  void element.offsetHeight;
 
   return Promise.resolve({ element, remove: () => { if (document.body.contains(element)) document.body.removeChild(element); } });
 }
