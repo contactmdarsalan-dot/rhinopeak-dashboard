@@ -110,17 +110,17 @@ export function QmsPage() {
   };
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.sm, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-table)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('dashboard')} onClick={() => setActiveTab('dashboard')}><Shield size={14} /> {t('Quality Dashboard')}</button>
-      <button style={tabStyle('ncrs')} onClick={() => setActiveTab('ncrs')}><FileText size={14} /> {t('Non-Conformance Reports')} <span style={{ fontSize: 10, opacity: 0.7 }}>({ncrs.length})</span></button>
-      <button style={tabStyle('capa')} onClick={() => setActiveTab('capa')}><ClipboardList size={14} /> CAPA <span style={{ fontSize: 10, opacity: 0.7 }}>({capas.length})</span></button>
+      <button style={tabStyle('ncrs')} onClick={() => setActiveTab('ncrs')}><FileText size={14} /> {t('Non-Conformance Reports')} <span style={{ fontSize: fs.xs, opacity: 0.7 }}>({ncrs.length})</span></button>
+      <button style={tabStyle('capa')} onClick={() => setActiveTab('capa')}><ClipboardList size={14} /> CAPA <span style={{ fontSize: fs.xs, opacity: 0.7 }}>({capas.length})</span></button>
       <button style={tabStyle('inspection')} onClick={() => setActiveTab('inspection')}><CheckCircle size={14} /> {t('Inspection Plans')}</button>
     </div>
   );
@@ -141,23 +141,23 @@ export function QmsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
       {qmsLoading && (
-        <div style={{ padding: 16, background: 'var(--accent-glow)', borderRadius: 12, color: 'var(--text-secondary)', fontSize: fs.sm, textAlign: 'center' }}>
+        <div style={{ padding: sp.xl, background: 'var(--accent-glow)', borderRadius: br.xl, color: 'var(--text-secondary)', fontSize: fs.sm, textAlign: 'center' }}>
           {t('Loading QMS data...')}
         </div>
       )}
       {qmsError && (
-        <div style={{ padding: 16, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: 12, color: 'var(--danger)', fontSize: fs.sm, textAlign: 'center' }}>
+        <div style={{ padding: sp.xl, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm, textAlign: 'center' }}>
           {qmsError}
         </div>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('Quality Management')}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Non-conformance reports, CAPA, inspection plans, and quality dashboards')}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Non-conformance reports, CAPA, inspection plans, and quality dashboards')}</p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: sp.md }}>
           {activeTab === 'ncrs' && <Button onClick={() => setShowNCRModal(true)}><Plus size={14} /> {t('Non-Conformance Report')}</Button>}
           {activeTab === 'capa' && <Button onClick={() => setShowCAPAModal(true)}><Plus size={14} /> CAPA</Button>}
           {activeTab === 'inspection' && <Button onClick={() => setShowInspectionModal(true)}><Plus size={14} /> {t('Inspection Plan')}</Button>}
@@ -167,29 +167,29 @@ export function QmsPage() {
       {tabHeader}
 
       {activeTab === 'dashboard' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}><FileText size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Total NCRs')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.totalNCRs}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--warning) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--warning)' }}><AlertTriangle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Open NCRs')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.openNCRs}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--danger) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger)' }}><XCircle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Critical NCRs')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.criticalNCRs}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--danger) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger)' }}><Clock size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Overdue CAPAs')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.overdueCAPAs}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--success) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success)' }}><CheckCircle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Compliance Rate')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.complianceRate}%</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}><ClipboardList size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Total CAPAs')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{dashboardData.totalCAPAs}</span></div>
             </div>
@@ -198,8 +198,8 @@ export function QmsPage() {
       )}
 
       {activeTab === 'ncrs' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <Filter size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
               <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ ...controlStyle, paddingLeft: 32, width: 160 }}>
@@ -215,24 +215,24 @@ export function QmsPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('NCR ID'), t('Title'), t('Source'), t('Severity'), t('Product'), t('Detected By'), t('Status'), ''].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('NCR ID'), t('Title'), t('Source'), t('Severity'), t('Product'), t('Detected By'), t('Status'), ''].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredNCRs.length === 0 ? (
-                    <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No NCRs found')}</td></tr>
+                    <tr><td colSpan={8} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No NCRs found')}</td></tr>
                   ) : filteredNCRs.map(ncr => (
                     <tr key={ncr.id} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ncr.id}</td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ncr.title}</td>
-                      <td style={{ padding: '12px 16px' }}>{ncr.source}</td>
-                      <td style={{ padding: '12px 16px' }}><Badge tone={severityTone(ncr.severity)}>{ncr.severity}</Badge></td>
-                      <td style={{ padding: '12px 16px', fontSize: fs.sm }}>{ncr.productName}</td>
-                      <td style={{ padding: '12px 16px', fontSize: fs.sm }}>{ncr.detectedBy}</td>
-                      <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(ncr.status)}>{t(ncr.status)}</Badge></td>
-                      <td style={{ padding: '12px 16px', display: 'flex', gap: 4 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ncr.id}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ncr.title}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{ncr.source}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={severityTone(ncr.severity)}>{ncr.severity}</Badge></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm }}>{ncr.productName}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm }}>{ncr.detectedBy}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(ncr.status)}>{t(ncr.status)}</Badge></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, display: 'flex', gap: sp.sm }}>
                         <Eye size={14} style={{ color: 'var(--text-muted)', cursor: 'pointer' }} />
                         <Trash2 size={14} style={{ color: 'var(--danger)', cursor: 'pointer' }} onClick={() => handleDeleteNCR(ncr.id)} />
                       </td>
@@ -246,8 +246,8 @@ export function QmsPage() {
       )}
 
       {activeTab === 'capa' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <Filter size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
               <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ ...controlStyle, paddingLeft: 32, width: 160 }}>
@@ -263,24 +263,24 @@ export function QmsPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {['CAPA ID', t('Title'), t('Action Type'), t('Priority'), t('Assigned To'), t('Due Date'), t('Status'), ''].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {['CAPA ID', t('Title'), t('Action Type'), t('Priority'), t('Assigned To'), t('Due Date'), t('Status'), ''].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCAPAs.length === 0 ? (
-                    <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No CAPAs found')}</td></tr>
+                    <tr><td colSpan={8} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No CAPAs found')}</td></tr>
                   ) : filteredCAPAs.map(capa => (
                     <tr key={capa.id} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{capa.id}</td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{capa.title}</td>
-                      <td style={{ padding: '12px 16px' }}>{capa.actionType}</td>
-                      <td style={{ padding: '12px 16px' }}><Badge tone={capa.priority === 'High' ? 'danger' : capa.priority === 'Medium' ? 'warning' : 'success'}>{capa.priority}</Badge></td>
-                      <td style={{ padding: '12px 16px' }}>{capa.assignedTo}</td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{capa.dueDate}</td>
-                      <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(capa.status)}>{t(capa.status)}</Badge></td>
-                      <td style={{ padding: '12px 16px', display: 'flex', gap: 4 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{capa.id}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{capa.title}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{capa.actionType}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={capa.priority === 'High' ? 'danger' : capa.priority === 'Medium' ? 'warning' : 'success'}>{capa.priority}</Badge></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{capa.assignedTo}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{capa.dueDate}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(capa.status)}>{t(capa.status)}</Badge></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, display: 'flex', gap: sp.sm }}>
                         <Eye size={14} style={{ color: 'var(--text-muted)', cursor: 'pointer' }} />
                         <Trash2 size={14} style={{ color: 'var(--danger)', cursor: 'pointer' }} onClick={() => handleDeleteCAPA(capa.id)} />
                       </td>
@@ -294,28 +294,28 @@ export function QmsPage() {
       )}
 
       {activeTab === 'inspection' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           <Panel>
             <div style={{ overflowX: 'auto' }}>
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Plan ID'), t('Title'), t('Product'), t('Status'), t('Checks'), t('Created At')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Plan ID'), t('Title'), t('Product'), t('Status'), t('Checks'), t('Created At')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {inspectionPlans.length === 0 ? (
-                    <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No inspection plans found')}</td></tr>
+                    <tr><td colSpan={6} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No inspection plans found')}</td></tr>
                   ) : inspectionPlans.map(ip => (
                     <tr key={ip.id} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ip.id}</td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{ip.title}</td>
-                      <td style={{ padding: '12px 16px' }}>{ip.productName}</td>
-                      <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(ip.status)}>{t(ip.status)}</Badge></td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{ip.checksCount}</td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ip.createdAt}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ip.id}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{ip.title}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{ip.productName}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(ip.status)}>{t(ip.status)}</Badge></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{ip.checksCount}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ip.createdAt}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -341,8 +341,8 @@ export function QmsPage() {
             try { await createNCRInBackend(newNCR as any); } catch { /* local only */ }
             setShowNCRModal(false);
             setNcrForm({ title: '', description: '', source: 'Inspection', severity: 'Major', productName: '', batchNo: '', detectedBy: '' });
-          }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          }} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={t('Title')}><input value={ncrForm.title} onChange={e => setNcrForm(p => ({ ...p, title: e.target.value }))} required style={{ ...controlStyle }} /></Field>
               <Field label={t('Source')}>
                 <select value={ncrForm.source} onChange={e => setNcrForm(p => ({ ...p, source: e.target.value }))} style={{ ...controlStyle }}>
@@ -359,7 +359,7 @@ export function QmsPage() {
               <Field label={t('Detected By')}><input value={ncrForm.detectedBy} onChange={e => setNcrForm(p => ({ ...p, detectedBy: e.target.value }))} required style={{ ...controlStyle }} /></Field>
             </div>
             <Field label={t('Description')}><textarea value={ncrForm.description} onChange={e => setNcrForm(p => ({ ...p, description: e.target.value }))} rows={3} required style={{ ...controlStyle, width: '100%', resize: 'vertical' }} /></Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => setShowNCRModal(false)}>{t('Cancel')}</Button>
               <Button type="submit">{t('Save')}</Button>
             </div>
@@ -383,8 +383,8 @@ export function QmsPage() {
             try { await createCAPAInBackend(newCAPA as any); } catch { /* local only */ }
             setShowCAPAModal(false);
             setCapaForm({ title: '', description: '', ncrId: '', rootCause: '', actionType: 'Corrective', assignedTo: '', dueDate: '', priority: 'Medium' });
-          }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          }} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={t('Title')}><input value={capaForm.title} onChange={e => setCapaForm(p => ({ ...p, title: e.target.value }))} required style={{ ...controlStyle }} /></Field>
               <Field label="NCR ID"><input value={capaForm.ncrId} onChange={e => setCapaForm(p => ({ ...p, ncrId: e.target.value }))} style={{ ...controlStyle }} /></Field>
               <Field label={t('Action Type')}>
@@ -403,7 +403,7 @@ export function QmsPage() {
             </div>
             <Field label={t('Root Cause')}><textarea value={capaForm.rootCause} onChange={e => setCapaForm(p => ({ ...p, rootCause: e.target.value }))} rows={2} style={{ ...controlStyle, width: '100%', resize: 'vertical' }} /></Field>
             <Field label={t('Description')}><textarea value={capaForm.description} onChange={e => setCapaForm(p => ({ ...p, description: e.target.value }))} rows={2} required style={{ ...controlStyle, width: '100%', resize: 'vertical' }} /></Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => setShowCAPAModal(false)}>{t('Cancel')}</Button>
               <Button type="submit">{t('Save')}</Button>
             </div>
@@ -425,12 +425,12 @@ export function QmsPage() {
             try { await createInspectionPlanInBackend(newIP as any); } catch { /* local only */ }
             setShowInspectionModal(false);
             setIpForm({ title: '', productName: '' });
-          }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          }} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={t('Title')}><input value={ipForm.title} onChange={e => setIpForm(p => ({ ...p, title: e.target.value }))} required style={{ ...controlStyle }} /></Field>
               <Field label={t('Product')}><input value={ipForm.productName} onChange={e => setIpForm(p => ({ ...p, productName: e.target.value }))} required style={{ ...controlStyle }} /></Field>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => setShowInspectionModal(false)}>{t('Cancel')}</Button>
               <Button type="submit">{t('Save')}</Button>
             </div>

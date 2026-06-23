@@ -115,9 +115,9 @@ export function StandardCostCardsPage() {
 
   const pageSize = 10;
 
-  const flexBetween = { display:'flex', alignItems:'center', justifyContent:'space-between', gap:16 } as const;
-  const flexCenter = { display:'flex', alignItems:'center', justifyContent:'center', gap:8 } as const;
-  const flexEnd = { display:'flex', justifyContent:'flex-end', alignItems:'center', gap:8 } as const;
+  const flexBetween = { display:'flex', alignItems:'center', justifyContent:'space-between', gap: sp.xl } as const;
+  const flexCenter = { display:'flex', alignItems:'center', justifyContent:'center', gap: sp.md } as const;
+  const flexEnd = { display:'flex', justifyContent:'flex-end', alignItems:'center', gap: sp.md } as const;
 
   // ── Cost Card filtered/paginated ──
   const filtered = useMemo(() => {
@@ -206,15 +206,15 @@ export function StandardCostCardsPage() {
 
   const canView = hasPermission('manufacturing.view') || hasPermission('manufacturing.manage');
   if (!canView) {
-    return <Panel><div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('Access restricted')}</div></Panel>;
+    return <Panel><div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)' }}>{t('Access restricted')}</div></Panel>;
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('Costing & MRP')}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Standard cost cards, purchase price variance, MRP netting, and landed cost tracking')}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Standard cost cards, purchase price variance, MRP netting, and landed cost tracking')}</p>
         </div>
         {tab === 'cards' && (
           <Button onClick={openCreate} disabled={!canManage}><Plus size={14} /> {t('New Cost Card')}</Button>
@@ -222,46 +222,46 @@ export function StandardCostCardsPage() {
       </div>
 
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: sp.lg }}>
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.xl }}>
-          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: br.sm }}>
             <Calculator size={14} /> {t('Total Std Cost')}
           </div>
-          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--text-primary)', marginTop: 4 }}>{formatCurrency(kpi.totalStdCost)}</div>
+          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--text-primary)', marginTop: sp.sm }}>{formatCurrency(kpi.totalStdCost)}</div>
         </div>
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.xl }}>
-          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: br.sm }}>
             <BarChart3 size={14} /> {t('Total PPV (Abs)')}
           </div>
-          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--warning)', marginTop: 4 }}>{formatCurrency(kpi.totalPPV)}</div>
+          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--warning)', marginTop: sp.sm }}>{formatCurrency(kpi.totalPPV)}</div>
         </div>
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.xl }}>
-          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: br.sm }}>
             <Ship size={14} /> {t('Landed Cost Entries')}
           </div>
-          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>{kpi.landedCount}</div>
+          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--accent)', marginTop: sp.sm }}>{kpi.landedCount}</div>
         </div>
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.xl }}>
-          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: br.sm }}>
             <ClipboardList size={14} /> {t('MRP Products')}
           </div>
-          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--text-primary)', marginTop: 4 }}>{kpi.mrpCount}</div>
+          <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--text-primary)', marginTop: sp.sm }}>{kpi.mrpCount}</div>
         </div>
       </div>
 
       {/* Tab bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
         {[
           { key: 'cards' as Tab, label: 'Cost Cards', icon: Calculator },
           { key: 'ppv' as Tab, label: 'PPV Dashboard', icon: TrendingUp },
           { key: 'mrp' as Tab, label: 'MRP Netting', icon: BarChart3 },
         ].map(tb => (
           <button key={tb.key} onClick={() => setTab(tb.key)}
-            style={{ padding: '8px 16px', fontSize: fs.lg, fontWeight: tab === tb.key ? 600 : 400,
+            style={{ padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.lg, fontWeight: tab === tb.key ? 600 : 400,
               background: tab === tb.key ? 'var(--accent)' : 'transparent',
-              color: tab === tb.key ? '#fff' : 'var(--text-secondary)',
-              border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 6 }}>
+              color: tab === tb.key ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+              border: '1px solid var(--border)', borderRadius: br.md, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: sp.md }}>
             <tb.icon size={15} /> {t(tb.label)}
           </button>
         ))}
@@ -272,11 +272,11 @@ export function StandardCostCardsPage() {
       {tab === 'cards' && (
         <>
           <div style={{ position: 'relative', maxWidth: 320 }}>
-            <Search size={16} style={{ position: 'absolute', left: 10, top: 10, opacity: 0.4 }} />
-            <input style={{ ...controlStyle, paddingLeft: 32 }} placeholder={t('Search cost cards...')} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+            <Search size={16} style={{ position: 'absolute', left: sp.md + 2, top: sp.md + 2, opacity: 0.4 }} />
+            <input style={{ ...controlStyle, paddingLeft: sp['4xl'] }} placeholder={t('Search cost cards...')} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
               <thead><tr style={{ borderBottom: '1px solid var(--border)' }}>
                 <th style={th}>{t('Product')}</th><th style={th}>{t('Version')}</th><th style={th}>{t('Status')}</th><th style={th}>{t('Effective')}</th>
                 <th style={{ ...th, textAlign: 'right' }}>{t('Std Cost')}</th><th style={{ ...th, textAlign: 'right' }}>{t('Selling Price')}</th><th style={{ ...th, textAlign: 'right' }}>{t('Margin')}</th><th style={{ width: 60 }}></th>
@@ -284,27 +284,27 @@ export function StandardCostCardsPage() {
               <tbody>
                 {paginated.map(r => (
                   <tr key={r.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px 14px' }}><div style={{ fontWeight: 500 }}>{r.productName}</div><div style={{ fontSize: 11, opacity: 0.5 }}>{r.productId}</div></td>
-                    <td style={{ padding: '10px 14px' }}>v{r.version}</td>
-                    <td style={{ padding: '10px 14px' }}><StatusBadge status={r.status} /></td>
-                    <td style={{ padding: '10px 14px' }}>{r.effectiveDate}</td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(r.totalStandardCost)}</td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(r.sellingPrice)}</td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right', fontFamily: 'monospace' }}>{r.marginPercent}%</td>
-                    <td style={{ padding: '10px 14px' }}><div style={{ display: 'flex', gap: 4 }}>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px` }}><div style={{ fontWeight: 500 }}>{r.productName}</div><div style={{ fontSize: fs.xs, opacity: 0.5 }}>{r.productId}</div></td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px` }}>v{r.version}</td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px` }}><StatusBadge status={r.status} /></td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px` }}>{r.effectiveDate}</td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px`, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(r.totalStandardCost)}</td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px`, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(r.sellingPrice)}</td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px`, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{r.marginPercent}%</td>
+                    <td style={{ padding: `${sp.md}px ${sp['2xl']}px` }}><div style={{ display: 'flex', gap: sp.sm }}>
                       <UIButton variant="ghost" size="icon-sm" onClick={() => openEdit(r)}><Edit3 size={14}/></UIButton>
                       <UIButton variant="ghost" size="icon-sm" onClick={() => handleDelete(r.id)}><Trash2 size={14}/></UIButton>
                     </div></td>
                   </tr>
                 ))}
-                {paginated.length === 0 && <tr><td colSpan={8} style={{ textAlign: 'center', padding: 32, opacity: 0.4 }}>{t('No cost cards yet')}</td></tr>}
+                {paginated.length === 0 && <tr><td colSpan={8} style={{ textAlign: 'center', padding: sp['4xl'], opacity: 0.4 }}>{t('No cost cards yet')}</td></tr>}
               </tbody>
             </table>
           </div>
           {totalPages > 1 && (
             <div style={flexCenter}>
               <UIButton variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft size={16}/></UIButton>
-              <span style={{ fontSize: 13 }}>{t('Page')} {page} {t('of')} {totalPages}</span>
+              <span style={{ fontSize: fs.lg }}>{t('Page')} {page} {t('of')} {totalPages}</span>
               <UIButton variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight size={16}/></UIButton>
             </div>
           )}
@@ -315,9 +315,9 @@ export function StandardCostCardsPage() {
       {/* Tab: PPV Dashboard */}
       {tab === 'ppv' && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
             <div style={{ position: 'relative', flex: '1 1 240px' }}>
-              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
+              <span style={{ position: 'absolute', left: sp.lg, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
               <input value={ppvSearch} onChange={e => { setPpvSearch(e.target.value); setPpvPage(1); }} placeholder={t('Search PPV by product or PO...')} style={{ ...controlStyle, paddingLeft: 36 }} />
             </div>
             <select value={ppvFilter} onChange={e => { setPpvFilter(e.target.value as any); setPpvPage(1); }} style={{ ...controlStyle, maxWidth: 180 }}>
@@ -328,16 +328,16 @@ export function StandardCostCardsPage() {
           </div>
 
           {/* PPV Summary */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-            <div style={{ padding: '14px 18px', background: 'color-mix(in srgb, var(--success) 8%, transparent)', borderRadius: br.xl, border: '1px solid color-mix(in srgb, var(--success) 20%, transparent)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.lg }}>
+            <div style={{ padding: `${sp['2xl']}px ${sp.xl + 2}px`, background: 'color-mix(in srgb, var(--success) 8%, transparent)', borderRadius: br.xl, border: '1px solid color-mix(in srgb, var(--success) 20%, transparent)' }}>
               <div style={{ fontSize: fs.xs, color: 'var(--success)', fontWeight: 600 }}>{t('Total Favorable')}</div>
               <div style={{ fontSize: fs['2xl'], fontWeight: 700, color: 'var(--success)' }}>{formatCurrency(ppvSummary.favorable)}</div>
             </div>
-            <div style={{ padding: '14px 18px', background: 'color-mix(in srgb, var(--danger) 8%, transparent)', borderRadius: br.xl, border: '1px solid color-mix(in srgb, var(--danger) 20%, transparent)' }}>
+            <div style={{ padding: `${sp['2xl']}px ${sp.xl + 2}px`, background: 'color-mix(in srgb, var(--danger) 8%, transparent)', borderRadius: br.xl, border: '1px solid color-mix(in srgb, var(--danger) 20%, transparent)' }}>
               <div style={{ fontSize: fs.xs, color: 'var(--danger)', fontWeight: 600 }}>{t('Total Unfavorable')}</div>
               <div style={{ fontSize: fs['2xl'], fontWeight: 700, color: 'var(--danger)' }}>{formatCurrency(Math.abs(ppvSummary.unfavorable))}</div>
             </div>
-            <div style={{ padding: '14px 18px', background: 'var(--bg-card)', borderRadius: br.xl, border: '1px solid var(--border)' }}>
+            <div style={{ padding: `${sp['2xl']}px ${sp.xl + 2}px`, background: 'var(--bg-card)', borderRadius: br.xl, border: '1px solid var(--border)' }}>
               <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600 }}>{t('Net PPV')}</div>
               <div style={{ fontSize: fs['2xl'], fontWeight: 700, color: ppvSummary.total < 0 ? 'var(--success)' : 'var(--danger)' }}>{formatCurrency(ppvSummary.total)}</div>
             </div>
@@ -353,37 +353,37 @@ export function StandardCostCardsPage() {
               <tbody>
                 {paginatedPPV.map(r => (
                   <tr key={r.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '8px 12px' }}><div style={{ fontWeight: 500 }}>{r.productName}</div><div style={{ fontSize: 11, opacity: 0.5 }}>{r.productId}</div></td>
-                    <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontSize: fs.md }}>{r.poReference}</td>
-                    <td style={{ padding: '8px 12px', fontSize: fs.md }}>{r.supplierName}</td>
-                    <td style={{ padding: '8px 12px', fontSize: fs.md }}>{r.purchaseDate}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'monospace', fontSize: fs.md }}>{formatCurrency(r.standardCost)}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'monospace', fontSize: fs.md }}>{formatCurrency(r.actualCost)}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'monospace', fontSize: fs.md, color: r.unitVariance < 0 ? 'var(--success)' : 'var(--danger)' }}>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px` }}><div style={{ fontWeight: 500 }}>{r.productName}</div><div style={{ fontSize: fs.xs, opacity: 0.5 }}>{r.productId}</div></td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontFamily: 'var(--font-mono)', fontSize: fs.md }}>{r.poReference}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontSize: fs.md }}>{r.supplierName}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontSize: fs.md }}>{r.purchaseDate}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: fs.md }}>{formatCurrency(r.standardCost)}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: fs.md }}>{formatCurrency(r.actualCost)}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: fs.md, color: r.unitVariance < 0 ? 'var(--success)' : 'var(--danger)' }}>
                       {r.unitVariance < 0 ? '' : '+'}{formatCurrency(r.unitVariance)}
                     </td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'monospace', fontSize: fs.md, fontWeight: 600, color: r.totalVariance < 0 ? 'var(--success)' : 'var(--danger)' }}>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: fs.md, fontWeight: 600, color: r.totalVariance < 0 ? 'var(--success)' : 'var(--danger)' }}>
                       {r.totalVariance < 0 ? '' : '+'}{formatCurrency(r.totalVariance)}
                     </td>
-                    <td style={{ padding: '8px 12px' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 4,
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px` }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: sp.sm, fontSize: fs.xs, fontWeight: 600, padding: `${sp.xs}px ${sp.md}px`, borderRadius: 4,
                         background: r.varianceType === 'Favorable' ? 'color-mix(in srgb, var(--success) 12%, transparent)' : 'color-mix(in srgb, var(--danger) 12%, transparent)',
                         color: r.varianceType === 'Favorable' ? 'var(--success)' : 'var(--danger)' }}>
                         {r.varianceType === 'Favorable' ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
                         {r.varianceType}
                       </span>
                     </td>
-                    <td style={{ padding: '8px 12px', fontSize: fs.md, opacity: r.cause ? 1 : 0.4 }}>{r.cause || '-'}</td>
+                    <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontSize: fs.md, opacity: r.cause ? 1 : 0.4 }}>{r.cause || '-'}</td>
                   </tr>
                 ))}
-                {paginatedPPV.length === 0 && <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, opacity: 0.4 }}>{t('No PPV records found')}</td></tr>}
+                {paginatedPPV.length === 0 && <tr><td colSpan={10} style={{ textAlign: 'center', padding: sp['4xl'], opacity: 0.4 }}>{t('No PPV records found')}</td></tr>}
               </tbody>
             </table>
           </div>
           {ppvTotalPages > 1 && (
             <div style={flexCenter}>
               <UIButton variant="ghost" size="sm" disabled={ppvPage <= 1} onClick={() => setPpvPage(p => p - 1)}><ChevronLeft size={16}/></UIButton>
-              <span style={{ fontSize: 13 }}>{t('Page')} {ppvPage} {t('of')} {ppvTotalPages}</span>
+              <span style={{ fontSize: fs.lg }}>{t('Page')} {ppvPage} {t('of')} {ppvTotalPages}</span>
               <UIButton variant="ghost" size="sm" disabled={ppvPage >= ppvTotalPages} onClick={() => setPpvPage(p => p + 1)}><ChevronRight size={16}/></UIButton>
             </div>
           )}
@@ -394,9 +394,9 @@ export function StandardCostCardsPage() {
       {/* Tab: MRP Netting */}
       {tab === 'mrp' && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
             <div style={{ position: 'relative', flex: '1 1 240px' }}>
-              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
+              <span style={{ position: 'absolute', left: sp.lg, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
               <select value={mrpProductId} onChange={e => setMrpProductId(e.target.value)} style={{ ...controlStyle, paddingLeft: 36 }}>
                 <option value="All">{t('All Products')}</option>
                 {mrpItems.map(m => <option key={m.productId} value={m.productId}>{m.productName} ({m.productId})</option>)}
@@ -409,10 +409,10 @@ export function StandardCostCardsPage() {
             const shortageCount = mrpItem.periods.filter(p => p.netRequirements > 0).length;
             return (
               <div key={mrpItem.productId} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.xl }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: sp.lg }}>
                   <div>
                     <h3 style={{ margin: 0, fontSize: fs.xl, fontWeight: 600, color: 'var(--text-primary)' }}>{mrpItem.productName}</h3>
-                    <div style={{ fontSize: fs.md, color: 'var(--text-muted)', display: 'flex', gap: 16, marginTop: 4 }}>
+                    <div style={{ fontSize: fs.md, color: 'var(--text-muted)', display: 'flex', gap: sp.xl, marginTop: sp.sm }}>
                       <span>{t('SKU')}: {mrpItem.sku}</span>
                       <span>{t('On Hand')}: {mrpItem.onHand}</span>
                       <span>{t('Safety Stock')}: {mrpItem.safetyStock}</span>
@@ -424,7 +424,7 @@ export function StandardCostCardsPage() {
                     <UIButton variant="outline" size="sm" onClick={() => { setMrpDetailItem(mrpItem); setShowMrpDetail(true); }}>
                       <ClipboardList size={14} /> {t('Detail')}
                     </UIButton>
-                    <span style={{ padding: '4px 10px', borderRadius: 6, fontSize: fs.sm, fontWeight: 600,
+                    <span style={{ padding: `${sp.sm}px ${sp.md}px`, borderRadius: br.sm, fontSize: fs.sm, fontWeight: 600,
                       background: shortageCount > 0 ? 'color-mix(in srgb, var(--danger) 12%, transparent)' : 'color-mix(in srgb, var(--success) 12%, transparent)',
                       color: shortageCount > 0 ? 'var(--danger)' : 'var(--success)' }}>
                       {shortageCount > 0 ? `${shortageCount} ${t('Shortages')}` : t('Covered')}
@@ -447,21 +447,21 @@ export function StandardCostCardsPage() {
                       {mrpItem.periods.map((p, i) => (
                         <tr key={i} style={{ borderBottom: '1px solid var(--border)',
                           background: p.netRequirements > 0 ? 'color-mix(in srgb, var(--danger) 5%, transparent)' : 'transparent' }}>
-                          <td style={{ padding: '6px 10px', fontWeight: 600 }}>{p.period}</td>
-                          <td style={{ padding: '6px 10px', textAlign: 'right' }}>{p.grossRequirements}</td>
-                          <td style={{ padding: '6px 10px', textAlign: 'right', color: p.scheduledReceipts > 0 ? 'var(--accent)' : 'inherit' }}>{p.scheduledReceipts || '-'}</td>
-                          <td style={{ padding: '6px 10px', textAlign: 'right',
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, fontWeight: 600 }}>{p.period}</td>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right' }}>{p.grossRequirements}</td>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.scheduledReceipts > 0 ? 'var(--accent)' : 'inherit' }}>{p.scheduledReceipts || '-'}</td>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right',
                             color: p.projectedOnHand < 0 ? 'var(--danger)' : p.projectedOnHand < mrpItem.safetyStock ? 'var(--warning)' : 'inherit',
                             fontWeight: p.projectedOnHand < 0 ? 600 : 400 }}>
-                            <span style={{ fontFamily: 'monospace' }}>{p.projectedOnHand < mrpItem.safetyStock ? p.projectedOnHand : p.projectedOnHand}</span>
+                            <span style={{ fontFamily: 'var(--font-mono)' }}>{p.projectedOnHand < mrpItem.safetyStock ? p.projectedOnHand : p.projectedOnHand}</span>
                           </td>
-                          <td style={{ padding: '6px 10px', textAlign: 'right', color: p.netRequirements > 0 ? 'var(--danger)' : 'inherit', fontWeight: p.netRequirements > 0 ? 600 : 400 }}>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.netRequirements > 0 ? 'var(--danger)' : 'inherit', fontWeight: p.netRequirements > 0 ? 600 : 400 }}>
                             {p.netRequirements > 0 ? p.netRequirements : '- -'}
                           </td>
-                          <td style={{ padding: '6px 10px', textAlign: 'right', color: p.plannedOrderRelease > 0 ? 'var(--accent)' : 'inherit' }}>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.plannedOrderRelease > 0 ? 'var(--accent)' : 'inherit' }}>
                             {p.plannedOrderRelease > 0 ? p.plannedOrderRelease : '-'}
                           </td>
-                          <td style={{ padding: '6px 10px', fontSize: fs.xs, color: 'var(--text-muted)' }}>{p.unit}</td>
+                          <td style={{ padding: `${sp.sm}px ${sp.md}px`, fontSize: fs.xs, color: 'var(--text-muted)' }}>{p.unit}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -471,8 +471,8 @@ export function StandardCostCardsPage() {
             );
           })}
           {filteredMRP.length === 0 && (
-            <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
-              <BarChart3 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
+            <div style={{ textAlign: 'center', padding: sp['5xl'] + sp['2xl'], color: 'var(--text-muted)' }}>
+              <BarChart3 size={40} style={{ opacity: 0.3, marginBottom: sp.lg }} />
               <p>{t('No MRP data available for the selected filter')}</p>
             </div>
           )}
@@ -483,8 +483,8 @@ export function StandardCostCardsPage() {
       {/* Cost Card Form Modal */}
       {showForm && (
         <Modal title={editing ? t('Edit Cost Card') : t('New Standard Cost Card')} onClose={() => setShowForm(false)} width={800}>
-          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: sp.lg }}>
               <div><Field label={t('Product ID')}><input style={controlStyle} value={form.productId} onChange={e => setForm({...form, productId: e.target.value})} required /></Field></div>
               <div><Field label={t('Product Name')}><input style={controlStyle} value={form.productName} onChange={e => setForm({...form, productName: e.target.value})} required /></Field></div>
               <div><Field label={t('Version')}><input style={controlStyle} value={form.version} onChange={e => setForm({...form, version: e.target.value})} required /></Field></div>
@@ -495,25 +495,25 @@ export function StandardCostCardsPage() {
             </div>
 
             {/* Cost component tabs */}
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: br.sm, flexWrap: 'wrap' }}>
               {['direct-materials','direct-labor','variable-overhead','fixed-overhead'].map(ct => (
                 <button key={ct} type="button" onClick={() => { setFormTab(ct); setCompForm(defComp()); setCompIdx(-1); }}
-                  style={{ padding: '6px 14px', fontSize: fs.md, fontWeight: formTab === ct ? 600 : 400,
-                    background: formTab === ct ? 'var(--accent)' : 'var(--surface)', color: formTab === ct ? '#fff' : 'var(--text-secondary)',
-                    border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer' }}>
+                  style={{ padding: `${sp.sm}px ${sp['2xl']}px`, fontSize: fs.md, fontWeight: formTab === ct ? 600 : 400,
+                    background: formTab === ct ? 'var(--accent)' : 'var(--surface)', color: formTab === ct ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+                    border: '1px solid var(--border)', borderRadius: br.sm, cursor: 'pointer' }}>
                   {t(ct === 'direct-materials' ? 'Direct Materials' : ct === 'direct-labor' ? 'Direct Labor' : ct === 'variable-overhead' ? 'Variable Overhead' : 'Fixed Overhead')}
                 </button>
               ))}
             </div>
 
             {/* Component inputs */}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', padding: '8px 12px', background: 'var(--surface)', borderRadius: br.xl }}>
+            <div style={{ display: 'flex', gap: sp.md, flexWrap: 'wrap', alignItems: 'end', padding: `${sp.md}px ${sp.lg}px`, background: 'var(--surface)', borderRadius: br.xl }}>
               <div style={{ flex: '1 1 140px', minWidth: 0 }}><Field label={t('Name')}><input style={controlStyle} value={compForm.name} onChange={e => setCompForm({...compForm, name: e.target.value})} placeholder={t('Component name')} /></Field></div>
               <div style={{ flex: '1 1 100px', minWidth: 0 }}><Field label={t('Amount')}><input type="number" step="0.01" style={controlStyle} value={compForm.amount || ''} onChange={e => setCompForm({...compForm, amount: +e.target.value})} /></Field></div>
               <div style={{ flex: '1 1 80px', minWidth: 0 }}><Field label={t('Basis')}><input style={controlStyle} value={compForm.basis} onChange={e => setCompForm({...compForm, basis: e.target.value})} placeholder={t('pcs/kg/hr')} /></Field></div>
               <div style={{ flex: '1 1 120px', minWidth: 0 }}><Field label={t('Category')}><select style={controlStyle} value={compForm.category} onChange={e => setCompForm({...compForm, category: e.target.value})}>{costCategories.map(c => <option key={c} value={c}>{c}</option>)}</select></Field></div>
               <div style={{ flex: '1 1 120px', minWidth: 0 }}><Field label={t('Notes')}><input style={controlStyle} value={compForm.notes} onChange={e => setCompForm({...compForm, notes: e.target.value})} /></Field></div>
-              <Button type="button" onClick={compIdx >= 0 ? updateComponent : addComponent} style={{ marginBottom: 2 }}>
+              <Button type="button" onClick={compIdx >= 0 ? updateComponent : addComponent} style={{ marginBottom: sp.xs }}>
                 {compIdx >= 0 ? t('Update') : t('Add')}
               </Button>
             </div>
@@ -527,30 +527,30 @@ export function StandardCostCardsPage() {
                 <tbody>
                   {getComps(form, formTab).map((c, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '4px 8px', fontWeight: 500 }}>{c.name}</td>
-                      <td style={{ padding: '4px 8px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(c.amount)}</td>
-                      <td style={{ padding: '4px 8px' }}>{c.basis || '-'}</td>
-                      <td style={{ padding: '4px 8px' }}>{c.category}</td>
-                      <td style={{ padding: '4px 8px', opacity: 0.6, fontSize: 11 }}>{c.notes}</td>
-                      <td style={{ padding: '4px 8px' }}>
-                        <div style={{ display: 'flex', gap: 4 }}>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, fontWeight: 500 }}>{c.name}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(c.amount)}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px` }}>{c.basis || '-'}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px` }}>{c.category}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, opacity: 0.6, fontSize: fs.xs }}>{c.notes}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px` }}>
+                        <div style={{ display: 'flex', gap: sp.sm }}>
                           <UIButton variant="ghost" size="icon-sm" type="button" onClick={() => editComponent(i)}><Edit3 size={12}/></UIButton>
                           <UIButton variant="ghost" size="icon-sm" type="button" onClick={() => deleteComponent(i)}><Trash2 size={12}/></UIButton>
                         </div>
                       </td>
                     </tr>
                   ))}
-                  {getComps(form, formTab).length === 0 && <tr><td colSpan={6} style={{ textAlign: 'center', padding: 16, opacity: 0.4 }}>{t('No components in this category')}</td></tr>}
+                  {getComps(form, formTab).length === 0 && <tr><td colSpan={6} style={{ textAlign: 'center', padding: sp.xl, opacity: 0.4 }}>{t('No components in this category')}</td></tr>}
                 </tbody>
               </table>
             </div>
 
-            <div style={{ padding: '8px 12px', background: 'var(--surface)', borderRadius: br.xl, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: `${sp.md}px ${sp.lg}px`, background: 'var(--surface)', borderRadius: br.xl, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: fs.md, color: 'var(--text-muted)' }}>{t('Total Standard Cost')}:</span>
-              <span style={{ fontSize: fs['2xl'], fontWeight: 700, fontFamily: 'monospace', color: 'var(--accent)' }}>{formatCurrency(calcTotal(form))}</span>
+              <span style={{ fontSize: fs['2xl'], fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}>{formatCurrency(calcTotal(form))}</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => setShowForm(false)}>{t('Cancel')}</Button>
               <Button type="submit">{editing ? t('Save Changes') : t('Create Cost Card')}</Button>
             </div>
@@ -561,23 +561,23 @@ export function StandardCostCardsPage() {
       {/* Landed Cost Detail Modal */}
       {showLandedDetail && landedDetailItem && (
         <Modal title={t('Landed Cost Detail') + ' - ' + landedDetailItem.productName} onClose={() => { setShowLandedDetail(false); setLandedDetailItem(null); }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <div><Field label={t('Product')}><div style={{ ...controlStyle, background: 'var(--surface)' }}>{landedDetailItem.productName} ({landedDetailItem.productId})</div></Field></div>
               <div><Field label={t('PO Reference')}><div style={{ ...controlStyle, background: 'var(--surface)' }}>{landedDetailItem.poReference || '-'}</div></Field></div>
               <div><Field label={t('Supplier')}><div style={{ ...controlStyle, background: 'var(--surface)' }}>{landedDetailItem.supplierName || '-'}</div></Field></div>
               <div><Field label={t('Quantity')}><div style={{ ...controlStyle, background: 'var(--surface)' }}>{landedDetailItem.quantity} {landedDetailItem.unit}</div></Field></div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-              <div style={{ padding: '10px 14px', background: 'var(--surface)', borderRadius: br.xl, textAlign: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: sp.lg }}>
+              <div style={{ padding: `${sp.md}px ${sp['2xl']}px`, background: 'var(--surface)', borderRadius: br.xl, textAlign: 'center' }}>
                 <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 600 }}>{t('Base Cost')}</div>
                 <div style={{ fontSize: fs.xl, fontWeight: 700, color: 'var(--text-primary)' }}>{formatCurrency(landedDetailItem.baseCost)}</div>
               </div>
-              <div style={{ padding: '10px 14px', background: 'color-mix(in srgb, var(--warning) 8%, transparent)', borderRadius: br.xl, textAlign: 'center' }}>
+              <div style={{ padding: `${sp.md}px ${sp['2xl']}px`, background: 'color-mix(in srgb, var(--warning) 8%, transparent)', borderRadius: br.xl, textAlign: 'center' }}>
                 <div style={{ fontSize: fs.xs, color: 'var(--warning)', fontWeight: 600 }}>{t('Landed Cost Added')}</div>
                 <div style={{ fontSize: fs.xl, fontWeight: 700, color: 'var(--warning)' }}>{formatCurrency(landedDetailItem.totalLandedCost)}</div>
               </div>
-              <div style={{ padding: '10px 14px', background: 'color-mix(in srgb, var(--accent) 8%, transparent)', borderRadius: br.xl, textAlign: 'center' }}>
+              <div style={{ padding: `${sp.md}px ${sp['2xl']}px`, background: 'color-mix(in srgb, var(--accent) 8%, transparent)', borderRadius: br.xl, textAlign: 'center' }}>
                 <div style={{ fontSize: fs.xs, color: 'var(--accent)', fontWeight: 600 }}>{t('Effective Unit Cost')}</div>
                 <div style={{ fontSize: fs.xl, fontWeight: 700, color: 'var(--accent)' }}>{formatCurrency(landedDetailItem.effectiveUnitCost)}</div>
               </div>
@@ -590,11 +590,11 @@ export function StandardCostCardsPage() {
                 <tbody>
                   {landedDetailItem.components.map((lc, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '6px 10px', fontWeight: 500 }}>{lc.name}</td>
-                      <td style={{ padding: '6px 10px' }}>{lc.category}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(lc.amount)}</td>
-                      <td style={{ padding: '6px 10px' }}>{lc.allocationBasis}</td>
-                      <td style={{ padding: '6px 10px', opacity: 0.6 }}>{lc.notes}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, fontWeight: 500 }}>{lc.name}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px` }}>{lc.category}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(lc.amount)}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px` }}>{lc.allocationBasis}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, opacity: 0.6 }}>{lc.notes}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -607,16 +607,16 @@ export function StandardCostCardsPage() {
       {/* MRP Detail Modal */}
       {showMrpDetail && mrpDetailItem && (
         <Modal title={'MRP Detail - ' + mrpDetailItem.productName} onClose={() => { setShowMrpDetail(false); setMrpDetailItem(null); }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-              <div><Field label={t('On Hand')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'monospace', fontWeight: 600 }}>{mrpDetailItem.onHand}</div></Field></div>
-              <div><Field label={t('Safety Stock')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'monospace', fontWeight: 600 }}>{mrpDetailItem.safetyStock}</div></Field></div>
-              <div><Field label={t('Lead Time (Days)')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'monospace', fontWeight: 600 }}>{mrpDetailItem.leadTimeDays}</div></Field></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: sp.lg }}>
+              <div><Field label={t('On Hand')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{mrpDetailItem.onHand}</div></Field></div>
+              <div><Field label={t('Safety Stock')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{mrpDetailItem.safetyStock}</div></Field></div>
+              <div><Field label={t('Lead Time (Days)')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{mrpDetailItem.leadTimeDays}</div></Field></div>
               <div><Field label={t('Order Policy')}><div style={{ ...controlStyle, background: 'var(--surface)', fontWeight: 600 }}>{mrpDetailItem.orderPolicy}</div></Field></div>
-              <div><Field label={t('Fixed Order Qty')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'monospace', fontWeight: 600 }}>{mrpDetailItem.fixedOrderQty || 'N/A'}</div></Field></div>
+              <div><Field label={t('Fixed Order Qty')}><div style={{ ...controlStyle, background: 'var(--surface)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{mrpDetailItem.fixedOrderQty || 'N/A'}</div></Field></div>
               <div><Field label={t('SKU')}><div style={{ ...controlStyle, background: 'var(--surface)' }}>{mrpDetailItem.sku}</div></Field></div>
             </div>
-            <h4 style={{ margin: '8px 0 0', fontSize: fs.lg, fontWeight: 600, color: 'var(--text-primary)' }}>{t('Time-Phased Netting')}</h4>
+            <h4 style={{ margin: `${sp.md}px 0 0`, fontSize: fs.lg, fontWeight: 600, color: 'var(--text-primary)' }}>{t('Time-Phased Netting')}</h4>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.md }}>
                 <thead><tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -627,12 +627,12 @@ export function StandardCostCardsPage() {
                 <tbody>
                   {mrpDetailItem.periods.map((p, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid var(--border)', background: p.netRequirements > 0 ? 'color-mix(in srgb, var(--danger) 5%, transparent)' : 'transparent' }}>
-                      <td style={{ padding: '6px 10px', fontWeight: 600 }}>{p.period}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right' }}>{p.grossRequirements}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right', color: p.scheduledReceipts > 0 ? 'var(--accent)' : 'inherit' }}>{p.scheduledReceipts || '-'}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right', color: p.projectedOnHand < 0 ? 'var(--danger)' : 'inherit', fontWeight: p.projectedOnHand < 0 ? 600 : 400 }}>{p.projectedOnHand}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right', color: p.netRequirements > 0 ? 'var(--danger)' : 'inherit', fontWeight: p.netRequirements > 0 ? 600 : 400 }}>{p.netRequirements > 0 ? p.netRequirements : '-'}</td>
-                      <td style={{ padding: '6px 10px', textAlign: 'right', color: p.plannedOrderRelease > 0 ? 'var(--accent)' : 'inherit' }}>{p.plannedOrderRelease > 0 ? p.plannedOrderRelease : '-'}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, fontWeight: 600 }}>{p.period}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right' }}>{p.grossRequirements}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.scheduledReceipts > 0 ? 'var(--accent)' : 'inherit' }}>{p.scheduledReceipts || '-'}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.projectedOnHand < 0 ? 'var(--danger)' : 'inherit', fontWeight: p.projectedOnHand < 0 ? 600 : 400 }}>{p.projectedOnHand}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.netRequirements > 0 ? 'var(--danger)' : 'inherit', fontWeight: p.netRequirements > 0 ? 600 : 400 }}>{p.netRequirements > 0 ? p.netRequirements : '-'}</td>
+                      <td style={{ padding: `${sp.sm}px ${sp.md}px`, textAlign: 'right', color: p.plannedOrderRelease > 0 ? 'var(--accent)' : 'inherit' }}>{p.plannedOrderRelease > 0 ? p.plannedOrderRelease : '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -645,15 +645,15 @@ export function StandardCostCardsPage() {
       {/* Landed Cost Form Modal */}
       {showLandedForm && (
         <Modal title={t('Add Landed Cost Component')} onClose={() => { setShowLandedForm(false); }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <div><Field label={t('Component Name')}><input style={controlStyle} value={landedForm.name} onChange={e => setLandedForm({...landedForm, name: e.target.value})} placeholder={'e.g. Ocean Freight'} /></Field></div>
               <div><Field label={t('Category')}><select style={controlStyle} value={landedForm.category} onChange={e => setLandedForm({...landedForm, category: e.target.value as LandedCostComponent['category']})}>{landingCategories.map(c => <option key={c} value={c}>{c}</option>)}</select></Field></div>
               <div><Field label={t('Amount')}><input type="number" step="0.01" style={controlStyle} value={landedForm.amount || ''} onChange={e => setLandedForm({...landedForm, amount: +e.target.value})} /></Field></div>
               <div><Field label={t('Allocation Basis')}><select style={controlStyle} value={landedForm.allocationBasis} onChange={e => setLandedForm({...landedForm, allocationBasis: e.target.value as LandedCostComponent['allocationBasis']})}>{allocationBases.map(b => <option key={b} value={b}>{b}</option>)}</select></Field></div>
               <div style={{ gridColumn: '1 / -1' }}><Field label={t('Notes')}><input style={controlStyle} value={landedForm.notes} onChange={e => setLandedForm({...landedForm, notes: e.target.value})} /></Field></div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" onClick={() => setShowLandedForm(false)}>{t('Cancel')}</Button>
               <Button onClick={() => {
                 if (!landedForm.name.trim()) return;
@@ -690,5 +690,5 @@ export function StandardCostCardsPage() {
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = { Draft: 'var(--warning)', Approved: 'var(--success)', Superseded: 'var(--danger)' };
-  return <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 4, background: (colors[status] || 'var(--accent)') + '20', color: colors[status] || 'var(--accent)' }}>{status}</span>;
+  return <span style={{ fontSize: fs.xs, fontWeight: 600, padding: `${sp.xs}px ${sp.md}px`, borderRadius: 4, background: (colors[status] || 'var(--accent)') + '20', color: colors[status] || 'var(--accent)' }}>{status}</span>;
 }

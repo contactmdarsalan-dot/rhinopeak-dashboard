@@ -96,14 +96,14 @@ export function CostingEnginePage() {
   const byproduct = presetByproduct;
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.md, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-card)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('marginal')} onClick={() => setActiveTab('marginal')}><BarChart3 size={14} /> {t('Marginal Costing')}</button>
       <button style={tabStyle('absorption')} onClick={() => setActiveTab('absorption')}><PieChart size={14} /> {t('Absorption Costing')}</button>
       <button style={tabStyle('variance')} onClick={() => setActiveTab('variance')}><Divide size={14} /> {t('Variance Analysis')}</button>
@@ -113,7 +113,7 @@ export function CostingEnginePage() {
   );
 
   const kpiCard = (icon: React.ReactNode, label: string, value: string, sub: string, color: string) => (
-    <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+    <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
       <div style={{ width: 48, height: 48, borderRadius: br.xl, background: 'color-mix(in srgb, ' + color + ' 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>{icon}</div>
       <div>
         <span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{label}</span>
@@ -124,15 +124,15 @@ export function CostingEnginePage() {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('Costing Engine')}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Marginal costing, absorption costing, variance analysis, and break-even analysis')}</p>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.lg + 'px ' + sp.xl + 'px' }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp.lg}px ${sp.xl}px` }}>
         <Field label={t('Select Product')}>
           <select value={selProduct} onChange={e => setSelProduct(e.target.value)} style={{ ...controlStyle, width: 280 }}>
             {presetProducts.map(p => <option key={p} value={p}>{p}</option>)}
@@ -143,8 +143,8 @@ export function CostingEnginePage() {
       {tabHeader}
 
       {activeTab === 'marginal' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.xl }}>
             {kpiCard(<DollarSign size={22} />, t('Variable Cost'), 'NPR ' + marginal.variableCost.toLocaleString(), t('Direct Materials') + ' + ' + t('Direct Labor') + ' + ' + t('Variable Overhead'), 'var(--accent)')}
             {kpiCard(<DollarSign size={22} />, t('Fixed Cost'), 'NPR ' + marginal.fixedCost.toLocaleString(), t('Fixed Overhead'), 'var(--warning)')}
             {kpiCard(<BarChart3 size={22} />, t('Contribution Margin'), 'NPR ' + marginal.contributionMargin.toLocaleString(), marginal.contributionRatio.toFixed(1) + '% ' + t('Contribution Ratio'), 'var(--success)')}
@@ -155,7 +155,7 @@ export function CostingEnginePage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {['Component', t('Amount'), t('Basis')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {['Component', t('Amount'), t('Basis')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -168,15 +168,15 @@ export function CostingEnginePage() {
                     <tr key={row.name} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{row.name}</td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)' }}>NPR {row.amount.toLocaleString()}</td>
-                      <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>{row.basis}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{row.name}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)' }}>NPR {row.amount.toLocaleString()}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--text-secondary)' }}>{row.basis}</td>
                     </tr>
                   ))}
                   <tr style={{ background: 'color-mix(in srgb, var(--accent) 6%, transparent)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 700 }}>{t('Total Cost')}</td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>NPR {marginal.totalCost.toLocaleString()}</td>
-                    <td style={{ padding: '12px 16px' }}></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 700 }}>{t('Total Cost')}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>NPR {marginal.totalCost.toLocaleString()}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}></td>
                   </tr>
                 </tbody>
               </table>
@@ -186,13 +186,13 @@ export function CostingEnginePage() {
       )}
 
       {activeTab === 'absorption' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'flex', gap: sp.xl, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <Field label={t('Overhead Rate') + ' (%)'}>
               <input type="number" value={overheadRate} onChange={e => setOverheadRate(Number(e.target.value))} min={0} max={500} style={{ ...controlStyle, width: 160 }} />
             </Field>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.xl }}>
             {kpiCard(<DollarSign size={22} />, t('Absorbed Overhead'), 'NPR ' + absorption.absorbedOverhead.toLocaleString(), t('Overhead Rate') + ': ' + overheadRate + '%', 'var(--accent)')}
             {kpiCard(<Percent size={22} />, t('Under/Over Absorption'), 'NPR ' + absorption.underOverAbsorption.toLocaleString(), absorption.underOverAbsorption > 0 ? t('Unfavorable') : t('Favorable'), absorption.underOverAbsorption > 0 ? 'var(--danger)' : 'var(--success)')}
             {kpiCard(<DollarSign size={22} />, t('Total Absorption Cost'), 'NPR ' + absorption.totalAbsorptionCost.toLocaleString(), t('Selling Price') + ': NPR ' + absorption.sellingPrice.toLocaleString(), 'var(--text-primary)')}
@@ -203,7 +203,7 @@ export function CostingEnginePage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Component'), t('Amount')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Component'), t('Amount')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -217,13 +217,13 @@ export function CostingEnginePage() {
                     <tr key={row.name} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{row.name}</td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)' }}>NPR {row.amount.toLocaleString()}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{row.name}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)' }}>NPR {row.amount.toLocaleString()}</td>
                     </tr>
                   ))}
                   <tr style={{ background: 'color-mix(in srgb, var(--success) 6%, transparent)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 700 }}>{t('Total Absorption Cost')}</td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>NPR {absorption.totalAbsorptionCost.toLocaleString()}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 700 }}>{t('Total Absorption Cost')}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>NPR {absorption.totalAbsorptionCost.toLocaleString()}</td>
                   </tr>
                 </tbody>
               </table>
@@ -233,20 +233,20 @@ export function CostingEnginePage() {
       )}
 
       {activeTab === 'variance' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px' }}>
-              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>{t('Standard Cost')}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: sp.xl }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px` }}>
+              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.md }}>{t('Standard Cost')}</div>
               <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--accent)' }}>NPR {variance.standard.totalCost.toLocaleString()}</div>
-              <div style={{ fontSize: fs.xs, color: 'var(--text-secondary)', marginTop: 4 }}>{t('Material')}: NPR {variance.standard.materialCost.toLocaleString()} | {t('Labor')}: NPR {variance.standard.laborCost.toLocaleString()}</div>
+              <div style={{ fontSize: fs.xs, color: 'var(--text-secondary)', marginTop: sp.sm }}>{t('Material')}: NPR {variance.standard.materialCost.toLocaleString()} | {t('Labor')}: NPR {variance.standard.laborCost.toLocaleString()}</div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px' }}>
-              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>{t('Actual Cost')}</div>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px` }}>
+              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.md }}>{t('Actual Cost')}</div>
               <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--warning)' }}>NPR {variance.actual.totalCost.toLocaleString()}</div>
-              <div style={{ fontSize: fs.xs, color: 'var(--text-secondary)', marginTop: 4 }}>{t('Material')}: NPR {variance.actual.materialCost.toLocaleString()} | {t('Labor')}: NPR {variance.actual.laborCost.toLocaleString()}</div>
+              <div style={{ fontSize: fs.xs, color: 'var(--text-secondary)', marginTop: sp.sm }}>{t('Material')}: NPR {variance.actual.materialCost.toLocaleString()} | {t('Labor')}: NPR {variance.actual.laborCost.toLocaleString()}</div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px' }}>
-              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 8 }}>{t('Total Variance')}</div>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px` }}>
+              <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.md }}>{t('Total Variance')}</div>
               <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: variance.variances.favorable ? 'var(--success)' : 'var(--danger)' }}>
                 {variance.variances.favorable ? '-' : '+'}NPR {Math.abs(variance.variances.totalVariance).toLocaleString()}
               </div>
@@ -258,7 +258,7 @@ export function CostingEnginePage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Variance Type'), t('Standard'), t('Actual'), t('Variance'), ''].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Variance Type'), t('Standard'), t('Actual'), t('Variance'), ''].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -272,13 +272,13 @@ export function CostingEnginePage() {
                       <tr key={row.type} style={{ borderBottom: '1px solid var(--border)' }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{row.type}</td>
-                        <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)' }}>NPR {row.std.toLocaleString()}</td>
-                        <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)' }}>NPR {row.actual.toLocaleString()}</td>
-                        <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 600, color: fav ? 'var(--success)' : 'var(--danger)' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{row.type}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)' }}>NPR {row.std.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)' }}>NPR {row.actual.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontWeight: 600, color: fav ? 'var(--success)' : 'var(--danger)' }}>
                           {fav ? '' : '+'}NPR {row.var.toLocaleString()}
                         </td>
-                        <td style={{ padding: '12px 16px' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                           <Badge tone={fav ? 'success' : 'danger'}>{fav ? t('Favorable') : t('Unfavorable')}</Badge>
                         </td>
                       </tr>
@@ -292,27 +292,27 @@ export function CostingEnginePage() {
       )}
 
       {activeTab === 'breakeven' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'flex', gap: sp.xl, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <Field label={t('Period Fixed Costs')}>
               <input type="number" value={periodFixedCosts} onChange={e => setPeriodFixedCosts(Number(e.target.value))} min={0} style={{ ...controlStyle, width: 180 }} />
             </Field>
             <Button onClick={() => {}}><Calculator size={14} /> {t('Calculate Break-even')}</Button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.xl }}>
             {kpiCard(<BarChart3 size={22} />, t('Break-even Units'), marginal.breakEvenUnits?.toString() ?? '—', t('Units needed to break even'), 'var(--accent)')}
             {kpiCard(<DollarSign size={22} />, t('Break-even Revenue'), 'NPR ' + (marginal.breakEvenRevenue ?? 0).toLocaleString(), t('Revenue at break-even point'), 'var(--success)')}
             {kpiCard(<Percent size={22} />, t('Margin of Safety'), marginal.marginOfSafety ?? '—', t('Sales above break-even'), 'var(--info)')}
             {kpiCard(<TrendingUp size={22} />, t('Contribution Margin'), 'NPR ' + marginal.contributionMargin.toLocaleString(), t('Contribution Ratio') + ': ' + marginal.contributionRatio.toFixed(1) + '%', 'var(--warning)')}
           </div>
           <Panel>
-            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.lg }}>
               <div style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Break-even Point')}</div>
-              <div style={{ position: 'relative', height: 32, background: 'var(--bg-table)', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: (((marginal.breakEvenUnits ?? 40) / ((marginal.breakEvenUnits ?? 40) * 1.8)) * 100) + '%', background: 'var(--warning)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: fs.xs, fontWeight: 700 }}>
+              <div style={{ position: 'relative', height: sp['4xl'], background: 'var(--bg-card)', borderRadius: br.md, overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: (((marginal.breakEvenUnits ?? 40) / ((marginal.breakEvenUnits ?? 40) * 1.8)) * 100) + '%', background: 'var(--warning)', borderRadius: br.md, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-contrast)', fontSize: fs.xs, fontWeight: 700 }}>
                   {t('Break-even')}: {marginal.breakEvenUnits} {t('Units')}
                 </div>
-                <div style={{ position: 'absolute', left: '80%', top: 0, height: '100%', width: '20%', background: 'var(--success)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: fs.xs, fontWeight: 700, opacity: 0.9 }}>
+                <div style={{ position: 'absolute', left: '80%', top: 0, height: '100%', width: '20%', background: 'var(--success)', borderRadius: br.md, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-contrast)', fontSize: fs.xs, fontWeight: 700, opacity: 0.9 }}>
                   {t('Profit Zone')}
                 </div>
               </div>
@@ -327,23 +327,23 @@ export function CostingEnginePage() {
       )}
 
       {activeTab === 'scrap' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.xl }}>
             {kpiCard(<XCircle size={22} />, t('Scrap Value'), 'NPR ' + scrap.scrapValue.toLocaleString(), t('Scrap Rate') + ': ' + scrap.scrapRate + '%', 'var(--danger)')}
             {kpiCard(<Percent size={22} />, t('Scrap Rate'), scrap.scrapRate + '%', scrap.totalRejected + ' ' + t('of') + ' ' + scrap.totalProduced + ' units', 'var(--warning)')}
             {kpiCard(<TrendingDown size={22} />, t('Yield Variance'), scrap.yieldVariance.toFixed(1) + '%', t('Expected Yield') + ': ' + scrap.expectedYield.toLocaleString() + ' | ' + t('Actual Yield') + ': ' + scrap.actualYield.toLocaleString(), scrap.yieldVariance > 0 ? 'var(--danger)' : 'var(--success)')}
             {kpiCard(<DollarSign size={22} />, t('Standard Cost per Unit'), 'NPR ' + scrap.standardCostPerUnit.toLocaleString(), t('Total Produced') + ': ' + scrap.totalProduced.toLocaleString(), 'var(--text-primary)')}
           </div>
           <Panel>
-            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.xl }}>
               <div style={{ fontSize: fs.lg, fontWeight: 700, color: 'var(--accent)' }}>{t('By-product Allocation')}</div>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: sp.xl, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <Field label={t('By-product Amount')}>
                   <input type="number" value={byproductAmount} onChange={e => setByproductAmount(Number(e.target.value))} min={0} style={{ ...controlStyle, width: 180 }} />
                 </Field>
                 <Button onClick={() => {}}><CheckCircle size={14} /> {t('Allocate By-product')}</Button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.lg }}>
                 {[
                   { label: t('By-product Value'), value: 'NPR ' + byproduct.byproductValue.toLocaleString(), color: 'var(--success)' },
                   { label: t('Net Production Cost'), value: 'NPR ' + byproduct.netProductionCost.toLocaleString(), color: 'var(--accent)' },
@@ -351,8 +351,8 @@ export function CostingEnginePage() {
                   { label: t('Variable Cost'), value: 'NPR ' + byproduct.variableCost.toLocaleString(), color: 'var(--warning)' },
                   { label: t('Fixed Cost'), value: 'NPR ' + byproduct.fixedCost.toLocaleString(), color: 'var(--text-muted)' },
                 ].map(item => (
-                  <div key={item.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: sp.lg + 'px', textAlign: 'center' }}>
-                    <div style={{ fontSize: fs.xs, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{item.label}</div>
+                  <div key={item.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl, padding: `${sp.lg}px`, textAlign: 'center' }}>
+                    <div style={{ fontSize: fs.xs, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{item.label}</div>
                     <div style={{ fontSize: fs.xl, fontWeight: 700, color: item.color }}>{item.value}</div>
                   </div>
                 ))}

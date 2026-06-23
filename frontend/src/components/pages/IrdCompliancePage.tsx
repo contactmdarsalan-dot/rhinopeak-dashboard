@@ -97,8 +97,8 @@ function VatReturnTab({ tx }: { tx: (v: string) => string }) {
   const [selectedMonth, setSelectedMonth] = useState(months[1]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'center' }}>
         <Field label={tx('Fiscal Year')}>
           <select value={selectedFy} onChange={e => setSelectedFy(e.target.value)}
             style={{ ...controlStyle, width: 140 }}>
@@ -113,7 +113,7 @@ function VatReturnTab({ tx }: { tx: (v: string) => string }) {
         </Field>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
         <StatTile label={tx('Taxable Sales')} value={cf(data.taxableSales)} detail={tx('VAT collected: ' + cf(data.vatCollected))} tone="accent" />
         <StatTile label={tx('Taxable Purchases')} value={cf(data.taxablePurchases)} detail={tx('VAT paid: ' + cf(data.vatPaid))} tone="accent" />
         <StatTile label={tx('Net VAT')} value={cf(data.netVat)} detail={data.netVat >= 0 ? tx('Payable') : tx('Refund')} tone={data.netVat >= 0 ? 'danger' : 'success'} />
@@ -121,24 +121,24 @@ function VatReturnTab({ tx }: { tx: (v: string) => string }) {
 
       <Panel>
         <PanelHeader title={tx('VAT Calculation Summary')} subtitle={`${selectedMonth} ${selectedFy}`} />
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div style={{ padding: 12, borderRadius: br.xl, background: 'var(--bg-table)' }}>
-              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Output VAT')}</p>
+        <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.lg }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.xl }}>
+            <div style={{ padding: sp.lg, borderRadius: br.xl, background: 'var(--bg-table)' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.sm }}>{tx('Output VAT')}</p>
               <p style={{ color: 'var(--warning)', fontSize: fs['3xl'], fontWeight: 800, margin: 0 }}>{cf(data.vatCollected)}</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: '4px 0 0' }}>{tx('13% on taxable sales')}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: `${sp.sm}px 0 0` }}>{tx('13% on taxable sales')}</p>
             </div>
-            <div style={{ padding: 12, borderRadius: br.xl, background: 'var(--bg-table)' }}>
-              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Input VAT')}</p>
+            <div style={{ padding: sp.lg, borderRadius: br.xl, background: 'var(--bg-table)' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.sm }}>{tx('Input VAT')}</p>
               <p style={{ color: 'var(--accent)', fontSize: fs['3xl'], fontWeight: 800, margin: 0 }}>{cf(data.vatPaid)}</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: '4px 0 0' }}>{tx('13% on taxable purchases')}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: `${sp.sm}px 0 0` }}>{tx('13% on taxable purchases')}</p>
             </div>
           </div>
-          <div style={{ padding: 12, borderRadius: br.xl, background: 'color-mix(in srgb, ' + (data.netVat >= 0 ? 'var(--danger)' : 'var(--success)') + ' 8%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: sp.lg, borderRadius: br.xl, background: 'color-mix(in srgb, ' + (data.netVat >= 0 ? 'var(--danger)' : 'var(--success)') + ' 8%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 2 }}>{tx('Net VAT')}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.xs }}>{tx('Net VAT')}</p>
               <p style={{ fontSize: fs['3xl'], fontWeight: 800, margin: 0, color: data.netVat >= 0 ? 'var(--danger)' : 'var(--success)' }}>
-                {data.netVat >= 0 ? <TrendingUp size={18} style={{ display: 'inline', marginRight: 6 }} /> : <TrendingDown size={18} style={{ display: 'inline', marginRight: 6 }} />}
+                {data.netVat >= 0 ? <TrendingUp size={18} style={{ display: 'inline', marginRight: sp.sm }} /> : <TrendingDown size={18} style={{ display: 'inline', marginRight: sp.sm }} />}
                 {cf(data.netVat)}
               </p>
             </div>
@@ -147,7 +147,7 @@ function VatReturnTab({ tx }: { tx: (v: string) => string }) {
         </div>
       </Panel>
 
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: sp.md }}>
         <Button><Printer size={14} /> {tx('Print Return')}</Button>
         <Button variant="ghost"><Download size={14} /> {tx('Export')}</Button>
       </div>
@@ -160,8 +160,8 @@ function TdsSummaryTab({ tx }: { tx: (v: string) => string }) {
   const [summary] = useState(presetTdsSummary);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.lg }}>
         <StatTile label={tx('Total TDS Deducted')} value={cf(summary.totalDeducted)} tone="warning" />
         <StatTile label={tx('Total TDS Deposited')} value={cf(summary.totalDeposited)} tone="success" />
         <StatTile label={tx('Balance to Deposit')} value={cf(summary.totalBalance)} tone="danger" />
@@ -173,23 +173,23 @@ function TdsSummaryTab({ tx }: { tx: (v: string) => string }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.md }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ ...th, padding: '12px 16px' }}>{tx('Category')}</th>
-                <th style={{ ...th, padding: '12px 16px' }}>{tx('Rate')}</th>
-                <th style={{ ...th, padding: '12px 16px', textAlign: 'right' }}>{tx('Deducted')}</th>
-                <th style={{ ...th, padding: '12px 16px', textAlign: 'right' }}>{tx('Deposited')}</th>
-                <th style={{ ...th, padding: '12px 16px', textAlign: 'right' }}>{tx('Balance')}</th>
+                <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Category')}</th>
+                <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Rate')}</th>
+                <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px`, textAlign: 'right' }}>{tx('Deducted')}</th>
+                <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px`, textAlign: 'right' }}>{tx('Deposited')}</th>
+                <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px`, textAlign: 'right' }}>{tx('Balance')}</th>
               </tr>
             </thead>
             <tbody>
               {categories.map((cat, i) => (
                 <tr key={i} style={{ borderBottom: '1px solid var(--border-subtle)' }}
-                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                   onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                  <td style={{ padding: '10px 16px', color: 'var(--text-primary)', fontWeight: 600 }}>{cat.category}</td>
-                  <td style={{ padding: '10px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{cat.rate}</td>
-                  <td style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--text-primary)' }}>{cf(cat.deducted)}</td>
-                  <td style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--success)' }}>{cf(cat.deposited)}</td>
-                  <td style={{ padding: '10px 16px', textAlign: 'right', color: cat.balance > 0 ? 'var(--danger)' : 'var(--success)', fontWeight: 700 }}>{cf(cat.balance)}</td>
+                  <td style={{ padding: `${sp.md}px ${sp.xl}px`, color: 'var(--text-primary)', fontWeight: 600 }}>{cat.category}</td>
+                  <td style={{ padding: `${sp.md}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{cat.rate}</td>
+                  <td style={{ padding: `${sp.md}px ${sp.xl}px`, textAlign: 'right', color: 'var(--text-primary)' }}>{cf(cat.deducted)}</td>
+                  <td style={{ padding: `${sp.md}px ${sp.xl}px`, textAlign: 'right', color: 'var(--success)' }}>{cf(cat.deposited)}</td>
+                  <td style={{ padding: `${sp.md}px ${sp.xl}px`, textAlign: 'right', color: cat.balance > 0 ? 'var(--danger)' : 'var(--success)', fontWeight: 700 }}>{cf(cat.balance)}</td>
                 </tr>
               ))}
             </tbody>
@@ -199,17 +199,17 @@ function TdsSummaryTab({ tx }: { tx: (v: string) => string }) {
 
       <Panel>
         <PanelHeader title={tx('TDS Deposit Status')} />
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.md }}>
           {categories.map((cat, i) => {
             const pct = cat.deducted > 0 ? Math.round((cat.deposited / cat.deducted) * 100) : 100;
             return (
               <div key={i}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.sm, marginBottom: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.sm, marginBottom: sp.sm }}>
                   <span style={{ color: 'var(--text-secondary)' }}>{cat.category}</span>
                   <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: fs.xs }}>{pct}%</span>
                 </div>
-                <div style={{ height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: pct + '%', background: pct >= 100 ? 'var(--success)' : 'var(--warning)', borderRadius: 3, transition: 'width .3s' }} />
+                <div style={{ height: 6, background: 'var(--border)', borderRadius: br.sm, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: pct + '%', background: pct >= 100 ? 'var(--success)' : 'var(--warning)', borderRadius: br.sm, transition: 'width .3s' }} />
                 </div>
               </div>
             );
@@ -266,15 +266,15 @@ function IrdaReportsTab({ tx }: { tx: (v: string) => string }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: sp.lg }}>
         {reports.map(report => (
           <div key={report.id} style={{
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             borderRadius: br['2xl'], padding: sp.xl,
-            display: 'flex', flexDirection: 'column', gap: 12,
+            display: 'flex', flexDirection: 'column', gap: sp.lg,
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
               <div style={{
                 width: 38, height: 38, borderRadius: br.lg,
                 background: 'color-mix(in srgb, var(--accent) 12%, transparent)',
@@ -284,14 +284,14 @@ function IrdaReportsTab({ tx }: { tx: (v: string) => string }) {
               </div>
               <div>
                 <p style={{ color: 'var(--text-primary)', fontSize: fs.lg, fontWeight: 700, margin: 0 }}>{report.name}</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: '2px 0 0' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: `${sp.xs}px 0 0` }}>
                   {report.generated
                     ? tx('Generated on ' + (report.generatedAt || ''))
                     : tx('Not yet generated')}
                 </p>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: sp.md }}>
               <Button size="sm" onClick={() => handleGenerate(report.id)} disabled={report.generated} style={{ flex: 1 }}>
                 <FileText size={13} /> {report.generated ? tx('Generated') : tx('Generate')}
               </Button>
@@ -303,7 +303,7 @@ function IrdaReportsTab({ tx }: { tx: (v: string) => string }) {
             </div>
             {previewId === report.id && report.generated && previewData[report.id] && (
               <div style={{
-                marginTop: 8, padding: 12, borderRadius: br.xl,
+                marginTop: sp.md, padding: sp.lg, borderRadius: br.xl,
                 background: 'var(--bg-table)', border: '1px solid var(--border)',
                 overflowX: 'auto',
               }}>
@@ -311,7 +311,7 @@ function IrdaReportsTab({ tx }: { tx: (v: string) => string }) {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       {previewData[report.id].headers.map((h, i) => (
-                        <th key={i} style={{ padding: '6px 10px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>{h}</th>
+                        <th key={i} style={{ padding: `${sp.xs}px ${sp.md}px`, textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -319,7 +319,7 @@ function IrdaReportsTab({ tx }: { tx: (v: string) => string }) {
                     {previewData[report.id].rows.map((row, ri) => (
                       <tr key={ri} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                         {row.map((cell, ci) => (
-                          <td key={ci} style={{ padding: '6px 10px', color: 'var(--text-primary)', textAlign: ci > 2 ? 'right' : 'left' }}>{cell}</td>
+                          <td key={ci} style={{ padding: `${sp.xs}px ${sp.md}px`, color: 'var(--text-primary)', textAlign: ci > 2 ? 'right' : 'left' }}>{cell}</td>
                         ))}
                       </tr>
                     ))}
@@ -388,13 +388,13 @@ export function IrdCompliancePage() {
   }, [fiscalYear, activeTab]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>
             {tx('IRD Compliance')}
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>
             {tx('Nepal VAT, TDS, and tax compliance for manufacturing')}
           </p>
         </div>
@@ -408,11 +408,11 @@ export function IrdCompliancePage() {
 
       <Panel>
         <PanelHeader title={tx('Compliance Checklist')} subtitle={tx('IRD compliance status overview')} />
-        <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
+        <div style={{ padding: sp.xl, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: sp.md }}>
           {complianceItems.map((item, i) => (
             <div key={i} style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '10px 14px', borderRadius: br.xl,
+              display: 'flex', alignItems: 'center', gap: sp.md,
+              padding: `${sp.md}px ${sp.lg}px`, borderRadius: br.xl,
               background: 'var(--bg-table)', border: '1px solid var(--border-subtle)',
             }}>
               {item.compliant
@@ -422,7 +422,7 @@ export function IrdCompliancePage() {
               <div style={{ flex: 1 }}>
                 <p style={{ color: 'var(--text-primary)', fontSize: fs.sm, fontWeight: 600, margin: 0 }}>{item.label}</p>
                 {item.notes && (
-                  <p style={{ color: item.compliant ? 'var(--text-muted)' : 'var(--danger)', fontSize: fs.xs, margin: '2px 0 0' }}>{item.notes}</p>
+                  <p style={{ color: item.compliant ? 'var(--text-muted)' : 'var(--danger)', fontSize: fs.xs, margin: `${sp.xs}px 0 0` }}>{item.notes}</p>
                 )}
               </div>
             </div>
@@ -432,7 +432,7 @@ export function IrdCompliancePage() {
 
       {irdLoading && (
         <Panel>
-          <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+          <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)' }}>
             {tx('Loading IRD data...')}
           </div>
         </Panel>
@@ -440,13 +440,13 @@ export function IrdCompliancePage() {
 
       {irdError && (
         <Panel>
-          <div style={{ padding: 16, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
+          <div style={{ padding: sp.xl, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
             {tx('Error')}: {irdError}
           </div>
         </Panel>
       )}
 
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', paddingBottom: 2, justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: sp.sm, borderBottom: '1px solid var(--border)', paddingBottom: sp.xs, justifyContent: 'center' }}>
         {(['vat', 'tds', 'reports'] as const).map(tab => (
           <UIButton key={tab} variant="ghost" onClick={() => setActiveTab(tab)}
             style={{
@@ -455,9 +455,9 @@ export function IrdCompliancePage() {
               borderBottom: activeTab === tab ? '2px solid var(--accent)' : 'none',
               borderRadius: 0,
             }}>
-            {tab === 'vat' && <Receipt size={14} style={{ marginRight: 6 }} />}
-            {tab === 'tds' && <DollarSign size={14} style={{ marginRight: 6 }} />}
-            {tab === 'reports' && <FileText size={14} style={{ marginRight: 6 }} />}
+            {tab === 'vat' && <Receipt size={14} style={{ marginRight: sp.sm }} />}
+            {tab === 'tds' && <DollarSign size={14} style={{ marginRight: sp.sm }} />}
+            {tab === 'reports' && <FileText size={14} style={{ marginRight: sp.sm }} />}
             {tab === 'vat' ? tx('VAT Return') : tab === 'tds' ? tx('TDS Summary') : tx('IRD Reports')}
           </UIButton>
         ))}

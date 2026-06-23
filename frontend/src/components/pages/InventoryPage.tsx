@@ -1025,7 +1025,7 @@ export function InventoryPage() {
       )}
 
       {/* Grid Layout containing Main Table and details panel */}
-      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: sp.xl }}>
         {/* Redesigned Product Table matching reference image structure */}
         <Panel style={{ borderRadius: br['3xl'], border: '1px solid var(--border)', boxShadow: 'var(--shadow-soft)' }}>
           <div style={{ overflowX: 'auto' }}>
@@ -1176,7 +1176,7 @@ export function InventoryPage() {
                 </Button>
               </div>
               
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 14px', background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.xl, padding: `${sp.lg}px ${sp.xl}px`, background: 'var(--bg-secondary)', borderRadius: br.xl, border: '1px solid var(--border)' }}>
                 <ProductThumbnail productImage={selected.productImage} name={selected.name} />
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{tx('Stock Value')}</span>
@@ -1193,10 +1193,10 @@ export function InventoryPage() {
                       <p style={{ color: movement.delta >= 0 ? 'var(--success)' : 'var(--danger)', fontSize: 13, fontWeight: 700 }}>
                         {movement.delta >= 0 ? '+' : '-'}{formatQuantity(Math.abs(movement.delta), movementUnit, settings.language)} - {tx(movement.reason)}
                       </p>
-                      <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiFormat(settings.language, '{createdAt} by {user}', { createdAt: movement.createdAt, user: movement.user })}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>{uiFormat(settings.language, '{createdAt} by {user}', { createdAt: movement.createdAt, user: movement.user })}</p>
                       <p style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx(movement.note)}</p>
                       {movement.costPerUnit ? (
-                        <div style={{ display: 'flex', gap: 12, marginTop: 4, fontSize: 11 }}>
+                        <div style={{ display: 'flex', gap: 12, marginTop: 4, fontSize: fs.xs }}>
                           <span style={{ color: 'var(--text-muted)' }}>
                             {tx('Cost/unit')}: {formatCurrency(movement.costPerUnit)}
                           </span>
@@ -1240,19 +1240,19 @@ export function InventoryPage() {
                       </div>
                       <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Quantity')}</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: fs.xs }}>{tx('Quantity')}</span>
                           <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>
                             {formatQuantity(batch.totalQty, selected.unit, settings.language)}
                           </span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Avg cost')}</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: fs.xs }}>{tx('Avg cost')}</span>
                           <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 12 }}>
                             {formatCurrency(batch.avgUnitCost)}/{tx(selected.unit === 'pcs' ? 'unit' : selected.unit || 'unit')}
                           </span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{tx('Total cost')}</span>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: fs.xs }}>{tx('Total cost')}</span>
                           <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 12 }}>
                             {formatCurrency(batch.totalCost)}
                           </span>
@@ -1309,7 +1309,7 @@ export function InventoryPage() {
                             gap: 8,
                             padding: '8px 12px',
                             borderBottom: '1px solid var(--border-subtle)',
-                            fontSize: 11,
+                            fontSize: fs.xs,
                           }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                               <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 12 }}>
@@ -1360,7 +1360,7 @@ export function InventoryPage() {
           }} 
           width={720}
         >
-          <form onSubmit={submitProduct} style={{ display: 'grid', gap: 16 }}>
+          <form onSubmit={submitProduct} style={{ display: 'grid', gap: sp.xl }}>
             {/* Suggested presets row matching the reference image */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: 'var(--bg-card-hover)', border: '1px solid var(--border)' }}>
               <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
@@ -1373,8 +1373,8 @@ export function InventoryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('1. What is the item?')}</p>
+            <div style={{ display: 'grid', gap: sp.md }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('1. What is the item?')}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(160px, 0.6fr)', gap: 12 }}>
                 <Field label={tx('Item name')} hint={tx('Example: Dell UltraSharp 27" Monitor')}>
                   <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder="Dell Monitor" style={{ ...controlStyle, minHeight: 44 }} required />
@@ -1383,7 +1383,7 @@ export function InventoryPage() {
                   <input value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Auto if empty" style={{ ...controlStyle, minHeight: 44 }} />
                 </Field>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10, alignItems: 'end' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: sp.md, alignItems: 'end' }}>
                 <Field label={tx('Category')} hint={tx('Group similar items together')}>
                   <select value={category} onChange={(event) => setCategory(event.target.value)} style={{ ...controlStyle, minHeight: 44 }} required>
                     {categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
@@ -1395,9 +1395,9 @@ export function InventoryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: 16, alignItems: 'start' }}>
+            <div style={{ display: 'grid', gap: sp.md }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: sp.xl, alignItems: 'start' }}>
                 <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
                   <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
                     {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
@@ -1406,7 +1406,7 @@ export function InventoryPage() {
 
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>
                       {tx('Product Image (optional)')}
                     </span>
                     {productImage && (
@@ -1416,7 +1416,7 @@ export function InventoryPage() {
 
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
 
-                  <div style={{ border: `2px dashed ${productImage ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 12, padding: productImage ? 8 : 24, transition: 'border-color 0.2s ease', cursor: productImage ? 'default' : 'pointer' }} onClick={() => !productImage && fileInputRef.current?.click()}>
+                  <div style={{ border: `2px dashed ${productImage ? 'var(--accent)' : 'var(--border)'}`, borderRadius: br.xl, padding: productImage ? 8 : 24, transition: 'border-color 0.2s ease', cursor: productImage ? 'default' : 'pointer' }} onClick={() => !productImage && fileInputRef.current?.click()}>
                     {productImage ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1426,7 +1426,7 @@ export function InventoryPage() {
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: 0.7 }}>
                               {(() => { const Icon = mockPresets.find((p) => p.id === productImage)?.icon; return Icon ? <Icon size={36} /> : <Package size={36} />; })()}
-                              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{productImage.replace('mock:', '')}</span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>{productImage.replace('mock:', '')}</span>
                             </div>
                           )}
                         </div>
@@ -1440,11 +1440,11 @@ export function InventoryPage() {
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px 0' }} onClick={() => fileInputRef.current?.click()}>
-                        <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+                        <div style={{ width: 48, height: 48, borderRadius: br.xl, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
                           <Upload size={22} />
                         </div>
                         <p style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600, margin: 0 }}>{tx('Click to upload an image')}</p>
-                        <p style={{ color: 'var(--text-muted)', fontSize: 11, margin: 0 }}>{tx('or paste a URL or type a mock:preset below')}</p>
+                        <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: 0 }}>{tx('or paste a URL or type a mock:preset below')}</p>
                         <div style={{ width: '100%', maxWidth: 340, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px', marginTop: 4 }}>
                           <ImageIcon size={14} color="var(--text-muted)" />
                           <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:monitor" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 38, padding: 0 }} onClick={(e) => e.stopPropagation()} />
@@ -1464,8 +1464,8 @@ export function InventoryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. Stock Levels')}</p>
+            <div style={{ display: 'grid', gap: sp.md }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. Stock Levels')}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label={uiFormat(settings.language, 'Current stock in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('What you have in the shop now')}>
                   <input type="number" min={0} step={quantityStep} inputMode="decimal" value={stock} onChange={(event) => setStock(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
@@ -1479,8 +1479,8 @@ export function InventoryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>{tx('4. Price details')}</p>
+            <div style={{ display: 'grid', gap: sp.md }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('4. Price details')}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label={uiFormat(settings.language, 'Selling price per {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Customer pays this amount')}>
                   <input type="number" min={0} step={0.01} inputMode="decimal" value={price} onChange={(event) => setPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
@@ -1501,7 +1501,7 @@ export function InventoryPage() {
                 </Field>
               </div>
               {/* Auto-generate supplier bill toggle */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginTop: 4 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none' }}>
                   <input
                     type="checkbox"
@@ -1515,7 +1515,7 @@ export function InventoryPage() {
                   </span>
                 </label>
                 {(!supplier.trim() || !stock) && (
-                  <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>
                     {tx('Requires supplier & stock')}
                   </span>
                 )}
@@ -1523,7 +1523,7 @@ export function InventoryPage() {
               {/* Bill supplier picker — appears when auto-bill is active */}
               {generateBill && supplier.trim() && stock > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, minWidth: 80 }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 600, minWidth: 80 }}>
                     {tx('Bill supplier:')}
                   </span>
                   <select
@@ -1542,7 +1542,7 @@ export function InventoryPage() {
                     })()}
                   </select>
                   {billSupplier && billSupplier !== supplier && (
-                    <span style={{ color: 'var(--warning)', fontSize: 11 }}>
+                    <span style={{ color: 'var(--warning)', fontSize: fs.xs }}>
                       {tx('Bill will go to')} {billSupplier}
                     </span>
                   )}
@@ -1550,7 +1550,7 @@ export function InventoryPage() {
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md, flexWrap: 'wrap' }}>
               <Button variant="secondary" onClick={() => {
                 setShowProductModal(false);
                 resetProductForm();
@@ -1565,7 +1565,7 @@ export function InventoryPage() {
       {showCategoryModal && (
         <Modal title={tx('Manage categories')} subtitle={tx('Create your own groups like Dairy, Snacks, Hardware, or Services.')} onClose={() => setShowCategoryModal(false)} width={620}>
           <div style={{ display: 'grid', gap: 14 }}>
-            <form onSubmit={submitCategory} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10, alignItems: 'end' }}>
+            <form onSubmit={submitCategory} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: sp.md, alignItems: 'end' }}>
               <Field label={tx('New category')} hint={tx('Use simple names that staff understand')}>
                 <input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} placeholder="Example: Dairy" style={{ ...controlStyle, minHeight: 44 }} />
               </Field>
@@ -1585,7 +1585,7 @@ export function InventoryPage() {
                     style={{
                       display: 'grid',
                       gridTemplateColumns: 'minmax(0, 1fr) auto',
-                      gap: 10,
+                      gap: sp.md,
                       alignItems: 'center',
                       padding: 10,
                       border: '1px solid var(--border-subtle)',
@@ -1604,7 +1604,7 @@ export function InventoryPage() {
                       ) : (
                         <>
                           <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 750 }}>{tx(item)}</p>
-                          <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>
+                          <p style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>
                             {uiFormat(settings.language, '{count} items using this category', { count: usedCount })}
                           </p>
                         </>
@@ -1657,7 +1657,7 @@ export function InventoryPage() {
           setShowSupplierModal(false);
           resetSupplierForm();
         }} width={760}>
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: sp.xl }}>
             <form onSubmit={submitSupplier} style={{ display: 'grid', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
                 <Field label={tx('Supplier name')}>
@@ -1688,7 +1688,7 @@ export function InventoryPage() {
               <Field label={tx('Notes')}>
                 <textarea value={supplierNotes} onChange={(event) => setSupplierNotes(event.target.value)} style={{ ...controlStyle, minHeight: 76, resize: 'vertical' }} />
               </Field>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md, flexWrap: 'wrap' }}>
                 {editingSupplierId && <Button variant="secondary" onClick={resetSupplierForm}>{tx('Cancel edit')}</Button>}
                 <Button type="submit">{editingSupplierId ? tx('Save supplier') : tx('Add supplier')}</Button>
               </div>
@@ -1704,7 +1704,7 @@ export function InventoryPage() {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       {['Supplier', 'Contact', 'PAN / VAT No.', 'Payable', 'Actions'].map((header) => (
-                        <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                        <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1720,7 +1720,7 @@ export function InventoryPage() {
                             {item.name}
                             {!('contactPerson' in item && item.contactPerson !== undefined) && <span style={{ marginLeft: 6, fontSize: 9, color: 'var(--text-muted)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', padding: '1px 4px', borderRadius: 4 }}>{tx('Party')}</span>}
                           </p>
-                          <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{item.address || tx('No address')}</p>
+                          <p style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>{item.address || tx('No address')}</p>
                         </td>
                         <td data-label={tx('Contact')} style={{ padding: '11px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>
                           <div>{item.contactPerson || tx('No contact person')}</div>
@@ -1791,7 +1791,7 @@ export function InventoryPage() {
                 </Field>
               </>
             )}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" onClick={() => {
                 setShowMovementModal(false);
                 setMovementSupplier('');
@@ -1812,15 +1812,15 @@ export function InventoryPage() {
           background: '#070a13',
           display: 'flex',
           flexDirection: 'column',
-          color: '#fff',
+          color: 'var(--accent-contrast)',
           fontFamily: 'system-ui, sans-serif'
         }}>
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: '#0a0e1a' }}>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Camera size={18} style={{ color: '#2dd4bf' }} /> {tx('Quick Add — Camera Scanner')}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `${sp.xl}px ${sp['2xl']}px`, borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'var(--bg-primary)' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: sp.md }}>
+              <Camera size={18} style={{ color: 'var(--accent-cyan)' }} /> {tx('Quick Add — Camera Scanner')}
             </h3>
-            <UIButton variant="ghost" onClick={stopQuickScanner} style={{ color: '#888' }}><X size={22} /></UIButton>
+            <UIButton variant="ghost" onClick={stopQuickScanner} style={{ color: 'var(--text-muted)' }}><X size={22} /></UIButton>
           </div>
 
           {/* Camera Preview */}
@@ -1847,10 +1847,10 @@ export function InventoryPage() {
               boxShadow: '0 0 0 9999px rgba(7,10,19,0.65)'
             }}>
               {/* Corner accents */}
-              <div style={{ position: 'absolute', top: -2, left: -2, width: 24, height: 24, borderTop: '4px solid #2dd4bf', borderLeft: '4px solid #2dd4bf', borderTopLeftRadius: 12 }} />
-              <div style={{ position: 'absolute', top: -2, right: -2, width: 24, height: 24, borderTop: '4px solid #2dd4bf', borderRight: '4px solid #2dd4bf', borderTopRightRadius: 12 }} />
-              <div style={{ position: 'absolute', bottom: -2, left: -2, width: 24, height: 24, borderBottom: '4px solid #2dd4bf', borderLeft: '4px solid #2dd4bf', borderBottomLeftRadius: 12 }} />
-              <div style={{ position: 'absolute', bottom: -2, right: -2, width: 24, height: 24, borderBottom: '4px solid #2dd4bf', borderRight: '4px solid #2dd4bf', borderBottomRightRadius: 12 }} />
+              <div style={{ position: 'absolute', top: -2, left: -2, width: 24, height: 24, borderTop: '4px solid var(--accent-cyan)', borderLeft: '4px solid var(--accent-cyan)', borderTopLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', top: -2, right: -2, width: 24, height: 24, borderTop: '4px solid var(--accent-cyan)', borderRight: '4px solid var(--accent-cyan)', borderTopRightRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -2, left: -2, width: 24, height: 24, borderBottom: '4px solid var(--accent-cyan)', borderLeft: '4px solid var(--accent-cyan)', borderBottomLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -2, right: -2, width: 24, height: 24, borderBottom: '4px solid var(--accent-cyan)', borderRight: '4px solid var(--accent-cyan)', borderBottomRightRadius: 12 }} />
             </div>
             {/* Scanning laser line */}
             <div className="qa-scanner-laser" />
@@ -1864,8 +1864,8 @@ export function InventoryPage() {
                 left: 15%;
                 right: 15%;
                 height: 3px;
-                background: linear-gradient(90deg, transparent, #2dd4bf, #fff, #2dd4bf, transparent);
-                box-shadow: 0 0 12px #2dd4bf, 0 0 24px #0B7C66;
+                background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-contrast), var(--accent-cyan), transparent);
+                box-shadow: 0 0 12px var(--accent-cyan), 0 0 24px var(--accent);
                 animation: qaScanLaser 2.5s ease-in-out infinite;
                 z-index: 10;
               }
@@ -1873,7 +1873,7 @@ export function InventoryPage() {
           </div>
 
           {/* Bottom controls */}
-          <div style={{ background: '#0a0e1a', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ background: 'var(--bg-primary)', borderTop: '1px solid rgba(255,255,255,0.08)', padding: `${sp['2xl']}px ${sp.xl}px`, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <UIButton
               variant="ghost"
               onClick={captureQuickPhoto}
@@ -1881,13 +1881,13 @@ export function InventoryPage() {
                 width: 72,
                 height: 72,
                 borderRadius: '50%',
-                border: '4px solid #fff',
+                border: '4px solid var(--accent-contrast)',
                 background: 'rgba(255,255,255,0.2)',
                 boxShadow: '0 0 20px rgba(255,255,255,0.2)',
                 padding: 0,
               }}
             >
-              <div style={{ width: 54, height: 54, borderRadius: '50%', background: '#fff' }} />
+              <div style={{ width: 54, height: 54, borderRadius: '50%', background: 'var(--accent-contrast)' }} />
             </UIButton>
           </div>
         </div>
@@ -1912,7 +1912,7 @@ export function InventoryPage() {
                 borderRadius: 8,
                 background: 'rgba(239,68,68,0.08)',
                 border: '1px solid rgba(239,68,68,0.25)',
-                color: '#dc2626',
+                color: 'var(--danger)',
                 fontSize: 13,
                 fontWeight: 500,
               }}>
@@ -1926,7 +1926,7 @@ export function InventoryPage() {
               <div style={{
                 padding: '24px 20px',
                 background: 'linear-gradient(135deg, color-mix(in srgb, var(--success) 5%, transparent) 0%, color-mix(in srgb, var(--accent) 5%, transparent) 100%)',
-                borderRadius: 12,
+                borderRadius: br.xl,
                 border: '1px solid color-mix(in srgb, var(--accent) 12%, transparent)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -1938,11 +1938,11 @@ export function InventoryPage() {
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  background: '#0B7C66',
+                  background: 'var(--accent)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#fff',
+                  color: 'var(--accent-contrast)',
                   position: 'relative',
                 }}>
                   <Sparkles size={22} />
@@ -1971,7 +1971,7 @@ export function InventoryPage() {
                   <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>Analyzing the image with Gamma 12B</p>
                 </div>
                 {/* Shimmer skeleton fields */}
-                <div style={{ width: '100%', display: 'grid', gap: 10, marginTop: 8 }}>
+                <div style={{ width: '100%', display: 'grid', gap: sp.md, marginTop: 8 }}>
                   <div className="qa-shimmer" style={{ height: 44, width: '100%', background: 'color-mix(in srgb, var(--text-primary) 10%, var(--bg-card))' }} />
                   <div className="qa-shimmer" style={{ height: 44, width: '70%' }} />
                   <div className="qa-shimmer" style={{ height: 60, width: '100%' }} />
@@ -1983,10 +1983,10 @@ export function InventoryPage() {
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 16,
-              padding: 16,
+              gap: sp.xl,
+              padding: sp.xl,
               background: 'var(--bg-card-hover)',
-              borderRadius: 12,
+              borderRadius: br.xl,
               border: '1px solid var(--border)'
             }}>
               <div style={{
@@ -2021,7 +2021,7 @@ export function InventoryPage() {
 
             {/* Product Name & Description */}
             <div style={{ display: 'grid', gap: 12 }}>
-              <p style={{ color: '#0B7C66', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 <Sparkles size={12} style={{ display: 'inline', marginRight: 4 }} />{tx('Product Info')}
               </p>
               <Field label={tx('Product Name *')} hint={tx('Enter a name for this product')}>
@@ -2050,7 +2050,7 @@ export function InventoryPage() {
 
             {/* Prices & Quantity - only user fills these */}
             <div style={{ display: 'grid', gap: 12 }}>
-              <p style={{ color: '#0B7C66', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 {tx('Pricing & Stock')}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
@@ -2093,13 +2093,13 @@ export function InventoryPage() {
             </div>
 
             {/* Action buttons */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, borderTop: '1px solid #e5e7eb', paddingTop: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md, borderTop: '1px solid var(--border)', paddingTop: sp.xl }}>
               <Button variant="secondary" onClick={stopQuickScanner}>
                 {tx('Cancel')}
               </Button>
               <Button
                 onClick={submitQuickAdd}
-                style={{ minHeight: 44, background: '#0B7C66' }}
+                style={{ minHeight: 44, background: 'var(--accent)' }}
               >
                 <CheckCircle2 size={16} /> {tx('Save Product')}
               </Button>
@@ -2117,11 +2117,11 @@ function DetailRelatedSections({ detail, loading, tx }: { detail: EntityDetail |
   const sections = Object.entries(related).filter(([, rows]) => rows.length);
   if (!sections.length) return null;
   return (
-    <div style={{ display: 'grid', gap: 10 }}>
+    <div style={{ display: 'grid', gap: sp.md }}>
       <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Related details')}</p>
       {sections.map(([name, rows]) => (
         <div key={name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, background: 'var(--bg-subtle)' }}>
-          <p style={{ color: 'var(--text-primary)', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{tx(labelize(name))}</p>
+          <p style={{ color: 'var(--text-primary)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{tx(labelize(name))}</p>
           {rows.slice(0, 4).map((row, index) => (
             <div key={`${name}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 0', borderTop: index ? '1px solid var(--border-subtle)' : 'none' }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{String(row.name ?? row.customer ?? row.productName ?? row.title ?? row.id ?? tx('Record'))}</span>

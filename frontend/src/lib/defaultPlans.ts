@@ -1,0 +1,100 @@
+import type { Plan, PlanFeature } from '@/lib/domain';
+
+export const defaultPlanFeatures: PlanFeature[] = [
+  { id: 'pf-1', name: 'Up to 1 user', description: 'Single user access', category: 'team', createdAt: '2025-01-01' },
+  { id: 'pf-2', name: 'Up to 5 users', description: 'Team of up to 5 members', category: 'team', createdAt: '2025-01-01' },
+  { id: 'pf-3', name: 'Unlimited users', description: 'No user limit', category: 'team', createdAt: '2025-01-01' },
+  { id: 'pf-4', name: 'Sales & inventory tracking', description: 'Track sales and stock levels', category: 'sales', createdAt: '2025-01-01' },
+  { id: 'pf-5', name: 'Customer management', description: 'Manage customer profiles and history', category: 'sales', createdAt: '2025-01-01' },
+  { id: 'pf-6', name: 'Basic reports', description: 'Standard reporting features', category: 'reports', createdAt: '2025-01-01' },
+  { id: 'pf-7', name: 'Advanced analytics', description: 'In-depth analytics and insights', category: 'analytics', createdAt: '2025-01-01' },
+  { id: 'pf-8', name: 'Team permissions & roles', description: 'Granular access control', category: 'team', createdAt: '2025-01-01' },
+  { id: 'pf-9', name: 'All core features', description: 'Every essential business tool', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-10', name: 'Everything in Starter', description: 'All Starter plan features included', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-11', name: 'Everything in Professional', description: 'All Professional plan features included', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-12', name: 'Real-time analytics dashboard', description: 'Live business performance metrics', category: 'analytics', createdAt: '2025-01-01' },
+  { id: 'pf-13', name: 'Automated alerts & notifications', description: 'Low stock, overdue payment alerts', category: 'compliance', createdAt: '2025-01-01' },
+  { id: 'pf-14', name: 'Multi-currency support', description: 'NPR, USD, GBP, EUR and more', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-15', name: 'Inventory & billing management', description: 'Full inventory and invoice control', category: 'inventory', createdAt: '2025-01-01' },
+  { id: 'pf-16', name: 'API access', description: 'Programmatic data access', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-17', name: 'Priority support', description: 'Dedicated support channel', category: 'support', createdAt: '2025-01-01' },
+  { id: 'pf-18', name: 'Dedicated account manager', description: 'Personal onboarding and support', category: 'support', createdAt: '2025-01-01' },
+  { id: 'pf-19', name: 'Custom integrations', description: 'Connect with your existing tools', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-20', name: 'Manufacturing module', description: 'BOM, work orders, MRP', category: 'sales', createdAt: '2025-01-01' },
+  { id: 'pf-21', name: 'Data export & backups', description: 'Export data anytime', category: 'compliance', createdAt: '2025-01-01' },
+  { id: 'pf-22', name: 'White-label branding', description: 'Custom brand on invoices', category: 'compliance', createdAt: '2025-01-01' },
+  { id: 'pf-23', name: 'Multi-location support', description: 'Manage multiple branches', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-24', name: '250+ sales entries/mo', description: 'Monthly transaction limit', category: 'sales', createdAt: '2025-01-01' },
+  { id: 'pf-25', name: 'Unlimited sales entries', description: 'No transaction limits', category: 'sales', createdAt: '2025-01-01' },
+  { id: 'pf-26', name: 'Up to 100 products', description: 'Product catalog limit', category: 'inventory', createdAt: '2025-01-01' },
+  { id: 'pf-27', name: 'Unlimited products', description: 'No product catalog limit', category: 'inventory', createdAt: '2025-01-01' },
+  { id: 'pf-28', name: 'WhatsApp integration', description: 'Share invoices via WhatsApp', category: 'integration', createdAt: '2025-01-01' },
+  { id: 'pf-29', name: 'GST/VAT compliance', description: 'Tax-compliant invoicing', category: 'compliance', createdAt: '2025-01-01' },
+  { id: 'pf-30', name: 'Tally Prime sync', description: 'Sync data with Tally Prime', category: 'integration', createdAt: '2025-01-01' },
+];
+
+export const defaultPlans: Plan[] = [
+  {
+    id: 'plan-starter',
+    name: 'Starter',
+    slug: 'starter',
+    description: 'Perfect for small shops and new businesses',
+    monthlyPrice: 2499,
+    annualPrice: 1999,
+    currency: 'NPR',
+    featureIds: ['pf-1', 'pf-4', 'pf-5', 'pf-6', 'pf-9', 'pf-24', 'pf-26', 'pf-29'],
+    highlighted: false,
+    isActive: true,
+    sortOrder: 1,
+    badgeText: '',
+    ctaText: 'Start My Free 14-Day Trial',
+    ctaHref: '/signup',
+    createdAt: '2025-01-01',
+  },
+  {
+    id: 'plan-professional',
+    name: 'Professional',
+    slug: 'professional',
+    description: 'Ideal for growing businesses with teams',
+    monthlyPrice: 5999,
+    annualPrice: 4999,
+    currency: 'NPR',
+    featureIds: ['pf-2', 'pf-10', 'pf-7', 'pf-8', 'pf-12', 'pf-13', 'pf-14', 'pf-15', 'pf-21', 'pf-25', 'pf-27', 'pf-28', 'pf-30'],
+    highlighted: true,
+    isActive: true,
+    sortOrder: 2,
+    badgeText: 'Get 2 months free',
+    ctaText: 'Start My Free 14-Day Trial',
+    ctaHref: '/signup',
+    createdAt: '2025-01-01',
+  },
+  {
+    id: 'plan-enterprise',
+    name: 'Enterprise',
+    slug: 'enterprise',
+    description: 'Built for large businesses and multi-location operations',
+    monthlyPrice: 0,
+    annualPrice: 0,
+    currency: 'NPR',
+    featureIds: ['pf-3', 'pf-11', 'pf-16', 'pf-17', 'pf-18', 'pf-19', 'pf-20', 'pf-22', 'pf-23', 'pf-25', 'pf-27'],
+    highlighted: false,
+    isActive: true,
+    sortOrder: 3,
+    badgeText: '',
+    ctaText: 'Contact us',
+    ctaHref: '/contact',
+    createdAt: '2025-01-01',
+  },
+];
+
+export function makeId(prefix: string): string {
+  return `${prefix}-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function nowStamp(): string {
+  return new Date().toLocaleDateString('en-CA', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false,
+  }).replace(',', '');
+}

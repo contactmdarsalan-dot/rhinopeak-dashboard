@@ -54,10 +54,11 @@ import {
 import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPriority, type SupportTicket } from '@/lib/domain';
 import { Badge, Button, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
 import { downloadCsv, formatCurrency, formatNumber, validateEmail } from '@/lib/utils';
+import { PlatformPlansManager } from '@/components/pages/PlatformPlansManager';
 
 const STORAGE_KEY = 'rhinopeak-platform-session-v1';
 
-type PortalSection = 'overview' | 'tenants' | 'billing' | 'admins' | 'support' | 'features' | 'security' | 'settings';
+type PortalSection = 'overview' | 'tenants' | 'billing' | 'plans' | 'admins' | 'support' | 'features' | 'security' | 'settings';
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
 const orgStatuses: Array<'All' | PlatformOrgStatus> = ['All', 'Active', 'Trial', 'At Risk', 'Suspended', 'Expired'];
@@ -76,6 +77,7 @@ const navItems: Array<{ id: PortalSection; label: string; description: string; i
   { id: 'overview', label: 'Overview', description: 'Health and growth', icon: LayoutDashboard },
   { id: 'tenants', label: 'Tenants', description: 'Workspaces and status', icon: Building2 },
   { id: 'billing', label: 'Billing & Plans', description: 'Plans and revenue', icon: Banknote },
+  { id: 'plans', label: 'Pricing Plans', description: 'Plan catalog and features', icon: Banknote },
   { id: 'admins', label: 'Admins & Access', description: 'Platform operators', icon: UserCog },
   { id: 'support', label: 'Support Desk', description: 'Tenant issues', icon: LifeBuoy },
   { id: 'features', label: 'Feature Flags', description: 'Rollout controls', icon: Flag },
@@ -247,6 +249,8 @@ export function PlatformAdminPortalPage() {
   const [showCreateAdmin, setShowCreateAdmin] = useState(false);
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showCreateFlag, setShowCreateFlag] = useState(false);
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -935,65 +939,65 @@ export function PlatformAdminPortalPage() {
         <tbody>
           {filteredOrgs.map((org) => (
             <tr key={org.id}>
-              <td>
-                <div className="platform-entity">
-                  <span className="platform-avatar">{initials(org.name)}</span>
-                  <div>
-                    <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{org.name}</p>
-                    <p className="platform-muted" style={{ fontSize: 12 }}>{org.owner} - {org.email}</p>
+                <td data-label="Tenant">
+                  <div className="platform-entity">
+                    <span className="platform-avatar">{initials(org.name)}</span>
+                    <div>
+                      <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{org.name}</p>
+                      <p className="platform-muted" style={{ fontSize: 12 }}>{org.owner} - {org.email}</p>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td>
-                <select
-                  value={org.plan}
-                  disabled={!canManageTenants || isSubmitting}
-                  onChange={(event) => void updateOrganization(org.id, { plan: event.target.value as PlanType })}
-                  style={{ ...controlStyle, minHeight: 32, width: 96, padding: '5px 8px' }}
-                >
-                  {planOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </td>
-              <td>
-                <select
-                  value={org.status}
-                  disabled={!canManageTenants || isSubmitting}
-                  onChange={(event) => void updateOrganization(org.id, { status: event.target.value as PlatformOrgStatus })}
-                  style={{ ...controlStyle, minHeight: 32, width: 128, padding: '5px 8px' }}
-                >
-                  {orgStatusOptions.map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </td>
-              <td style={{ minWidth: 158 }}>
-                {billingMode ? (
-                  <>
-                    <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{formatCurrency(org.mrr)}</p>
-                    <p className="platform-muted" style={{ fontSize: 12 }}>{org.subscriptionStatus ?? 'trial'} subscription</p>
-                  </>
-                ) : (
-                  <>
-                    <p>{org.salesEntries} sales, {org.users} users</p>
-                    <ProgressBar value={Math.min(100, org.salesEntries / 5)} tone={org.salesEntries > 450 ? 'warning' : 'accent'} />
-                  </>
-                )}
-              </td>
-              <td style={{ minWidth: 150 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Badge tone={orgTone(org.status)}>{org.healthScore}</Badge>
-                  <ProgressBar value={org.healthScore} tone={org.healthScore < 55 ? 'danger' : org.healthScore < 75 ? 'warning' : 'success'} />
-                </div>
-              </td>
-              <td style={{ whiteSpace: 'nowrap' }}>{readableDate(org.lastSeen)}</td>
-              <td>
-                <Button
-                  variant="danger"
-                  disabled={!canManageTenants || isSubmitting}
-                  onClick={() => void removeOrganization(org.id, org.name)}
-                >
-                  <Trash2 size={14} />
-                  Delete
-                </Button>
-              </td>
+                </td>
+                <td data-label="Plan">
+                  <select
+                    value={org.plan}
+                    disabled={!canManageTenants || isSubmitting}
+                    onChange={(event) => void updateOrganization(org.id, { plan: event.target.value as PlanType })}
+                    style={{ ...controlStyle, minHeight: 32, width: 96, padding: '5px 8px' }}
+                  >
+                    {planOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </td>
+                <td data-label="Status">
+                  <select
+                    value={org.status}
+                    disabled={!canManageTenants || isSubmitting}
+                    onChange={(event) => void updateOrganization(org.id, { status: event.target.value as PlatformOrgStatus })}
+                    style={{ ...controlStyle, minHeight: 32, width: 128, padding: '5px 8px' }}
+                  >
+                    {orgStatusOptions.map((item) => <option key={item}>{item}</option>)}
+                  </select>
+                </td>
+                <td data-label={billingMode ? 'Revenue' : 'Usage'} style={{ minWidth: 158 }}>
+                  {billingMode ? (
+                    <>
+                      <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{formatCurrency(org.mrr)}</p>
+                      <p className="platform-muted" style={{ fontSize: 12 }}>{org.subscriptionStatus ?? 'trial'} subscription</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>{org.salesEntries} sales, {org.users} users</p>
+                      <ProgressBar value={Math.min(100, org.salesEntries / 5)} tone={org.salesEntries > 450 ? 'warning' : 'accent'} />
+                    </>
+                  )}
+                </td>
+                <td data-label="Health" style={{ minWidth: 150 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Badge tone={orgTone(org.status)}>{org.healthScore}</Badge>
+                    <ProgressBar value={org.healthScore} tone={org.healthScore < 55 ? 'danger' : org.healthScore < 75 ? 'warning' : 'success'} />
+                  </div>
+                </td>
+                <td data-label="Last seen" style={{ whiteSpace: 'nowrap' }}>{readableDate(org.lastSeen)}</td>
+                <td data-label="Actions">
+                  <Button
+                    variant="danger"
+                    disabled={!canManageTenants || isSubmitting}
+                    onClick={() => void removeOrganization(org.id, org.name)}
+                  >
+                    <Trash2 size={14} />
+                    Delete
+                  </Button>
+                </td>
             </tr>
           ))}
           {!filteredOrgs.length && (
@@ -1082,7 +1086,7 @@ export function PlatformAdminPortalPage() {
                 const lockedOwner = admin.role === 'Platform Owner';
                 return (
                   <tr key={admin.id}>
-                    <td>
+                    <td data-label="Admin">
                       <div className="platform-entity">
                         <span className="platform-avatar">{initials(admin.name)}</span>
                         <div>
@@ -1091,7 +1095,7 @@ export function PlatformAdminPortalPage() {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Role">
                       {isPlatformOwner && !lockedOwner ? (
                         <select value={admin.role} disabled={isSubmitting} onChange={(event) => void updateAdmin(admin.id, { role: event.target.value as PlatformAdminUser['role'] })} style={{ ...controlStyle, width: 138, minHeight: 32, padding: '5px 8px' }}>
                           {adminRoleOptions.map((item) => <option key={item}>{item}</option>)}
@@ -1100,7 +1104,7 @@ export function PlatformAdminPortalPage() {
                         <Badge tone={lockedOwner ? 'accent' : 'info'}>{admin.role}</Badge>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Status">
                       {isPlatformOwner && !lockedOwner ? (
                         <select value={admin.status} disabled={isSubmitting} onChange={(event) => void updateAdmin(admin.id, { status: event.target.value as PlatformAdminUser['status'] })} style={{ ...controlStyle, width: 120, minHeight: 32, padding: '5px 8px' }}>
                           {adminStatusOptions.map((item) => <option key={item}>{item}</option>)}
@@ -1109,17 +1113,17 @@ export function PlatformAdminPortalPage() {
                         <Badge tone={admin.status === 'Active' ? 'success' : admin.status === 'Suspended' ? 'danger' : 'warning'}>{admin.status}</Badge>
                       )}
                     </td>
-                    <td>{readableDate(admin.lastActive)}</td>
-                    <td style={{ minWidth: 250 }}>
+                    <td data-label="Last active">{readableDate(admin.lastActive)}</td>
+                    <td data-label="Password reset" style={{ minWidth: 250 }}>
                       {isPlatformOwner ? (
-                        <div className="platform-toolbar">
+                        <div className="platform-toolbar" style={{ flexDirection: 'column', gap: 8 }}>
                           <input
                             type="password"
                             minLength={10}
                             value={adminPasswordEdits[admin.id] ?? ''}
                             onChange={(event) => setAdminPasswordEdits((current) => ({ ...current, [admin.id]: event.target.value }))}
                             placeholder="New temporary password"
-                            style={{ ...controlStyle, width: 180, minHeight: 32, padding: '5px 8px' }}
+                            style={{ ...controlStyle, width: '100%', minHeight: 32, padding: '5px 8px' }}
                           />
                           <Button
                             variant="secondary"
@@ -1133,7 +1137,7 @@ export function PlatformAdminPortalPage() {
                         <span className="platform-muted">Owner only</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <Button
                         variant="danger"
                         disabled={!isPlatformOwner || lockedOwner || isSubmitting}
@@ -1197,41 +1201,41 @@ export function PlatformAdminPortalPage() {
             <tbody>
               {filteredTickets.map((ticket) => (
                 <tr key={ticket.id}>
-                  <td>
+                  <td data-label="Issue">
                     <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{ticket.subject}</p>
                     <p className="platform-muted" style={{ fontSize: 12 }}>{ticket.orgName} - {ticket.channel ?? 'Portal'}</p>
                   </td>
-                                    <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <td data-label="Priority">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Badge tone={priorityTone(ticket.priority)}>{ticket.priority}</Badge>
                       <select value={ticket.priority} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { priority: event.target.value as SupportPriority })} style={{ ...controlStyle, minHeight: 32, width: 116, padding: '5px 8px' }}>
                         {priorityOptions.map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </div>
                   </td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <td data-label="Status">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Badge tone={ticketTone(ticket.status)}>{ticket.status}</Badge>
                       <select value={ticket.status} disabled={isSubmitting} onChange={(event) => void updateTicket(ticket.id, { status: event.target.value as SupportTicket['status'] })} style={{ ...controlStyle, minHeight: 32, width: 122, padding: '5px 8px' }}>
                         {supportStatuses.filter((item) => item !== 'All').map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Assigned to">
                     <input
                       defaultValue={ticket.assignedTo ?? ''}
                       onBlur={(event) => {
                         const nextValue = event.target.value.trim();
                         if (nextValue !== (ticket.assignedTo ?? '')) void updateTicket(ticket.id, { assignedTo: nextValue });
                       }}
-                      style={{ ...controlStyle, minHeight: 32, width: 210, padding: '5px 8px' }}
+                      style={{ ...controlStyle, minHeight: 32, width: '100%', padding: '5px 8px' }}
                       placeholder="Assign admin"
                     />
                   </td>
-                  <td>
+                  <td data-label="Updated">
                     <span className="platform-muted" style={{ fontSize: 12 }}>{readableDate(ticket.lastUpdatedAt ?? ticket.createdAt)}</span>
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <Button variant="danger" disabled={isSubmitting} onClick={() => void removeTicket(ticket)}>
                       <Trash2 size={14} />
                       Delete
@@ -1281,13 +1285,13 @@ export function PlatformAdminPortalPage() {
             <tbody>
               {featureFlags.map((flag) => (
                 <tr key={flag.id}>
-                  <td>
+                  <td data-label="Feature">
                     <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{flag.name}</p>
                     <p className="platform-muted" style={{ fontSize: 12, maxWidth: 480 }}>{flag.description}</p>
                   </td>
-                  <td><Badge tone="info">{flag.area}</Badge></td>
-                                    <td><Badge tone={riskTone(flag.risk)}>{flag.risk}</Badge></td>
-                  <td style={{ minWidth: 200 }}>
+                  <td data-label="Area"><Badge tone="info">{flag.area}</Badge></td>
+                  <td data-label="Risk"><Badge tone={riskTone(flag.risk)}>{flag.risk}</Badge></td>
+                  <td data-label="Auto-score" style={{ minWidth: 200 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{flag.recommendedRollout ?? flag.rollout}%</span>
@@ -1304,17 +1308,17 @@ export function PlatformAdminPortalPage() {
                       )}
                     </div>
                   </td>
-                  <td>
-                    <Button variant={flag.enabled ? 'secondary' : 'ghost'} disabled={!canManageFeatures || isSubmitting} onClick={() => void updateFeatureFlag(flag.id, { enabled: !flag.enabled })}>
+                  <td data-label="State">
+                    <Button variant={flag.enabled ? 'secondary' : 'ghost'} disabled={!canManageFeatures || isSubmitting} onClick={() => void updateFeatureFlag(flag.id, { enabled: !flag.enabled })} style={{ width: '100%' }}>
                       {flag.enabled ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
                       {flag.enabled ? 'Enabled' : 'Disabled'}
                     </Button>
                   </td>
-                  <td>
+                  <td data-label="Updated">
                     <span className="platform-muted" style={{ fontSize: 12 }}>{readableDate(flag.updatedAt)}</span>
                   </td>
-                  <td>
-                    <Button variant="danger" disabled={!canManageFeatures || isSubmitting} onClick={() => void removeFeatureFlag(flag)}>
+                  <td data-label="Actions">
+                    <Button variant="danger" disabled={!canManageFeatures || isSubmitting} onClick={() => void removeFeatureFlag(flag)} style={{ width: '100%' }}>
                       <Trash2 size={14} />
                       Delete
                     </Button>
@@ -1357,15 +1361,15 @@ export function PlatformAdminPortalPage() {
             <tbody>
               {securitySessions.map((item) => (
                 <tr key={item.id}>
-                  <td>
+                  <td data-label="Admin">
                     <p style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{item.adminName}</p>
                     <p className="platform-muted" style={{ fontSize: 12 }}>{item.adminEmail || item.adminId}</p>
                   </td>
-                  <td><Badge tone={sessionTone(item.status)}>{item.status}</Badge></td>
-                  <td>{readableDate(item.createdAt)}</td>
-                  <td>{readableDate(item.expiresAt)}</td>
-                  <td className="platform-muted">{item.ipAddress || 'Local'} {item.userAgent ? `- ${item.userAgent}` : ''}</td>
-                  <td>
+                  <td data-label="Status"><Badge tone={sessionTone(item.status)}>{item.status}</Badge></td>
+                  <td data-label="Created">{readableDate(item.createdAt)}</td>
+                  <td data-label="Expires">{readableDate(item.expiresAt)}</td>
+                  <td data-label="Device" className="platform-muted">{item.ipAddress || 'Local'} {item.userAgent ? `- ${item.userAgent}` : ''}</td>
+                  <td data-label="Action">
                     <Button variant="danger" disabled={!canManageTenants || item.status !== 'Active' || isSubmitting} onClick={() => void revokeSession(item.id)}>
                       Revoke
                     </Button>
@@ -1471,6 +1475,17 @@ export function PlatformAdminPortalPage() {
     overview: renderOverview(),
     tenants: renderTenants(),
     billing: renderBilling(),
+    plans: (
+      <PlatformPlansManager
+        accessToken={session?.accessToken ?? ''}
+        isSubmitting={isSubmitting}
+        setSubmitting={setIsSubmitting}
+        message={message}
+        setMessage={setMessage}
+        error={error}
+        setError={setError}
+      />
+    ),
     admins: renderAdmins(),
     support: renderSupport(),
     features: renderFeatures(),
@@ -1480,15 +1495,23 @@ export function PlatformAdminPortalPage() {
 
   return (
     <main className="platform-owner-portal">
-      <div className="platform-owner-shell">
-        <aside className="platform-owner-sidebar">
+      <div className={`platform-owner-shell${sidebarOpen ? ' sidebar-open' : ''}`}>
+        {/* Sidebar overlay backdrop (mobile only) */}
+        <button
+          type="button"
+          className={`platform-sidebar-overlay${sidebarOpen ? ' open' : ''}`}
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+        />
+
+        <aside className={`platform-owner-sidebar${sidebarOpen ? ' open' : ''}`}>
           <div className="platform-owner-brand" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
             <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
             <p className="platform-muted" style={{ fontSize: 12, paddingLeft: 4 }}>SaaS owner portal</p>
           </div>
           <nav className="platform-owner-nav" aria-label="Platform owner navigation">
             {navItems.map((item) => (
-              <button key={item.id} type="button" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => setActivePage(item.id)}>
+              <button key={item.id} type="button" className={`platform-nav-button ${activePage === item.id ? 'active' : ''}`} onClick={() => { setActivePage(item.id); setSidebarOpen(false); }}>
                 <item.icon size={16} />
                 <span>{item.label}</span>
               </button>
@@ -1508,18 +1531,28 @@ export function PlatformAdminPortalPage() {
 
         <section className="platform-owner-main">
           <header className="platform-owner-topbar">
-            <div>
-              <p className="platform-muted" style={{ fontSize: 11 }}>
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 2 }}>
-                <activeNav.icon size={18} color="var(--accent)" />
-                <p style={{ fontWeight: 900, fontSize: 18 }}>{activeNav.label}</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <button type="button" className="platform-hamburger" onClick={() => setSidebarOpen((v) => !v)} aria-label="Toggle navigation">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  {sidebarOpen
+                    ? <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
+                    : <><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></>
+                  }
+                </svg>
+              </button>
+              <div>
+                <p className="platform-muted" style={{ fontSize: 11 }}>
+                  {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 2 }}>
+                  <activeNav.icon size={18} color="var(--accent)" />
+                  <p style={{ fontWeight: 900, fontSize: 18 }}>{activeNav.label}</p>
+                </div>
               </div>
             </div>
             <div className="platform-toolbar">
-              <Badge tone={database.status === 'online' ? 'success' : 'danger'}>MongoDB {database.status}</Badge>
-              <Badge tone={isPlatformOwner ? 'accent' : 'info'}>{platformAdmin.role}</Badge>
+              <span className="platform-badge-desktop"><Badge tone={database.status === 'online' ? 'success' : 'danger'}>MongoDB {database.status}</Badge></span>
+              <span className="platform-badge-desktop"><Badge tone={isPlatformOwner ? 'accent' : 'info'}>{platformAdmin.role}</Badge></span>
               <Button variant="secondary" onClick={() => void refreshBootstrap()} disabled={isRefreshing}><RefreshCcw size={14} /> Sync</Button>
               <Button variant="secondary" onClick={signOut}><LogOut size={14} /> Sign out</Button>
             </div>

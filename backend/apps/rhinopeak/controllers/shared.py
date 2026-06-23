@@ -121,9 +121,29 @@ def _query_int(request: HttpRequest, name: str, default: int, minimum: int | Non
 
 
 def bearer_token(request: HttpRequest, required: bool) -> str | None:
+    """Extract access token from Authorization header only (legacy path)."""
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):
         return auth[len("Bearer "):]
     if required:
         raise AppError(401, "Authorization header with Bearer token is required.")
+    return None
+
+
+def bearer_or_cookie_token(request: HttpRequest, required: bool = True) -> str | None:
+    """Extract access token from Authorization header or HttpOnly cookie.
+
+    Checks the ``Authorization: Bearer <token>`` header first, then falls
+    back to the ``rp_access_token`` cookie set by the backend on login.
+    This enables a gradual migration from header-only to cookie-based auth.
+    """
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[len("Bearer "):]
+    from apps.rhinopeak.controllers.cookie_auth import ACCESS_TOKEN_COOKIE
+    token = request.COOKIES.get(ACCESS_TOKEN_COOKIE)
+    if token:
+        return token
+    if required:
+        raise AppError(401, "Authorization header or login cookie is required.")
     return None

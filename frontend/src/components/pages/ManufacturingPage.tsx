@@ -58,7 +58,7 @@ const modules: ModuleCard[] = [
     descKey: 'Digital batch manufacturing records with raw materials, sign-offs, IPCs, and QA release.',
     icon: FileSpreadsheet,
     href: '/manufacturing/batch-records',
-    color: '#8b5cf6',
+    color: 'var(--accent)',
   },
   {
     id: 'standard-cost-cards',
@@ -66,7 +66,7 @@ const modules: ModuleCard[] = [
     descKey: 'Standard costing with direct materials, labor, variable, and fixed overhead breakdown.',
     icon: DollarSign,
     href: '/manufacturing/standard-cost-cards',
-    color: '#06b6d4',
+    color: 'var(--info)',
   },
   {
     id: 'grns',
@@ -74,7 +74,7 @@ const modules: ModuleCard[] = [
     descKey: 'GRN with inspection workflow, quality checks, and 3-way matching against POs.',
     icon: PackageOpen,
     href: '/manufacturing/grns',
-    color: '#f59e0b',
+    color: 'var(--warning)',
   },
   {
     id: 'gdns',
@@ -82,7 +82,7 @@ const modules: ModuleCard[] = [
     descKey: 'GDN for customer dispatch and production material issue with tracking.',
     icon: Truck,
     href: '/manufacturing/gdns',
-    color: '#10b981',
+    color: 'var(--success)',
   },
   {
     id: 'costing-mrp',
@@ -90,7 +90,7 @@ const modules: ModuleCard[] = [
     descKey: 'Standard cost cards, PPV dashboard, MRP netting engine, and landed cost tracking.',
     icon: DollarSign,
     href: '/manufacturing/standard-cost-cards',
-    color: '#06b6d4',
+    color: 'var(--info)',
   },
   {
     id: 'oee-kpi',
@@ -98,7 +98,7 @@ const modules: ModuleCard[] = [
     descKey: 'Overall Equipment Effectiveness, yield tracking, downtime analysis, and production KPIs.',
     icon: BarChart3,
     href: '/manufacturing/oee-kpi',
-    color: '#f97316',
+    color: 'var(--warning)',
   },
   {
     id: 'ird-compliance',
@@ -106,7 +106,7 @@ const modules: ModuleCard[] = [
     descKey: 'Nepal VAT, TDS, and tax compliance for manufacturing operations.',
     icon: FileText,
     href: '/manufacturing/ird-compliance',
-    color: '#059669',
+    color: 'var(--success)',
   },
   {
     id: 'approval-workflow',
@@ -114,7 +114,7 @@ const modules: ModuleCard[] = [
     descKey: 'Multi-authorization approval system for manufacturing documents.',
     icon: Shield,
     href: '/manufacturing/approval-workflow',
-    color: '#7c3aed',
+    color: 'var(--accent)',
   },
   {
     id: 'costing-engine',
@@ -122,7 +122,7 @@ const modules: ModuleCard[] = [
     descKey: 'Marginal costing, absorption costing, variance analysis, and break-even analysis.',
     icon: BarChart3,
     href: '/manufacturing/costing-engine',
-    color: '#f59e0b',
+    color: 'var(--warning)',
   },
   {
     id: 'mrp',
@@ -130,7 +130,7 @@ const modules: ModuleCard[] = [
     descKey: 'Material requirements planning, capacity planning, and purchase requisition generation.',
     icon: GitBranch,
     href: '/manufacturing/mrp',
-    color: '#10b981',
+    color: 'var(--success)',
   },
   {
     id: 'production-bi',
@@ -138,7 +138,7 @@ const modules: ModuleCard[] = [
     descKey: 'Production KPIs, trend analysis, capacity utilization, and performance dashboards.',
     icon: BarChart3,
     href: '/manufacturing/production-bi',
-    color: '#6366f1',
+    color: 'var(--info)',
   },
   {
     id: 'qms',
@@ -146,7 +146,7 @@ const modules: ModuleCard[] = [
     descKey: 'Non-conformance reports, CAPA, inspection plans, and quality dashboards.',
     icon: Shield,
     href: '/manufacturing/qms',
-    color: '#ef4444',
+    color: 'var(--danger)',
   },
   {
     id: 'procurement',
@@ -154,7 +154,7 @@ const modules: ModuleCard[] = [
     descKey: 'Purchase orders, supplier management, and procurement analytics.',
     icon: Truck,
     href: '/manufacturing/procurement',
-    color: '#06b6d4',
+    color: 'var(--info)',
   },
   {
     id: 'iso-compliance',
@@ -162,7 +162,7 @@ const modules: ModuleCard[] = [
     descKey: 'Document control, e-signatures, compliance checklists, and audit management.',
     icon: Shield,
     href: '/manufacturing/iso-compliance',
-    color: '#8b5cf6',
+    color: 'var(--accent)',
   },
   {
     id: 'iot-dashboard',
@@ -170,7 +170,7 @@ const modules: ModuleCard[] = [
     descKey: 'Machine monitoring, sensor data, production counters, and real-time dashboards.',
     icon: Activity,
     href: '/manufacturing/iot-dashboard',
-    color: '#f59e0b',
+    color: 'var(--warning)',
   },
 ];
 

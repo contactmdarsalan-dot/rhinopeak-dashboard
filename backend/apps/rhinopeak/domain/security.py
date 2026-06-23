@@ -83,6 +83,9 @@ def _get_signing_key() -> tuple[str, str]:
     """Get the appropriate signing key based on configuration.
 
     Returns (key, algorithm) tuple for JWT signing.
+
+    Raises RuntimeError in production if RS256 is configured but the
+    private key file is missing — no silent downgrade to HS256.
     """
     algorithm = getattr(settings, 'JWT_ALGORITHM', 'HS256')
 
@@ -90,6 +93,13 @@ def _get_signing_key() -> tuple[str, str]:
         private_key = _load_rsa_private_key()
         if private_key:
             return private_key, 'RS256'
+        if getattr(settings, 'PRODUCTION', False):
+            raise RuntimeError(
+                "RS256 JWT algorithm configured but RSA private key not found at "
+                f"{settings.RSA_PRIVATE_KEY_PATH}. Generate a key pair with:
+"
+                "    python manage.py genkeys"
+            )
         logger.warning("RS256 configured but RSA private key not found, falling back to HS256")
 
     # Default to HS256 with SECRET_KEY
@@ -100,6 +110,9 @@ def _get_verification_key() -> tuple[str, str]:
     """Get the appropriate verification key based on configuration.
 
     Returns (key, algorithm) tuple for JWT verification.
+
+    Raises RuntimeError in production if RS256 is configured but the
+    public key file is missing — no silent downgrade to HS256.
     """
     algorithm = getattr(settings, 'JWT_ALGORITHM', 'HS256')
 
@@ -107,6 +120,13 @@ def _get_verification_key() -> tuple[str, str]:
         public_key = _load_rsa_public_key()
         if public_key:
             return public_key, 'RS256'
+        if getattr(settings, 'PRODUCTION', False):
+            raise RuntimeError(
+                "RS256 JWT algorithm configured but RSA public key not found at "
+                f"{settings.RSA_PUBLIC_KEY_PATH}. Generate a key pair with:
+"
+                "    python manage.py genkeys"
+            )
         logger.warning("RS256 configured but RSA public key not found, falling back to HS256")
 
     # Default to HS256 with SECRET_KEY

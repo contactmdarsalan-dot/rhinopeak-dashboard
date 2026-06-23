@@ -4,6 +4,7 @@ import { CalendarClock, Download, FileText, Link2, Plus, Printer, Trash2 } from 
 import { Badge, Button, Field, Modal, Panel, ProGate, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { type GeneratedReport, type ReportTemplate } from '@/lib/domain';
 import { uiText } from '@/lib/i18n';
+import { sp, br, fs } from '@/lib/layout';
 import { reportTemplates, useAppStore } from '@/lib/store';
 import { downloadCsv, downloadTextFile, formatCurrency } from '@/lib/utils';
 
@@ -210,12 +211,12 @@ export function ReportsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl + 2 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.lg, flexWrap: 'wrap', alignItems: 'center' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg }}>
           {tx('Generate branded reports, export module data, print optimized summaries, and schedule Pro delivery.')}
         </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap' }}>
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-reports.csv', exportRows)}>
             <Download size={14} /> {tx('Export Index')}
           </Button>
@@ -225,7 +226,7 @@ export function ReportsPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
         <StatTile label="Generated reports" value={reports.length} />
         <StatTile label="Report revenue base" value={formatCurrency(revenue)} tone="accent" />
         <StatTile label="Net profit estimate" value={formatCurrency(netProfit)} tone={netProfit >= 0 ? 'success' : 'warning'} />
@@ -237,23 +238,23 @@ export function ReportsPage() {
         <ProGate message="PDF-style report generation, scheduling, share links, and template selection are Pro features." onUpgrade={() => setActivePage('billing')} />
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: sp.lg + 2 }}>
         {reports.map((report) => (
-          <Panel key={report.id} style={{ padding: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
-              <div style={{ width: 38, height: 38, borderRadius: 8, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+          <Panel key={report.id} style={{ padding: sp.xl + 2 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: sp.lg, marginBottom: 12 }}>
+              <div style={{ width: 38, height: 38, borderRadius: br.md, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
                 <FileText size={17} />
               </div>
               <Badge tone={report.status === 'Ready' ? 'success' : 'warning'}>{report.status}</Badge>
             </div>
-            <p style={{ color: 'var(--text-primary)', fontWeight: 750, fontSize: 14, marginBottom: 5 }}>{report.title}</p>
-            <p style={{ color: 'var(--text-muted)', fontSize: 12, lineHeight: 1.6, minHeight: 38 }}>
+            <p style={{ color: 'var(--text-primary)', fontWeight: 750, fontSize: fs.xl, marginBottom: 5 }}>{report.title}</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: fs.md, lineHeight: 1.6, minHeight: 38 }}>
               {tx(report.template)} {tx(report.type)} {tx('report for')} {report.range}.
             </p>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--text-muted)', fontSize: 11, marginTop: 12 }}>
+            <div style={{ display: 'flex', gap: sp.md, alignItems: 'center', color: 'var(--text-muted)', fontSize: fs.sm, marginTop: 12 }}>
               <CalendarClock size={12} /> {report.createdAt}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.md, marginTop: 16, flexWrap: 'wrap' }}>
               <Button variant="secondary" onClick={() => plan === 'pro' ? downloadReport(report) : setActivePage('billing')}>
                 <Download size={13} /> HTML
               </Button>
@@ -280,7 +281,7 @@ export function ReportsPage() {
             <Field label={tx('Report title')}>
               <input value={title} onChange={(event) => setTitle(event.target.value)} style={controlStyle} />
             </Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Type')}>
                 <select value={type} onChange={(event) => setType(event.target.value as GeneratedReport['type'])} style={controlStyle}>
                   {reportTypes.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
@@ -295,11 +296,11 @@ export function ReportsPage() {
             <Field label={tx('Date range')}>
               <input value={range} onChange={(event) => setRange(event.target.value)} style={controlStyle} />
             </Field>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)', fontSize: 13 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: sp.md, color: 'var(--text-secondary)', fontSize: fs.lg }}>
               <input type="checkbox" checked={scheduled} onChange={(event) => setScheduled(event.target.checked)} style={{ accentColor: 'var(--accent)' }} />
               {tx('Schedule automatic monthly email report')}
             </label>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md + 2 }}>
               <Button variant="secondary" onClick={() => setShowModal(false)}>{tx('Cancel')}</Button>
               <Button type="submit">{scheduled ? tx('Schedule') : tx('Generate')}</Button>
             </div>

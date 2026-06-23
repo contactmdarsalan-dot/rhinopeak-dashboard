@@ -667,8 +667,8 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
       @page { size: ${compact ? '80mm auto' : 'A4'}; margin: ${compact ? '4mm' : '12mm'}; }
       body {
         margin: 0;
-        background: #e7ebf0;
-        color: #0f172a;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
         font-family: Arial, Helvetica, sans-serif;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -677,12 +677,12 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         width: ${pageWidth};
         max-width: calc(100% - 32px);
         margin: ${compact ? '18px auto' : '28px auto'};
-        background: #fbfcfe;
-        border: 1px solid #d8e0ea;
+        background: var(--bg-primary);
+        border: 1px solid var(--border);
         box-shadow: ${compact ? 'none' : '0 24px 70px rgba(15, 23, 42, 0.18)'};
         overflow: hidden;
       }
-      .top-rule { height: ${compact ? '5px' : '7px'}; background: #0B7C66; }
+      .top-rule { height: ${compact ? '5px' : '7px'}; background: var(--accent); }
       .inner { padding: ${compact ? '15px' : '32px'}; }
       .masthead {
         display: flex;
@@ -701,8 +701,8 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         width: ${compact ? '38px' : '50px'};
         height: ${compact ? '38px' : '50px'};
         border-radius: 12px;
-        background: #0B7C66;
-        color: #f8fafc;
+        background: var(--accent);
+        color: var(--bg-primary);
         display: grid;
         place-items: center;
         font-weight: 900;
@@ -711,7 +711,7 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
       }
       .eyebrow {
         margin: 0;
-        color: #64748b;
+        color: var(--text-secondary);
         font-size: 10px;
         font-weight: 900;
         text-transform: uppercase;
@@ -720,32 +720,32 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         margin: 4px 0 0;
         font-size: ${compact ? '20px' : '30px'};
         line-height: 1.08;
-        color: #0f172a;
+        color: var(--text-primary);
       }
       .subtitle {
         margin: 7px 0 0;
-        color: #475569;
+        color: var(--text-secondary);
         font-size: 12px;
         line-height: 1.45;
       }
       .doc-meta {
         min-width: ${compact ? '100%' : '230px'};
-        border: 1px solid #d8e0ea;
+        border: 1px solid var(--border);
         border-radius: 10px;
         overflow: hidden;
         font-size: 12px;
-        color: #334155;
+        color: var(--text-secondary);
       }
       .doc-meta-row {
         display: flex;
         justify-content: space-between;
         gap: 12px;
         padding: 9px 11px;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--border);
       }
       .doc-meta-row:last-child { border-bottom: 0; }
-      .doc-meta-row span { color: #64748b; font-weight: 800; }
-      .doc-meta-row strong { color: #0f172a; text-align: right; overflow-wrap: anywhere; }
+      .doc-meta-row span { color: var(--text-secondary); font-weight: 800; }
+      .doc-meta-row strong { color: var(--text-primary); text-align: right; overflow-wrap: anywhere; }
       .parties {
         display: grid;
         grid-template-columns: ${compact ? '1fr' : '1fr 1fr'};
@@ -753,15 +753,15 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         margin-top: ${compact ? '18px' : '24px'};
       }
       .box {
-        border: 1px solid #d8e0ea;
+        border: 1px solid var(--border);
         border-radius: 10px;
         padding: 13px;
-        background: #f8fafc;
+        background: var(--bg-primary);
         min-height: ${compact ? 'auto' : '104px'};
       }
       .box-title {
         margin: 0 0 9px;
-        color: #0B7C66;
+        color: var(--accent);
         font-size: 10px;
         text-transform: uppercase;
         font-weight: 900;
@@ -771,37 +771,37 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         grid-template-columns: ${compact ? '1fr' : '94px 1fr'};
         gap: ${compact ? '2px' : '10px'};
         margin-bottom: 6px;
-        color: #334155;
+        color: var(--text-secondary);
         font-size: 12px;
         line-height: 1.35;
       }
-      .field-label { color: #64748b; font-weight: 800; }
-      .field-value { color: #0f172a; font-weight: 700; overflow-wrap: anywhere; }
+      .field-label { color: var(--text-secondary); font-weight: 800; }
+      .field-value { color: var(--text-primary); font-weight: 700; overflow-wrap: anywhere; }
       .items {
         margin-top: ${compact ? '16px' : '24px'};
-        border: 1px solid #d8e0ea;
+        border: 1px solid var(--border);
         border-radius: 10px;
         overflow: hidden;
       }
       table { width: 100%; border-collapse: collapse; font-size: ${compact ? '11px' : '12px'}; }
       th {
-        background: #edf3f8;
-        color: #334155;
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
         text-align: left;
         padding: ${compact ? '8px' : '11px'};
-        border-bottom: 1px solid #d8e0ea;
+        border-bottom: 1px solid var(--border);
         font-weight: 900;
       }
       td {
         padding: ${compact ? '9px 8px' : '12px 11px'};
-        border-top: 1px solid #e7edf4;
-        color: #334155;
+        border-top: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
       }
       tbody tr:first-child td { border-top: 0; }
-      tbody tr:nth-child(even) { background: #f8fafc; }
-      td:first-child { color: #0f172a; font-weight: 800; }
+      tbody tr:nth-child(even) { background: var(--bg-primary); }
+      td:first-child { color: var(--text-primary); font-weight: 800; }
       .right { text-align: right; }
-      .strong { font-weight: 900; color: #0f172a; }
+      .strong { font-weight: 900; color: var(--text-primary); }
       .settlement {
         display: grid;
         grid-template-columns: ${compact ? '1fr' : '1fr minmax(240px, 0.42fr)'};
@@ -810,37 +810,37 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         align-items: start;
       }
       .notes {
-        color: #475569;
+        color: var(--text-secondary);
         font-size: 12px;
         line-height: 1.55;
-        ${compact ? 'border-top: 1px solid #e2e8f0; padding-top: 12px;' : ''}
+        ${compact ? 'border-top: 1px solid var(--border); padding-top: 12px;' : ''}
       }
       .notes-title {
         margin: 0 0 5px;
-        color: #0f172a;
+        color: var(--text-primary);
         font-weight: 900;
       }
       .notes p { margin: 0 0 5px; }
       .totals {
-        border: 1px solid #d8e0ea;
+        border: 1px solid var(--border);
         border-radius: 10px;
         overflow: hidden;
-        background: #f8fafc;
+        background: var(--bg-primary);
       }
       .total {
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        color: #334155;
+        color: var(--text-secondary);
         font-size: 12px;
         font-weight: 750;
         padding: 9px 14px;
       }
       .grand {
-        border-top: 1px solid #cbd5e1;
+        border-top: 1px solid var(--border);
         padding: 13px 14px;
-        background: #e7f5f1;
-        color: #0f172a;
+        background: var(--accent-glow);
+        color: var(--text-primary);
         font-size: 15px;
         font-weight: 900;
       }
@@ -849,11 +849,11 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         grid-template-columns: 1fr 1fr;
         gap: 24px;
         margin-top: 34px;
-        color: #64748b;
+        color: var(--text-secondary);
         font-size: 11px;
       }
       .signature {
-        border-top: 1px solid #cbd5e1;
+        border-top: 1px solid var(--border);
         padding-top: 8px;
       }
       .signature:last-child { text-align: right; }
@@ -864,7 +864,7 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         .parties, .settlement { grid-template-columns: 1fr; }
       }
       @media print {
-        body { background: #fbfcfe; }
+        body { background: var(--bg-primary); }
         .page { width: 100%; max-width: 100%; margin: 0; box-shadow: none; border: 0; }
       }
     </style>

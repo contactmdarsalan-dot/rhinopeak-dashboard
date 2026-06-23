@@ -232,13 +232,13 @@ function BOMTreeRecursive({ nodes, expandedSet, toggleExpand, allBOMs, onEdit, o
         return (
           <div key={node.bom.id}>
             <div
-              style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 12px', borderRadius:8, marginBottom:2, cursor:'pointer', background: hoveredId === node.bom.id ? 'var(--hover)' : 'transparent', transition:'background .15s' }}
+              style={{ display:'flex', alignItems:'center', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, borderRadius: br.md, marginBottom: sp.xs, cursor:'pointer', background: hoveredId === node.bom.id ? 'var(--hover)' : 'transparent', transition:'background .15s' }}
               onMouseEnter={() => setHoveredId(node.bom.id)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => hasChildren && toggleExpand(node.bom.id)}
             >
               {/* Indent */}
-              <div style={{ display:'flex', gap:2, marginRight:4 }}>
+              <div style={{ display:'flex', gap: sp.xs, marginRight: sp.sm }}>
                 {Array.from({ length: node.depth }).map((_, i) => (
                   <div key={i} style={{ width:20, borderLeft:'1px dashed var(--border)', height:20 }} />
                 ))}
@@ -248,17 +248,17 @@ function BOMTreeRecursive({ nodes, expandedSet, toggleExpand, allBOMs, onEdit, o
                 {hasChildren ? (isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />) : <div style={{ width:14 }} />}
               </div>
               {/* Icon */}
-              <div style={{ width:28, height:28, borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center',
+              <div style={{ width:28, height:28, borderRadius: br.sm, display:'flex', alignItems:'center', justifyContent:'center',
                 background: node.bom.isAssembly ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'color-mix(in srgb, var(--text-muted) 8%, transparent)',
                 color: node.bom.isAssembly ? 'var(--accent)' : 'var(--text-muted)' }}>
                 {node.bom.isAssembly ? <Layers size={14} /> : <GitBranch size={14} />}
               </div>
               {/* Info */}
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap: sp.md }}>
                   <strong style={{ fontSize:fs.lg, color:'var(--text-primary)' }}>{node.bom.productName}</strong>
                   <span style={{ fontSize:fs.xs, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>v{node.bom.version}</span>
-                  <span style={{ fontSize:10, fontWeight:700, padding:'1px 6px', borderRadius:4,
+                  <span style={{ fontSize: fs.xs, fontWeight:700, padding: `${sp.xs}px ${sp.sm}px`, borderRadius: 4,
                     background: node.bom.status === 'Active' ? 'color-mix(in srgb, var(--success) 12%, transparent)' : node.bom.status === 'Obsolete' ? 'color-mix(in srgb, var(--danger) 12%, transparent)' : 'color-mix(in srgb, var(--text-muted) 8%, transparent)',
                     color: node.bom.status === 'Active' ? 'var(--success)' : node.bom.status === 'Obsolete' ? 'var(--danger)' : 'var(--text-muted)' }}>
                     {t(node.bom.status)}
@@ -271,7 +271,7 @@ function BOMTreeRecursive({ nodes, expandedSet, toggleExpand, allBOMs, onEdit, o
                 </div>
               </div>
               {/* Actions */}
-              <div style={{ display:'flex', gap:2, opacity: hoveredId === node.bom.id ? 1 : 0.3, transition:'opacity .15s' }}>
+              <div style={{ display:'flex', gap: sp.xs, opacity: hoveredId === node.bom.id ? 1 : 0.3, transition:'opacity .15s' }}>
                 <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); onEdit(node.bom); }} disabled={!canManage}><Edit3 size={13} /></UIButton>
                 <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); onDelete(node.bom.id); }} disabled={!canManage} style={{ color:'var(--danger)' }}><Trash2 size={13} /></UIButton>
               </div>
@@ -416,54 +416,54 @@ export function BOMsPage() {
 
   const statusBadge = (s: string) => {
     const colors: Record<string,string> = {Draft:'var(--text-muted)',Active:'var(--success)',Revised:'var(--warning)',Obsolete:'var(--danger)'};
-    return <span style={{ background:'color-mix(in srgb, '+(colors[s]||'var(--text-muted)')+' 12%, transparent)', color:colors[s]||'var(--text-muted)', fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:6 }}>{t(s)}</span>;
+    return <span style={{ background:'color-mix(in srgb, '+(colors[s]||'var(--text-muted)')+' 12%, transparent)', color:colors[s]||'var(--text-muted)', fontSize: fs.xs, fontWeight:700, padding: `${sp.xs}px ${sp.md}px`, borderRadius: br.sm }}>{t(s)}</span>;
   };
 
   // ─── Tabs ──────────────────────────────────────────────────────
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding:'8px 16px', fontSize:fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize:fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius:8, cursor:'pointer', display:'flex', alignItems:'center', gap:6, transition:'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor:'pointer', display:'flex', alignItems:'center', gap: sp.md, transition:'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:16, flexWrap:'wrap', background:'var(--bg-table)', padding:4, borderRadius:12, border:'1px solid var(--border)', width:'fit-content' }}>
+    <div style={{ display:'flex', alignItems:'center', gap: sp.md, marginBottom: sp.xl, flexWrap:'wrap', background:'var(--bg-table)', padding: sp.sm, borderRadius: br.xl, border:'1px solid var(--border)', width:'fit-content' }}>
       <button style={tabStyle('list')} onClick={() => setActiveTab('list')}><GitBranch size={14} /> {t('List')}</button>
-      <button style={tabStyle('tree')} onClick={() => setActiveTab('tree')}><TreePine size={14} /> {t('Tree View')} <span style={{ fontSize:10, opacity:0.7 }}>({records.length} BOMs)</span></button>
+      <button style={tabStyle('tree')} onClick={() => setActiveTab('tree')}><TreePine size={14} /> {t('Tree View')} <span style={{ fontSize: fs.xs, opacity:0.7 }}>({records.length} BOMs)</span></button>
       <button style={tabStyle('where-used')} onClick={() => setActiveTab('where-used')}><MapPin size={14} /> {t('Where Used')}</button>
     </div>
   );
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
+    <div style={{ display:'flex', flexDirection:'column', gap: sp['2xl'] }}>
       {/* Header */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap: sp.xl, flexWrap:'wrap' }}>
         <div>
           <h1 style={{ color:'var(--text-primary)', fontSize:fs['4xl'], fontWeight:700, margin:0 }}>{t('Bill of Materials')}</h1>
-          <p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin:'4px 0 0' }}>{t('Multi-level BOM with version control, where-used, and cost roll-up')}</p>
+          <p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Multi-level BOM with version control, where-used, and cost roll-up')}</p>
         </div>
-        <div style={{ display:'flex', gap:8 }}>
+        <div style={{ display:'flex', gap: sp.md }}>
           <Button variant="secondary" onClick={() => setShowCost(v => !v)}>{t(showCost ? 'Hide Cost' : 'Show Cost')}</Button>
           <Button onClick={() => { setActiveTab('list'); openModal(); }} disabled={!canManage}><Plus size={14} /> {t('Add BOM')}</Button>
         </div>
       </div>
 
       {/* Stats */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:16 }}>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.xl }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding: `${sp['2xl']}px`, display:'flex', alignItems:'center', gap: sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><GitBranch size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total BOMs')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{records.length}</span></div>
         </div>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding: `${sp['2xl']}px`, display:'flex', alignItems:'center', gap: sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--success) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--success)' }}><Layers size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Components')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{records.reduce((s,r) => s + r.items.length, 0)}</span></div>
         </div>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding: `${sp['2xl']}px`, display:'flex', alignItems:'center', gap: sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><TreePine size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Assemblies')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{records.filter(r => r.isAssembly).length}</span></div>
         </div>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding: `${sp['2xl']}px`, display:'flex', alignItems:'center', gap: sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--warning) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--warning)' }}><DollarSign size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total Std Cost')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{formatCurrency(records.reduce((s, r) => s + (r.standardCost || 0), 0))}</span></div>
         </div>
@@ -475,10 +475,10 @@ export function BOMsPage() {
       {/* ─── Tab: List ─────────────────────────────────────────── */}
       {activeTab === 'list' && (
         <>
-          <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
+          <div style={{ display:'flex', alignItems:'center', gap: sp.lg, flexWrap:'wrap', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
             <div style={{ position:'relative', flex:'1 1 240px' }}>
-              <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={15} /></span>
-              <input value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} placeholder={t('Search BOMs...')} style={{ ...controlStyle, paddingLeft:36 }} />
+              <span style={{ position:'absolute', left: sp.lg, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={15} /></span>
+              <input value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} placeholder={t('Search BOMs...')} style={{ ...controlStyle, paddingLeft: 36 }} />
             </div>
             <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }} style={{ ...controlStyle, width:140 }}>
               <option value="All">{t('All Status')}</option>
@@ -491,25 +491,25 @@ export function BOMsPage() {
               <table className="responsive-card-table" style={{ width:'100%', borderCollapse:'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom:'1px solid var(--border)' }}>
-                    {['Product','Version','Type','Components','Revision','Status','Std Cost',''].map(h => <th key={h} style={{...th, padding:'12px 16px'}}>{t(h)}</th>)}
+                    {['Product','Version','Type','Components','Revision','Status','Std Cost',''].map(h => <th key={h} style={{...th, padding: `${sp.lg}px ${sp.xl}px`}}>{t(h)}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {paginated.length === 0 ? (
-                    <tr><td colSpan={8} style={{ textAlign:'center', padding:40, color:'var(--text-muted)' }}>{t('No BOMs found')}</td></tr>
+                    <tr><td colSpan={8} style={{ textAlign:'center', padding: sp['5xl'], color:'var(--text-muted)' }}>{t('No BOMs found')}</td></tr>
                   ) : paginated.map(record => (
                     <tr key={record.id} style={{ borderBottom:'1px solid var(--border)', transition:'background .15s' }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background='transparent'}>
-                      <td style={{ padding:'12px 16px' }}><strong>{record.productName}</strong><br /><span style={{ fontSize:fs.sm, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{record.productId}</span></td>
-                      <td style={{ padding:'12px 16px', fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.version}{record.parentBomId && <span style={{ color:'var(--text-muted)', fontSize:10 }}> (sub)</span>}</td>
-                      <td style={{ padding:'12px 16px' }}>{record.isAssembly ? <span style={{ color:'var(--accent)', fontWeight:600 }}>{t('Assembly')}</span> : <span style={{ color:'var(--text-muted)' }}>{t('Component')}</span>}</td>
-                      <td style={{ padding:'12px 16px', fontWeight:600 }}>{record.items.length}</td>
-                      <td style={{ padding:'12px 16px' }}>v{record.revisionNo}</td>
-                      <td style={{ padding:'12px 16px' }}>{statusBadge(record.status)}</td>
-                      <td style={{ padding:'12px 16px', fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{showCost && record.standardCost ? formatCurrency(record.standardCost) : '-'}</td>
-                      <td style={{ padding:'12px 16px' }}>
-                        <div style={{ display:'flex', gap:2 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><strong>{record.productName}</strong><br /><span style={{ fontSize:fs.sm, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{record.productId}</span></td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.version}{record.parentBomId && <span style={{ color:'var(--text-muted)', fontSize: fs.xs }}> (sub)</span>}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{record.isAssembly ? <span style={{ color:'var(--accent)', fontWeight:600 }}>{t('Assembly')}</span> : <span style={{ color:'var(--text-muted)' }}>{t('Component')}</span>}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight:600 }}>{record.items.length}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>v{record.revisionNo}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{statusBadge(record.status)}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{showCost && record.standardCost ? formatCurrency(record.standardCost) : '-'}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
+                        <div style={{ display:'flex', gap: sp.xs }}>
                           <UIButton variant="ghost" size="icon-sm" title={t('Compare versions')} onClick={() => {
                             const sameProd = productVersions.get(record.productId);
                             if (sameProd && sameProd.length >= 2) {
@@ -529,7 +529,7 @@ export function BOMsPage() {
               </table>
             </div>
             {totalPages > 1 && (
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:12, padding:'16px 0', borderTop:'1px solid var(--border)', marginTop:8 }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap: sp.lg, padding: `${sp.xl}px 0`, borderTop:'1px solid var(--border)', marginTop: sp.md }}>
                 <UIButton variant="ghost" size="sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p-1)}><ChevronLeft size={16} /> {t('Prev')}</UIButton>
                 <span style={{ color:'var(--text-secondary)', fontSize:fs.sm }}>{t('Page')} {currentPage} {t('of')} {totalPages}</span>
                 <UIButton variant="ghost" size="sm" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(p => p+1)}>{t('Next')} <ChevronRight size={16} /></UIButton>
@@ -542,22 +542,22 @@ export function BOMsPage() {
       {/* ─── Tab: Tree View ─────────────────────────────────────── */}
       {activeTab === 'tree' && (
         <Panel>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 16px', borderBottom:'1px solid var(--border)' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding: `${sp.lg}px ${sp.xl}px`, borderBottom:'1px solid var(--border)' }}>
+            <div style={{ display:'flex', alignItems:'center', gap: sp.md }}>
               <TreePine size={16} style={{ color:'var(--accent)' }} />
               <span style={{ fontWeight:600, fontSize:fs.lg }}>{t('Multi-level BOM Tree')}</span>
               <span style={{ color:'var(--text-muted)', fontSize:fs.sm }}>({tree.length} {t('top-level assemblies')})</span>
             </div>
-            <div style={{ display:'flex', gap:4 }}>
+            <div style={{ display:'flex', gap: sp.sm }}>
               <UIButton variant="ghost" size="sm" onClick={() => setExpandedSet(new Set(records.map(r => r.id)))}>{t('Expand All')}</UIButton>
               <UIButton variant="ghost" size="sm" onClick={() => setExpandedSet(new Set())}>{t('Collapse All')}</UIButton>
             </div>
           </div>
-          <div style={{ padding:'8px 0' }}>
+          <div style={{ padding: `${sp.md}px 0` }}>
             <BOMTreeRecursive nodes={tree} expandedSet={expandedSet} toggleExpand={toggleExpand} allBOMs={records} onEdit={openModal} onDelete={handleDelete} t={t} canManage={canManage} costVisible={showCost} />
           </div>
           {/* Legend */}
-          <div style={{ display:'flex', gap:16, padding:'8px 16px', borderTop:'1px solid var(--border)', fontSize:fs.xs, color:'var(--text-muted)' }}>
+          <div style={{ display:'flex', gap: sp.xl, padding: `${sp.md}px ${sp.xl}px`, borderTop:'1px solid var(--border)', fontSize:fs.xs, color:'var(--text-muted)' }}>
             <span><Layers size={12} style={{ display:'inline', verticalAlign:'middle', color:'var(--accent)' }} /> {t('Assembly')}</span>
             <span><GitBranch size={12} style={{ display:'inline', verticalAlign:'middle' }} /> {t('Component')}</span>
             <span><Route size={12} style={{ display:'inline', verticalAlign:'middle' }} /> {t('Has routing')}</span>
@@ -568,30 +568,30 @@ export function BOMsPage() {
 
       {/* ─── Tab: Where Used ────────────────────────────────────── */}
       {activeTab === 'where-used' && (
-        <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:12, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
+        <div style={{ display:'flex', flexDirection:'column', gap: sp.xl }}>
+          <div style={{ display:'flex', alignItems:'center', gap: sp.lg, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
             <div style={{ position:'relative', flex:'1 1 320px' }}>
-              <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={15} /></span>
+              <span style={{ position:'absolute', left: sp.lg, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={15} /></span>
               <input value={wuSearch} onChange={e => setWuSearch(e.target.value)} placeholder={t('Search component ID or name...')} style={{ ...controlStyle, paddingLeft:36 }} />
             </div>
             <span style={{ color:'var(--text-muted)', fontSize:fs.sm }}>{wuResults.length} {t('results')}</span>
           </div>
 
           {wuResults.length === 0 && wuSearch.trim() && (
-            <Panel><div style={{ padding:40, textAlign:'center', color:'var(--text-muted)' }}>{t('No BOMs use this component')}</div></Panel>
+            <Panel><div style={{ padding: sp['5xl'], textAlign:'center', color:'var(--text-muted)' }}>{t('No BOMs use this component')}</div></Panel>
           )}
 
           {wuResults.length > 0 && (
             <Panel>
-              <div style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap:8 }}>
+              <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap: sp.md }}>
                 <MapPin size={16} style={{ color:'var(--accent)' }} />
                 {t('Where used:')} &quot;{wuSearch}&quot;
               </div>
               {wuResults.map((res, idx) => {
                 const cost = showCost ? (res.item.costPerUnit || 0) * res.item.quantity : null;
                 return (
-                  <div key={idx} style={{ padding:'12px 16px', borderBottom: idx < wuResults.length - 1 ? '1px solid var(--border)' : 'none', display:'flex', alignItems:'center', gap:12 }}>
-                    <div style={{ width:32, height:32, borderRadius:6, background:'color-mix(in srgb, var(--accent) 10%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}>
+                  <div key={idx} style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: idx < wuResults.length - 1 ? '1px solid var(--border)' : 'none', display:'flex', alignItems:'center', gap: sp.lg }}>
+                    <div style={{ width:32, height:32, borderRadius: br.sm, background:'color-mix(in srgb, var(--accent) 10%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}>
                       <GitBranch size={14} />
                     </div>
                     <div style={{ flex:1 }}>
@@ -602,7 +602,7 @@ export function BOMsPage() {
                         {cost !== null && <span> &middot; <DollarSign size={12} style={{ display:'inline', verticalAlign:'middle' }} /> {formatCurrency(cost)}</span>}
                       </div>
                     </div>
-                    <div style={{ display:'flex', gap:4 }}>
+                    <div style={{ display:'flex', gap: sp.sm }}>
                       {statusBadge(res.bom.status)}
                     </div>
                   </div>
@@ -616,8 +616,8 @@ export function BOMsPage() {
       {/* ─── Modal: Add/Edit BOM ────────────────────────────────── */}
       {showModal && (
         <Modal title={editingId ? t('Edit BOM') : t('Add BOM')} onClose={() => { setShowModal(false); reset(); }}>
-          <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap:16 }}>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:12 }}>
+          <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap: sp.xl }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap: sp.lg }}>
               <div><Field label={t('Product ID')}><input value={fProdId} onChange={e => setFProdId(e.target.value)} required placeholder="P001" style={{...controlStyle, width:'100%'}} /></Field></div>
               <div><Field label={t('Product Name')}><input value={fProdName} onChange={e => setFProdName(e.target.value)} required placeholder="Assembly A" style={{...controlStyle, width:'100%'}} /></Field></div>
               <div><Field label={t('Version')}><input value={fVersion} onChange={e => setFVersion(e.target.value)} placeholder="1.0" style={{...controlStyle, width:'100%'}} /></Field></div>
@@ -627,9 +627,9 @@ export function BOMsPage() {
             </div>
 
             {/* Assembly & routing fields */}
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: sp.lg }}>
               <div>
-                <label style={{ display:'flex', alignItems:'center', gap:8, fontSize:fs.sm, color:'var(--text-secondary)', marginBottom:8 }}>
+                <label style={{ display:'flex', alignItems:'center', gap: sp.md, fontSize:fs.sm, color:'var(--text-secondary)', marginBottom: sp.md }}>
                   <input type="checkbox" checked={fIsAssembly} onChange={e => setFIsAssembly(e.target.checked)} /> {t('This is a manufactured assembly')}
                 </label>
                 <Field label={t('Parent BOM (optional)')}>
@@ -650,29 +650,29 @@ export function BOMsPage() {
                     ))}
                   </select>
                 </Field>
-                <p style={{ fontSize:fs.xs, color:'var(--text-muted)', margin:'4px 0 0' }}>{t('Link to a manufacturing routing for process visibility')}</p>
+                <p style={{ fontSize:fs.xs, color:'var(--text-muted)', margin: `${sp.sm}px 0 0` }}>{t('Link to a manufacturing routing for process visibility')}</p>
               </div>
             </div>
             <div><Field label={t('Description')}><textarea value={fDesc} onChange={e => setFDesc(e.target.value)} rows={2} style={{...controlStyle, width:'100%', resize:'vertical'}} /></Field></div>
 
             {/* Components */}
             <div>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:8 }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom: sp.md }}>
                 <label style={{ fontSize:fs.sm, fontWeight:600, color:'var(--text-muted)' }}>{t('Components')}</label>
                 <UIButton variant="ghost" size="sm" onClick={addItem}><Plus size={13} /> {t('Add Item')}</UIButton>
               </div>
               {fItems.map((item, idx) => (
-                <div key={idx} style={{ border:'1px solid var(--border)', borderRadius:8, padding:8, marginBottom:6 }}>
-                  <div style={{ display:'grid', gridTemplateColumns:'0.8fr 1.2fr 70px 60px 60px', gap:6, marginBottom:4, alignItems:'end' }}>
+                <div key={idx} style={{ border:'1px solid var(--border)', borderRadius: br.md, padding: sp.md, marginBottom: br.sm }}>
+                  <div style={{ display:'grid', gridTemplateColumns:'0.8fr 1.2fr 70px 60px 60px', gap: br.sm, marginBottom: sp.sm, alignItems:'end' }}>
                     <input value={item.componentId} onChange={e => updItem(idx,'componentId',e.target.value)} placeholder="ID" style={{...controlStyle}} />
                     <input value={item.componentName} onChange={e => updItem(idx,'componentName',e.target.value)} placeholder="Name" style={{...controlStyle}} />
                     <input type="number" value={item.quantity} onChange={e => updItem(idx,'quantity',Number(e.target.value))} min={0} step={0.01} style={{...controlStyle}} />
                     <select value={item.unit} onChange={e => updItem(idx,'unit',e.target.value)} style={{...controlStyle}}>{units.map(u => <option key={u} value={u}>{u}</option>)}</select>
                     <input type="number" value={item.scrapPercent} onChange={e => updItem(idx,'scrapPercent',Number(e.target.value))} min={0} max={100} placeholder="Scrap%" title={t('Scrap %')} style={{...controlStyle}} />
                   </div>
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 80px 28px', gap:6, alignItems:'end' }}>
+                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 80px 28px', gap: br.sm, alignItems:'end' }}>
                     <input type="number" value={item.costPerUnit || ''} onChange={e => updItem(idx,'costPerUnit',Number(e.target.value))} min={0} step={0.01} placeholder={t('Cost/unit')} style={{...controlStyle}} />
-                    <label style={{ display:'flex', alignItems:'center', gap:6, fontSize:fs.sm, color:'var(--text-secondary)' }}>
+                    <label style={{ display:'flex', alignItems:'center', gap: br.sm, fontSize:fs.sm, color:'var(--text-secondary)' }}>
                       <input type="checkbox" checked={item.isSubAssembly || false} onChange={e => updItem(idx,'isSubAssembly',e.target.checked)} /> {t('Sub-assembly')}
                     </label>
                     {fItems.length > 1 && <UIButton variant="ghost" size="icon-sm" onClick={() => removeItem(idx)} style={{ color:'var(--danger)', justifySelf:'end' }}><Trash2 size={13} /></UIButton>}
@@ -681,7 +681,7 @@ export function BOMsPage() {
               ))}
             </div>
 
-            <div style={{ display:'flex', justifyContent:'flex-end', gap:8 }}>
+            <div style={{ display:'flex', justifyContent:'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => { setShowModal(false); reset(); }}>{t('Cancel')}</Button>
               <Button type="submit">{editingId ? t('Update') : t('Create')}</Button>
             </div>
@@ -692,9 +692,9 @@ export function BOMsPage() {
       {/* ─── Modal: Version Diff ──────────────────────────────────── */}
       {showDiff && (
         <Modal title={t('Version Comparison')} onClose={() => setShowDiff(false)} width={800}>
-          <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+          <div style={{ display:'flex', flexDirection:'column', gap: sp.xl }}>
             {/* Version selectors */}
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: sp.xl }}>
               <div>
                 <Field label={t('Old Version')}>
                   <select value={diffOldId} onChange={e => setDiffOldId(e.target.value)} style={{...controlStyle}}>
@@ -717,9 +717,9 @@ export function BOMsPage() {
 
             {/* Duplicate versions filter */}
             {diffProductOptions.map(group => (
-              <div key={group.productId} style={{ marginBottom:8 }}>
-                <div style={{ fontSize:fs.sm, fontWeight:600, color:'var(--text-muted)', marginBottom:4 }}>{group.productName} ({group.versions.length} {t('versions')})</div>
-                <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+              <div key={group.productId} style={{ marginBottom: sp.md }}>
+                <div style={{ fontSize:fs.sm, fontWeight:600, color:'var(--text-muted)', marginBottom: sp.sm }}>{group.productName} ({group.versions.length} {t('versions')})</div>
+                <div style={{ display:'flex', gap: br.sm, flexWrap:'wrap' }}>
                   <UIButton variant="ghost" size="sm" onClick={() => {
                     setDiffOldId(group.versions[0].id);
                     setDiffNewId(group.versions[group.versions.length - 1].id);
@@ -730,22 +730,22 @@ export function BOMsPage() {
 
             {/* Diff result */}
             {diffResult.length > 0 && (
-              <div style={{ border:'1px solid var(--border)', borderRadius:12, overflow:'hidden' }}>
-                <div style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap:8 }}>
+              <div style={{ border:'1px solid var(--border)', borderRadius: br.xl, overflow:'hidden' }}>
+                <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap: sp.md }}>
                   <FileDiff size={16} style={{ color:'var(--accent)' }} />
                   {t('Changes')} ({diffResult.filter(d => d.change !== 'unchanged').length} {t('changes')})
                 </div>
                 <table style={{ width:'100%', borderCollapse:'collapse', fontSize:fs.md }}>
                   <thead>
                     <tr style={{ borderBottom:'1px solid var(--border)' }}>
-                      <th style={{...th, padding:'10px 12px', width:80}}>{t('Change')}</th>
-                      <th style={{...th, padding:'10px 12px'}}>{t('Component')}</th>
-                      <th style={{...th, padding:'10px 12px', textAlign:'right'}}>{t('Old Qty')}</th>
-                      <th style={{...th, padding:'10px 12px', textAlign:'right'}}>{t('New Qty')}</th>
-                      <th style={{...th, padding:'10px 12px'}}>{t('Old Unit')}</th>
-                      <th style={{...th, padding:'10px 12px'}}>{t('New Unit')}</th>
-                      <th style={{...th, padding:'10px 12px', textAlign:'right'}}>{t('Old Scrap%')}</th>
-                      <th style={{...th, padding:'10px 12px', textAlign:'right'}}>{t('New Scrap%')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`, width:80}}>{t('Change')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`}}>{t('Component')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`, textAlign:'right'}}>{t('Old Qty')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`, textAlign:'right'}}>{t('New Qty')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`}}>{t('Old Unit')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`}}>{t('New Unit')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`, textAlign:'right'}}>{t('Old Scrap%')}</th>
+                      <th style={{...th, padding: `${sp.md}px ${sp.lg}px`, textAlign:'right'}}>{t('New Scrap%')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -753,18 +753,18 @@ export function BOMsPage() {
                       const color = d.change === 'added' ? 'var(--success)' : d.change === 'removed' ? 'var(--danger)' : d.change === 'modified' ? 'var(--warning)' : 'inherit';
                       return (
                         <tr key={idx} style={{ borderBottom:'1px solid var(--border)', background: d.change === 'unchanged' ? 'transparent' : 'color-mix(in srgb, '+color+' 4%, transparent)' }}>
-                          <td style={{ padding:'8px 12px' }}>
-                            <span style={{ fontSize:10, fontWeight:700, padding:'2px 6px', borderRadius:4, background: color+'18', color }}>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px` }}>
+                            <span style={{ fontSize: fs.xs, fontWeight:700, padding: `${sp.xs}px ${br.sm}px`, borderRadius: 4, background: color+'18', color }}>
                               {d.change === 'added' ? t('ADDED') : d.change === 'removed' ? t('REMOVED') : d.change === 'modified' ? t('CHANGED') : ''}
                             </span>
                           </td>
-                          <td style={{ padding:'8px 12px' }}><strong>{d.componentName}</strong><br /><span style={{ fontSize:fs.xs, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{d.componentId}</span></td>
-                          <td style={{ padding:'8px 12px', textAlign:'right', fontFamily:'var(--font-mono)' }}>{d.oldQty ?? '-'}</td>
-                          <td style={{ padding:'8px 12px', textAlign:'right', fontFamily:'var(--font-mono)' }}>{d.newQty ?? '-'}</td>
-                          <td style={{ padding:'8px 12px' }}>{d.oldUnit ?? '-'}</td>
-                          <td style={{ padding:'8px 12px' }}>{d.newUnit ?? '-'}</td>
-                          <td style={{ padding:'8px 12px', textAlign:'right' }}>{d.oldScrap != null ? d.oldScrap + '%' : '-'}</td>
-                          <td style={{ padding:'8px 12px', textAlign:'right' }}>{d.newScrap != null ? d.newScrap + '%' : '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px` }}><strong>{d.componentName}</strong><br /><span style={{ fontSize:fs.xs, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{d.componentId}</span></td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign:'right', fontFamily:'var(--font-mono)' }}>{d.oldQty ?? '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign:'right', fontFamily:'var(--font-mono)' }}>{d.newQty ?? '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px` }}>{d.oldUnit ?? '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px` }}>{d.newUnit ?? '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign:'right' }}>{d.oldScrap != null ? d.oldScrap + '%' : '-'}</td>
+                          <td style={{ padding: `${sp.md}px ${sp.lg}px`, textAlign:'right' }}>{d.newScrap != null ? d.newScrap + '%' : '-'}</td>
                         </tr>
                       );
                     })}

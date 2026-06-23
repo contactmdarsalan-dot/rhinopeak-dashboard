@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 import os
@@ -124,7 +124,7 @@ def _invalidate_cache_after_mutation(request: HttpRequest, route: str) -> None:
     if route.startswith(("auth/", "platform/", "payments/esewa/callback")):
         return
     try:
-        user = authenticate_access_token(bearer_token(request, required=False))
+        user = authenticate_access_token(bearer_or_cookie_token(request, required=False))
     except Exception:
         return
     _invalidate_workspace_cache(str(user.get("workspaceId", "")))
@@ -258,7 +258,7 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
             result = dispatch_segments(request, body, None, None, segments)
         else:
             # Authenticated user routes
-            token = bearer_token(request, required=True)
+            token = bearer_or_cookie_token(request, required=True)
             user = authenticate_access_token(token)
 
             # Gate mobile endpoints behind pf-mobile-api check

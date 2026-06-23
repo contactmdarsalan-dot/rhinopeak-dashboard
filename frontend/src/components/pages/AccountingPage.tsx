@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { sp, br, fs } from '@/lib/layout';
 import {
   AlertCircle, BookOpen, Calculator, Calendar, CheckCircle2, ChevronDown,
   ChevronRight, FileText, Filter, Hash, LayoutDashboard, Loader2,
@@ -138,8 +139,8 @@ function OverviewTab() {
   }, [sales, customers, suppliers, purchases, expenses, cashBankAccounts]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl + 2 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: sp.lg }}>
         <StatTile label={tx('Taxable sales (est.)')} value={cg(metrics.cashSales + metrics.creditSales)} detail={tx('Before VAT')} tone="accent" />
         <StatTile label={tx('VAT collected')} value={cg(metrics.outputVat)} detail={tx('Output VAT at sale')} tone="warning" />
         <StatTile label={tx('Customer credit')} value={cg(metrics.creditDue)} detail={tx('Receivable')} tone={metrics.creditDue ? 'warning' : 'success'} />
@@ -151,18 +152,18 @@ function OverviewTab() {
 
       <Panel>
         <PanelHeader title={tx('Quick summary')} subtitle={tx('Cash vs credit collections')} />
-        <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+        <div style={{ padding: sp.xl, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
           <div>
-            <p style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Cash collections')}</p>
-            <p style={{ color: 'var(--text-primary)', fontSize: 24, fontWeight: 800 }}>{cg(metrics.cashSales)}</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Cash collections')}</p>
+            <p style={{ color: 'var(--text-primary)', fontSize: fs["5xl"], fontWeight: 800 }}>{cg(metrics.cashSales)}</p>
           </div>
           <div>
-            <p style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Credit sales')}</p>
-            <p style={{ color: 'var(--text-primary)', fontSize: 24, fontWeight: 800 }}>{cg(metrics.creditSales)}</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Credit sales')}</p>
+            <p style={{ color: 'var(--text-primary)', fontSize: fs["5xl"], fontWeight: 800 }}>{cg(metrics.creditSales)}</p>
           </div>
           <div>
-            <p style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Net revenue')}</p>
-            <p style={{ color: 'var(--accent)', fontSize: 24, fontWeight: 800 }}>{cg(metrics.cashSales + metrics.creditSales - metrics.outputVat)}</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 750, textTransform: 'uppercase' }}>{tx('Net revenue')}</p>
+            <p style={{ color: 'var(--accent)', fontSize: fs["5xl"], fontWeight: 800 }}>{cg(metrics.cashSales + metrics.creditSales - metrics.outputVat)}</p>
           </div>
         </div>
       </Panel>
@@ -170,14 +171,14 @@ function OverviewTab() {
       {/* Accounting Equation Validation */}
       <Panel>
         <PanelHeader title={tx('Accounting Equation')} subtitle={tx('Assets - Contra Assets = Liabilities + Equity + Net Profit')} />
-        <div style={{ padding: 16 }}>
+        <div style={{ padding: sp.xl }}>
           {eqLoading ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontSize: 13 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, color: 'var(--text-muted)', fontSize: fs.lg }}>
               <Loader2 size={15} className="animate-spin" /> {tx('Validating...')}
             </div>
           ) : eqValid ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.md + 2 }}>
                 {eqValid.valid ? (
                   <Badge tone="success">{tx('✓ Balanced')}</Badge>
                 ) : (
@@ -187,48 +188,48 @@ function OverviewTab() {
                   <RefreshCw size={12} /> {tx('Refresh')}
                 </UIButton>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Assets')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--success)' }}>{cg(eqValid.equation.assets)}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: sp.md + 2 }}>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Assets')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: 'var(--success)' }}>{cg(eqValid.equation.assets)}</div>
                 </div>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Contra Assets')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--warning)' }}>{cg(eqValid.equation.contraAssets)}</div>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Contra Assets')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: 'var(--warning)' }}>{cg(eqValid.equation.contraAssets)}</div>
                 </div>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Assets')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--accent)' }}>{cg(eqValid.equation.netAssets)}</div>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Assets')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: 'var(--accent)' }}>{cg(eqValid.equation.netAssets)}</div>
                 </div>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Liabilities')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.liabilities)}</div>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Liabilities')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.liabilities)}</div>
                 </div>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Equity')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.equity)}</div>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Equity')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: 'var(--text-primary)' }}>{cg(eqValid.equation.equity)}</div>
                 </div>
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Profit')}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: eqValid.equation.netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>{cg(eqValid.equation.netProfit)}</div>
+                <div style={{ padding: '10px 12px', borderRadius: br.lg, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net Profit')}</div>
+                  <div style={{ fontSize: fs["3xl"], fontWeight: 800, color: eqValid.equation.netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>{cg(eqValid.equation.netProfit)}</div>
                 </div>
               </div>
               {eqValid.unbalancedCount > 0 && (
-                <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 12 }}>
+                <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.md }}>
                   {tx(`${eqValid.unbalancedCount} unbalanced journal entries found`)}
                 </div>
               )}
               {eqValid.errors.length > 0 && eqValid.errors.map((err, i) => (
-                <div key={i} style={{ padding: '8px 12px', borderRadius: 8, background: 'color-mix(in srgb, var(--danger) 8%, transparent)', color: 'var(--danger)', fontSize: 12 }}>
+                <div key={i} style={{ padding: '8px 12px', borderRadius: br.md, background: 'color-mix(in srgb, var(--danger) 8%, transparent)', color: 'var(--danger)', fontSize: fs.md }}>
                   {err}
                 </div>
               ))}
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'right' }}>
+              <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', textAlign: 'right' }}>
                 {tx('As of')} {eqValid.asAt}
               </div>
             </div>
           ) : (
-            <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Could not validate equation')}</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: fs.lg }}>{tx('Could not validate equation')}</div>
           )}
         </div>
       </Panel>
@@ -244,8 +245,8 @@ function OverviewTab() {
             'Credit sales tracked under receivable',
             'Supplier payable tracked separately',
           ].map((item) => (
-            <div key={item} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{tx(item)}</span>
+            <div key={item} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.md + 2 }}>
+              <span style={{ color: 'var(--text-secondary)', fontSize: fs.lg }}>{tx(item)}</span>
               <Badge tone="info">{tx('Ready')}</Badge>
             </div>
           ))}
@@ -258,24 +259,24 @@ function OverviewTab() {
           title={tx('Period-End Closing')}
           subtitle={tx('Close income & expense accounts to Retained Earnings')}
         />
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
           {closeError && (
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
               <AlertCircle size={15} /> {closeError}
             </div>
           )}
           {closeSuccess && (
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
               <CheckCircle2 size={15} /> {closeSuccess}
             </div>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontSize: 11, fontWeight: 650, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: sp.lg, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: sp.sm }}>
+              <label style={{ fontSize: fs.sm, fontWeight: 650, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                 {tx('Period end date')}
               </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '6px 12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '6px 12px' }}>
                 <Calendar size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                 <input
                   type="date"
@@ -283,7 +284,7 @@ function OverviewTab() {
                   onChange={(e) => { setCloseDate(e.target.value); setCloseSuccess(''); }}
                   style={{
                     background: 'transparent', border: 'none', color: 'var(--text-primary)',
-                    fontSize: 13, outline: 'none', width: '100%', padding: 0,
+                    fontSize: fs.lg, outline: 'none', width: '100%', padding: 0,
                   }}
                 />
               </div>
@@ -292,7 +293,7 @@ function OverviewTab() {
               variant="default"
               onClick={() => setShowCloseConfirm(true)}
               disabled={closeLoading}
-              style={{ background: 'var(--warning)', color: '#000', border: 'none' }}
+              style={{ background: 'var(--warning)', color: 'var(--text-primary)', border: 'none' }}
             >
               {closeLoading ? (
                 <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
@@ -302,12 +303,12 @@ function OverviewTab() {
             </UIButton>
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, padding: '8px 12px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
+          <div style={{ fontSize: fs.md, color: 'var(--text-muted)', lineHeight: 1.5, padding: '8px 12px', borderRadius: br.md, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
             <strong style={{ color: 'var(--text-secondary)' }}>{tx('What this does:')}</strong>{' '}
             {tx('Creates a closing entry that debits all income accounts and credits all expense accounts, transferring the net profit/loss to Retained Earnings. This ensures the complete accounting chain: Inventory → COGS → Profit → Retained Earnings.')}
           </div>
 
-          <div style={{ fontSize: 11, color: 'var(--warning)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: fs.sm, color: 'var(--warning)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: sp.sm + 2 }}>
             <AlertCircle size={13} />
             {tx('This action cannot be undone automatically. The period can only be closed once per date.')}
           </div>
@@ -325,7 +326,7 @@ function OverviewTab() {
               position: 'fixed', inset: 0, zIndex: 1000,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'color-mix(in srgb, var(--text-primary) 50%, transparent)', backdropFilter: 'blur(4px)',
-              padding: 16,
+              padding: sp.xl,
             }}
             onClick={() => setShowCloseConfirm(false)}
           >
@@ -335,32 +336,32 @@ function OverviewTab() {
               exit={{ scale: 0.95, y: 10 }}
               onClick={(e) => e.stopPropagation()}
               style={{
-                background: 'var(--bg-card)', borderRadius: 16,
-                padding: 24, maxWidth: 460, width: '100%',
+                background: 'var(--bg-card)', borderRadius: br["3xl"],
+                padding: sp["3xl"], maxWidth: 460, width: '100%',
                 boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-                display: 'flex', flexDirection: 'column', gap: 16,
+                display: 'flex', flexDirection: 'column', gap: sp.xl,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
                 <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'color-mix(in srgb, var(--warning) 15%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Lock size={22} style={{ color: 'var(--warning)' }} />
                 </div>
                 <div>
                   <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>{tx('Close Period')}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('This will create a period-end closing journal entry.')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.lg }}>{tx('This will create a period-end closing journal entry.')}</p>
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--warning) 8%, transparent)', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <div style={{ padding: '12px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--warning) 8%, transparent)', fontSize: fs.lg, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 <p style={{ fontWeight: 700, color: 'var(--warning)', marginBottom: 4 }}>{tx('What will happen:')}</p>
-                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: sp.sm }}>
                   <li>{tx('All income accounts will be debited to zero')}</li>
                   <li>{tx('All expense accounts will be credited to zero')}</li>
                   <li>{tx('Net profit/loss transfers to Retained Earnings')}</li>
                 </ul>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: sp.md + 2, justifyContent: 'flex-end' }}>
                 <UIButton variant="ghost" onClick={() => setShowCloseConfirm(false)}>
                   {tx('Cancel')}
                 </UIButton>
@@ -368,13 +369,13 @@ function OverviewTab() {
                   variant="default"
                   onClick={handleClosePeriod}
                   disabled={closeLoading}
-                  style={{ background: 'var(--warning)', color: '#000', border: 'none' }}
-                >
-                  {closeLoading ? (
-                    <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
-                  ) : (
-                    <><Lock size={15} /> {tx('Confirm Close Period')}</>
-                  )}
+style={{ background: 'var(--warning)', color: 'var(--text-primary)', border: 'none' }}
+                  >
+                    {closeLoading ? (
+                      <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
+                    ) : (
+                      <><Lock size={15} /> {tx('Confirm Close Period')}</>
+                    )}
                 </UIButton>
               </div>
             </motion.div>
@@ -492,22 +493,22 @@ function COATab() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: sp.md + 2 }}>
         <Loader2 size={20} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-        <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{tx('Loading accounts...')}</span>
+        <span style={{ color: 'var(--text-muted)', fontSize: fs.xl }}>{tx('Loading accounts...')}</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <Button onClick={() => setShowNew(!showNew)}>
           <PlusCircle size={15} /> {tx('New Account')}
         </Button>
@@ -522,15 +523,15 @@ function COATab() {
       <AnimatePresence>
         {showNew && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
-            <Panel style={{ padding: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+            <Panel style={{ padding: sp.xl }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
                 <Field label={tx('Account name')}>
                   <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={tx('e.g. Rent Expense')}
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
                 </Field>
                 <Field label={tx('Account group')}>
                   <select value={newGroup} onChange={(e) => setNewGroup(e.target.value)}
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }}>
+                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }}>
                     <option value="">{tx('Select group...')}</option>
                     {groups.map((g) => (
                       <option key={g.slug} value={g.slug}>{g.name} ({g.nature})</option>
@@ -539,10 +540,10 @@ function COATab() {
                 </Field>
                 <Field label={tx('Opening balance')}>
                   <input type="number" value={newBalance} onChange={(e) => setNewBalance(e.target.value)} placeholder="0"
-                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
                 </Field>
               </div>
-              <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+              <div style={{ display: 'flex', gap: sp.md, marginTop: 14 }}>
                 <Button onClick={handleCreate} disabled={!newName.trim() || !newGroup || saving}>
                   {saving ? tx('Saving...') : tx('Create Account')}
                 </Button>
@@ -555,9 +556,9 @@ function COATab() {
 
       <Panel>
         <PanelHeader title={tx('Chart of Accounts')} subtitle={`${accounts.length} ${tx('accounts')}`} />
-        <div style={{ padding: 4 }}>
+        <div style={{ padding: sp.sm }}>
           {groups.length === 0 && accounts.length === 0 ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+            <div style={{ padding: sp["3xl"], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
               {tx('No accounts yet. Click "Seed default accounts" to get started.')}
             </div>
           ) : (
@@ -568,24 +569,24 @@ function COATab() {
               return (
                 <div key={slug} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                   <UIButton variant="ghost" onClick={() => toggleGroup(slug)}
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', color: 'var(--text-primary)', fontSize: 13, fontWeight: 650, borderRadius: 0, justifyContent: 'flex-start' }}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: sp.md, padding: '10px 14px', color: 'var(--text-primary)', fontSize: fs.lg, fontWeight: 650, borderRadius: 0, justifyContent: 'flex-start' }}
                   >
                     {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     <span style={{ flex: 1, textAlign: 'left' }}>{grp?.name ?? slug} ({grp?.nature ?? ''})</span>
-                    <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{accs.length} {tx('accounts')}</span>
-                    <span style={{ fontWeight: 700, fontSize: 13 }}>{cg(balance)}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: fs.md }}>{accs.length} {tx('accounts')}</span>
+                    <span style={{ fontWeight: 700, fontSize: fs.lg }}>{cg(balance)}</span>
                   </UIButton>
                     {isExpanded && accs.map((a) => {
                     const aid = String(a.accountId ?? a.id ?? '');
                     const bal = parseFloat(String(a.currentBalance ?? a.openingBalance ?? 0));
                     const normalBal = String(a.normalBalance ?? (a.nature === 'Asset' || a.nature === 'Expense' ? 'D' : 'C'));
                     return (
-                      <div key={aid} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 14px 7px 38px', borderTop: '1px solid var(--border-subtle)' }}>
-                        <span style={{ color: 'var(--text-muted)', fontSize: 11, fontFamily: 'monospace', minWidth: 50 }}>{String(a.code ?? '')}</span>
-                        <span style={{ flex: 1, color: 'var(--text-primary)', fontSize: 13 }}>{String(a.name ?? '')}</span>
-                        <span style={{ display: 'inline-flex', padding: '2px 6px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: normalBal === 'D' ? 'color-mix(in srgb, var(--voucher-sales) 15%, transparent)' : 'color-mix(in srgb, var(--voucher-contra) 15%, transparent)', color: normalBal === 'D' ? 'var(--voucher-sales)' : 'var(--voucher-contra)' }}>{normalBal}</span>
+                      <div key={aid} style={{ display: 'flex', alignItems: 'center', gap: sp.md, padding: '7px 14px 7px 38px', borderTop: '1px solid var(--border-subtle)' }}>
+                        <span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontFamily: 'monospace', minWidth: 50 }}>{String(a.code ?? '')}</span>
+                        <span style={{ flex: 1, color: 'var(--text-primary)', fontSize: fs.lg }}>{String(a.name ?? '')}</span>
+                        <span style={{ display: 'inline-flex', padding: '2px 6px', borderRadius: br.sm, fontSize: fs.xs, fontWeight: 700, background: normalBal === 'D' ? 'color-mix(in srgb, var(--voucher-sales) 15%, transparent)' : 'color-mix(in srgb, var(--voucher-contra) 15%, transparent)', color: normalBal === 'D' ? 'var(--voucher-sales)' : 'var(--voucher-contra)' }}>{normalBal}</span>
                         {!!a.system && <Badge tone="neutral">{tx('System')}</Badge>}
-                        <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 650, minWidth: 100, textAlign: 'right' }}>{cg(bal)}</span>
+                        <span style={{ color: 'var(--text-secondary)', fontSize: fs.lg, fontWeight: 650, minWidth: 100, textAlign: 'right' }}>{cg(bal)}</span>
                         {!a.system && (
                           <UIButton variant="ghost" size="icon-sm" onClick={() => handleDelete(aid)} title={tx('Delete account')}>
                             <Trash2 size={13} />
@@ -713,14 +714,14 @@ function JournalTab() {
   }, [accounts]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <Button onClick={() => { setShowNew(!showNew); resetForm(); }}>
           <PlusCircle size={15} /> {tx('New Voucher Entry')}
         </Button>
@@ -732,27 +733,27 @@ function JournalTab() {
       <AnimatePresence>
         {showNew && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
-            <Panel style={{ padding: 16 }}>
-              <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, marginBottom: 14 }}>{tx('New Journal Voucher')}</p>
-              <div style={{ display: 'grid', gap: 12 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>
+            <Panel style={{ padding: sp.xl }}>
+              <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: fs.xl, marginBottom: 14 }}>{tx('New Journal Voucher')}</p>
+              <div style={{ display: 'grid', gap: sp.lg }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: sp.lg }}>
                   <Field label={tx('Date')}>
                     <input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)}
-                      style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                      style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
                   </Field>
                   <Field label={tx('Narration / Memo')}>
                     <input value={entryMemo} onChange={(e) => setEntryMemo(e.target.value)} placeholder={tx('Description of this entry...')}
-                      style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                      style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
                   </Field>
                 </div>
 
                 <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                        <th style={{ padding: '8px 10px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
                         <th style={{ width: 40 }}></th>
                       </tr>
                     </thead>
@@ -761,7 +762,7 @@ function JournalTab() {
                         <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td style={{ padding: '6px 8px' }}>
                             <select value={line.accountId} onChange={(e) => updateLine(idx, 'accountId', e.target.value)}
-                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '6px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }}>
+                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: br.md, padding: '6px 8px', color: 'var(--text-primary)', fontSize: fs.md, outline: 'none' }}>
                               <option value="">{tx('Select account...')}</option>
                               {accountOptions.map((a) => (
                                 <option key={a.id} value={a.id}>{a.label}</option>
@@ -770,11 +771,11 @@ function JournalTab() {
                           </td>
                           <td style={{ padding: '6px 8px' }}>
                             <input type="number" value={line.debit} onChange={(e) => updateLine(idx, 'debit', e.target.value)} placeholder="0"
-                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '6px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none', textAlign: 'right' }} />
+                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: br.md, padding: '6px 8px', color: 'var(--text-primary)', fontSize: fs.md, outline: 'none', textAlign: 'right' }} />
                           </td>
                           <td style={{ padding: '6px 8px' }}>
                             <input type="number" value={line.credit} onChange={(e) => updateLine(idx, 'credit', e.target.value)} placeholder="0"
-                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '6px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none', textAlign: 'right' }} />
+                              style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: br.md, padding: '6px 8px', color: 'var(--text-primary)', fontSize: fs.md, outline: 'none', textAlign: 'right' }} />
                           </td>
                           <td style={{ padding: '6px 8px' }}>
                             {entryLines.length > 1 && (
@@ -793,8 +794,8 @@ function JournalTab() {
                             <Plus size={12} /> {tx('Add line')}
                           </UIButton>
                         </td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: 13 }}>{cg(totalDebit)}</td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: 13 }}>{cg(totalCredit)}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: fs.lg }}>{cg(totalDebit)}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)', fontSize: fs.lg }}>{cg(totalCredit)}</td>
                         <td></td>
                       </tr>
                     </tfoot>
@@ -802,12 +803,12 @@ function JournalTab() {
                 </div>
 
                 {!isBalanced && totalDebit + totalCredit > 0 && (
-                  <div style={{ padding: '8px 12px', borderRadius: 8, background: 'color-mix(in srgb, var(--warning) 10%, transparent)', color: 'var(--warning)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ padding: '8px 12px', borderRadius: br.md, background: 'color-mix(in srgb, var(--warning) 10%, transparent)', color: 'var(--warning)', fontSize: fs.md, display: 'flex', alignItems: 'center', gap: sp.sm + 2 }}>
                     <AlertCircle size={13} /> {tx('Total debit must equal total credit.')}
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                <div style={{ display: 'flex', gap: sp.md, marginTop: 4 }}>
                   <Button onClick={handleCreateEntry} disabled={!entryMemo.trim() || !isBalanced || totalDebit === 0 || saving}>
                     {saving ? tx('Posting...') : tx('Post Entry')}
                   </Button>
@@ -825,21 +826,21 @@ function JournalTab() {
           subtitle={`${pagination.total} ${tx('entries')}`}
         />
         {loading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: sp["5xl"], gap: sp.md }}>
             <Loader2 size={18} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-            <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Loading...')}</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg }}>{tx('Loading...')}</span>
           </div>
         ) : entries.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+          <div style={{ padding: sp["3xl"], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
             {tx('No journal entries yet. Create a new voucher to get started.')}
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {[tx('Date'), tx('Memo'), tx('Debit'), tx('Credit'), tx('Actions')].map((h) => (
-                    <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{h}</th>
+                    <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -853,7 +854,7 @@ function JournalTab() {
                   const date = String(entry.date ?? '').slice(0, 10);
                   return (
                     <tr key={eid} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)', fontSize: 12 }}>{date}</td>
+                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)', fontSize: fs.md }}>{date}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontWeight: 600 }}>{tx(memo) || '-'}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontWeight: 650 }}>{cg(debitTotal)}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontWeight: 650 }}>{cg(creditTotal)}</td>
@@ -871,7 +872,7 @@ function JournalTab() {
               <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'center', gap: 8 }}>
                 {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((p) => (
                   <UIButton key={p} variant={pagination.page === p ? 'default' : 'ghost'} size="sm" onClick={() => fetchEntries(p)}
-                    style={{ width: 32, height: 32, padding: 0, borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                    style={{ width: 32, height: 32, padding: 0, borderRadius: br.md, fontSize: fs.md, fontWeight: 700 }}>
                     {p}
                   </UIButton>
                 ))}
@@ -915,9 +916,9 @@ function TrialBalanceTab() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: sp.md + 2 }}>
         <Loader2 size={20} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-        <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{tx('Computing trial balance...')}</span>
+        <span style={{ color: 'var(--text-muted)', fontSize: fs.xl }}>{tx('Computing trial balance...')}</span>
       </div>
     );
   }
@@ -926,15 +927,15 @@ function TrialBalanceTab() {
   const isBalanced = data ? Math.abs(data.totalDebit - data.totalCredit) < 0.01 : true;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: sp.md + 2 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md + 2 }}>
           <Badge tone={isBalanced ? 'success' : 'danger'}>
             {isBalanced ? tx('Balanced') : tx('Unbalanced')}
           </Badge>
@@ -945,37 +946,37 @@ function TrialBalanceTab() {
       <Panel>
         <PanelHeader title={tx('Trial Balance')} subtitle={data ? `${tx('As at')} ${String(data.asAt ?? '').slice(0, 10)}` : ''} />
         {rows.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+          <div style={{ padding: sp["3xl"], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
             {tx('No accounts found. Seed or create accounts first.')}
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Code')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Group')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Code')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Group')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, idx) => (
                   <tr key={row.accountId ?? idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: 12 }}>{row.code}</td>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: fs.md }}>{row.code}</td>
                     <td style={{ padding: '8px 12px', color: 'var(--text-primary)', fontWeight: 600 }}>{row.name}</td>
-                    <td style={{ padding: '8px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{row.groupName}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650, fontSize: 13 }}>{row.debit > 0 ? cg(row.debit) : ''}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650, fontSize: 13 }}>{row.credit > 0 ? cg(row.credit) : ''}</td>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-secondary)', fontSize: fs.md }}>{row.groupName}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650, fontSize: fs.lg }}>{row.debit > 0 ? cg(row.debit) : ''}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650, fontSize: fs.lg }}>{row.credit > 0 ? cg(row.credit) : ''}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr style={{ borderTop: '2px solid var(--border)' }}>
-                  <td colSpan={3} style={{ padding: '10px 12px', fontWeight: 800, color: 'var(--text-primary)', fontSize: 14 }}>{tx('Total')}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--text-primary)', fontSize: 14 }}>{data ? cg(data.totalDebit) : ''}</td>
-                  <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--text-primary)', fontSize: 14 }}>{data ? cg(data.totalCredit) : ''}</td>
+                  <td colSpan={3} style={{ padding: '10px 12px', fontWeight: 800, color: 'var(--text-primary)', fontSize: fs.xl }}>{tx('Total')}</td>
+                  <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--text-primary)', fontSize: fs.xl }}>{data ? cg(data.totalDebit) : ''}</td>
+                  <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--text-primary)', fontSize: fs.xl }}>{data ? cg(data.totalCredit) : ''}</td>
                 </tr>
               </tfoot>
             </table>
@@ -1026,42 +1027,42 @@ function ProfitLossTab() {
   }, [fromDate, toDate]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <Field label={tx('From date')}>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
         </Field>
         <Field label={tx('To date')}>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
         </Field>
         <Button variant="ghost" onClick={fetchData}><RefreshCw size={15} /> {tx('Run')}</Button>
       </div>
 
       {loading ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: sp.md + 2 }}>
           <Loader2 size={20} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-          <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{tx('Computing profit & loss...')}</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: fs.xl }}>{tx('Computing profit & loss...')}</span>
         </div>
       ) : !data ? null : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg + 2 }}>
             {/* Income */}
             <Panel>
               <PanelHeader title={tx('Income')} subtitle={`${data.income.rows.length} ${tx('accounts')}`} />
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1086,11 +1087,11 @@ function ProfitLossTab() {
             <Panel>
               <PanelHeader title={tx('Expenses')} subtitle={`${data.expense.rows.length} ${tx('accounts')}`} />
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1115,15 +1116,15 @@ function ProfitLossTab() {
           {/* Net Profit / Loss */}
           <Panel>
             <PanelHeader title={tx('Net Result')} />
-            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+              <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>
                 {tx('Gross Profit')}
               </div>
               <div style={{ fontSize: 28, fontWeight: 800, color: data.grossProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>
                 {cg(data.grossProfit)}
               </div>
               <div style={{ height: 1, width: 120, background: 'var(--border)', margin: '4px 0' }} />
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>
+              <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>
                 {tx(data.isProfit ? 'Net Profit' : 'Net Loss')}
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: data.isProfit ? 'var(--success)' : 'var(--danger)' }}>
@@ -1168,9 +1169,9 @@ function BalanceSheetTab() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 60, gap: sp.md + 2 }}>
         <Loader2 size={20} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-        <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>{tx('Computing balance sheet...')}</span>
+        <span style={{ color: 'var(--text-muted)', fontSize: fs.xl }}>{tx('Computing balance sheet...')}</span>
       </div>
     );
   }
@@ -1178,30 +1179,30 @@ function BalanceSheetTab() {
   if (!data) return null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: sp.md + 2 }}>
         <Badge tone={data.isBalanced ? 'success' : 'danger'}>
           {data.isBalanced ? tx('Balanced') : tx('Unbalanced')}
         </Badge>
         <Button variant="ghost" onClick={fetchData}><RefreshCw size={15} /> {tx('Refresh')}</Button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg + 2 }}>
         {/* Assets */}
         <Panel>
           <PanelHeader title={tx('Assets')} subtitle={`${data.assets.rows.length} ${tx('accounts')}`} />
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                  <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                  <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1227,11 +1228,11 @@ function BalanceSheetTab() {
           <Panel>
             <PanelHeader title={tx('Less: Contra Assets')} subtitle={`${data.contraAssets.rows.length} ${tx('accounts')}`} />
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1254,15 +1255,15 @@ function BalanceSheetTab() {
         )}
 
         {/* Liabilities & Equity */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
           <Panel>
             <PanelHeader title={tx('Liabilities')} subtitle={`${data.liabilities.rows.length} ${tx('accounts')}`} />
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1286,11 +1287,11 @@ function BalanceSheetTab() {
           <Panel>
             <PanelHeader title={tx('Equity')} subtitle={`${data.equity.rows.length} ${tx('accounts')}`} />
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1315,28 +1316,28 @@ function BalanceSheetTab() {
 
       <Panel>
         <PanelHeader title={tx('Balance Sheet Summary')} />
-        <div style={{ padding: 16, display: 'flex', justifyContent: 'center', gap: 32, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ padding: sp.xl, display: 'flex', justifyContent: 'center', gap: sp["4xl"], flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Gross Assets')}</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-muted)' }}>{cg(data.assets.total)}</div>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Gross Assets')}</div>
+            <div style={{ fontSize: fs["4xl"], fontWeight: 700, color: 'var(--text-muted)' }}>{cg(data.assets.total)}</div>
           </div>
           {data.contraAssets && data.contraAssets.rows.length > 0 && (
             <>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Contra')}</div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--danger)' }}>(-{cg(data.contraAssets.total)})</div>
+                <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Contra')}</div>
+                <div style={{ fontSize: fs["4xl"], fontWeight: 700, color: 'var(--danger)' }}>(-{cg(data.contraAssets.total)})</div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: 20 }}>=</div>
+              <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: fs["4xl"] }}>=</div>
             </>
           )}
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Net Assets')}</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--success)' }}>{cg(data.netAssets ?? data.totalAssets)}</div>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Net Assets')}</div>
+            <div style={{ fontSize: fs["5xl"], fontWeight: 800, color: 'var(--success)' }}>{cg(data.netAssets ?? data.totalAssets)}</div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: 20 }}>=</div>
+          <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: fs["4xl"] }}>=</div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Liabilities + Equity')}</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--accent)' }}>{cg(data.totalLiabilitiesEquity)}</div>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Liabilities + Equity')}</div>
+            <div style={{ fontSize: fs["5xl"], fontWeight: 800, color: 'var(--accent)' }}>{cg(data.totalLiabilitiesEquity)}</div>
           </div>
         </div>
       </Panel>
@@ -1395,17 +1396,17 @@ function LedgerTab() {
   const selectedAccount = accounts.find((a) => String(a.accountId ?? a.id ?? '') === selectedId);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {error && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '10px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <Field label={tx('Account')}>
           <select value={selectedId} onChange={(e) => { setSelectedId(e.target.value); setPage(1); }}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none', minWidth: 220 }}>
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none', minWidth: 220 }}>
             <option value="">{tx('Select account...')}</option>
             {accounts
               .filter((a) => a.active !== false)
@@ -1420,11 +1421,11 @@ function LedgerTab() {
         </Field>
         <Field label={tx('From')}>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
         </Field>
         <Field label={tx('To')}>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
         </Field>
         <Button variant="ghost" onClick={() => { setPage(1); fetchLedger(); }} disabled={!selectedId}>
           <Filter size={15} /> {tx('View')}
@@ -1432,22 +1433,22 @@ function LedgerTab() {
       </div>
 
       {selectedAccount && data && (
-        <Panel style={{ padding: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+        <Panel style={{ padding: sp.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: sp.lg }}>
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: 10, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</p>
               <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>{String(selectedAccount.name ?? '')}</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.md }}>
                 {String(selectedAccount.code ?? '')} · {String(data.account.groupName ?? '')}
               </p>
             </div>
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: 10, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Opening Balance')}</p>
-              <p style={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: 18 }}>{cg(data.account.openingBalance)}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Opening Balance')}</p>
+              <p style={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: fs["3xl"] }}>{cg(data.account.openingBalance)}</p>
             </div>
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: 10, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Current Balance')}</p>
-              <p style={{ color: data.account.currentBalance >= 0 ? 'var(--success)' : 'var(--danger)', fontWeight: 700, fontSize: 18 }}>{cg(data.account.currentBalance)}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Current Balance')}</p>
+              <p style={{ color: data.account.currentBalance >= 0 ? 'var(--success)' : 'var(--danger)', fontWeight: 700, fontSize: fs["3xl"] }}>{cg(data.account.currentBalance)}</p>
             </div>
           </div>
         </Panel>
@@ -1456,37 +1457,37 @@ function LedgerTab() {
       <Panel>
         <PanelHeader title={tx('Account Ledger')} subtitle={data ? `${data.pagination.total} ${tx('transactions')}` : ''} />
         {!selectedId ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+          <div style={{ padding: sp["3xl"], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
             {tx('Select an account to view its ledger.')}
           </div>
         ) : loading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: sp["5xl"], gap: sp.md }}>
             <Loader2 size={18} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
-            <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{tx('Loading ledger...')}</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: fs.lg }}>{tx('Loading ledger...')}</span>
           </div>
         ) : !data || data.transactions.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+          <div style={{ padding: sp["3xl"], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
             {tx('No transactions found for this account.')}
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Date')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Memo')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Source')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Balance')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Date')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Memo')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Source')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Debit')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Credit')}</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Balance')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.transactions.map((txn, idx) => (
                   <tr key={`${txn.journalId}-${idx}`} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontSize: 12 }}>{String(txn.date ?? '').slice(0, 10)}</td>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontSize: fs.md }}>{String(txn.date ?? '').slice(0, 10)}</td>
                     <td style={{ padding: '8px 12px', color: 'var(--text-primary)' }}>{tx(txn.memo || '')}</td>
-                    <td style={{ padding: '8px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{txn.source}</td>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-secondary)', fontSize: fs.md }}>{txn.source}</td>
                     <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650 }}>{txn.debit > 0 ? cg(txn.debit) : ''}</td>
                     <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 650 }}>{txn.credit > 0 ? cg(txn.credit) : ''}</td>
                     <td style={{ padding: '8px 12px', textAlign: 'right', color: txn.balance >= 0 ? 'var(--text-primary)' : 'var(--danger)', fontWeight: 750, fontFamily: 'monospace' }}>{cg(txn.balance)}</td>
@@ -1498,7 +1499,7 @@ function LedgerTab() {
               <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'center', gap: 8 }}>
                 {Array.from({ length: data.pagination.totalPages }, (_, i) => i + 1).slice(0, 10).map((p) => (
                   <UIButton key={p} variant={page === p ? 'default' : 'ghost'} size="sm" onClick={() => setPage(p)}
-                    style={{ width: 32, height: 32, padding: 0, borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                    style={{ width: 32, height: 32, padding: 0, borderRadius: br.md, fontSize: fs.md, fontWeight: 700 }}>
                     {p}
                   </UIButton>
                 ))}
@@ -1870,13 +1871,13 @@ export function AccountingPage() {
   const ActiveComponent = TAB_COMPONENTS[activeTab];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
       {/* Tab bar */}
       <div
         ref={scrollRef}
         style={{
           display: 'flex',
-          gap: 4,
+          gap: sp.sm,
           overflowX: 'auto',
           paddingBottom: 4,
           borderBottom: '1px solid var(--border)',
@@ -1894,12 +1895,12 @@ export function AccountingPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: sp.sm + 2,
                 padding: '8px 14px',
                 borderRadius: '8px 8px 0 0',
                 background: isActive ? 'var(--accent-glow)' : 'transparent',
                 color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                fontSize: 12,
+                fontSize: fs.md,
                 fontWeight: isActive ? 700 : 500,
                 whiteSpace: 'nowrap',
                 position: 'relative',

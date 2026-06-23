@@ -142,14 +142,14 @@ export function ProductionBiPage() {
     val >= 85 ? 'success' : val >= 75 ? 'accent' : val >= 60 ? 'warning' : 'danger';
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.sm, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-table)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('overview')} onClick={() => setActiveTab('overview')}><BarChart3 size={14} /> {t('Production Overview')}</button>
       <button style={tabStyle('trend')} onClick={() => setActiveTab('trend')}><TrendingUp size={14} /> {t('Trend Analysis')}</button>
       <button style={tabStyle('heatmap')} onClick={() => setActiveTab('heatmap')}><Grid3x3 size={14} /> {t('Capacity Heatmap')}</button>
@@ -157,13 +157,13 @@ export function ProductionBiPage() {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('Production BI')}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Production KPIs, trend analysis, capacity utilization, and performance dashboards')}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Production KPIs, trend analysis, capacity utilization, and performance dashboards')}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, flexWrap: 'wrap' }}>
           <label style={{ fontSize: fs.sm, color: 'var(--text-secondary)' }}>{t('From')}:</label>
           <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
             style={{ ...controlStyle, width: 140, fontSize: fs.sm }} />
@@ -171,31 +171,31 @@ export function ProductionBiPage() {
           <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
             style={{ ...controlStyle, width: 140, fontSize: fs.sm }} />
           <button onClick={() => fetchBiData(dateFrom, dateTo)}
-            style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: sp.sm, cursor: 'pointer' }}>
             <RefreshCw size={14} /> {t('Refresh')}
           </button>
         </div>
       </div>
 
       {biError && (
-        <div style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', borderRadius: br.xl, padding: sp.lg + 'px', color: 'var(--danger)', fontSize: fs.sm }}>
+        <div style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', borderRadius: br.xl, padding: `${sp.lg}px`, color: 'var(--danger)', fontSize: fs.sm }}>
           {biError}
         </div>
       )}
       {biLoading && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', color: 'var(--text-muted)', fontSize: fs.sm }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, padding: `${sp.sm}px 0`, color: 'var(--text-muted)', fontSize: fs.sm }}>
           <RefreshCw size={14} className="animate-spin" /> {t('Loading')}...
         </div>
       )}
 
       {/* Overview Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
         {overview.map(card => (
-          <div key={card.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div key={card.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
             <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, ' + card.color + ' 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: card.color }}>{card.icon}</div>
             <div style={{ flex: 1 }}>
               <span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t(card.label)}</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>
                 <span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, lineHeight: 1.1 }}>{card.value}</span>
                 {card.trend === 'up' ? <TrendingUp size={14} style={{ color: 'var(--success)' }} /> : card.trend === 'down' ? <TrendingDown size={14} style={{ color: 'var(--danger)' }} /> : null}
               </div>
@@ -208,16 +208,16 @@ export function ProductionBiPage() {
       {tabHeader}
 
       {activeTab === 'overview' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           {/* Period-over-Period */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <BarChart3 size={16} style={{ color: 'var(--accent)' }} />
               {t('Period-over-Period')}
             </div>
             <div style={{ padding: sp.xl }}>
-              <div style={{ display: 'flex', gap: 24, alignItems: 'flex-end', marginBottom: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', gap: sp['3xl'], alignItems: 'flex-end', marginBottom: sp.xl }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
                   <span style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)' }}>{t('Metric')}:</span>
                   <select value={chartMetric} onChange={e => setChartMetric(e.target.value as any)} style={{ ...controlStyle, width: 160 }}>
                     <option value="produced">{t('Total Produced')}</option>
@@ -225,19 +225,19 @@ export function ProductionBiPage() {
                   </select>
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: sp.lg + 'px ' + sp.xl + 'px' }}>
-                  <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('This Period')}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.xl }}>
+                <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: `${sp.lg}px ${sp.xl}px` }}>
+                  <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{t('This Period')}</div>
                   <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--accent)' }}>
                     {chartMetric === 'produced' ? trend.reduce((s, p) => s + p.value, 0).toLocaleString() : '77.5%'}
                   </div>
                   <div style={{ fontSize: fs.xs, color: 'var(--text-secondary)' }}>
-                    <TrendingUp size={12} style={{ display: 'inline', marginRight: 4, color: 'var(--success)' }} />
+                    <TrendingUp size={12} style={{ display: 'inline', marginRight: sp.sm, color: 'var(--success)' }} />
                     +8.2% {t('vs last period')}
                   </div>
                 </div>
-                <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: sp.lg + 'px ' + sp.xl + 'px' }}>
-                  <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('Previous Period')}</div>
+                <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: `${sp.lg}px ${sp.xl}px` }}>
+                  <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{t('Previous Period')}</div>
                   <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--text-primary)' }}>
                     {chartMetric === 'produced' ? prevTrend.reduce((s, p) => s + p.value, 0).toLocaleString() : '71.6%'}
                   </div>
@@ -248,29 +248,29 @@ export function ProductionBiPage() {
 
           {/* Work Center Performance */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Activity size={16} style={{ color: 'var(--accent)' }} />
               {t('Work Center Performance')}
               {drillDownWc && (
                 <button onClick={() => setDrillDownWc(null)}
-                  style={{ marginLeft: 'auto', ...controlStyle, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', fontSize: fs.sm }}>
+                  style={{ marginLeft: 'auto', ...controlStyle, display: 'flex', alignItems: 'center', gap: sp.sm, cursor: 'pointer', fontSize: fs.sm }}>
                   {t('Back to Overview')}
                 </button>
               )}
             </div>
             {drillDownWc && drillDownData ? (
-              <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
                   <ZoomIn size={18} style={{ color: 'var(--accent)' }} />
                   <span style={{ fontWeight: 700, fontSize: fs.lg }}>{drillDownWc} — {t('Drill-down')}</span>
                 </div>
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={drillDownData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis type="number" tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} />
-                    <YAxis dataKey="metric" type="category" tick={{ fill: 'var(--text-primary)', fontSize: 12 }} width={150} />
+                    <XAxis type="number" tick={{ fill: 'var(--text-secondary)', fontSize: fs.md }} />
+                    <YAxis dataKey="metric" type="category" tick={{ fill: 'var(--text-primary)', fontSize: fs.md }} width={150} />
                     <Tooltip
-                      contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8 }}
+                      contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.md }}
                     />
                     <Bar dataKey="value" radius={[0, 4, 4, 0]}>
                       {drillDownData.map((entry, idx) => (
@@ -285,7 +285,7 @@ export function ProductionBiPage() {
                 <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      {[t('Work Center'), t('Total Produced'), 'OEE %', t('Downtime') + ' (min)', t('Throughput'), t('Yield')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                      {[t('Work Center'), t('Total Produced'), 'OEE %', t('Downtime') + ' (min)', t('Throughput'), t('Yield')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
@@ -294,14 +294,14 @@ export function ProductionBiPage() {
                         onClick={() => setDrillDownWc(wc.name)}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{wc.name}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{wc.produced.toLocaleString()}</td>
-                        <td style={{ padding: '12px 16px' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{wc.name}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{wc.produced.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                           <Badge tone={oeeTone(wc.oee)}>{wc.oee.toFixed(1)}%</Badge>
                         </td>
-                        <td style={{ padding: '12px 16px', color: wc.downtime > 180 ? 'var(--danger)' : 'var(--text-primary)' }}>{wc.downtime}</td>
-                        <td style={{ padding: '12px 16px' }}>{wc.throughput} u/hr</td>
-                        <td style={{ padding: '12px 16px', color: 'var(--success)', fontWeight: 600 }}>{wc.yield.toFixed(1)}%</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: wc.downtime > 180 ? 'var(--danger)' : 'var(--text-primary)' }}>{wc.downtime}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{wc.throughput} u/hr</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--success)', fontWeight: 600 }}>{wc.yield.toFixed(1)}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -313,9 +313,9 @@ export function ProductionBiPage() {
       )}
 
       {activeTab === 'trend' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <TrendingUp size={16} style={{ color: 'var(--accent)' }} />
               {t('Production Trend')}
             </div>
@@ -323,10 +323,10 @@ export function ProductionBiPage() {
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={trend.map((p, i) => ({ label: p.label, current: p.value, previous: prevTrend[i]?.value ?? 0 }))}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} />
-                  <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} />
+                  <XAxis dataKey="label" tick={{ fill: 'var(--text-secondary)', fontSize: fs.md }} />
+                  <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: fs.md }} />
                   <Tooltip
-                    contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8 }}
+                    contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.md }}
                     labelStyle={{ color: 'var(--text-primary)', fontWeight: 600 }}
                   />
                   <Legend />
@@ -339,7 +339,7 @@ export function ProductionBiPage() {
 
           {/* Period comparison table */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <DollarSign size={16} style={{ color: 'var(--accent)' }} />
               {t('Period-over-Period')} {t('Comparison')}
             </div>
@@ -347,7 +347,7 @@ export function ProductionBiPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Metric'), t('This Period'), t('Previous Period'), t('Variance'), ''].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Metric'), t('This Period'), t('Previous Period'), t('Variance'), ''].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -364,13 +364,13 @@ export function ProductionBiPage() {
                       <tr key={row.metric} style={{ borderBottom: '1px solid var(--border)' }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{row.metric}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 700 }}>{row.fmt(row.current)}</td>
-                        <td style={{ padding: '12px 16px' }}>{row.fmt(row.prev)}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 600, color: fav ? 'var(--success)' : 'var(--danger)' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{row.metric}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 700 }}>{row.fmt(row.current)}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{row.fmt(row.prev)}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600, color: fav ? 'var(--success)' : 'var(--danger)' }}>
                           {fav ? '+' : ''}{pct.toFixed(1)}%
                         </td>
-                        <td style={{ padding: '12px 16px' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                           {fav ? <TrendingUp size={14} style={{ color: 'var(--success)' }} /> : <TrendingDown size={14} style={{ color: 'var(--danger)' }} />}
                         </td>
                       </tr>
@@ -384,9 +384,9 @@ export function ProductionBiPage() {
       )}
 
       {activeTab === 'heatmap' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Grid3x3 size={16} style={{ color: 'var(--accent)' }} />
               {t('Capacity Heatmap')}
             </div>
@@ -394,9 +394,9 @@ export function ProductionBiPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ ...th, padding: '12px 16px' }}>{t('Work Center')}</th>
+                    <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{t('Work Center')}</th>
                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                      <th key={d} style={{ ...th, padding: '8px 12px', textAlign: 'center', fontSize: fs.xs }}>{t(d)}</th>
+                      <th key={d} style={{ ...th, padding: `${sp.md}px ${sp.lg}px`, textAlign: 'center', fontSize: fs.xs }}>{t(d)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -405,7 +405,7 @@ export function ProductionBiPage() {
                     const loads = [92, 88, 95, 78, 85, 45].map(v => Math.round(v * (wc.utilization / 100 * 0.9 + 0.1)));
                     return (
                       <tr key={wc.name} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{wc.name}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{wc.name}</td>
                         {loads.map((load, i) => {
                           const intensity = load / 100;
                           const r = intensity > 0.8 ? 239 : intensity > 0.6 ? 245 : intensity > 0.4 ? 52 : 34;
@@ -413,9 +413,9 @@ export function ProductionBiPage() {
                           const b = intensity > 0.8 ? 68 : intensity > 0.6 ? 184 : intensity > 0.4 ? 153 : 94;
                           return (
                             <td key={i} style={{
-                              padding: '10px 12px', textAlign: 'center', fontWeight: 700, fontSize: fs.xs,
+                              padding: `${sp.md}px ${sp.lg}px`, textAlign: 'center', fontWeight: 700, fontSize: fs.xs,
                               background: `rgba(${r}, ${g}, ${b}, ${intensity * 0.6 + 0.1})`,
-                              color: intensity > 0.6 ? '#fff' : 'var(--text-primary)',
+                              color: intensity > 0.6 ? 'var(--accent-contrast)' : 'var(--text-primary)',
                             }}>
                               {load}%
                             </td>

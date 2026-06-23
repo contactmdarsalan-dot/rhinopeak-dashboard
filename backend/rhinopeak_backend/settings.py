@@ -29,7 +29,13 @@ if PRODUCTION and not ALLOWED_HOSTS:
 # In production, use proper key management (HSM, AWS KMS, HashiCorp Vault)
 RSA_PRIVATE_KEY_PATH = os.environ.get("RHINOPEAK_RSA_PRIVATE_KEY_PATH", str(BASE_DIR / "keys" / "private.pem"))
 RSA_PUBLIC_KEY_PATH = os.environ.get("RHINOPEAK_RSA_PUBLIC_KEY_PATH", str(BASE_DIR / "keys" / "public.pem"))
-JWT_ALGORITHM = os.environ.get("RHINOPEAK_JWT_ALGORITHM", "HS256")  # Default to HS256 for backward compatibility
+JWT_ALGORITHM = os.environ.get("RHINOPEAK_JWT_ALGORITHM", "HS256")  # RS256 for production; genkeys command ships with 'manage.py genkeys'
+
+# ── HttpOnly Cookie Configuration ────────────────────────────────────────────────
+ACCESS_TOKEN_COOKIE_NAME = os.environ.get("RHINOPEAK_ACCESS_TOKEN_COOKIE", "rp_access_token")
+REFRESH_TOKEN_COOKIE_NAME = os.environ.get("RHINOPEAK_REFRESH_TOKEN_COOKIE", "rp_refresh_token")
+COOKIE_SECURE = os.environ.get("RHINOPEAK_COOKIE_SECURE", "1" if not DEBUG else "0") == "1"
+COOKIE_SAMESITE = os.environ.get("RHINOPEAK_COOKIE_SAMESITE", "Strict")
 
 # ── Redis Configuration ─────────────────────────────────────────────────────
 REDIS_URL = os.environ.get("RHINOPEAK_REDIS_URL", "redis://localhost:6379/0")

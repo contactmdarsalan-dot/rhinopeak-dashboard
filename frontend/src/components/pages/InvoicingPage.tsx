@@ -12,6 +12,7 @@ import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { downloadBlob, downloadPdf, generateInvoiceHtml, sharePdfOnWhatsApp } from '@/lib/invoiceEngine';
 import { formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
+import { sp, br, fs } from '@/lib/layout';
 
 function statusTone(status: SaleStatus) {
   if (status === 'Completed') return 'success';
@@ -287,9 +288,9 @@ export function InvoicingPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: '1 1 auto' }}>
-          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, padding: '9px 12px' }}>
+          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: sp.md, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '9px 12px' }}>
             <Search size={14} color="var(--text-muted)" />
-            <input value={rawSearch} onChange={(e) => setRawSearch(e.target.value)} placeholder={tx('Search invoices, customers...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
+            <input value={rawSearch} onChange={(e) => setRawSearch(e.target.value)} placeholder={tx('Search invoices, customers...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: fs.lg, width: '100%' }} />
           </label>
           <select value={status} onChange={(e) => setStatus(e.target.value as 'All' | SaleStatus)} style={{ ...controlStyle, width: 140 }}>
             <option value="All">{tx('All statuses')}</option>
@@ -316,7 +317,7 @@ export function InvoicingPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
         <StatTile label={tx('Total revenue')} value={formatCurrency(summary.total, settings.currency)} tone="accent" />
         <StatTile label={tx('Pending amount')} value={formatCurrency(summary.pending, settings.currency)} tone="warning" />
         <StatTile label={tx('Refunds')} value={summary.refundCount} tone="danger" />
@@ -326,7 +327,7 @@ export function InvoicingPage() {
       {plan === 'free' && (
         <Panel>
           <div style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{tx('Free plan: 100 sales entries/month. Upgrade for unlimited invoicing with multi-currency, price levels, and custom templates.')}</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg }}>{tx('Free plan: 100 sales entries/month. Upgrade for unlimited invoicing with multi-currency, price levels, and custom templates.')}</p>
             <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
           </div>
         </Panel>
@@ -339,7 +340,7 @@ export function InvoicingPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Invoice', 'Customer', 'Products', 'Amount', 'Payment', 'Status', 'Date', 'Actions'].map((header) => (
-                    <th key={header} data-align={tableAlign(header)} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: tableAlign(header), textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                    <th key={header} data-align={tableAlign(header)} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textAlign: tableAlign(header), textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
                   ))}
                 </tr>
               </thead>
@@ -354,20 +355,20 @@ export function InvoicingPage() {
                       background: selected?.id === sale.id ? 'var(--accent-glow)' : 'transparent',
                     }}
                   >
-                    <td data-label={tx('Invoice')} data-card-primary="true" style={{ padding: '10px 14px', color: 'var(--accent)', fontSize: 12, fontWeight: 700 }}>{sale.invoiceNo ?? sale.id}</td>
-                    <td data-label={tx('Customer')} style={{ padding: '10px 14px', color: 'var(--text-primary)', fontSize: 13 }}>{tx(sale.customer)}</td>
-                    <td data-label={tx('Products')} style={{ padding: '10px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{uiProductList(language, sale.products)}</td>
-                    <td data-label={tx('Amount')} data-align="right" style={{ padding: '10px 14px', color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>
+                    <td data-label={tx('Invoice')} data-card-primary="true" style={{ padding: '10px 14px', color: 'var(--accent)', fontSize: fs.md, fontWeight: 700 }}>{sale.invoiceNo ?? sale.id}</td>
+                    <td data-label={tx('Customer')} style={{ padding: '10px 14px', color: 'var(--text-primary)', fontSize: fs.lg }}>{tx(sale.customer)}</td>
+                    <td data-label={tx('Products')} style={{ padding: '10px 14px', color: 'var(--text-secondary)', fontSize: fs.md }}>{uiProductList(language, sale.products)}</td>
+                    <td data-label={tx('Amount')} data-align="right" style={{ padding: '10px 14px', color: 'var(--text-primary)', fontWeight: 700, fontSize: fs.lg }}>
                       {formatCurrency(sale.amount)}{sale.currency && sale.currency !== settings.currency ? ` ${sale.currency}` : ''}
                     </td>
                     <td data-label={tx('Payment')} data-align="center" style={{ padding: '10px 14px' }}><Badge>{translatePaymentMethod(language, sale.payment)}</Badge></td>
                     <td data-label={tx('Status')} data-align="center" style={{ padding: '10px 14px' }}><Badge tone={statusTone(sale.status)}>{translateSaleStatus(language, sale.status)}</Badge></td>
-                    <td data-label={tx('Date')} style={{ padding: '10px 14px', color: 'var(--text-muted)', fontSize: 12 }}>{sale.date}</td>
+                    <td data-label={tx('Date')} style={{ padding: '10px 14px', color: 'var(--text-muted)', fontSize: fs.md }}>{sale.date}</td>
                     <td data-label={tx('Actions')} data-card-actions="true" data-align="right" style={{ padding: '10px 14px' }}>
-                      <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
+                      <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex', gap: sp.md, flexWrap: 'wrap' }}>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => printInvoice(sale)} title={tx('Print')}><Printer size={14} /></UIButton>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => downloadInvoicePdf(sale)} title={tx('Download PDF')}><FileDown size={14} /></UIButton>
-                        <UIButton variant="ghost" size="icon-sm" onClick={() => shareWhatsApp(sale)} style={{ background: '#25D366', color: '#fff' }} title={tx('Share via WhatsApp')}><Share2 size={14} /></UIButton>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => shareWhatsApp(sale)} style={{ background: 'var(--success)', color: 'var(--accent-contrast)' }} title={tx('Share via WhatsApp')}><Share2 size={14} /></UIButton>
                         <Button variant="danger" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Delete invoice') : ''}>
                           <Trash2 size={14} />
                         </Button>
@@ -377,7 +378,7 @@ export function InvoicingPage() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+                    <td colSpan={8} style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
                       {tx('No invoices found.')}
                     </td>
                   </tr>
@@ -390,7 +391,7 @@ export function InvoicingPage() {
         {selected && (
           <Panel>
             <PanelHeader title={tx('Invoice Detail')} subtitle={selected.invoiceNo ?? selected.id} />
-            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: sp.lg }}>
               <Field label={tx('Status')}>
                 <select value={selected.status} disabled={!hasPermission('sales.update')} onChange={(e) => updateSaleStatus(selected.id, e.target.value as SaleStatus)} style={controlStyle}>
                   {saleStatuses.map((item) => <option key={item} value={item}>{translateSaleStatus(language, item)}</option>)}
@@ -411,12 +412,12 @@ export function InvoicingPage() {
                 ['Created by', selected.createdBy],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx(label)}</p>
-                  <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>{value}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700 }}>{tx(label)}</p>
+                  <p style={{ color: 'var(--text-primary)', fontSize: fs.lg }}>{value}</p>
                 </div>
               ))}
 
-              <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'grid', gap: sp.md }}>
                 <Button onClick={() => printInvoice(selected)}>
                   <Printer size={14} /> {tx('Print invoice')}
                 </Button>
@@ -428,15 +429,15 @@ export function InvoicingPage() {
                 </Button>
                 <Button
                   onClick={() => shareWhatsApp(selected)}
-                  style={{ background: '#25D366', color: '#fff', border: 'none' }}
+                  style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
                 >
                   <Share2 size={14} /> {tx('Share via WhatsApp')}
                 </Button>
               </div>
 
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Preview')}</p>
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', maxHeight: 300, overflowY: 'auto' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Preview')}</p>
+                <div style={{ border: '1px solid var(--border)', borderRadius: br.lg, overflow: 'hidden', maxHeight: 300, overflowY: 'auto' }}>
                   <InvoicePreview
                     sale={selected}
                     customer={selectedCustomer}
@@ -454,9 +455,9 @@ export function InvoicingPage() {
               </div>
 
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Audit trail')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Audit trail')}</p>
                 {selected.auditTrail.map((entry) => (
-                  <p key={entry} style={{ color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{entry}</p>
+                  <p key={entry} style={{ color: 'var(--text-secondary)', fontSize: fs.md, marginBottom: 4 }}>{entry}</p>
                 ))}
               </div>
             </div>
@@ -473,7 +474,7 @@ export function InvoicingPage() {
             }}
             style={{ display: 'grid', gap: 14 }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Customer')}>
                 <select value={customerId} onChange={handleCustomerChange} style={controlStyle}>
                   <option value="">{tx('Walk-in customer')}</option>
@@ -486,7 +487,7 @@ export function InvoicingPage() {
             </div>
 
             {!customerId && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
                 <Field label={tx('Customer name')}>
                   <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} style={controlStyle} placeholder={tx('Enter customer name')} />
                 </Field>
@@ -496,7 +497,7 @@ export function InvoicingPage() {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: sp.lg }}>
               <Field label={tx('Invoice type')}>
                 <select value={invoiceType} onChange={(e) => setInvoiceType(e.target.value as Sale['invoiceType'])} style={controlStyle}>
                   {['Tax Invoice', 'Abbreviated Tax Invoice', 'Normal Bill'].map((item) => <option key={item} value={item}>{tx(item)}</option>)}
@@ -512,7 +513,7 @@ export function InvoicingPage() {
               )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: sp.lg }}>
               <Field label={tx('Price level')} hint={tx('Multiplier applied to base price')}>
                 <select value={salePriceLevelId} onChange={(e) => setSalePriceLevelId(e.target.value)} style={controlStyle}>
                   <option value="">{tx('Retail (1x)')}</option>
@@ -531,7 +532,7 @@ export function InvoicingPage() {
               </Field>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr', gap: sp.lg }}>
               <Field label={tx('Product / Service')}>
                 <select value={productId} onChange={(e) => setProductId(e.target.value)} style={controlStyle}>
                   <option value="">{tx('Select product...')}</option>
@@ -543,15 +544,15 @@ export function InvoicingPage() {
               </Field>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: sp.lg }}>
               <Field label={tx('Discount')}>
                 <input type="number" min={0} value={discount} onChange={(e) => setDiscount(Number(e.target.value))} style={controlStyle} />
               </Field>
               <Field label={tx('Tax')}>
                 <input type="number" min={0} value={tax} onChange={(e) => setTax(Number(e.target.value))} style={controlStyle} />
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <Button variant="secondary" onClick={applyVat} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{uiFormat(language, 'Apply {rate}% VAT', { rate: settings.taxRate })}</Button>
-                  <Button variant="ghost" onClick={() => setTax(0)} style={{ minHeight: 30, padding: '5px 8px', fontSize: 11 }}>{tx('No VAT')}</Button>
+                  <Button variant="secondary" onClick={applyVat} style={{ minHeight: 30, padding: '5px 8px', fontSize: fs.sm }}>{uiFormat(language, 'Apply {rate}% VAT', { rate: settings.taxRate })}</Button>
+                  <Button variant="ghost" onClick={() => setTax(0)} style={{ minHeight: 30, padding: '5px 8px', fontSize: fs.sm }}>{tx('No VAT')}</Button>
                 </div>
               </Field>
               <Field label={tx('Payment')}>
@@ -571,16 +572,16 @@ export function InvoicingPage() {
             </Field>
 
             <Panel style={{ padding: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{tx('Line total')}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.lg }}>
+                <span style={{ color: 'var(--text-secondary)', fontSize: fs.lg }}>{tx('Line total')}</span>
                 <strong style={{ color: 'var(--text-primary)' }}>{formatCurrency(lineSubtotal)}</strong>
               </div>
               {selectedProduct && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 6 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('Disc/Tax not yet applied to line total')}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.lg, marginTop: 6 }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: fs.md }}>{tx('Disc/Tax not yet applied to line total')}</span>
                 </div>
               )}
-              <p style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 8 }}>{tx('Ctrl/Command + Enter to confirm.')}</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: fs.sm, marginTop: 8 }}>{tx('Ctrl/Command + Enter to confirm.')}</p>
             </Panel>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
@@ -597,7 +598,7 @@ export function InvoicingPage() {
             <Field label={tx('Template name')}>
               <input value={templateName} onChange={(e) => setTemplateName(e.target.value)} style={controlStyle} placeholder={tx('e.g. My Custom Template')} />
             </Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Format')}>
                 <select value={templateFormat} onChange={(e) => setTemplateFormat(e.target.value as 'A4' | 'Thermal' | 'Mini')} style={controlStyle}>
                   <option value="A4">A4 - Standard</option>
@@ -614,21 +615,21 @@ export function InvoicingPage() {
               </Field>
             </div>
             <Field label={tx('Accent color')}>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <input type="color" value={templateColor} onChange={(e) => setTemplateColor(e.target.value)} style={{ width: 48, height: 40, borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', padding: 2 }} />
+              <div style={{ display: 'flex', gap: sp.md, alignItems: 'center' }}>
+                <input type="color" value={templateColor} onChange={(e) => setTemplateColor(e.target.value)} style={{ width: 48, height: 40, borderRadius: br.md, border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', padding: 2 }} />
                 <input value={templateColor} onChange={(e) => setTemplateColor(e.target.value)} style={{ ...controlStyle, flex: 1 }} placeholder="#0B7C66" />
               </div>
             </Field>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 13 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: fs.lg }}>
                 <input type="checkbox" checked={templateShowLogo} onChange={(e) => setTemplateShowLogo(e.target.checked)} />
                 {tx('Show logo')}
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 13 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: fs.lg }}>
                 <input type="checkbox" checked={templateShowDiscount} onChange={(e) => setTemplateShowDiscount(e.target.checked)} />
                 {tx('Show discount')}
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 13 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: fs.lg }}>
                 <input type="checkbox" checked={templateShowTaxBreakup} onChange={(e) => setTemplateShowTaxBreakup(e.target.checked)} />
                 {tx('Show tax breakup')}
               </label>
@@ -655,9 +656,9 @@ export function InvoicingPage() {
             {/* PDF Preview */}
             <div style={{
               border: '1px solid var(--border)',
-              borderRadius: 10,
+              borderRadius: br.lg,
               overflow: 'hidden',
-              background: '#fff',
+              background: 'var(--accent-contrast)',
               maxHeight: 480,
               minHeight: 360,
             }}>
@@ -668,7 +669,7 @@ export function InvoicingPage() {
                   height: '100%',
                   minHeight: 420,
                   border: 'none',
-                  background: '#fff',
+                  background: 'var(--accent-contrast)',
                 }}
                 title={tx('Invoice preview')}
               />
@@ -687,7 +688,7 @@ export function InvoicingPage() {
               </Button>
               <Button
                 onClick={doShareOnWhatsApp}
-                style={{ background: '#25D366', color: '#fff', border: 'none' }}
+                style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
               >
                 <Share2 size={14} /> {tx('Share via WhatsApp')}
               </Button>

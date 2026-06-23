@@ -906,6 +906,33 @@ export const planLimits = {
   teamSeats: 1,
 };
 
+export interface PlanFeature {
+  id: string;
+  name: string;
+  description: string;
+  category: 'analytics' | 'sales' | 'inventory' | 'reports' | 'team' | 'support' | 'integration' | 'compliance';
+  createdAt: string;
+}
+
+export interface Plan {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  currency: string;
+  featureIds: string[];
+  highlighted: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  badgeText?: string;
+  ctaText: string;
+  ctaHref: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export const permissionCatalog: PermissionDefinition[] = [
   { key: 'dashboard.view', label: 'View dashboard', area: 'Dashboard', description: 'Open KPI dashboard and workspace overview.' },
   { key: 'sales.view', label: 'View sales', area: 'Sales', description: 'Read sales entries, filters, and history.' },

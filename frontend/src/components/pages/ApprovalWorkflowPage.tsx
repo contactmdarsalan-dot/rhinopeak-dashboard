@@ -94,10 +94,10 @@ const presetApprovalConfigs: ApprovalConfig[] = [
 function actionColor(docType: string): string {
   const colors: Record<string, string> = {
     'Work Order': 'var(--accent)',
-    'BMR': '#8b5cf6',
-    'Cost Card': '#06b6d4',
-    'GRN': '#f59e0b',
-    'GDN': '#10b981',
+    'BMR': 'var(--accent)',
+    'Cost Card': 'var(--accent-cyan)',
+    'GRN': 'var(--warning)',
+    'GDN': 'var(--success)',
   };
   return colors[docType] || 'var(--accent)';
 }
@@ -165,12 +165,12 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
       <Panel>
         <PanelHeader title={tx('Pending Approvals')} subtitle={`${approvals.length} ${tx('items awaiting action')}`} />
         {approvals.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
-            <CheckCircle size={32} style={{ margin: '0 auto 12px', display: 'block', color: 'var(--success)' }} />
+          <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
+            <CheckCircle size={32} style={{ margin: `0 auto ${sp.lg}px`, display: 'block', color: 'var(--success)' }} />
             {tx('No pending approvals. All caught up!')}
           </div>
         ) : (
@@ -178,12 +178,12 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.md }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ ...th, padding: '12px 16px' }}>{tx('Document Type')}</th>
-                  <th style={{ ...th, padding: '12px 16px' }}>{tx('Document ID')}</th>
-                  <th style={{ ...th, padding: '12px 16px' }}>{tx('Submitted By')}</th>
-                  <th style={{ ...th, padding: '12px 16px' }}>{tx('Date')}</th>
-                  <th style={{ ...th, padding: '12px 16px' }}>{tx('Current Level')}</th>
-                  <th style={{ ...th, padding: '12px 16px', textAlign: 'center' }}>{tx('Actions')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Document Type')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Document ID')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Submitted By')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Date')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{tx('Current Level')}</th>
+                  <th style={{ ...th, padding: `${sp.lg}px ${sp.xl}px`, textAlign: 'center' }}>{tx('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -191,10 +191,10 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
                   const ac = actionColor(approval.docType);
                   return (
                     <tr key={approval.id} style={{ borderBottom: '1px solid var(--border)', transition: 'background .15s' }}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
                           <div style={{
                             width: 32, height: 32, borderRadius: br.md,
                             background: 'color-mix(in srgb, ' + ac + ' 12%, transparent)',
@@ -205,24 +205,24 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
                           <span style={{ fontWeight: 600 }}>{approval.docType}</span>
                         </div>
                       </td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm, color: 'var(--text-primary)', fontWeight: 600 }}>{approval.docId}</td>
-                      <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>{approval.submittedBy}</td>
-                      <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-muted)' }}>{approval.submittedAt}</td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm, color: 'var(--text-primary)', fontWeight: 600 }}>{approval.docId}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--text-secondary)' }}>{approval.submittedBy}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-muted)' }}>{approval.submittedAt}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>
                           <Clock size={13} color="var(--warning)" />
                           <span style={{ color: 'var(--warning)', fontWeight: 600, fontSize: fs.sm }}>{approval.currentLevel}</span>
                         </div>
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, textAlign: 'center' }}>
+                        <div style={{ display: 'flex', gap: sp.sm, justifyContent: 'center' }}>
                           <UIButton variant="ghost" size="sm" onClick={() => openActionModal(approval, 'approve')}
                             style={{ color: 'var(--success)' }}>
-                            <CheckCircle size={15} style={{ marginRight: 4 }} /> {tx('Approve')}
+                            <CheckCircle size={15} style={{ marginRight: sp.xs }} /> {tx('Approve')}
                           </UIButton>
                           <UIButton variant="ghost" size="sm" onClick={() => openActionModal(approval, 'reject')}
                             style={{ color: 'var(--danger)' }}>
-                            <XCircle size={15} style={{ marginRight: 4 }} /> {tx('Reject')}
+                            <XCircle size={15} style={{ marginRight: sp.xs }} /> {tx('Reject')}
                           </UIButton>
                         </div>
                       </td>
@@ -236,14 +236,14 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
       </Panel>
 
       {approvalLoading && (
-        <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)' }}>
           {tx('Loading...')}
         </div>
       )}
 
       {approvalError && (
         <Panel>
-          <div style={{ padding: 16, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
+          <div style={{ padding: sp.xl, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
             {tx('Error')}: {approvalError}
           </div>
         </Panel>
@@ -255,25 +255,25 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
           subtitle={`${selectedApproval.docType}: ${selectedApproval.docId}`}
           onClose={() => { setShowModal(false); setSelectedApproval(null); }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 2 }}>{tx('Submitted By')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.xs }}>{tx('Submitted By')}</p>
                 <p style={{ color: 'var(--text-primary)', fontWeight: 600, margin: 0 }}>{selectedApproval.submittedBy}</p>
               </div>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 2 }}>{tx('Date')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.xs }}>{tx('Date')}</p>
                 <p style={{ color: 'var(--text-primary)', fontWeight: 600, margin: 0 }}>{selectedApproval.submittedAt}</p>
               </div>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 2 }}>{tx('Current Level')}</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.xs }}>{tx('Current Level')}</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>
                   <Clock size={13} color="var(--warning)" />
                   <span style={{ color: 'var(--warning)', fontWeight: 600 }}>{selectedApproval.currentLevel}</span>
                 </div>
               </div>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: 2 }}>{tx('Document ID')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase', marginBottom: sp.xs }}>{tx('Document ID')}</p>
                 <p style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)', fontWeight: 600, margin: 0 }}>{selectedApproval.docId}</p>
               </div>
             </div>
@@ -288,7 +288,7 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
               </Field>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" onClick={() => { setShowModal(false); setSelectedApproval(null); }}>
                 {tx('Cancel')}
               </Button>
@@ -298,9 +298,9 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
                 disabled={modalAction === 'reject' && !comments.trim()}
               >
                 {modalAction === 'approve' ? (
-                  <><CheckCircle size={14} style={{ marginRight: 6 }} /> {tx('Confirm Approve')}</>
+                  <><CheckCircle size={14} style={{ marginRight: sp.sm }} /> {tx('Confirm Approve')}</>
                 ) : (
-                  <><XCircle size={14} style={{ marginRight: 6 }} /> {tx('Confirm Reject')}</>
+                  <><XCircle size={14} style={{ marginRight: sp.sm }} /> {tx('Confirm Reject')}</>
                 )}
               </Button>
             </div>
@@ -375,8 +375,8 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Field label={tx('Document Type')}>
           <select value={selectedDocType} onChange={e => setSelectedDocType(e.target.value)}
             style={{ ...controlStyle, width: 200 }}>
@@ -398,12 +398,12 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
                 </Button>
               }
             />
-            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: br.xl, background: 'var(--bg-table)' }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.lg }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, borderRadius: br.xl, background: 'var(--bg-table)' }}>
                 <Shield size={18} color={currentConfig.enabled ? 'var(--success)' : 'var(--text-muted)'} />
                 <div>
                   <p style={{ color: 'var(--text-primary)', fontWeight: 600, margin: 0, fontSize: fs.md }}>{selectedDocType}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: '2px 0 0' }}>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: `${sp.xs}px 0 0` }}>
                     {currentConfig.enabled
                       ? tx('Approval workflow is active with ' + currentConfig.levels.length + ' levels')
                       : tx('Approval workflow is disabled')}
@@ -424,20 +424,20 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
               subtitle={`${currentConfig.levels.length} ${tx('levels configured')}`}
               action={
                 <Button size="sm" onClick={() => setShowAddLevel(true)} disabled={!currentConfig.enabled}>
-                  <Plus size={13} style={{ marginRight: 4 }} /> {tx('Add Level')}
+                  <Plus size={13} style={{ marginRight: sp.xs }} /> {tx('Add Level')}
                 </Button>
               }
             />
             {currentConfig.levels.length === 0 ? (
-              <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
+              <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
                 {tx('No approval levels configured yet.')}
               </div>
             ) : (
-              <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ padding: sp.md, display: 'flex', flexDirection: 'column', gap: sp.md }}>
                 {currentConfig.levels.map((level) => (
                   <div key={level.level} style={{
-                    display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '10px 14px', borderRadius: br.xl,
+                    display: 'flex', alignItems: 'center', gap: sp.lg,
+                    padding: `${sp.md}px ${sp.lg}px`, borderRadius: br.xl,
                     background: 'var(--bg-table)', border: '1px solid var(--border-subtle)',
                   }}>
                     <div style={{
@@ -451,8 +451,8 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
                     </div>
                     <div style={{ flex: 1 }}>
                       <p style={{ color: 'var(--text-primary)', fontWeight: 600, margin: 0, fontSize: fs.md }}>{level.label}</p>
-                      <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: '2px 0 0' }}>
-                        <Users size={11} style={{ display: 'inline', marginRight: 4 }} />
+                      <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: `${sp.xs}px 0 0` }}>
+                        <Users size={11} style={{ display: 'inline', marginRight: sp.xs }} />
                         {level.roleName}
                       </p>
                     </div>
@@ -468,7 +468,7 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
 
           {showAddLevel && (
             <Modal title={tx('Add Approval Level')} onClose={() => { setShowAddLevel(false); setNewLevelRole(''); setNewLevelLabel(''); }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
                 <Field label={tx('Role Name')}>
                   <input value={newLevelRole} onChange={e => setNewLevelRole(e.target.value)}
                     placeholder={tx('e.g. QA Manager')}
@@ -479,12 +479,12 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
                     placeholder={tx('e.g. QA Review')}
                     style={{ ...controlStyle, width: '100%' }} />
                 </Field>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
                   <Button variant="secondary" onClick={() => { setShowAddLevel(false); setNewLevelRole(''); setNewLevelLabel(''); }}>
                     {tx('Cancel')}
                   </Button>
                   <Button onClick={addLevel} disabled={!newLevelRole.trim() || !newLevelLabel.trim()}>
-                    <Plus size={13} style={{ marginRight: 4 }} /> {tx('Add Level')}
+                    <Plus size={13} style={{ marginRight: sp.xs }} /> {tx('Add Level')}
                   </Button>
                 </div>
               </div>
@@ -503,24 +503,24 @@ export function ApprovalWorkflowPage() {
   const tx = (v: string) => uiText(lang, v);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>
             {tx('Approval Workflow')}
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>
             {tx('Multi-authorization approval system for manufacturing documents')}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: sp.md }}>
           <Badge tone={activeTab === 'pending' ? 'accent' : 'neutral'}>
             {activeTab === 'pending' ? tx('Pending Approvals') : tx('Configuration')}
           </Badge>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', paddingBottom: 2, justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: sp.sm, borderBottom: '1px solid var(--border)', paddingBottom: sp.xs, justifyContent: 'center' }}>
         {(['pending', 'config'] as Tab[]).map(tab => (
           <UIButton key={tab} variant="ghost" onClick={() => setActiveTab(tab)}
             style={{
@@ -529,7 +529,7 @@ export function ApprovalWorkflowPage() {
               borderBottom: activeTab === tab ? '2px solid var(--accent)' : 'none',
               borderRadius: 0,
             }}>
-            {tab === 'pending' ? <ClipboardList size={14} style={{ marginRight: 6 }} /> : <Settings size={14} style={{ marginRight: 6 }} />}
+            {tab === 'pending' ? <ClipboardList size={14} style={{ marginRight: sp.sm }} /> : <Settings size={14} style={{ marginRight: sp.sm }} />}
             {tab === 'pending' ? tx('Pending Approvals') : tx('Approval Configuration')}
           </UIButton>
         ))}

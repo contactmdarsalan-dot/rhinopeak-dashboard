@@ -150,14 +150,14 @@ export function IoTDashboardPage() {
   };
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.sm, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-table)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('dashboard')} onClick={() => setActiveTab('dashboard')}><Monitor size={14} /> {t('Dashboard')}</button>
       <button style={tabStyle('machines')} onClick={() => setActiveTab('machines')}><Cpu size={14} /> {t('Machines')}</button>
       <button style={tabStyle('counters')} onClick={() => setActiveTab('counters')}><Activity size={14} /> {t('Production Counters')}</button>
@@ -165,29 +165,29 @@ export function IoTDashboardPage() {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('IoT Dashboard')}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Monitor connected machines, sensors, and production counters in real time')}</p>
         </div>
-        <button onClick={fetchData} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+        <button onClick={fetchData} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: sp.sm, cursor: 'pointer' }}>
           <RefreshCw size={14} /> {t('Refresh')}
         </button>
       </div>
 
       {error && (
-        <div style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', borderRadius: br.xl, padding: sp.lg + 'px', color: 'var(--danger)', fontSize: fs.sm }}>
+        <div style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', borderRadius: br.xl, padding: `${sp.lg}px`, color: 'var(--danger)', fontSize: fs.sm }}>
           {error}
         </div>
       )}
       {loading && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', color: 'var(--text-muted)', fontSize: fs.sm }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, padding: `${sp.sm}px 0`, color: 'var(--text-muted)', fontSize: fs.sm }}>
           <RefreshCw size={14} className="animate-spin" /> {t('Loading')}...
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.lg }}>
         <StatTile label={t('Total Machines')} value={String(dash.totalMachines)} />
         <StatTile label={t('Active')} value={String(dash.activeMachines)} tone="success" />
         <StatTile label={t('Idle')} value={String(dash.idleMachines)} tone="accent" />
@@ -200,22 +200,22 @@ export function IoTDashboardPage() {
 
       {activeTab === 'dashboard' && (
         <Panel>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
             <Gauge size={16} style={{ color: 'var(--accent)' }} />
             {t('IoT Fleet Overview')}
           </div>
           <div style={{ padding: sp.xl }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: sp.lg + 'px ' + sp.xl + 'px' }}>
-                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('Total Good Count')}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.xl }}>
+              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: `${sp.lg}px ${sp.xl}px` }}>
+                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{t('Total Good Count')}</div>
                 <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--success)' }}>{dash.totalGoodCount.toLocaleString()}</div>
               </div>
-              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: sp.lg + 'px ' + sp.xl + 'px' }}>
-                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('Total Reject Count')}</div>
+              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: `${sp.lg}px ${sp.xl}px` }}>
+                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{t('Total Reject Count')}</div>
                 <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--danger)' }}>{dash.totalRejectCount.toLocaleString()}</div>
               </div>
-              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: sp.lg + 'px ' + sp.xl + 'px' }}>
-                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('Total Run Time')}</div>
+              <div style={{ background: 'var(--bg-table)', borderRadius: br.xl, padding: `${sp.lg}px ${sp.xl}px` }}>
+                <div style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)', marginBottom: sp.sm }}>{t('Total Run Time')}</div>
                 <div style={{ fontSize: fs['3xl'], fontWeight: 700, color: 'var(--accent)' }}>{dash.totalRunMinutes.toLocaleString()} min</div>
               </div>
             </div>
@@ -225,12 +225,12 @@ export function IoTDashboardPage() {
 
       {activeTab === 'machines' && (
         <Panel>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.md }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Cpu size={16} style={{ color: 'var(--accent)' }} />
               {t('Machines')}
             </div>
-            <button onClick={() => setShowRegisterModal(true)} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <button onClick={() => setShowRegisterModal(true)} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: sp.sm, cursor: 'pointer' }}>
               <Plus size={14} /> {t('Register Machine')}
             </button>
           </div>
@@ -239,7 +239,7 @@ export function IoTDashboardPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {[t('Name'), t('Code'), t('Type'), t('Work Center'), t('Status'), t('Last Reading'), t('Last Value'), ''].map(h => (
-                    <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>
+                    <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -248,18 +248,18 @@ export function IoTDashboardPage() {
                   <tr key={m.id} style={{ borderBottom: '1px solid var(--border)' }}
                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{m.name}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.machineCode}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.type}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.workCenter}</td>
-                    <td style={{ padding: '12px 16px' }}>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{m.name}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{m.machineCode}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{m.type}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{m.workCenter}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                       <Badge tone={statusBadge(m.status)}>{m.status}</Badge>
                     </td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{m.lastReading}</td>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{m.lastValue}{m.type === 'Conveyor' ? '' : '%'}</td>
-                    <td style={{ padding: '12px 16px' }}>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-secondary)' }}>{m.lastReading}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{m.lastValue}{m.type === 'Conveyor' ? '' : '%'}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                       <button onClick={() => handleDeleteMachine(m.id)} title={t('Delete')}
-                        style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', padding: 4 }}>
+                        style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', padding: sp.sm }}>
                         <X size={14} />
                       </button>
                     </td>
@@ -273,12 +273,12 @@ export function IoTDashboardPage() {
 
       {activeTab === 'counters' && (
         <Panel>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.md }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Activity size={16} style={{ color: 'var(--accent)' }} />
               {t('Production Counters')}
             </div>
-            <button onClick={() => setShowCounterModal(true)} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+            <button onClick={() => setShowCounterModal(true)} style={{ ...controlStyle, display: 'flex', alignItems: 'center', gap: sp.sm, cursor: 'pointer' }}>
               <Plus size={14} /> {t('Record Counter')}
             </button>
           </div>
@@ -287,7 +287,7 @@ export function IoTDashboardPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {[t('Machine'), t('Good'), t('Reject'), t('Total'), t('Run (min)'), t('Downtime'), t('Shift'), t('Operator'), t('Date')].map(h => (
-                    <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>
+                    <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -296,15 +296,15 @@ export function IoTDashboardPage() {
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border)' }}
                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{c.machine}</td>
-                    <td style={{ padding: '12px 16px', color: 'var(--success)', fontWeight: 600 }}>{c.goodCount}</td>
-                    <td style={{ padding: '12px 16px', color: 'var(--danger)' }}>{c.rejectCount}</td>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{c.totalCount}</td>
-                    <td style={{ padding: '12px 16px' }}>{c.runTime}</td>
-                    <td style={{ padding: '12px 16px', color: c.downtime > 20 ? 'var(--danger)' : 'var(--text-primary)' }}>{c.downtime}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone="accent">{c.shift}</Badge></td>
-                    <td style={{ padding: '12px 16px' }}>{c.operator}</td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{c.date}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{c.machine}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--success)', fontWeight: 600 }}>{c.goodCount}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--danger)' }}>{c.rejectCount}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{c.totalCount}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{c.runTime}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: c.downtime > 20 ? 'var(--danger)' : 'var(--text-primary)' }}>{c.downtime}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone="accent">{c.shift}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{c.operator}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-secondary)' }}>{c.date}</td>
                   </tr>
                 ))}
               </tbody>
@@ -316,7 +316,7 @@ export function IoTDashboardPage() {
       {/* Register Machine Modal */}
       {showRegisterModal && (
         <Modal onClose={() => setShowRegisterModal(false)} title={t('Register Machine')}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
             <Field label={t('Name')}>
               <input value={registerForm.name} onChange={e => setRegisterForm(f => ({ ...f, name: e.target.value }))} style={controlStyle} />
             </Field>
@@ -335,7 +335,7 @@ export function IoTDashboardPage() {
             <Field label={t('Model')}>
               <input value={registerForm.model} onChange={e => setRegisterForm(f => ({ ...f, model: e.target.value }))} style={controlStyle} />
             </Field>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: sp.md, justifyContent: 'flex-end', marginTop: sp.md }}>
               <Button variant="secondary" onClick={() => setShowRegisterModal(false)}>{t('Cancel')}</Button>
               <Button onClick={handleRegister}>{t('Register')}</Button>
             </div>
@@ -346,7 +346,7 @@ export function IoTDashboardPage() {
       {/* Record Counter Modal */}
       {showCounterModal && (
         <Modal onClose={() => setShowCounterModal(false)} title={t('Record Counter')}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
             <Field label={t('Machine ID')}>
               <input value={counterForm.machineId} onChange={e => setCounterForm(f => ({ ...f, machineId: e.target.value }))} style={controlStyle} />
             </Field>
@@ -372,7 +372,7 @@ export function IoTDashboardPage() {
             <Field label={t('Operator')}>
               <input value={counterForm.operator} onChange={e => setCounterForm(f => ({ ...f, operator: e.target.value }))} style={controlStyle} />
             </Field>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: sp.md, justifyContent: 'flex-end', marginTop: sp.md }}>
               <Button variant="secondary" onClick={() => setShowCounterModal(false)}>{t('Cancel')}</Button>
               <Button onClick={handleRecordCounter}>{t('Record')}</Button>
             </div>

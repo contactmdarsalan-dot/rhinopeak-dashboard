@@ -6,17 +6,17 @@ import {
 import type { UserRole } from '@/lib/domain';
 import { AppState } from '../index';
 
+export interface UserSession {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: string;
+}
+
 export interface CurrentUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
-}
-
-export interface UserSession {
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: string;
 }
 
 const ownerUser: CurrentUser = {

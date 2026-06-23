@@ -78,22 +78,22 @@ export function MrpPage() {
   };
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.md, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-card)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('mrp')} onClick={() => setActiveTab('mrp')}><Calculator size={14} /> {t('MRP Calculation')}</button>
       <button style={tabStyle('capacity')} onClick={() => setActiveTab('capacity')}><Grid3x3 size={14} /> {t('Capacity Planning')}</button>
     </div>
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('MRP Planning')}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Material requirements planning, capacity planning, and purchase requisition generation')}</p>
@@ -101,7 +101,7 @@ export function MrpPage() {
       </div>
 
       {/* Input controls */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.lg + 'px ' + sp.xl + 'px' }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'flex-end', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp.lg}px ${sp.xl}px` }}>
         <Field label={t('Select Product')}>
           <select value={selProduct} onChange={e => setSelProduct(e.target.value)} style={{ ...controlStyle, width: 280 }}>
             {presetProducts.map(p => <option key={p} value={p}>{p}</option>)}
@@ -119,18 +119,18 @@ export function MrpPage() {
       {tabHeader}
 
       {activeTab === 'mrp' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           {/* Summary cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}><Package size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Demand Quantity')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{demandQty.toLocaleString()}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--warning) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--warning)' }}><AlertTriangle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Net Requirements')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{presetMRPPeriods.reduce((s, p) => s + p.netRequirements, 0).toLocaleString()}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--success) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success)' }}><CheckCircle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Components')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{presetComponents.length}</span></div>
             </div>
@@ -138,7 +138,7 @@ export function MrpPage() {
 
           {/* Time-phased grid */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Clock size={16} style={{ color: 'var(--accent)' }} />
               {t('Gross Requirements')} — {t('Horizon (Weeks)')}: {horizonWeeks} {t('weeks')}
             </div>
@@ -146,7 +146,7 @@ export function MrpPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Period'), t('Week Start'), t('Week End'), t('Gross Requirements'), t('Scheduled Receipts'), t('Projected On Hand'), t('Net Requirements'), t('Planned Order Release')].map(h => <th key={h} style={{ ...th, padding: '8px 10px', fontSize: fs.xs }}>{h}</th>)}
+                    {[t('Period'), t('Week Start'), t('Week End'), t('Gross Requirements'), t('Scheduled Receipts'), t('Projected On Hand'), t('Net Requirements'), t('Planned Order Release')].map(h => <th key={h} style={{ ...th, padding: `${sp.md}px ${sp.lg}px`, fontSize: fs.xs }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -156,18 +156,18 @@ export function MrpPage() {
                       <tr key={p.period} style={{ borderBottom: '1px solid var(--border)', background: hasIssue ? 'color-mix(in srgb, var(--warning) 4%, transparent)' : 'transparent' }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = hasIssue ? 'color-mix(in srgb, var(--warning) 4%, transparent)' : 'transparent'}>
-                        <td style={{ padding: '8px 10px', fontWeight: 600 }}>{p.period}</td>
-                        <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{p.weekStart}</td>
-                        <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{p.weekEnd}</td>
-                        <td style={{ padding: '8px 10px', fontWeight: 600 }}>{p.grossRequirements.toLocaleString()}</td>
-                        <td style={{ padding: '8px 10px', color: 'var(--success)', fontWeight: 600 }}>{p.scheduledReceipts > 0 ? p.scheduledReceipts.toLocaleString() : '—'}</td>
-                        <td style={{ padding: '8px 10px', fontWeight: 600, color: p.projectedOnHand < 0 ? 'var(--danger)' : 'var(--text-primary)' }}>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontWeight: 600 }}>{p.period}</td>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{p.weekStart}</td>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{p.weekEnd}</td>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontWeight: 600 }}>{p.grossRequirements.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, color: 'var(--success)', fontWeight: 600 }}>{p.scheduledReceipts > 0 ? p.scheduledReceipts.toLocaleString() : '—'}</td>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontWeight: 600, color: p.projectedOnHand < 0 ? 'var(--danger)' : 'var(--text-primary)' }}>
                           {p.projectedOnHand.toLocaleString()}
                         </td>
-                        <td style={{ padding: '8px 10px', fontWeight: 700, color: hasIssue ? 'var(--danger)' : 'var(--text-primary)' }}>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontWeight: 700, color: hasIssue ? 'var(--danger)' : 'var(--text-primary)' }}>
                           {p.netRequirements > 0 ? p.netRequirements.toLocaleString() : '—'}
                         </td>
-                        <td style={{ padding: '8px 10px', fontWeight: 700, color: 'var(--accent)' }}>
+                        <td style={{ padding: `${sp.md}px ${sp.lg}px`, fontWeight: 700, color: 'var(--accent)' }}>
                           {p.plannedOrderRelease > 0 ? p.plannedOrderRelease.toLocaleString() : '—'}
                         </td>
                       </tr>
@@ -180,7 +180,7 @@ export function MrpPage() {
 
           {/* Component requirements */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Package size={16} style={{ color: 'var(--accent)' }} />
               {t('Component Requirements')}
             </div>
@@ -188,7 +188,7 @@ export function MrpPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Component'), t('Qty per Unit'), t('Total Required'), t('On Hand'), t('Net Requirement'), t('Unit')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Component'), t('Qty per Unit'), t('Total Required'), t('On Hand'), t('Net Requirement'), t('Unit')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -198,15 +198,15 @@ export function MrpPage() {
                       <tr key={c.componentId} style={{ borderBottom: '1px solid var(--border)' }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{c.componentName}</td>
-                        <td style={{ padding: '12px 16px' }}>{c.qtyPerUnit}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 600 }}>{c.totalRequired.toLocaleString()}</td>
-                        <td style={{ padding: '12px 16px', color: c.onHand > 0 ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>{c.onHand.toLocaleString()}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 700, color: hasShortage ? 'var(--danger)' : 'var(--success)' }}>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{c.componentName}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{c.qtyPerUnit}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{c.totalRequired.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: c.onHand > 0 ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>{c.onHand.toLocaleString()}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 700, color: hasShortage ? 'var(--danger)' : 'var(--success)' }}>
                           {hasShortage ? c.netRequirement.toLocaleString() : '—'}
-                          {hasShortage && <span style={{ marginLeft: 8 }}><Badge tone="danger">{t('Short')}</Badge></span>}
+                          {hasShortage && <span style={{ marginLeft: sp.md }}><Badge tone="danger">{t('Short')}</Badge></span>}
                         </td>
-                        <td style={{ padding: '12px 16px', color: 'var(--text-muted)' }}>{c.unit}</td>
+                        <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--text-muted)' }}>{c.unit}</td>
                       </tr>
                     );
                   })}
@@ -217,7 +217,7 @@ export function MrpPage() {
 
           {/* Purchase requisitions */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <Truck size={16} style={{ color: 'var(--accent)' }} />
               {t('Purchase Requisitions')}
             </div>
@@ -225,7 +225,7 @@ export function MrpPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Component'), t('Quantity'), t('Unit'), t('Already on Order'), 'PO Ref', t('Priority')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Component'), t('Quantity'), t('Unit'), t('Already on Order'), 'PO Ref', t('Priority')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -233,16 +233,16 @@ export function MrpPage() {
                     <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{r.component}</td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{r.qty.toLocaleString()}</td>
-                      <td style={{ padding: '12px 16px' }}>{r.unit}</td>
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{r.component}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{r.qty.toLocaleString()}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{r.unit}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                         {r.onOrder
                           ? <Badge tone="success">{t('Already on Order')}</Badge>
                           : <Badge tone="danger">{t('Open')}</Badge>}
                       </td>
-                      <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{r.onOrder ? r.poRef : '—'}</td>
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{r.onOrder ? r.poRef : '—'}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                         <Badge tone={r.priority === 'High' ? 'danger' : r.priority === 'Medium' ? 'warning' : 'success'}>{r.priority}</Badge>
                       </td>
                     </tr>
@@ -255,18 +255,18 @@ export function MrpPage() {
       )}
 
       {activeTab === 'capacity' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
           {/* Capacity summary */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--accent) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}><Grid3x3 size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Work Centers')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{presetCapacity.length}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--danger) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger)' }}><AlertTriangle size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('Overloaded')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{presetCapacity.filter(c => c.status === 'Overloaded').length}</span></div>
             </div>
-            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: `${sp['2xl']}px`, display: 'flex', alignItems: 'center', gap: sp.xl }}>
               <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, var(--warning) 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--warning)' }}><Clock size={22} /></div>
               <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{t('At Risk')}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{presetCapacity.filter(c => c.status === 'At Risk').length}</span></div>
             </div>
@@ -277,7 +277,7 @@ export function MrpPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {[t('Work Center'), t('Available Hours'), t('Load Hours'), t('Utilization'), t('Status'), t('Work Orders')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                    {[t('Work Center'), t('Available Hours'), t('Load Hours'), t('Utilization'), t('Status'), t('Work Orders')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -285,21 +285,21 @@ export function MrpPage() {
                     <tr key={wc.workCenterId} style={{ borderBottom: '1px solid var(--border)' }}
                       onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{wc.workCenterName}</td>
-                      <td style={{ padding: '12px 16px' }}>{wc.availableHours}h</td>
-                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>{wc.loadHours}h</td>
-                      <td style={{ padding: '12px 16px', minWidth: 160 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{wc.workCenterName}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{wc.availableHours}h</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{wc.loadHours}h</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px`, minWidth: 160 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
                           <ProgressBar value={wc.utilization} tone={utilizationTone(wc.utilization)} />
                           <span style={{ fontWeight: 700, fontSize: fs.sm, color: utilizationTone(wc.utilization) === 'danger' ? 'var(--danger)' : utilizationTone(wc.utilization) === 'warning' ? 'var(--warning)' : 'var(--text-primary)' }}>
                             {wc.utilization.toFixed(1)}%
                           </span>
                         </div>
                       </td>
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
                         <Badge tone={statusTone(wc.status)}>{t(wc.status)}</Badge>
                       </td>
-                      <td style={{ padding: '12px 16px' }}>{wc.workOrderCount}</td>
+                      <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{wc.workOrderCount}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -309,26 +309,26 @@ export function MrpPage() {
 
           {/* Load vs available visual */}
           <Panel>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ padding: `${sp.lg}px ${sp.xl}px`, borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: fs.lg, display: 'flex', alignItems: 'center', gap: sp.md }}>
               <BarChart3 size={16} style={{ color: 'var(--accent)' }} />
               {t('Load vs Available')}
             </div>
-            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.xl }}>
               {presetCapacity.map(wc => {
                 const pct = Math.min((wc.loadHours / wc.availableHours) * 100, 150);
                 const isOver = pct > 100;
                 return (
                   <div key={wc.workCenterId}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.sm, marginBottom: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.sm, marginBottom: sp.sm }}>
                       <span style={{ fontWeight: 600 }}>{wc.workCenterName}</span>
                       <span style={{ color: isOver ? 'var(--danger)' : 'var(--text-secondary)' }}>
                         {wc.loadHours}h / {wc.availableHours}h
                       </span>
                     </div>
-                    <div style={{ position: 'relative', height: 24, background: 'var(--bg-table)', borderRadius: 6, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: Math.min(pct, 100) + '%', background: 'var(--success)', borderRadius: 6, transition: 'width 0.3s' }} />
+                    <div style={{ position: 'relative', height: sp['3xl'], background: 'var(--bg-card)', borderRadius: br.sm, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: Math.min(pct, 100) + '%', background: 'var(--success)', borderRadius: br.sm, transition: 'width 0.3s' }} />
                       {isOver && (
-                        <div style={{ position: 'absolute', right: 0, top: 0, height: '100%', width: (pct - 100) + '%', background: 'var(--danger)', borderRadius: 6, opacity: 0.7 }} />
+                        <div style={{ position: 'absolute', right: 0, top: 0, height: '100%', width: (pct - 100) + '%', background: 'var(--danger)', borderRadius: br.sm, opacity: 0.7 }} />
                       )}
                     </div>
                   </div>

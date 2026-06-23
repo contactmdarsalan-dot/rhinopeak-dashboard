@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from typing import Any
 
@@ -58,8 +58,8 @@ def auth_refresh(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[
 
 @post(["auth", "logout"])
 def auth_logout(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.shared import bearer_token
-    return logout(bearer_token(request, required=False), _validated_payload(LogoutRequest, body))
+    from apps.rhinopeak.controllers.shared import bearer_or_cookie_token
+    return logout(bearer_or_cookie_token(request, required=False), _validated_payload(LogoutRequest, body))
 
 
 @post(["auth", "password", "request"])

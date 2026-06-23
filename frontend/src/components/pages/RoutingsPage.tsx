@@ -81,43 +81,43 @@ export function RoutingsPage() {
   const handleDelete = (id: string) => setRecords(prev => prev.filter(r => r.id !== id));
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
-        <div><h1 style={{ color:'var(--text-primary)', fontSize:fs['4xl'], fontWeight:700, margin:0 }}>{t('Routings')}</h1><p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin:'4px 0 0' }}>{t('Define sequenced operations with setup, run, and queue times')}</p></div>
+    <div style={{ display:'flex', flexDirection:'column', gap:sp['2xl'] }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:sp.xl, flexWrap:'wrap' }}>
+        <div><h1 style={{ color:'var(--text-primary)', fontSize:fs['4xl'], fontWeight:700, margin:0 }}>{t('Routings')}</h1><p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin:`${sp.sm}px 0 0` }}>{t('Define sequenced operations with setup, run, and queue times')}</p></div>
         <Button onClick={() => openModal()} disabled={!canManage}><Plus size={14} /> {t('Add Routing')}</Button>
       </div>
 
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16 }}>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:sp.xl }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--warning) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--warning)' }}><ArrowUpDown size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total Routings')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{records.length}</span></div>
         </div>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:sp.xl }}>
           <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><Clock size={22} /></div>
           <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total Run Time')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{records.reduce((s,r) => s+r.totalRunTime, 0)} min</span></div>
         </div>
       </div>
 
-      <div style={{ display:'flex', alignItems:'center', gap:12, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
+      <div style={{ display:'flex', alignItems:'center', gap:sp.lg, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp.xl }}>
         <div style={{ position:'relative', flex:'1 1 240px' }}><span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', display:'flex' }}><Search size={15} /></span><input value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} placeholder={t('Search routings...')} style={{ ...controlStyle, paddingLeft:36 }} /></div>
       </div>
 
       <Panel><div style={{ overflowX:'auto' }}><table className="responsive-card-table" style={{ width:'100%', borderCollapse:'collapse' }}>
-        <thead><tr style={{ borderBottom:'1px solid var(--border)' }}>{['Name','Product','Version','Operations','Total Setup','Total Run','Active',''].map(h => <th key={h} style={{...th, padding:'12px 16px'}}>{t(h)}</th>)}</tr></thead>
+        <thead><tr style={{ borderBottom:'1px solid var(--border)' }}>{['Name','Product','Version','Operations','Total Setup','Total Run','Active',''].map(h => <th key={h} style={{...th, padding:`${sp.lg}px ${sp.xl}px`}}>{t(h)}</th>)}</tr></thead>
         <tbody>{paginated.length === 0 ? (
-          <tr><td colSpan={8} style={{ textAlign:'center', padding:40, color:'var(--text-muted)' }}>{t('No routings found')}</td></tr>
+          <tr><td colSpan={8} style={{ textAlign:'center', padding:sp['5xl'], color:'var(--text-muted)' }}>{t('No routings found')}</td></tr>
         ) : paginated.map(record => (
           <tr key={record.id} style={{ borderBottom:'1px solid var(--border)', transition:'background .15s' }}
               onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--hover)'}
               onMouseLeave={e => (e.currentTarget as HTMLElement).style.background='transparent'}>
-            <td style={{ padding:'12px 16px', fontWeight:600 }}>{record.name}</td>
-            <td style={{ padding:'12px 16px' }}><strong>{record.productName}</strong><br /><span style={{ fontSize:fs.sm, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{record.productId}</span></td>
-            <td style={{ padding:'12px 16px', fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.version}</td>
-            <td style={{ padding:'12px 16px', fontWeight:600 }}>{record.operations.length}</td>
-            <td style={{ padding:'12px 16px' }}>{record.totalSetupTime} min</td>
-            <td style={{ padding:'12px 16px' }}>{record.totalRunTime} min</td>
-            <td style={{ padding:'12px 16px' }}><span style={{ background:'color-mix(in srgb, '+(record.active?'var(--success)':'var(--text-muted)')+' 12%, transparent)', color:record.active?'var(--success)':'var(--text-muted)', fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:6 }}>{t(record.active?'Yes':'No')}</span></td>
-            <td style={{ padding:'12px 16px' }}><div style={{ display:'flex', gap:4 }}>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontWeight:600 }}>{record.name}</td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><strong>{record.productName}</strong><br /><span style={{ fontSize:fs.sm, color:'var(--text-muted)', fontFamily:'var(--font-mono)' }}>{record.productId}</span></td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.version}</td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontWeight:600 }}>{record.operations.length}</td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}>{record.totalSetupTime} min</td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}>{record.totalRunTime} min</td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><span style={{ background:'color-mix(in srgb, '+(record.active?'var(--success)':'var(--text-muted)')+' 12%, transparent)', color:record.active?'var(--success)':'var(--text-muted)', fontSize:fs.xs, fontWeight:700, padding:`${sp.xs}px ${sp.md}px`, borderRadius:br.sm }}>{t(record.active?'Yes':'No')}</span></td>
+            <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><div style={{ display:'flex', gap:sp.sm }}>
               <UIButton variant="ghost" size="icon-sm" onClick={() => openModal(record)} disabled={!canManage}><Edit3 size={14} /></UIButton>
               <UIButton variant="ghost" size="icon-sm" onClick={() => handleDelete(record.id)} disabled={!canManage} style={{ color:'var(--danger)' }}><Trash2 size={14} /></UIButton>
             </div></td>
@@ -125,7 +125,7 @@ export function RoutingsPage() {
         ))}</tbody>
       </table></div>
         {totalPages > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:12, padding:'16px 0', borderTop:'1px solid var(--border)', marginTop:8 }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:sp.lg, padding:`${sp.xl}px 0`, borderTop:'1px solid var(--border)', marginTop:sp.md }}>
             <UIButton variant="ghost" size="sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p-1)}><ChevronLeft size={16} /> {t('Prev')}</UIButton>
             <span style={{ color:'var(--text-secondary)', fontSize:fs.sm }}>{t('Page')} {currentPage} {t('of')} {totalPages}</span>
             <UIButton variant="ghost" size="sm" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(p => p+1)}>{t('Next')} <ChevronRight size={16} /></UIButton>
@@ -135,27 +135,27 @@ export function RoutingsPage() {
 
       {showModal && (
         <Modal title={editingId ? t('Edit Routing') : t('Add Routing')} onClose={() => { setShowModal(false); reset(); }}>
-          <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap:16 }}>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+          <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:sp.lg }}>
               <div><Field label={t('Name')}><input value={fName} onChange={e => setFName(e.target.value)} required placeholder="Assembly Route" style={{...controlStyle, width:'100%'}} /></Field></div>
               <div><Field label={t('Product ID')}><input value={fProdId} onChange={e => setFProdId(e.target.value)} required placeholder="P001" style={{...controlStyle, width:'100%'}} /></Field></div>
               <div><Field label={t('Product Name')}><input value={fProdName} onChange={e => setFProdName(e.target.value)} placeholder="Assembly A" style={{...controlStyle, width:'100%'}} /></Field></div>
               <div><Field label={t('Version')}><input value={fVersion} onChange={e => setFVersion(e.target.value)} placeholder="1.0" style={{...controlStyle, width:'100%'}} /></Field></div>
             </div>
-            <label style={{ display:'flex', alignItems:'center', gap:8, fontSize:fs.sm, color:'var(--text-secondary)' }}><input type="checkbox" checked={fActive} onChange={e => setFActive(e.target.checked)} /> {t('Active')}</label>
+            <label style={{ display:'flex', alignItems:'center', gap:sp.md, fontSize:fs.sm, color:'var(--text-secondary)' }}><input type="checkbox" checked={fActive} onChange={e => setFActive(e.target.checked)} /> {t('Active')}</label>
 
             <div>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:8 }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:sp.md }}>
                 <label style={{ fontSize:fs.sm, fontWeight:600, color:'var(--text-muted)' }}>{t('Operations')}</label>
                 <UIButton variant="ghost" size="sm" onClick={addOp}><Plus size={13} /> {t('Add Operation')}</UIButton>
               </div>
               {fOps.map((op, idx) => (
-                <div key={idx} style={{ border:'1px solid var(--border)', borderRadius:8, padding:12, marginBottom:8 }}>
+                <div key={idx} style={{ border:'1px solid var(--border)', borderRadius:br.md, padding:sp.lg, marginBottom:sp.md }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:6 }}>
                     <span style={{ fontSize:fs.sm, fontWeight:600, color:'var(--text-muted)' }}>{t('Operation')} #{op.operationNo}</span>
                     {fOps.length > 1 && <UIButton variant="ghost" size="icon-sm" onClick={() => removeOp(idx)} style={{ color:'var(--danger)' }}><Trash2 size={13} /></UIButton>}
                   </div>
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
+                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:sp.md }}>
                     <input value={op.operationName} onChange={e => updateOp(idx,'operationName',e.target.value)} placeholder={t('Operation name')} style={{...controlStyle}} />
                     <input value={op.workCenterName} onChange={e => updateOp(idx,'workCenterName',e.target.value)} placeholder={t('Work center')} style={{...controlStyle}} />
                     <input type="number" value={op.setupTime} onChange={e => updateOp(idx,'setupTime',Number(e.target.value))} min={0} placeholder={t('Setup (min)')} style={{...controlStyle}} />
@@ -165,7 +165,7 @@ export function RoutingsPage() {
               ))}
             </div>
 
-            <div style={{ display:'flex', justifyContent:'flex-end', gap:8 }}>
+            <div style={{ display:'flex', justifyContent:'flex-end', gap:sp.md }}>
               <Button variant="secondary" type="button" onClick={() => { setShowModal(false); reset(); }}>{t('Cancel')}</Button>
               <Button type="submit">{editingId ? t('Update') : t('Create')}</Button>
             </div>
@@ -174,4 +174,4 @@ export function RoutingsPage() {
       )}
     </div>
   );
-}
+}

@@ -1,6 +1,7 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { sp, br, fs } from '@/lib/layout';
 import { CreditCard, Download, Edit3, Eye, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { Badge, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
@@ -14,15 +15,15 @@ const segments: Array<'All' | CustomerSegment> = ['All', 'VIP', 'Regular', 'Occa
 const detailLinkStyle = {
   minHeight: 34,
   padding: '7px 10px',
-  borderRadius: 8,
+  borderRadius: br.md,
   border: '1px solid var(--border)',
   background: 'var(--bg-card)',
   color: 'var(--text-secondary)',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 6,
-  fontSize: 12,
+  gap: sp.sm + 2,
+  fontSize: fs.md,
   fontWeight: 750,
   textDecoration: 'none',
 } as const;
@@ -184,12 +185,12 @@ export function CustomersPage() {
   }));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', flex: '1 1 auto' }}>
-          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl + 2 }}>
+      <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap', alignItems: 'center', flex: '1 1 auto' }}>
+          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: sp.md, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.md, padding: '8px 12px' }}>
             <Search size={14} color="var(--text-muted)" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search customers, tags, email, phone...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tx('Search customers, tags, email, phone...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: fs.lg, width: '100%' }} />
           </label>
           {segments.map((item) => (
             <Button
@@ -202,7 +203,7 @@ export function CustomersPage() {
             </Button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: sp.md + 2, flexWrap: 'wrap', alignItems: 'center' }}>
           <Button variant="secondary" onClick={() => plan === 'pro' ? downloadCsv('rhinokhata-customers.csv', exportRows) : setActivePage('billing')}>
             <Download size={14} /> {tx('Export')}
           </Button>
@@ -212,7 +213,7 @@ export function CustomersPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
         <StatTile label={tx('Total customers')} value={customers.length} />
         <StatTile label={tx('VIP customers')} value={customers.filter((customer) => customer.segment === 'VIP').length} tone="warning" />
         <StatTile label={tx('Credit customers')} value={creditCustomers.length} detail={uiFormat(settings.language, '{amount} total due', { amount: formatCurrency(totalCredit) })} tone={totalCredit ? 'warning' : 'success'} />
@@ -226,7 +227,7 @@ export function CustomersPage() {
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Customer', 'Contact', 'Credit due', 'Last credit', 'Actions'].map((header) => (
-                  <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: 'left', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                  <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textAlign: 'left', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
                 ))}
               </tr>
             </thead>
@@ -237,7 +238,7 @@ export function CustomersPage() {
                   <tr key={customer.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td data-label={tx('Customer')} data-card-primary="true" style={{ padding: '11px 14px', color: 'var(--text-primary)', fontWeight: 750 }}>{tx(customer.name)}</td>
                     <td data-label={tx('Contact')} style={{ padding: '11px 14px', color: 'var(--text-secondary)', fontSize: 12 }}>{customer.phone || customer.email || tx('No contact')}</td>
-                    <td data-label={tx('Credit due')} style={{ padding: '11px 14px', color: 'var(--warning)', fontSize: 13, fontWeight: 750 }}>{formatCurrency(customer.balance ?? 0)}</td>
+                    <td data-label={tx('Credit due')} style={{ padding: '11px 14px', color: 'var(--warning)', fontSize: fs.lg, fontWeight: 750 }}>{formatCurrency(customer.balance ?? 0)}</td>
                     <td data-label={tx('Last credit')} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 12 }}>{lastCredit?.date ?? tx('No date')}</td>
                     <td data-label={tx('Actions')} data-card-actions="true" style={{ padding: '11px 14px' }}>
                       <Button disabled={!canManageCustomers} onClick={() => openCreditPayment(customer)}><CreditCard size={14} /> {tx('Clear credit')}</Button>
@@ -247,7 +248,7 @@ export function CustomersPage() {
               })}
               {!creditCustomers.length && (
                 <tr>
-                  <td colSpan={5} style={{ padding: 18, color: 'var(--text-muted)', fontSize: 13 }}>{tx('No credit customers right now.')}</td>
+                  <td colSpan={5} style={{ padding: sp.xl + 2, color: 'var(--text-muted)', fontSize: 13 }}>{tx('No credit customers right now.')}</td>
                 </tr>
               )}
             </tbody>
@@ -255,14 +256,14 @@ export function CustomersPage() {
         </div>
       </Panel>
 
-      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 340px' : '1fr', gap: sp.lg + 2 }}>
         <Panel>
           <div style={{ overflowX: 'auto' }}>
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Customer', 'Contact', 'LTV', 'Orders', 'Last Order', 'Tags', 'Segment', 'Actions'].map((header) => (
-                    <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: 11, fontWeight: 650, textAlign: 'left', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
+                    <th key={header} style={{ padding: '11px 14px', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textAlign: 'left', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{tx(header)}</th>
                   ))}
                 </tr>
               </thead>
@@ -278,12 +279,12 @@ export function CustomersPage() {
                     }}
                   >
                     <td data-label={tx('Customer')} data-card-primary="true" style={{ padding: '11px 14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{ width: 32, height: 32, borderRadius: '50%', background: `hsl(${customer.name.charCodeAt(0) * 9}, 58%, 42%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: sp.md + 2 }}>
+                        <div style={{ width: 32, height: 32, borderRadius: '50%', background: `hsl(${customer.name.charCodeAt(0) * 9}, 58%, 42%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-contrast)', fontSize: fs.md, fontWeight: 800, flexShrink: 0 }}>
                           {customer.name.charAt(0)}
                         </div>
                         <div>
-                          <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{tx(customer.name)}</p>
+                          <p style={{ color: 'var(--text-primary)', fontSize: fs.lg, fontWeight: 700 }}>{tx(customer.name)}</p>
                           <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{customer.id}</p>
                         </div>
                       </div>
@@ -321,8 +322,8 @@ export function CustomersPage() {
         {selected && (
           <Panel>
             <PanelHeader title={tx(selected.name)} subtitle={tx('Purchase history and CRM detail')} />
-            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ padding: sp.xl, display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md, flexWrap: 'wrap' }}>
                 <Link href={`/details/customers/${selected.id}`} style={detailLinkStyle}>
                   <Eye size={14} /> {tx('Open details')}
                 </Link>
@@ -336,7 +337,7 @@ export function CustomersPage() {
                   <Trash2 size={14} /> {tx('Delete')}
                 </Button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.md + 2 }}>
                 <StatTile label={tx('LTV')} value={formatCurrency(selected.totalSpent)} tone="accent" />
                 <StatTile label={tx('Credit due')} value={formatCurrency(selected.balance ?? 0)} tone={(selected.balance ?? 0) > 0 ? 'warning' : 'success'} />
               </div>
@@ -345,28 +346,28 @@ export function CustomersPage() {
                   <CreditCard size={14} /> {tx('Clear credit')}
                 </Button>
               )}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.md }}>
                 <div>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Price level')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Price level')}</p>
                   <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>
                     {selected.priceLevelId ? priceLevels.find((pl) => pl.id === selected.priceLevelId)?.name ?? tx('Custom') : tx('Default (Retail)')}
                   </p>
                 </div>
                 <div>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Currency')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Currency')}</p>
                   <p style={{ color: 'var(--text-primary)', fontSize: 13 }}>{selected.currency ?? settings.currency}</p>
                 </div>
               </div>
               {selected.addresses && selected.addresses.length > 0 && (
                 <div>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Addresses')}</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700, marginBottom: 6 }}>{tx('Addresses')}</p>
                   {selected.addresses.map((addr) => (
-                    <div key={addr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid var(--border-subtle)' }}>
+                    <div key={addr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: sp.md, padding: '6px 0', borderBottom: '1px solid var(--border-subtle)' }}>
                       <div>
-                        <p style={{ color: 'var(--text-primary)', fontSize: 12, fontWeight: 650 }}>{addr.label} <Badge>{addr.type}</Badge></p>
+                        <p style={{ color: 'var(--text-primary)', fontSize: fs.md, fontWeight: 650 }}>{addr.label} <Badge>{addr.type}</Badge></p>
                         <p style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{addr.line1}, {addr.city}{addr.state ? `, ${addr.state}` : ''}</p>
                       </div>
-                      <div style={{ display: 'flex', gap: 4 }}>
+                      <div style={{ display: 'flex', gap: sp.sm }}>
                         <Button variant="ghost" onClick={() => { deleteCustomerAddress(selected.id, addr.id); }}><Trash2 size={12} /></Button>
                       </div>
                     </div>
@@ -377,14 +378,14 @@ export function CustomersPage() {
                 <MapPin size={14} /> {tx('Add Address')}
               </Button>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Notes')}</p>
-                <p style={{ color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.6 }}>{selected.notes ? tx(selected.notes) : tx('No notes yet.')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700 }}>{tx('Notes')}</p>
+                <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, lineHeight: 1.6 }}>{selected.notes ? tx(selected.notes) : tx('No notes yet.')}</p>
               </div>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Credit Timeline')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Credit Timeline')}</p>
                 {selectedCreditLedger.length ? selectedCreditLedger.map((entry) => (
                   <div key={entry.id} style={{ borderLeft: '2px solid var(--border)', paddingLeft: 10, marginBottom: 10 }}>
-                    <p style={{ color: entry.type === 'Payment Received' ? 'var(--success)' : 'var(--warning)', fontSize: 13, fontWeight: 700 }}>
+                    <p style={{ color: entry.type === 'Payment Received' ? 'var(--success)' : 'var(--warning)', fontSize: fs.lg, fontWeight: 700 }}>
                       {entry.type === 'Payment Received' ? '-' : '+'}{formatCurrency(entry.amount)} - {tx(entry.type)}
                     </p>
                     <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{entry.date}{entry.dueDate ? ` · ${tx('Due')} ${entry.dueDate}` : ''}</p>
@@ -393,10 +394,10 @@ export function CustomersPage() {
                 )) : <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('No credit history.')}</p>}
               </div>
               <div>
-                <p style={{ color: 'var(--text-muted)', fontSize: 10, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Purchase Timeline')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{tx('Purchase Timeline')}</p>
                 {customerSales.length ? customerSales.map((sale) => (
                   <div key={sale.id} style={{ borderLeft: '2px solid var(--border)', paddingLeft: 10, marginBottom: 10 }}>
-                    <p style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 700 }}>{sale.id} - {formatCurrency(sale.amount)}</p>
+                    <p style={{ color: 'var(--text-primary)', fontSize: fs.lg, fontWeight: 700 }}>{sale.id} - {formatCurrency(sale.amount)}</p>
                     <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiFormat(settings.language, '{products} on {date}', { products: uiProductList(settings.language, sale.products), date: sale.date })}</p>
                   </div>
                 )) : (
@@ -417,7 +418,7 @@ export function CustomersPage() {
             <Field label={tx('Name')}>
               <input value={name} onChange={(event) => setName(event.target.value)} style={controlStyle} required />
             </Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Email')}>
                 <input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setCustomerError(''); }} style={controlStyle} />
               </Field>
@@ -426,7 +427,7 @@ export function CustomersPage() {
                 <input value={phone} onChange={(event) => setPhone(event.target.value)} style={controlStyle} />
               </Field>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Price level')} hint={tx('Default pricing tier')}>
                 <select value={customerPriceLevelId} onChange={(event) => setCustomerPriceLevelId(event.target.value)} style={controlStyle}>
                   <option value="">{tx('Default (Retail)')}</option>
@@ -448,7 +449,7 @@ export function CustomersPage() {
             <Field label={tx('Notes')}>
               <textarea value={notes} onChange={(event) => setNotes(event.target.value)} style={{ ...controlStyle, minHeight: 90, resize: 'vertical' }} />
             </Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md + 2 }}>
               <Button variant="secondary" onClick={() => {
                 setShowModal(false);
                 resetCustomerForm();
@@ -472,7 +473,7 @@ export function CustomersPage() {
             else addCustomerAddress(selected.id, addressData);
             setShowAddressModal(false);
           }} style={{ display: 'grid', gap: 13 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Label')} hint={tx('e.g. Office, Home')}><input value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} style={controlStyle} /></Field>
               <Field label={tx('Type')}><select value={addrType} onChange={(e) => setAddrType(e.target.value as typeof addrType)} style={controlStyle}>
                 <option value="Billing">{tx('Billing')}</option>
@@ -482,7 +483,7 @@ export function CustomersPage() {
             </div>
             <Field label={tx('Address line 1')}><input value={addrLine1} onChange={(e) => setAddrLine1(e.target.value)} style={controlStyle} required /></Field>
             <Field label={tx('Address line 2')}><input value={addrLine2} onChange={(e) => setAddrLine2(e.target.value)} style={controlStyle} /></Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: sp.lg }}>
               <Field label={tx('City')}><input value={addrCity} onChange={(e) => setAddrCity(e.target.value)} style={controlStyle} required /></Field>
               <Field label={tx('State')}><input value={addrState} onChange={(e) => setAddrState(e.target.value)} style={controlStyle} /></Field>
               <Field label={tx('Zip')}><input value={addrZip} onChange={(e) => setAddrZip(e.target.value)} style={controlStyle} /></Field>
@@ -491,7 +492,7 @@ export function CustomersPage() {
             <Field label={tx('Set as default')}>
               <input type="checkbox" checked={addrDefault} onChange={(e) => setAddrDefault(e.target.checked)} style={{ accentColor: 'var(--accent)' }} />
             </Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md + 2 }}>
               <Button variant="secondary" onClick={() => setShowAddressModal(false)}>{tx('Cancel')}</Button>
               <Button type="submit">{editingAddressId ? tx('Update') : tx('Add Address')}</Button>
             </div>
@@ -511,7 +512,7 @@ export function CustomersPage() {
                 {creditCustomers.map((customer) => <option key={customer.id} value={customer.id}>{tx(customer.name)} - {formatCurrency(customer.balance ?? 0)}</option>)}
               </select>
             </Field>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={tx('Amount received')}>
                 <input type="number" min={0} inputMode="decimal" value={creditAmount} onChange={(event) => setCreditAmount(Number(event.target.value))} style={controlStyle} />
               </Field>
@@ -524,7 +525,7 @@ export function CustomersPage() {
             <Field label={tx('Payment note')}>
               <textarea value={creditNote} onChange={(event) => setCreditNote(event.target.value)} style={{ ...controlStyle, minHeight: 86, resize: 'vertical' }} />
             </Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md + 2 }}>
               <Button variant="secondary" onClick={() => setShowCreditModal(false)}>{tx('Cancel')}</Button>
               <Button type="submit">{tx('Save payment')}</Button>
             </div>

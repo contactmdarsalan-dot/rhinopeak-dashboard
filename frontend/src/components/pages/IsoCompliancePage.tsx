@@ -69,16 +69,16 @@ export function IsoCompliancePage() {
   };
 
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding: '8px 16px', fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding: `${sp.md}px ${sp.xl}px`, fontSize: fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius: br.md, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: sp.sm, transition: 'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', background: 'var(--bg-table)', padding: 4, borderRadius: 12, border: '1px solid var(--border)', width: 'fit-content' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginBottom: sp.xl, flexWrap: 'wrap', background: 'var(--bg-table)', padding: sp.sm, borderRadius: br.xl, border: '1px solid var(--border)', width: 'fit-content' }}>
       <button style={tabStyle('dashboard')} onClick={() => setActiveTab('dashboard')}><Shield size={14} /> {t('Dashboard')}</button>
-      <button style={tabStyle('documents')} onClick={() => setActiveTab('documents')}><FileText size={14} /> {t('Document Control')} <span style={{ fontSize: 10, opacity: 0.7 }}>({documents.length})</span></button>
+      <button style={tabStyle('documents')} onClick={() => setActiveTab('documents')}><FileText size={14} /> {t('Document Control')} <span style={{ fontSize: fs.xs, opacity: 0.7 }}>({documents.length})</span></button>
       <button style={tabStyle('esignatures')} onClick={() => setActiveTab('esignatures')}><Pen size={14} /> {t('E-Signatures')}</button>
       <button style={tabStyle('checklists')} onClick={() => setActiveTab('checklists')}><ClipboardList size={14} /> {t('Compliance Checklists')}</button>
       <button style={tabStyle('audits')} onClick={() => setActiveTab('audits')}><CheckCircle size={14} /> {t('Audit Results')}</button>
@@ -86,13 +86,13 @@ export function IsoCompliancePage() {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('ISO/GMP Compliance')}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Document control, e-signatures, compliance checklists, and audit management')}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Document control, e-signatures, compliance checklists, and audit management')}</p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: sp.md }}>
           {activeTab === 'documents' && <Button onClick={() => setShowDocModal(true)}><Plus size={14} /> {t('New Document')}</Button>}
         </div>
       </div>
@@ -100,7 +100,7 @@ export function IsoCompliancePage() {
       {tabHeader}
 
       {activeTab === 'dashboard' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
           <StatTile label={t('Total Documents')} value={dashboardMetrics.totalDocuments} detail={`${dashboardMetrics.sopCount} ${t('SOP')}`} />
           <StatTile label="SOP" value={dashboardMetrics.sopCount} detail={t('Standard operating procedures')} tone="accent" />
           <StatTile label={t('Approved')} value={dashboardMetrics.approvedDocuments} detail={t('Documents approved')} tone="success" />
@@ -116,24 +116,24 @@ export function IsoCompliancePage() {
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {[t('Title'), t('Document Type'), t('Document Number'), t('Revision'), t('Author'), t('Status'), t('Effective Date'), ''].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                  {[t('Title'), t('Document Type'), t('Document Number'), t('Revision'), t('Author'), t('Status'), t('Effective Date'), ''].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {documents.length === 0 ? (
-                  <tr><td colSpan={8} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No documents found')}</td></tr>
+                  <tr><td colSpan={8} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No documents found')}</td></tr>
                 ) : documents.map(doc => (
                   <tr key={doc.id} style={{ borderBottom: '1px solid var(--border)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.title}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone="accent">{t(doc.documentType)}</Badge></td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{doc.documentNumber}</td>
-                    <td style={{ padding: '12px 16px' }}>v{doc.revision}</td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm }}>{doc.author}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(doc.status)}>{t(doc.status)}</Badge></td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{doc.effectiveDate || '-'}</td>
-                    <td style={{ padding: '12px 16px' }}><Eye size={14} style={{ color: 'var(--text-muted)' }} /></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.title}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone="accent">{t(doc.documentType)}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{doc.documentNumber}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>v{doc.revision}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm }}>{doc.author}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(doc.status)}>{t(doc.status)}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{doc.effectiveDate || '-'}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Eye size={14} style={{ color: 'var(--text-muted)' }} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -148,22 +148,22 @@ export function IsoCompliancePage() {
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {[t('Document'), t('Signer'), t('Role'), t('Signature Type'), t('Comments'), t('Signed At')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                  {[t('Document'), t('Signer'), t('Role'), t('Signature Type'), t('Comments'), t('Signed At')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {presetESignatures.length === 0 ? (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No e-signatures found')}</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No e-signatures found')}</td></tr>
                 ) : presetESignatures.map(es => (
                   <tr key={es.id} style={{ borderBottom: '1px solid var(--border)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{es.documentTitle}</td>
-                    <td style={{ padding: '12px 16px' }}>{es.signerName}</td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm }}>{es.signerRole}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone="accent">{t(es.signatureType)}</Badge></td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{es.comments}</td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{es.signedAt.slice(0, 10)}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{es.documentTitle}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{es.signerName}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm }}>{es.signerRole}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone="accent">{t(es.signatureType)}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-secondary)' }}>{es.comments}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{es.signedAt.slice(0, 10)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,20 +178,20 @@ export function IsoCompliancePage() {
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {[t('Title'), t('Area'), t('Status'), t('Created At')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                  {[t('Title'), t('Area'), t('Status'), t('Created At')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {presetChecklists.length === 0 ? (
-                  <tr><td colSpan={4} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No checklists found')}</td></tr>
+                  <tr><td colSpan={4} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No checklists found')}</td></tr>
                 ) : presetChecklists.map(cl => (
                   <tr key={cl.id} style={{ borderBottom: '1px solid var(--border)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{cl.title}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone="info">{cl.area}</Badge></td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(cl.status)}>{t(cl.status)}</Badge></td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{cl.createdAt}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{cl.title}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone="info">{cl.area}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(cl.status)}>{t(cl.status)}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{cl.createdAt}</td>
                   </tr>
                 ))}
               </tbody>
@@ -206,22 +206,22 @@ export function IsoCompliancePage() {
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {[t('Checklist'), t('Area'), t('Auditor'), t('Audit Date'), t('Audit Score'), t('Status')].map(h => <th key={h} style={{ ...th, padding: '12px 16px' }}>{h}</th>)}
+                  {[t('Checklist'), t('Area'), t('Auditor'), t('Audit Date'), t('Audit Score'), t('Status')].map(h => <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {presetAuditResults.length === 0 ? (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No audit results found')}</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No audit results found')}</td></tr>
                 ) : presetAuditResults.map(ar => (
                   <tr key={ar.id} style={{ borderBottom: '1px solid var(--border)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-card-hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{ar.checklistTitle}</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone="info">{ar.area}</Badge></td>
-                    <td style={{ padding: '12px 16px' }}>{ar.auditor}</td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ar.auditDate}</td>
-                    <td style={{ padding: '12px 16px', fontWeight: 700 }}>{ar.score}%</td>
-                    <td style={{ padding: '12px 16px' }}><Badge tone={statusTone(ar.overallStatus)}>{t(ar.overallStatus)}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{ar.checklistTitle}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone="info">{ar.area}</Badge></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{ar.auditor}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{ar.auditDate}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 700 }}>{ar.score}%</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><Badge tone={statusTone(ar.overallStatus)}>{t(ar.overallStatus)}</Badge></td>
                   </tr>
                 ))}
               </tbody>
@@ -251,8 +251,8 @@ export function IsoCompliancePage() {
             setDocuments(prev => [newDoc, ...prev]);
             setShowDocModal(false);
             setDocForm({ title: '', documentType: 'SOP', content: '', author: '' });
-          }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          }} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <Field label={t('Title')}><input value={docForm.title} onChange={e => setDocForm(p => ({ ...p, title: e.target.value }))} required style={{ ...controlStyle }} /></Field>
               <Field label={t('Document Type')}>
                 <select value={docForm.documentType} onChange={e => setDocForm(p => ({ ...p, documentType: e.target.value }))} style={{ ...controlStyle }}>
@@ -267,7 +267,7 @@ export function IsoCompliancePage() {
               <Field label={t('Author')}><input value={docForm.author} onChange={e => setDocForm(p => ({ ...p, author: e.target.value }))} required style={{ ...controlStyle }} /></Field>
             </div>
             <Field label={t('Content')}><textarea value={docForm.content} onChange={e => setDocForm(p => ({ ...p, content: e.target.value }))} rows={4} required style={{ ...controlStyle, width: '100%', resize: 'vertical' }} /></Field>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => setShowDocModal(false)}>{t('Cancel')}</Button>
               <Button type="submit">{t('Save')}</Button>
             </div>

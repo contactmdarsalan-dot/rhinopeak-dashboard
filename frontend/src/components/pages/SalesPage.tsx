@@ -454,7 +454,7 @@ export function SalesPage() {
                 <Button
                   variant="secondary"
                   onClick={() => shareWhatsApp(selected)}
-                  style={{ background: '#25D366', color: '#fff', border: 'none' }}
+                  style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
                 >
                   <Share2 size={14} /> {tx('Share via WhatsApp')}
                 </Button>
@@ -653,7 +653,7 @@ export function SalesPage() {
               border: '1px solid var(--border)',
               borderRadius: 10,
               overflow: 'hidden',
-              background: '#fff',
+              background: 'var(--accent-contrast)',
               maxHeight: 480,
               minHeight: 360,
             }}>
@@ -664,7 +664,7 @@ export function SalesPage() {
                   height: '100%',
                   minHeight: 420,
                   border: 'none',
-                  background: '#fff',
+                  background: 'var(--accent-contrast)',
                 }}
                 title={tx('Invoice preview')}
               />
@@ -683,7 +683,7 @@ export function SalesPage() {
               </Button>
               <Button
                 onClick={doShareOnWhatsApp}
-                style={{ background: '#25D366', color: '#fff', border: 'none' }}
+                style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
               >
                 <Share2 size={14} /> {tx('Share via WhatsApp')}
               </Button>

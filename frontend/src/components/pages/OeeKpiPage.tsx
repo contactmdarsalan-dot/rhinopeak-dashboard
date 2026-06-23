@@ -246,23 +246,23 @@ export function OeeKpiPage() {
 
   // ─── Tabs ──────────────────────────────────────────────────────────────
   const tabStyle = (tab: Tab): React.CSSProperties => ({
-    padding:'8px 16px', fontSize:fs.md, fontWeight: activeTab === tab ? 600 : 400,
+    padding:`${sp.md}px ${sp.xl}px`, fontSize:fs.md, fontWeight: activeTab === tab ? 600 : 400,
     background: activeTab === tab ? 'var(--accent)' : 'transparent',
-    color: activeTab === tab ? '#fff' : 'var(--text-secondary)',
-    border: 'none', borderRadius:8, cursor:'pointer', display:'flex', alignItems:'center', gap:6, transition:'all .15s',
+    color: activeTab === tab ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+    border: 'none', borderRadius:br.md, cursor:'pointer', display:'flex', alignItems:'center', gap:sp.sm, transition:'all .15s',
   });
 
   const tabHeader = (
-    <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:16, flexWrap:'wrap', background:'var(--bg-table)', padding:4, borderRadius:12, border:'1px solid var(--border)', width:'fit-content' }}>
+    <div style={{ display:'flex', alignItems:'center', gap:sp.md, marginBottom:sp.xl, flexWrap:'wrap', background:'var(--bg-table)', padding:sp.sm, borderRadius:br.xl, border:'1px solid var(--border)', width:'fit-content' }}>
       <button style={tabStyle('overview')} onClick={() => setActiveTab('overview')}><Activity size={14} /> {t('OEE Overview')}</button>
-      <button style={tabStyle('downtime')} onClick={() => setActiveTab('downtime')}><AlertTriangle size={14} />         {t('Downtime Analysis')} <span style={{ fontSize:10, opacity:0.7 }}>({downtimeRecords.length})</span></button>
+      <button style={tabStyle('downtime')} onClick={() => setActiveTab('downtime')}><AlertTriangle size={14} />         {t('Downtime Analysis')} <span style={{ fontSize:fs.xs, opacity:0.7 }}>({downtimeRecords.length})</span></button>
       <button style={tabStyle('kpis')} onClick={() => setActiveTab('kpis')}><BarChart3 size={14} /> {t('Production KPIs')}</button>
     </div>
   );
 
   // ─── KPI card helper ──────────────────────────────────────────────────
   const kpiCard = (icon: React.ReactNode, label: string, value: string, sub: string, color: string) => (
-    <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+    <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
       <div style={{ width:48, height:48, borderRadius:br.xl, background:'color-mix(in srgb, '+color+' 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color }}>
         {icon}
       </div>
@@ -275,42 +275,42 @@ export function OeeKpiPage() {
   );
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
+    <div style={{ display:'flex', flexDirection:'column', gap:sp['2xl'] }}>
       {/* Header */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:sp.xl, flexWrap:'wrap' }}>
         <div>
           <h1 style={{ color:'var(--text-primary)', fontSize:fs['4xl'], fontWeight:700, margin:0 }}>{t('OEE & KPI Dashboard')}</h1>
-          <p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin:'4px 0 0' }}>{t('Overall Equipment Effectiveness, yield tracking, downtime analysis, and production KPIs')}</p>
+          <p style={{ color:'var(--text-secondary)', fontSize:fs.lg, margin:`${sp.sm}px 0 0` }}>{t('Overall Equipment Effectiveness, yield tracking, downtime analysis, and production KPIs')}</p>
         </div>
-        <div style={{ display:'flex', gap:8 }}>
+        <div style={{ display:'flex', gap:sp.md }}>
           <Button variant="secondary" onClick={() => setShowLogDowntime(true)} disabled={!canManage}><Plus size={14} /> {t('Log Downtime')}</Button>
         </div>
       </div>
 
       {/* Sticky filters row */}
-      <div style={{ position:'sticky', top:0, zIndex:10, display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', background:'var(--bg)', padding:'8px 0' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:8, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:'4px 8px 4px 12px' }}>
+      <div style={{ position:'sticky', top:0, zIndex:10, display:'flex', alignItems:'center', gap:sp.lg, flexWrap:'wrap', background:'var(--bg)', padding:`${sp.md}px 0` }}>
+        <div style={{ display:'flex', alignItems:'center', gap:sp.md, background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp.sm}px ${sp.md}px ${sp.sm}px ${sp.lg}px` }}>
           <Calendar size={14} style={{ color:'var(--text-muted)' }} />
-          <select value={dateRange} onChange={e => setDateRange(e.target.value)} style={{ ...controlStyle, border:'none', minHeight:32, padding:'4px 8px', background:'transparent', width:130 }}>
+          <select value={dateRange} onChange={e => setDateRange(e.target.value)} style={{ ...controlStyle, border:'none', minHeight:32, padding:`${sp.sm}px ${sp.md}px`, background:'transparent', width:130 }}>
             {dates.map(d => <option key={d} value={d}>{t(d)}</option>)}
           </select>
         </div>
         <div style={{ position:'relative' }}>
-          <Filter size={14} style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
-          <select value={wcFilter} onChange={e => setWcFilter(e.target.value)} style={{ ...controlStyle, paddingLeft:32, width:180 }}>
+          <Filter size={14} style={{ position:'absolute', left:sp.lg, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
+          <select value={wcFilter} onChange={e => setWcFilter(e.target.value)} style={{ ...controlStyle, paddingLeft:sp['4xl'], width:180 }}>
             {workCenters.map(w => <option key={w} value={w}>{t(w)}</option>)}
           </select>
         </div>
         <div style={{ position:'relative' }}>
-          <Clock size={14} style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
-          <select value={shiftFilter} onChange={e => setShiftFilter(e.target.value)} style={{ ...controlStyle, paddingLeft:32, width:140 }}>
+          <Clock size={14} style={{ position:'absolute', left:sp.lg, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
+          <select value={shiftFilter} onChange={e => setShiftFilter(e.target.value)} style={{ ...controlStyle, paddingLeft:sp['4xl'], width:140 }}>
             {shifts.map(s => <option key={s} value={s}>{t(s)}</option>)}
           </select>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:16 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:sp.xl }}>
         {kpiCard(<Gauge size={22} />, 'OEE %', summary.avgOEE.toFixed(1)+'%', 'Overall Equipment Effectiveness', oeeColor(summary.avgOEE))}
         {kpiCard(<Activity size={22} />, 'Availability %', summary.avgAvail.toFixed(1)+'%', 'Uptime / Planned production time', 'var(--accent)')}
         {kpiCard(<Target size={22} />, 'Performance %', summary.avgPerf.toFixed(1)+'%', 'Actual output / Ideal output', 'var(--success)')}
@@ -322,7 +322,7 @@ export function OeeKpiPage() {
 
       {oeeLoading && (
         <Panel>
-          <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
+          <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.md }}>
             {t('Loading OEE data...')}
           </div>
         </Panel>
@@ -330,7 +330,7 @@ export function OeeKpiPage() {
 
       {oeeError && (
         <Panel>
-          <div style={{ padding: 16, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
+          <div style={{ padding: sp.xl, background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderRadius: br.xl, color: 'var(--danger)', fontSize: fs.sm }}>
             {t('Error')}: {oeeError}
           </div>
         </Panel>
@@ -338,48 +338,48 @@ export function OeeKpiPage() {
 
       {/* ─── Tab 1: OEE Overview ────────────────────────────────────── */}
       {activeTab === 'overview' && (
-        <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
           {/* Current OEE scores */}
           <Panel>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16, padding:sp.xl }}>
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:sp.xl, padding:sp.xl }}>
               <div style={{ textAlign:'center' }}>
-                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:4 }}>{t('OEE')}</div>
-                <div style={{ fontSize:32, fontWeight:700, color: oeeColor(summary.avgOEE) }}>{summary.avgOEE.toFixed(1)}%</div>
+                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:sp.sm }}>{t('OEE')}</div>
+                <div style={{ fontSize:fs['5xl'], fontWeight:700, color: oeeColor(summary.avgOEE) }}>{summary.avgOEE.toFixed(1)}%</div>
                 <ProgressBar value={summary.avgOEE} tone={oeeTone(summary.avgOEE)} />
               </div>
               <div style={{ textAlign:'center' }}>
-                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:4 }}>{t('Availability')}</div>
-                <div style={{ fontSize:32, fontWeight:700, color:'var(--accent)' }}>{summary.avgAvail.toFixed(1)}%</div>
+                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:sp.sm }}>{t('Availability')}</div>
+                <div style={{ fontSize:fs['5xl'], fontWeight:700, color:'var(--accent)' }}>{summary.avgAvail.toFixed(1)}%</div>
                 <ProgressBar value={summary.avgAvail} tone="accent" />
               </div>
               <div style={{ textAlign:'center' }}>
-                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:4 }}>{t('Performance')}</div>
-                <div style={{ fontSize:32, fontWeight:700, color:'var(--success)' }}>{summary.avgPerf.toFixed(1)}%</div>
+                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:sp.sm }}>{t('Performance')}</div>
+                <div style={{ fontSize:fs['5xl'], fontWeight:700, color:'var(--success)' }}>{summary.avgPerf.toFixed(1)}%</div>
                 <ProgressBar value={summary.avgPerf} tone="success" />
               </div>
               <div style={{ textAlign:'center' }}>
-                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:4 }}>{t('Quality')}</div>
-                <div style={{ fontSize:32, fontWeight:700, color:'var(--info)' }}>{summary.avgQual.toFixed(1)}%</div>
+                <div style={{ fontSize:fs.xs, color:'var(--text-muted)', fontWeight:600, marginBottom:sp.sm }}>{t('Quality')}</div>
+                <div style={{ fontSize:fs['5xl'], fontWeight:700, color:'var(--info)' }}>{summary.avgQual.toFixed(1)}%</div>
                 <ProgressBar value={summary.avgQual} tone="accent" />
               </div>
             </div>
           </Panel>
 
           {/* Work center grid */}
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(320px, 1fr))', gap:16 }}>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(320px, 1fr))', gap:sp.xl }}>
             {(oeeMetrics.length ? oeeMetrics : presetOEE).map(wc => (
               <Panel key={wc.workCenterCode}>
                 <div style={{ padding:sp.xl }}>
-                  <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
+                  <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:sp.lg }}>
                     <div>
                       <strong style={{ fontSize:fs.lg, color:'var(--text-primary)' }}>{wc.workCenter}</strong>
                       <span style={{ fontSize:fs.xs, color:'var(--text-muted)', fontFamily:'var(--font-mono)', display:'block' }}>{wc.workCenterCode}</span>
                     </div>
                     <Badge tone={oeeTone(wc.oee)}>{wc.oee.toFixed(1)}% OEE</Badge>
                   </div>
-                  <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                  <div style={{ display:'flex', flexDirection:'column', gap:sp.md }}>
                     <div>
-                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:fs.sm, marginBottom:2 }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:fs.sm, marginBottom:sp.xs }}>
                         <span style={{ color:'var(--text-muted)' }}>{t('Availability')}</span>
                         <span style={{ fontWeight:600 }}>{wc.availability.toFixed(1)}%</span>
                       </div>
@@ -393,7 +393,7 @@ export function OeeKpiPage() {
                       <ProgressBar value={wc.performance} tone={wc.performance >= 90 ? 'success' : wc.performance >= 80 ? 'accent' : 'warning'} />
                     </div>
                     <div>
-                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:fs.sm, marginBottom:2 }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:fs.sm, marginBottom:sp.xs }}>
                         <span style={{ color:'var(--text-muted)' }}>{t('Quality')}</span>
                         <span style={{ fontWeight:600 }}>{wc.quality.toFixed(1)}%</span>
                       </div>
@@ -409,18 +409,18 @@ export function OeeKpiPage() {
 
       {/* ─── Tab 2: Downtime Analysis ───────────────────────────────── */}
       {activeTab === 'downtime' && (
-        <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
           {/* Summary stats */}
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16 }}>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:sp.xl }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--danger) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--danger)' }}><AlertTriangle size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total Downtime')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{totalDowntime} min</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--warning) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--warning)' }}><Clock size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Avg Duration')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{(downtimeRecords.length > 0 ? totalDowntime / downtimeRecords.length : 0).toFixed(0)} min</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><BarChart3 size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Events')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{downtimeRecords.length}</span></div>
             </div>
@@ -431,24 +431,24 @@ export function OeeKpiPage() {
               <table className="responsive-card-table" style={{ width:'100%', borderCollapse:'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom:'1px solid var(--border)' }}>
-                    {['Date','Work Center','Reason','Duration (min)','Category','Notes',''].map(h => <th key={h} style={{...th, padding:'12px 16px'}}>{t(h)}</th>)}
+                    {['Date','Work Center','Reason','Duration (min)','Category','Notes',''].map(h => <th key={h} style={{...th, padding:`${sp.lg}px ${sp.xl}px`}}>{t(h)}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDowntime.length === 0 ? (
-                    <tr><td colSpan={7} style={{ textAlign:'center', padding:40, color:'var(--text-muted)' }}>{t('No downtime records found')}</td></tr>
+                    <tr><td colSpan={7} style={{ textAlign:'center', padding:sp['5xl'], color:'var(--text-muted)' }}>{t('No downtime records found')}</td></tr>
                   ) : filteredDowntime.map(record => (
                     <tr key={record.id} style={{ borderBottom:'1px solid var(--border)', transition:'background .15s', cursor:'pointer' }}
                         onClick={() => { setSelectedDowntime(record); setShowDowntimeModal(true); }}
-                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--hover)'}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--bg-card-hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background='transparent'}>
-                      <td style={{ padding:'12px 16px', fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.date}</td>
-                      <td style={{ padding:'12px 16px' }}><strong>{record.workCenter}</strong></td>
-                      <td style={{ padding:'12px 16px' }}>{record.reason}</td>
-                      <td style={{ padding:'12px 16px', fontWeight:600 }}>{record.duration}</td>
-                      <td style={{ padding:'12px 16px' }}><span style={{ fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:6, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{record.category}</span></td>
-                      <td style={{ padding:'12px 16px', fontSize:fs.sm, color:'var(--text-secondary)', maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{record.notes}</td>
-                      <td style={{ padding:'12px 16px' }}><Eye size={14} style={{ color:'var(--text-muted)' }} /></td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.date}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><strong>{record.workCenter}</strong></td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}>{record.reason}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontWeight:600 }}>{record.duration}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><span style={{ fontSize:fs.xs, fontWeight:700, padding:`${sp.xs}px ${sp.md}px`, borderRadius:br.sm, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{record.category}</span></td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontSize:fs.sm, color:'var(--text-secondary)', maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{record.notes}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><Eye size={14} style={{ color:'var(--text-muted)' }} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -460,38 +460,38 @@ export function OeeKpiPage() {
 
       {/* ─── Tab 3: Production KPIs ─────────────────────────────────── */}
       {activeTab === 'kpis' && (
-        <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
           {/* KPI metrics cards */}
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:16 }}>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+<div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:sp.xl }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><BarChart3 size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Total Produced')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.totalProduced.toLocaleString()}</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--success) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--success)' }}><CheckCircle size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Good Units')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.goodUnits.toLocaleString()}</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--danger) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--danger)' }}><XCircle size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Reject Units')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.rejectUnits.toLocaleString()}</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--warning) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--warning)' }}><TrendingDown size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Reject Rate')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.rejectRate}%</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--success) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--success)' }}><TrendingUp size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Yield')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.yieldPercent}%</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><Activity size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('First Pass Yield')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.firstPassYield}%</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--accent) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--accent)' }}><Target size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Throughput')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.throughput} u/hr</span></div>
             </div>
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:sp['2xl']+'px', display:'flex', alignItems:'center', gap:16 }}>
+            <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:br['3xl'], padding:`${sp['2xl']}px`, display:'flex', alignItems:'center', gap:sp.xl }}>
               <div style={{ width:44, height:44, borderRadius:br.xl, background:'color-mix(in srgb, var(--text-muted) 12%, transparent)', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-muted)' }}><Clock size={22} /></div>
               <div><span style={{ color:'var(--text-muted)', fontSize:fs.sm, fontWeight:600 }}>{t('Cycle Time')}</span><span style={{ color:'var(--text-primary)', fontSize:fs['3xl'], fontWeight:700, display:'block' }}>{presetKPI.cycleTime} min</span></div>
             </div>
@@ -499,7 +499,7 @@ export function OeeKpiPage() {
 
           {/* Recent shifts table */}
           <Panel>
-            <div style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap:8 }}>
+            <div style={{ padding:`${sp.lg}px ${sp.xl}px`, borderBottom:'1px solid var(--border)', fontWeight:600, fontSize:fs.lg, display:'flex', alignItems:'center', gap:sp.md }}>
               <Clock size={16} style={{ color:'var(--accent)' }} />
               {t('Recent Shifts')}
             </div>
@@ -507,23 +507,23 @@ export function OeeKpiPage() {
               <table className="responsive-card-table" style={{ width:'100%', borderCollapse:'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom:'1px solid var(--border)' }}>
-                    {['Date','Shift','Work Center','Produced','Good','Reject','OEE %'].map(h => <th key={h} style={{...th, padding:'12px 16px'}}>{t(h)}</th>)}
+                    {['Date','Shift','Work Center','Produced','Good','Reject','OEE %'].map(h => <th key={h} style={{...th, padding:`${sp.lg}px ${sp.xl}px`}}>{t(h)}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredShifts.length === 0 ? (
-                    <tr><td colSpan={7} style={{ textAlign:'center', padding:40, color:'var(--text-muted)' }}>{t('No shift data found')}</td></tr>
+                    <tr><td colSpan={7} style={{ textAlign:'center', padding:sp['5xl'], color:'var(--text-muted)' }}>{t('No shift data found')}</td></tr>
                   ) : filteredShifts.map(record => (
                     <tr key={record.id} style={{ borderBottom:'1px solid var(--border)', transition:'background .15s' }}
-                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--hover)'}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='var(--bg-card-hover)'}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background='transparent'}>
-                      <td style={{ padding:'12px 16px', fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.date}</td>
-                      <td style={{ padding:'12px 16px' }}><span style={{ fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:6, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{record.shift}</span></td>
-                      <td style={{ padding:'12px 16px' }}><strong>{record.workCenter}</strong></td>
-                      <td style={{ padding:'12px 16px', fontWeight:600 }}>{record.produced.toLocaleString()}</td>
-                      <td style={{ padding:'12px 16px', color:'var(--success)', fontWeight:600 }}>{record.good.toLocaleString()}</td>
-                      <td style={{ padding:'12px 16px', color:'var(--danger)', fontWeight:600 }}>{record.reject.toLocaleString()}</td>
-                      <td style={{ padding:'12px 16px', fontWeight:700, color: oeeColor(record.oee) }}>{record.oee.toFixed(1)}%</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontFamily:'var(--font-mono)', fontSize:fs.sm }}>{record.date}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><span style={{ fontSize:fs.xs, fontWeight:700, padding:`${sp.xs}px ${sp.md}px`, borderRadius:br.sm, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{record.shift}</span></td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px` }}><strong>{record.workCenter}</strong></td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontWeight:600 }}>{record.produced.toLocaleString()}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, color:'var(--success)', fontWeight:600 }}>{record.good.toLocaleString()}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, color:'var(--danger)', fontWeight:600 }}>{record.reject.toLocaleString()}</td>
+                      <td style={{ padding:`${sp.lg}px ${sp.xl}px`, fontWeight:700, color: oeeColor(record.oee) }}>{record.oee.toFixed(1)}%</td>
                     </tr>
                   ))}
                 </tbody>
@@ -536,16 +536,16 @@ export function OeeKpiPage() {
       {/* ─── Modal: Downtime Detail ────────────────────────────────── */}
       {showDowntimeModal && selectedDowntime && (
         <Modal title={t('Downtime Details')} onClose={() => { setShowDowntimeModal(false); setSelectedDowntime(null); }}>
-          <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:sp.xl }}>
               <div><Field label={t('Date')}><div style={{ fontSize:fs.xl, fontWeight:600 }}>{selectedDowntime.date}</div></Field></div>
               <div><Field label={t('Work Center')}><div style={{ fontSize:fs.xl, fontWeight:600 }}>{selectedDowntime.workCenter}</div></Field></div>
               <div><Field label={t('Duration')}><div style={{ fontSize:fs.xl, fontWeight:600 }}>{selectedDowntime.duration} min</div></Field></div>
-              <div><Field label={t('Category')}><span style={{ fontSize:10, fontWeight:700, padding:'3px 10px', borderRadius:6, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{selectedDowntime.category}</span></Field></div>
+              <div><Field label={t('Category')}><span style={{ fontSize:fs.xs, fontWeight:700, padding:`${sp.xs}px ${sp.md}px`, borderRadius:br.sm, background:'color-mix(in srgb, var(--accent) 10%, transparent)', color:'var(--accent)' }}>{selectedDowntime.category}</span></Field></div>
             </div>
             <div><Field label={t('Reason')}><div style={{ fontSize:fs.lg, fontWeight:600 }}>{selectedDowntime.reason}</div></Field></div>
             <div><Field label={t('Notes')}><p style={{ color:'var(--text-secondary)', margin:0 }}>{selectedDowntime.notes}</p></Field></div>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:sp.xl }}>
               <div><Field label={t('Operator')}><span style={{ fontWeight:600 }}>{selectedDowntime.operator}</span></Field></div>
               <div><Field label={t('Shift')}><span style={{ fontWeight:600 }}>{selectedDowntime.shift}</span></Field></div>
             </div>
@@ -559,8 +559,8 @@ export function OeeKpiPage() {
       {/* ─── Modal: Log Downtime ───────────────────────────────────── */}
       {showLogDowntime && (
         <Modal title={t('Log Downtime')} onClose={() => { setShowLogDowntime(false); resetDowntimeForm(); }}>
-          <form onSubmit={(e) => { e.preventDefault(); submitDowntime(); }} style={{ display:'flex', flexDirection:'column', gap:16 }}>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+          <form onSubmit={(e) => { e.preventDefault(); submitDowntime(); }} style={{ display:'flex', flexDirection:'column', gap:sp.xl }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:sp.lg }}>
               <Field label={t('Date')}><input type="date" value={fDate} onChange={e => setFDate(e.target.value)} required style={{...controlStyle}} /></Field>
               <Field label={t('Work Center')}>
                 <select value={fWorkCenter} onChange={e => setFWorkCenter(e.target.value)} style={{...controlStyle}}>
@@ -582,7 +582,7 @@ export function OeeKpiPage() {
             </div>
             <Field label={t('Reason')}><input value={fReason} onChange={e => setFReason(e.target.value)} required placeholder="Describe the downtime reason" style={{...controlStyle}} /></Field>
             <Field label={t('Notes')}><textarea value={fNotes} onChange={e => setFNotes(e.target.value)} rows={3} style={{...controlStyle, width:'100%', resize:'vertical'}} /></Field>
-            <div style={{ display:'flex', justifyContent:'flex-end', gap:8 }}>
+            <div style={{ display:'flex', justifyContent:'flex-end', gap:sp.md }}>
               <Button variant="secondary" type="button" onClick={() => { setShowLogDowntime(false); resetDowntimeForm(); }}>{t('Cancel')}</Button>
               <Button type="submit">{t('Log Downtime')}</Button>
             </div>

@@ -322,14 +322,10 @@ async function _tryRefreshToken(): Promise<boolean> {
 
 async function _doRefresh(): Promise<boolean> {
   try {
-    const state = _storeGetState?.();
-    const refreshToken = state?.session?.refreshToken;
-    if (!refreshToken) return false;
-
     const res = await fetch(apiUrl('/auth/refresh'), {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
     });
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) return false;
@@ -387,39 +383,17 @@ async function _doPlatformRefresh(): Promise<boolean> {
 }
 
 function persistedAccessToken() {
-  // 1. In-memory Zustand store first (always up-to-date — no I/O race)
-  try {
-    const state = _storeGetState?.();
-    if (state?.session?.accessToken) {
-      return state.session.accessToken;
-    }
-  } catch {
-    // ignore
-  }
-
-  // 2. Fallback to localStorage (may be stale if persist flushed async)
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem('rhinopeak-saas-state-v2');
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed?.state?.session?.accessToken ?? null;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const accessToken = persistedAccessToken();
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
-  if (accessToken && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${accessToken}`);
-  }
 
   const response = await fetch(apiUrl(path), {
     ...options,
     cache: 'no-store',
+    credentials: 'include',
     headers,
   });
   const payload = await response.json().catch(() => ({}));
@@ -447,6 +421,7 @@ async function publicRequest<T>(path: string, options: RequestInit = {}): Promis
   const response = await fetch(apiUrl(path), {
     ...options,
     cache: 'no-store',
+    credentials: 'include',
     headers,
   });
   const payload = await response.json().catch(() => ({}));
@@ -468,6 +443,7 @@ async function platformRequest<T>(path: string, accessToken?: string, options: R
   const response = await fetch(apiUrl(path), {
     ...options,
     cache: 'no-store',
+    credentials: 'include',
     headers,
   });
   const payload = await response.json().catch(() => ({}));
@@ -1212,6 +1188,78 @@ export async function revokePlatformSession(accessToken: string, sessionId: stri
 export async function logoutPlatformAdmin(accessToken?: string) {
   return platformRequest<{ ok: boolean }>('/platform/auth/logout', accessToken, {
     method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Plans & Features API (public + platform)
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getPlans() {
+  return publicRequest<{ plans: import('@/lib/domain').Plan[] }>('/plans');
+}
+
+export async function getPlanFeatures() {
+  return publicRequest<{ features: import('@/lib/domain').PlanFeature[] }>('/plan-features');
+}
+
+export async function createPlatformPlan(accessToken: string, input: {
+  name: string;
+  slug: string;
+  description: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  currency: string;
+  featureIds: string[];
+  highlighted: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  badgeText?: string;
+  ctaText: string;
+  ctaHref: string;
+}) {
+  return platformRequest<{ plan: import('@/lib/domain').Plan }>('/platform/plans', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function patchPlatformPlan(accessToken: string, planId: string, patch: Partial<import('@/lib/domain').Plan>) {
+  return platformRequest<{ plan: import('@/lib/domain').Plan }>(`/platform/plans/${planId}`, accessToken, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePlatformPlan(accessToken: string, planId: string) {
+  return platformRequest<{ ok: boolean }>(`/platform/plans/${planId}`, accessToken, {
+    method: 'DELETE',
+    body: JSON.stringify({}),
+  });
+}
+
+export async function createPlatformPlanFeature(accessToken: string, input: {
+  name: string;
+  description: string;
+  category: import('@/lib/domain').PlanFeature['category'];
+}) {
+  return platformRequest<{ feature: import('@/lib/domain').PlanFeature }>('/platform/plan-features', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function patchPlatformPlanFeature(accessToken: string, featureId: string, patch: Partial<import('@/lib/domain').PlanFeature>) {
+  return platformRequest<{ feature: import('@/lib/domain').PlanFeature }>(`/platform/plan-features/${featureId}`, accessToken, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePlatformPlanFeature(accessToken: string, featureId: string) {
+  return platformRequest<{ ok: boolean }>(`/platform/plan-features/${featureId}`, accessToken, {
+    method: 'DELETE',
     body: JSON.stringify({}),
   });
 }

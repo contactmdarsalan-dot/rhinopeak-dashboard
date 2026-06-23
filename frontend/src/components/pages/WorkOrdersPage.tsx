@@ -58,11 +58,11 @@ const sampleInventory: InventoryProduct[] = [
 
 function statusBadge(s: string) {
   const c = statusColor[s] || 'var(--text-muted)';
-  return <span style={{ background: 'color-mix(in srgb, ' + c + ' 12%, transparent)', color: c, fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6 }}>{s}</span>;
+  return <span style={{ background: 'color-mix(in srgb, ' + c + ' 12%, transparent)', color: c, fontSize: fs.xs, fontWeight: 700, padding: `${sp.xs}px ${sp.md}px`, borderRadius: br.sm }}>{s}</span>;
 }
 
 function priorityBadge(p: string) {
-  return <span style={{ color: priorityColor[p] || 'var(--text-muted)', fontWeight: 600, fontSize: 11 }}>{p}</span>;
+  return <span style={{ color: priorityColor[p] || 'var(--text-muted)', fontWeight: 600, fontSize: fs.sm }}>{p}</span>;
 }
 
 function checkMaterialAvailability(bomId: string, qty: number): MaterialCheckItem[] {
@@ -272,33 +272,33 @@ export function WorkOrdersPage() {
 
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>{t('Work Orders')}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: '4px 0 0' }}>{t('Create and track production orders with scheduling and priorities')}</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: `${sp.sm}px 0 0` }}>{t('Create and track production orders with scheduling and priorities')}</p>
         </div>
         <Button onClick={() => openModal()} disabled={!canManage}><Plus size={14} /> {t('Add Work Order')}</Button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.xl }}>
         {[
           { icon: ClipboardList, color: 'var(--accent)', label: t('Total Orders'), value: records.length },
           { icon: CheckCircle2, color: 'var(--success)', label: t('Completed'), value: records.filter(r => r.status === 'Completed').length },
           { icon: AlertTriangle, color: 'var(--warning)', label: t('In Progress'), value: records.filter(r => r.status === 'In Progress' || r.status === 'Released').length },
           { icon: BarChart3, color: 'var(--accent)', label: t('Avg Completion'), value: records.filter(r => r.status === 'Completed').length > 0 ? '-89%' : 'N/A' },
         ].map(stat => (
-          <div key={stat.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div key={stat.label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp['2xl'] + 'px', display: 'flex', alignItems: 'center', gap: sp.xl }}>
             <div style={{ width: 44, height: 44, borderRadius: br.xl, background: 'color-mix(in srgb, ' + stat.color + ' 12%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: stat.color }}><stat.icon size={22} /></div>
             <div><span style={{ color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 600 }}>{stat.label}</span><span style={{ color: 'var(--text-primary)', fontSize: fs['3xl'], fontWeight: 700, display: 'block' }}>{stat.value}</span></div>
           </div>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', paddingBottom: 2 }}>
+      <div style={{ display: 'flex', gap: sp.sm, borderBottom: '1px solid var(--border)', paddingBottom: sp.xs }}>
         {(['list', 'gantt'] as Tab[]).map(tabKey => (
           <button key={tabKey} onClick={() => setTab(tabKey)}
-            style={{ background: tab === tabKey ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'transparent', border: 'none', borderRadius: '8px 8px 0 0', padding: '8px 20px', cursor: 'pointer', color: tab === tabKey ? 'var(--accent)' : 'var(--text-muted)', fontWeight: 600, fontSize: fs.sm, borderBottom: tab === tabKey ? '2px solid var(--accent)' : '2px solid transparent', transition: 'all .15s' }}>
+            style={{ background: tab === tabKey ? 'color-mix(in srgb, var(--accent) 10%, transparent)' : 'transparent', border: 'none', borderRadius: `${br.md}px ${br.md}px 0 0`, padding: `${sp.md}px ${sp['2xl']}px`, cursor: 'pointer', color: tab === tabKey ? 'var(--accent)' : 'var(--text-muted)', fontWeight: 600, fontSize: fs.sm, borderBottom: tab === tabKey ? '2px solid var(--accent)' : '2px solid transparent', transition: 'all .15s' }}>
             {tabKey === 'list' ? t('List View') : t('Gantt View')}
           </button>
         ))}
@@ -307,7 +307,7 @@ export function WorkOrdersPage() {
 
       {tab === 'list' && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br['3xl'], padding: sp.xl }}>
             <div style={{ position: 'relative', flex: '1 1 240px' }}>
               <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
               <input value={search} onChange={e => { setSearch(e.target.value); setCurrentPage(1); }} placeholder={t('Search work orders...')} style={{ ...controlStyle, paddingLeft: 36 }} />
@@ -327,26 +327,26 @@ export function WorkOrdersPage() {
               <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead><tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Order No', 'Product', 'Qty', 'Produced', 'Scrap', 'Priority', 'Status', 'Schedule', 'Work Center', ''].map(h => (
-                    <th key={h} style={{ ...th, padding: '12px 16px' }}>{t(h)}</th>
+                    <th key={h} style={{ ...th, padding: `${sp.lg}px ${sp.xl}px` }}>{t(h)}</th>
                   ))}
                 </tr></thead>
                 <tbody>{paginated.length === 0 ? (
-                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No work orders found')}</td></tr>
+                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No work orders found')}</td></tr>
                 ) : paginated.map(record => (
                   <tr key={record.id} style={{ borderBottom: '1px solid var(--border)', transition: 'background .15s' }}
                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--hover)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{record.orderNo}</td>
-                    <td style={{ padding: '12px 16px' }}><strong>{record.productName}</strong><br /><span style={{ fontSize: fs.sm, color: 'var(--text-muted)' }}>{record.productId}</span></td>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>{record.quantity}</td>
-                    <td style={{ padding: '12px 16px' }}>{record.quantityProduced}</td>
-                    <td style={{ padding: '12px 16px', color: 'var(--danger)' }}>{record.quantityScrapped}</td>
-                    <td style={{ padding: '12px 16px' }}>{priorityBadge(record.priority)}</td>
-                    <td style={{ padding: '12px 16px' }}>{statusBadge(record.status)}</td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{record.scheduledStart} &rarr; {record.scheduledEnd}</td>
-                    <td style={{ padding: '12px 16px', fontSize: fs.sm, color: 'var(--text-secondary)' }}>{record.workCenterName || '—'}</td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <div style={{ display: 'flex', gap: 4 }}>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{record.orderNo}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}><strong>{record.productName}</strong><br /><span style={{ fontSize: fs.sm, color: 'var(--text-muted)' }}>{record.productId}</span></td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontWeight: 600 }}>{record.quantity}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{record.quantityProduced}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, color: 'var(--danger)' }}>{record.quantityScrapped}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{priorityBadge(record.priority)}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>{statusBadge(record.status)}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-secondary)' }}>{record.scheduledStart} &rarr; {record.scheduledEnd}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px`, fontSize: fs.sm, color: 'var(--text-secondary)' }}>{record.workCenterName || '—'}</td>
+                    <td style={{ padding: `${sp.lg}px ${sp.xl}px` }}>
+                      <div style={{ display: 'flex', gap: sp.sm }}>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => openModal(record)} disabled={!canManage} title="Edit"><Edit3 size={14} /></UIButton>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => openOpsTracking(record)} title="Track operations" style={{ color: 'var(--accent)' }}><ClipboardCheck size={14} /></UIButton>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => openMaterialCheck(record)} title="Check materials" style={{ color: 'var(--warning)' }}><Package size={14} /></UIButton>
@@ -358,7 +358,7 @@ export function WorkOrdersPage() {
               </table>
             </div>
             {totalPages > 1 && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '16px 0', borderTop: '1px solid var(--border)', marginTop: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: sp.lg, padding: `${sp.xl}px 0`, borderTop: '1px solid var(--border)', marginTop: sp.md }}>
                 <UIButton variant="ghost" size="sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(p => p - 1)}><ChevronLeft size={16} /> {t('Prev')}</UIButton>
                 <span style={{ color: 'var(--text-secondary)', fontSize: fs.sm }}>{t('Page')} {currentPage} {t('of')} {totalPages}</span>
                 <UIButton variant="ghost" size="sm" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(p => p + 1)}>{t('Next')} <ChevronRight size={16} /></UIButton>
@@ -371,12 +371,12 @@ export function WorkOrdersPage() {
 
       {tab === 'gantt' && (
         <Panel>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: sp.xl }}>
             <h3 style={{ margin: 0, fontSize: fs.lg, fontWeight: 600, color: 'var(--text-primary)' }}>{t('Production Schedule') + ' - Gantt Chart'}</h3>
-            <div style={{ display: 'flex', gap: 16, fontSize: fs.xs, alignItems: 'center' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--warning) 60%, transparent)', display: 'inline-block' }} /> {t('In Progress')}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--success) 60%, transparent)', display: 'inline-block' }} /> {t('Completed')}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--text-muted) 40%, transparent)', display: 'inline-block' }} /> {t('Draft')}</span>
+            <div style={{ display: 'flex', gap: sp.xl, fontSize: fs.xs, alignItems: 'center' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--warning) 60%, transparent)', display: 'inline-block' }} /> {t('In Progress')}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--success) 60%, transparent)', display: 'inline-block' }} /> {t('Completed')}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--text-muted) 40%, transparent)', display: 'inline-block' }} /> {t('Draft')}</span>
             </div>
           </div>
 
@@ -388,7 +388,7 @@ export function WorkOrdersPage() {
                   d.setDate(d.getDate() + i);
                   const isWeekend = d.getDay() === 0 || d.getDay() === 6;
                   return (
-                    <div key={i} style={{ width: ganttDayW, minWidth: ganttDayW, textAlign: 'center', fontSize: 9, color: isWeekend ? 'var(--text-muted)' : 'var(--text-secondary)', background: isWeekend ? 'color-mix(in srgb, var(--border) 30%, transparent)' : 'transparent', paddingTop: 4 }}>
+                    <div key={i} style={{ width: ganttDayW, minWidth: ganttDayW, textAlign: 'center', fontSize: 9, color: isWeekend ? 'var(--text-muted)' : 'var(--text-secondary)', background: isWeekend ? 'color-mix(in srgb, var(--border) 30%, transparent)' : 'transparent', paddingTop: sp.sm }}>
                       {d.getDate()}
                     </div>
                   );
@@ -396,12 +396,12 @@ export function WorkOrdersPage() {
               </div>
 
               {ganttRows.length === 0 && (
-                <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('No scheduled orders to display')}</div>
+                <div style={{ padding: sp['5xl'], textAlign: 'center', color: 'var(--text-muted)' }}>{t('No scheduled orders to display')}</div>
               )}
 
               {ganttRows.map(row => (
                 <div key={row.wcId} style={{ borderBottom: '1px solid var(--border)', minHeight: ganttRowH, position: 'relative' }}>
-                  <div style={{ position: 'absolute', left: 0, top: 0, width: 176, height: ganttRowH, display: 'flex', alignItems: 'center', padding: '0 8px', fontWeight: 600, fontSize: fs.sm, color: 'var(--text-primary)', background: 'var(--bg-card)', borderRight: '1px solid var(--border)', zIndex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.wcName}</div>
+                  <div style={{ position: 'absolute', left: 0, top: 0, width: 176, height: ganttRowH, display: 'flex', alignItems: 'center', padding: `0 ${sp.md}px`, fontWeight: 600, fontSize: fs.sm, color: 'var(--text-primary)', background: 'var(--bg-card)', borderRight: '1px solid var(--border)', zIndex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.wcName}</div>
                   <div style={{ marginLeft: 180, display: 'flex', height: ganttRowH }}>
                     {Array.from({ length: ganttDayCount }).map((_, i) => {
                       const d = new Date(ganttRange.start);
@@ -421,15 +421,15 @@ export function WorkOrdersPage() {
                       return (
                         <div key={wo.id} style={{
                           position: 'absolute', left: Math.max(0, left), top: 6, width: Math.min(width, ganttTotalW - left),
-                          height: ganttRowH - 12, borderRadius: 6,
+                          height: ganttRowH - 12, borderRadius: br.sm,
                           background: 'color-mix(in srgb, ' + barColor + ' ' + (barOpacity * 100) + '%, transparent)',
                           border: '1px solid ' + barColor,
-                          display: 'flex', alignItems: 'center', padding: '0 8px', gap: 4,
+                          display: 'flex', alignItems: 'center', padding: `0 ${sp.md}px`, gap: sp.sm,
                           cursor: 'pointer', overflow: 'hidden', whiteSpace: 'nowrap',
                           transition: 'all .15s', zIndex: 3,
                         }} title={wo.orderNo + ': ' + wo.productName} onClick={() => openModal(wo)}>
-                          <span style={{ fontSize: 10, fontWeight: 700, color: wo.status === 'Completed' ? 'var(--success)' : 'var(--text-primary)', textShadow: '0 0 4px var(--bg-card)' }}>{wo.orderNo}</span>
-                          {width > 100 && <span style={{ fontSize: 9, color: 'var(--text-secondary)', marginLeft: 4 }}>{wo.quantityProduced}/{wo.quantity}</span>}
+                          <span style={{ fontSize: fs.xs, fontWeight: 700, color: wo.status === 'Completed' ? 'var(--success)' : 'var(--text-primary)', textShadow: '0 0 4px var(--bg-card)' }}>{wo.orderNo}</span>
+                          {width > 100 && <span style={{ fontSize: 9, color: 'var(--text-secondary)', marginLeft: sp.sm }}>{wo.quantityProduced}/{wo.quantity}</span>}
                         </div>
                       );
                     })}
@@ -451,8 +451,8 @@ export function WorkOrdersPage() {
 
       {showModal && (
         <Modal title={editingId ? t('Edit Work Order') : t('Add Work Order')} onClose={() => { setShowModal(false); reset(); }}>
-          <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg }}>
               <div><Field label={t('Order No')}><input value={fONo} onChange={e => setFONo(e.target.value)} placeholder="WO-2026-001" style={{ ...controlStyle, width: '100%' }} /></Field></div>
               <div><Field label={t('Product ID')}><input value={fProdId} onChange={e => setFProdId(e.target.value)} required placeholder="P001" style={{ ...controlStyle, width: '100%' }} /></Field></div>
               <div><Field label={t('Product Name')}><input value={fProdName} onChange={e => setFProdName(e.target.value)} required placeholder="Assembly A" style={{ ...controlStyle, width: '100%' }} /></Field></div>
@@ -471,7 +471,7 @@ export function WorkOrdersPage() {
               <div><Field label={t('Actual End')}><input type="date" value={fActEnd} onChange={e => setFActEnd(e.target.value)} style={{ ...controlStyle, width: '100%' }} /></Field></div>
             </div>
             <div><Field label={t('Notes')}><textarea value={fNotes} onChange={e => setFNotes(e.target.value)} rows={2} style={{ ...controlStyle, width: '100%', resize: 'vertical' }} /></Field></div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md }}>
               <Button variant="secondary" type="button" onClick={() => { setShowModal(false); reset(); }}>{t('Cancel')}</Button>
               <Button type="submit">{editingId ? t('Update') : t('Create')}</Button>
             </div>
@@ -482,31 +482,31 @@ export function WorkOrdersPage() {
 
       {showOpsModal && currentOpsWorkOrder && (
         <Modal title={'Operations - ' + currentOpsWorkOrder.orderNo} onClose={() => { setShowOpsModal(false); setOpsTrackingId(null); }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, background: 'var(--bg-table)', borderRadius: br.xl }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, padding: sp.lg, background: 'var(--bg-table)', borderRadius: br.xl }}>
               <div><strong style={{ fontSize: fs.lg }}>{currentOpsWorkOrder.productName}</strong><br /><span style={{ fontSize: fs.sm, color: 'var(--text-muted)' }}>{currentOpsWorkOrder.productId} - Qty: {currentOpsWorkOrder.quantity}</span></div>
               <div style={{ marginLeft: 'auto' }}>{statusBadge(currentOpsWorkOrder.status)}</div>
             </div>
 
             {(currentOpsWorkOrder.operations || []).length === 0 ? (
-              <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('No operations defined. Add a routing to enable operation tracking.')}</div>
+              <div style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('No operations defined. Add a routing to enable operation tracking.')}</div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 100px 80px 80px 80px 110px', gap: 8, padding: '8px 12px', fontWeight: 600, fontSize: fs.xs, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 100px 80px 80px 80px 110px', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, fontWeight: 600, fontSize: fs.xs, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
                   <span>#</span><span>{t('Operation')}</span><span>{t('WC')}</span><span>{t('Setup')}</span><span>{t('Run')}</span><span>{t('Status')}</span><span>{t('Actions')}</span>
                 </div>
                 {(currentOpsWorkOrder.operations || []).map(op => (
-                  <div key={op.operationNo} style={{ display: 'grid', gridTemplateColumns: '30px 1fr 100px 80px 80px 80px 110px', gap: 8, padding: '8px 12px', alignItems: 'center', borderBottom: '1px solid var(--border)', fontSize: fs.sm }}>
+                  <div key={op.operationNo} style={{ display: 'grid', gridTemplateColumns: '30px 1fr 100px 80px 80px 80px 110px', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, alignItems: 'center', borderBottom: '1px solid var(--border)', fontSize: fs.sm }}>
                     <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{op.operationNo}</span>
                     <span>
                       <strong>{op.operationName}</strong>
-                      {op.operatorName && <span style={{ display: 'block', fontSize: fs.xs, color: 'var(--text-muted)' }}><User size={10} style={{ display: 'inline', marginRight: 2 }} />{op.operatorName}</span>}
+                      {op.operatorName && <span style={{ display: 'block', fontSize: fs.xs, color: 'var(--text-muted)' }}><User size={10} style={{ display: 'inline', marginRight: sp.xs }} />{op.operatorName}</span>}
                     </span>
                     <span style={{ fontSize: fs.xs, color: 'var(--text-secondary)' }}>{op.workCenterName}</span>
                     <span style={{ fontSize: fs.xs, color: 'var(--text-secondary)' }}>{op.actualSetupMin ?? op.plannedSetupMin} min</span>
                     <span style={{ fontSize: fs.xs, color: 'var(--text-secondary)' }}>{op.actualRunMin ?? op.plannedRunMin} min</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{opStatusIcon(op.status)} <span style={{ fontSize: fs.xs }}>{op.status}</span></span>
-                    <div style={{ display: 'flex', gap: 4 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>{opStatusIcon(op.status)} <span style={{ fontSize: fs.xs }}>{op.status}</span></span>
+                    <div style={{ display: 'flex', gap: sp.sm }}>
                       {op.status === 'Pending' && (
                         <UIButton variant="ghost" size="icon-sm" onClick={() => updateOpStatus(currentOpsWorkOrder.id, op.operationNo, { status: 'In Progress', startedAt: new Date().toISOString() })} style={{ color: 'var(--warning)' }} title="Start"><PlayCircle size={13} /></UIButton>
                       )}
@@ -529,8 +529,8 @@ export function WorkOrdersPage() {
               const total = ops.length;
               const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
               return total > 0 ? (
-                <div style={{ marginTop: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.xs, color: 'var(--text-muted)', marginBottom: 4 }}>
+                <div style={{ marginTop: sp.lg }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.xs, color: 'var(--text-muted)', marginBottom: sp.sm }}>
                     <span>{t('Progress')}: {completed}/{total} {t('operations completed')}</span>
                     <span>{pct}%</span>
                   </div>
@@ -548,16 +548,16 @@ export function WorkOrdersPage() {
 
       {showMatModal && (
         <Modal title={'Material Availability - ' + matCheckTitle} onClose={() => { setShowMatModal(false); setMatCheckItems([]); }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
             {matCheckItems.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>{t('BOM not found for this work order')}</div>
+              <div style={{ textAlign: 'center', padding: sp['5xl'], color: 'var(--text-muted)' }}>{t('BOM not found for this work order')}</div>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px 80px', gap: 8, padding: '8px 12px', fontWeight: 600, fontSize: fs.xs, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px 80px', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, fontWeight: 600, fontSize: fs.xs, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
                   <span>{t('Component')}</span><span>{t('Required')}</span><span>{t('Available')}</span><span>{t('Short')}</span><span>{t('Status')}</span>
                 </div>
                 {matCheckItems.map(item => (
-                  <div key={item.componentId} style={{ display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px 80px', gap: 8, padding: '8px 12px', alignItems: 'center', fontSize: fs.sm, borderBottom: '1px solid var(--border)' }}>
+                  <div key={item.componentId} style={{ display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px 80px', gap: sp.md, padding: `${sp.md}px ${sp.lg}px`, alignItems: 'center', fontSize: fs.sm, borderBottom: '1px solid var(--border)' }}>
                     <span><strong>{item.componentName}</strong><br /><span style={{ fontSize: fs.xs, color: 'var(--text-muted)' }}>{item.componentId}</span></span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{item.requiredQty} {item.unit}</span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: fs.sm }}>{item.availableStock}</span>
@@ -565,15 +565,15 @@ export function WorkOrdersPage() {
                     <span>{statusBadge(item.status)}</span>
                   </div>
                 ))}
-                <div style={{ marginTop: 12, padding: 12, borderRadius: br.xl, background: 'var(--bg-table)' }}>
+                <div style={{ marginTop: sp.lg, padding: sp.lg, borderRadius: br.xl, background: 'var(--bg-table)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: fs.sm }}>
                     <span>{t('Total components')}: <strong>{matCheckItems.length}</strong></span>
                     <span style={{ color: 'var(--success)' }}>{t('Available')}: <strong>{matCheckItems.filter(i => i.status === 'Available').length}</strong></span>
                     <span style={{ color: 'var(--danger)' }}>{t('Short')}: <strong>{matCheckItems.filter(i => i.status === 'Short' || i.status === 'Out of Stock').length}</strong></span>
                   </div>
                   {matCheckItems.some(i => i.status !== 'Available') && (
-                    <div style={{ marginTop: 8 }}>
-                      <span style={{ background: 'color-mix(in srgb, var(--warning) 12%, transparent)', color: 'var(--warning)', fontSize: fs.xs, padding: '6px 12px', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ marginTop: sp.md }}>
+                      <span style={{ background: 'color-mix(in srgb, var(--warning) 12%, transparent)', color: 'var(--warning)', fontSize: fs.xs, padding: '6px 12px', borderRadius: br.sm, display: 'flex', alignItems: 'center', gap: sp.sm }}>
                         <AlertTriangle size={12} /> {t('Some materials are short. Consider adjusting the production quantity or postponing the order.')}
                       </span>
                     </div>
