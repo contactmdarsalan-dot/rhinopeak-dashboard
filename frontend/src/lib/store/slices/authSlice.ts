@@ -46,6 +46,8 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
       currentUser: user,
       session,
       lastNotice: notice ?? null,
+      backendStatus: 'online',
+      backendMessage: '',
     });
   },
 
