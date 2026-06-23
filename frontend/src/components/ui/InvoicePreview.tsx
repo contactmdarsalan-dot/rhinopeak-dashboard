@@ -238,7 +238,7 @@ export function InvoicePreview({
       <div style={{ display: 'flex', gap: 10, marginTop: 10, justifyContent: 'flex-end' }} className="no-print">
         {onPrint && <Button variant="outline" onClick={onPrint}><Printer size={14} /> Print</Button>}
         {onDownload && <Button variant="outline" onClick={onDownload}><Download size={14} /> Download</Button>}
-        {onWhatsApp && <Button variant="default" onClick={onWhatsApp} style={{ background: '#25D366', borderColor: '#25D366' }}><MessageSquare size={14} /> WhatsApp</Button>}
+        {onWhatsApp && <Button variant="default" onClick={onWhatsApp} style={{ background: 'var(--whatsapp)', borderColor: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)' }}><MessageSquare size={14} /> WhatsApp</Button>}
       </div>
     </div>
   );

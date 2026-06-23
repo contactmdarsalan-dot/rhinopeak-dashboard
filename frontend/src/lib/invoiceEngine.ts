@@ -1,6 +1,7 @@
 'use client';
 
 import { type Address, type AppSettings, type Business, type Currency, type Customer, type InvoiceTemplate, type Sale } from '@/lib/domain';
+import { useAppStore } from '@/lib/store';
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   NPR: 'Rs.', USD: '$', EUR: '€', GBP: '£', INR: '₹', AUD: 'A$', CAD: 'C$', BDT: '৳', LKR: '₨', AED: 'د.إ',
@@ -151,6 +152,7 @@ function renderStyle(template: InvoiceTemplate): string {
     .badge { display: inline-block; background: ${color}15; color: ${color}; padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 650; }
     .whatsapp-btn { display: inline-flex; align-items: center; gap: 6px; background: #25D366; color: #fff; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 650; border: none; cursor: pointer; margin-top: 6px; }
     .whatsapp-btn:hover { background: #1da851; }
+    .whatsapp-btn:visited, .whatsapp-btn:active { color: #fff; }
     @media print { body { padding: 0; } .no-print { display: none; } .invoice-container { border: none; padding: 0; } }
     ${isThermal ? '@page { size: 80mm auto; margin: 0; }' : ''}
   `;
@@ -412,118 +414,135 @@ interface CustomWindow extends Window {
   html2pdf?: Html2PdfFunction;
 }
 
-export function downloadPdf(filename: string, htmlContent: string) {
-  if (typeof window === 'undefined') return;
+let html2pdfPromise: Promise<void> | null = null;
 
-  const runHtml2Pdf = (html2pdf: Html2PdfFunction) => {
-    const element = document.createElement('div');
-    element.innerHTML = htmlContent;
-    element.style.position = 'absolute';
-    element.style.left = '-9999px';
-    element.style.top = '-9999px';
-    document.body.appendChild(element);
+const H2P_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const H2P_LOCAL = '/html2pdf.bundle.min.js';
 
-    const opt = {
-      margin: 10,
-      filename: filename,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-    html2pdf().from(element).set(opt).save().then(() => {
-      document.body.removeChild(element);
-    }).catch((err: unknown) => {
-      console.error('PDF generation error:', err);
-      document.body.removeChild(element);
-    });
-  };
-
+function getHtml2Pdf(): Promise<Html2PdfFunction> {
   const customWindow = window as unknown as CustomWindow;
   if (customWindow.html2pdf) {
-    runHtml2Pdf(customWindow.html2pdf);
-  } else {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-    script.onload = () => {
-      if (customWindow.html2pdf) {
-        runHtml2Pdf(customWindow.html2pdf);
-      }
-    };
-    script.onerror = () => {
-      console.error('Failed to load html2pdf.js from CDN');
-    };
-    document.head.appendChild(script);
+    return Promise.resolve(customWindow.html2pdf);
+  }
+  if (!html2pdfPromise) {
+    html2pdfPromise = new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = H2P_CDN;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        // CDN failed — try local copy
+        const local = document.createElement('script');
+        local.src = H2P_LOCAL;
+        local.onload = () => resolve();
+        local.onerror = () => reject(new Error('html2pdf.js failed to load from CDN and local fallback'));
+        document.head.appendChild(local);
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return html2pdfPromise.then(() => {
+    if (customWindow.html2pdf) return customWindow.html2pdf;
+    throw new Error('html2pdf not available after load');
+  });
+}
+
+export function preloadHtml2Pdf() {
+  if (typeof window === 'undefined') return;
+  getHtml2Pdf().catch(() => undefined);
+}
+
+function pdfGenerationOptions(filename: string) {
+  return {
+    margin: 10,
+    filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+  };
+}
+
+function runHtml2Pdf(html2pdf: Html2PdfFunction, htmlContent: string): Promise<{ element: HTMLElement; remove: () => void }> {
+  const element = document.createElement('div');
+  element.innerHTML = htmlContent;
+  element.style.position = 'absolute';
+  element.style.left = '-9999px';
+  element.style.top = '-9999px';
+  document.body.appendChild(element);
+
+  return Promise.resolve({ element, remove: () => { if (document.body.contains(element)) document.body.removeChild(element); } });
+}
+
+export async function downloadPdf(filename: string, htmlContent: string) {
+  if (typeof window === 'undefined') return;
+
+  try {
+    const html2pdf = await getHtml2Pdf();
+    const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
+    const opt = pdfGenerationOptions(filename);
+    try {
+      await html2pdf().from(element).set(opt).save();
+    } finally {
+      remove();
+    }
+  } catch (err) {
+    console.error('PDF generation failed:', err);
+    useAppStore.setState({ lastNotice: 'PDF generation failed. Check console or try again.' });
   }
 }
 
-export function sharePdfOnWhatsApp(filename: string, htmlContent: string, fallbackText: string) {
+export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, fallbackText: string) {
   if (typeof window === 'undefined') return;
 
-  const runShare = (html2pdf: Html2PdfFunction) => {
-    const element = document.createElement('div');
-    element.innerHTML = htmlContent;
-    element.style.position = 'absolute';
-    element.style.left = '-9999px';
-    element.style.top = '-9999px';
-    document.body.appendChild(element);
+  try {
+    useAppStore.setState({ lastNotice: 'Generating PDF...' });
+    const html2pdf = await getHtml2Pdf();
+    const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
+    const opt = pdfGenerationOptions(filename);
 
-    const opt = {
-      margin: 10,
-      filename: filename,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+    let blob: Blob;
+    try {
+      blob = await html2pdf().from(element).set(opt).outputPdf('blob');
+    } finally {
+      remove();
+    }
 
-    html2pdf().from(element).set(opt).outputPdf('blob').then(async (blob: Blob) => {
-      document.body.removeChild(element);
+    const file = new File([blob], filename, { type: 'application/pdf' });
 
-      const file = new File([blob], filename, { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: filename,
-            text: fallbackText,
-          });
+    // Try native Web Share API (works on mobile — shares PDF directly to WhatsApp)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: filename,
+          text: fallbackText,
+        });
+        useAppStore.setState({ lastNotice: '' });
+        return;
+      } catch (shareErr) {
+        if (shareErr instanceof DOMException && shareErr.name === 'AbortError') {
+          useAppStore.setState({ lastNotice: '' });
           return;
-        } catch (shareErr) {
-          console.warn('Web share failed, falling back to download & link:', shareErr);
         }
+        console.warn('Web Share API declined, falling back to download:', shareErr);
       }
+    }
 
-      // Fallback: open WhatsApp Web with the invoice text
-      // (PDF attachment requires native share on mobile)
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fallbackText}\n\n📎 Please find the invoice PDF attached in the chat.`)}`;
-      window.open(waUrl, '_blank');
-    }).catch((err: unknown) => {
-      console.error('PDF share generation error:', err);
-      if (document.body.contains(element)) {
-        document.body.removeChild(element);
-      }
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(fallbackText)}`;
-      window.open(waUrl, '_blank');
+    // Fallback: download the PDF and tell the user to attach it manually
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(downloadUrl);
+
+    useAppStore.setState({
+      lastNotice: `PDF saved as ${filename}. Open WhatsApp, attach this file, and send.`,
     });
-  };
-
-  const customWindow = window as unknown as CustomWindow;
-  if (customWindow.html2pdf) {
-    runShare(customWindow.html2pdf);
-  } else {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-    script.onload = () => {
-      if (customWindow.html2pdf) {
-        runShare(customWindow.html2pdf);
-      }
-    };
-    script.onerror = () => {
-      console.error('Failed to load html2pdf.js from CDN');
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(fallbackText)}`;
-      window.open(waUrl, '_blank');
-    };
-    document.head.appendChild(script);
+  } catch (err) {
+    console.error('PDF share generation failed:', err);
+    useAppStore.setState({ lastNotice: 'Failed to generate PDF for sharing. Please try downloading instead.' });
   }
 }
 

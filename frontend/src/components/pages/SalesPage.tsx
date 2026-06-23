@@ -454,7 +454,7 @@ export function SalesPage() {
                 <Button
                   variant="secondary"
                   onClick={() => shareWhatsApp(selected)}
-                  style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
+                  style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
                 >
                   <Share2 size={14} /> {tx('Share via WhatsApp')}
                 </Button>
@@ -683,7 +683,7 @@ export function SalesPage() {
               </Button>
               <Button
                 onClick={doShareOnWhatsApp}
-                style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
+                style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
               >
                 <Share2 size={14} /> {tx('Share via WhatsApp')}
               </Button>

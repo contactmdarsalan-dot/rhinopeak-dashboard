@@ -368,7 +368,7 @@ export function InvoicingPage() {
                       <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex', gap: sp.md, flexWrap: 'wrap' }}>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => printInvoice(sale)} title={tx('Print')}><Printer size={14} /></UIButton>
                         <UIButton variant="ghost" size="icon-sm" onClick={() => downloadInvoicePdf(sale)} title={tx('Download PDF')}><FileDown size={14} /></UIButton>
-                        <UIButton variant="ghost" size="icon-sm" onClick={() => shareWhatsApp(sale)} style={{ background: 'var(--success)', color: 'var(--accent-contrast)' }} title={tx('Share via WhatsApp')}><Share2 size={14} /></UIButton>
+                        <UIButton variant="ghost" size="icon-sm" onClick={() => shareWhatsApp(sale)} style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)' }} title={tx('Share via WhatsApp')}><Share2 size={14} /></UIButton>
                         <Button variant="danger" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Delete invoice') : ''}>
                           <Trash2 size={14} />
                         </Button>
@@ -429,7 +429,7 @@ export function InvoicingPage() {
                 </Button>
                 <Button
                   onClick={() => shareWhatsApp(selected)}
-                  style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
+                  style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
                 >
                   <Share2 size={14} /> {tx('Share via WhatsApp')}
                 </Button>
@@ -688,7 +688,7 @@ export function InvoicingPage() {
               </Button>
               <Button
                 onClick={doShareOnWhatsApp}
-                style={{ background: 'var(--success)', color: 'var(--accent-contrast)', border: 'none' }}
+                style={{ background: 'var(--whatsapp)', color: 'var(--whatsapp-foreground)', border: 'none' }}
               >
                 <Share2 size={14} /> {tx('Share via WhatsApp')}
               </Button>

@@ -34,6 +34,8 @@
     --accent-strong: oklch(0.43 0.08 174.2);
     --accent-cyan: oklch(0.56 0.10 185);
     --success: oklch(0.55 0.15 160);
+    --whatsapp: #25D366;
+    --whatsapp-foreground: #ffffff;
     --warning: oklch(0.65 0.18 70);
     --danger: oklch(0.55 0.20 25);
     --info: oklch(0.50 0.15 250);
@@ -253,6 +255,8 @@
     --brand-green: oklch(0.35 0.06 165);
     --brand-green-glow: oklch(0.35 0.06 165 / 0.15);
     --success: oklch(0.68 0.16 160);
+    --whatsapp: #25D366;
+    --whatsapp-foreground: #ffffff;
     --warning: oklch(0.72 0.18 70);
     --danger: oklch(0.62 0.20 25);
     --info: oklch(0.60 0.15 250);
