@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { preloadHtml2Pdf } from '@/lib/invoiceEngine';
+
 import { Topbar } from '@/components/layout/Topbar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
@@ -31,7 +31,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setHydrated(true);
-    preloadHtml2Pdf();
   }, []);
 
   useEffect(() => {

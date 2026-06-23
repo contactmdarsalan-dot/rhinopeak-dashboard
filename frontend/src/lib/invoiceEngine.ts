@@ -7,6 +7,8 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   NPR: 'Rs.', USD: '$', EUR: '€', GBP: '£', INR: '₹', AUD: 'A$', CAD: 'C$', BDT: '৳', LKR: '₨', AED: 'د.إ',
 };
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api';
+
 function cs(amount: number, currency?: string): string {
   const sym = currency ? (CURRENCY_SYMBOLS[currency] ?? currency) : 'Rs.';
   return `${sym} ${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -389,117 +391,44 @@ export function downloadBlob(filename: string, type: string, content: BlobPart) 
   URL.revokeObjectURL(url);
 }
 
-interface Html2PdfInstance {
-  from: (element: HTMLElement) => {
-    set: (opt: Record<string, unknown>) => {
-      save: () => Promise<void>;
-      outputPdf: (type: 'blob') => Promise<Blob>;
-    };
+// ── Server-side PDF generation via Playwright Chromium ─────────────────
+// Replaces client-side html2pdf.js which was unreliable for A4 rendering.
+// The backend endpoint accepts HTML and returns a PDF blob.
+
+async function generatePdfOnServer(htmlContent: string, filename: string): Promise<Blob> {
+  const session = useAppStore.getState().session;
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
   };
-}
-
-type Html2PdfFunction = () => Html2PdfInstance;
-
-interface CustomWindow extends Window {
-  html2pdf?: Html2PdfFunction;
-}
-
-let html2pdfPromise: Promise<void> | null = null;
-
-const H2P_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-const H2P_LOCAL = '/html2pdf.bundle.min.js';
-
-function getHtml2Pdf(): Promise<Html2PdfFunction> {
-  const customWindow = window as unknown as CustomWindow;
-  if (customWindow.html2pdf) {
-    return Promise.resolve(customWindow.html2pdf);
+  if (session?.accessToken) {
+    headers['Authorization'] = `Bearer ${session.accessToken}`;
   }
-  if (!html2pdfPromise) {
-    html2pdfPromise = new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = H2P_CDN;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        // CDN failed — try local copy
-        const local = document.createElement('script');
-        local.src = H2P_LOCAL;
-        local.onload = () => resolve();
-        local.onerror = () => reject(new Error('html2pdf.js failed to load from CDN and local fallback'));
-        document.head.appendChild(local);
-      };
-      document.head.appendChild(script);
-    });
+
+  const response = await fetch(`${API_BASE_URL}/pdf/generate`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ html: htmlContent, filename }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData?.error ?? `PDF generation failed with status ${response.status}`);
   }
-  return html2pdfPromise.then(() => {
-    if (customWindow.html2pdf) return customWindow.html2pdf;
-    throw new Error('html2pdf not available after load');
-  });
-}
 
-export function preloadHtml2Pdf() {
-  if (typeof window === 'undefined') return;
-  getHtml2Pdf().catch(() => undefined);
-}
-
-function pdfGenerationOptions(filename: string) {
-  return {
-    margin: [10, 10, 10, 10],
-    filename,
-    image: { type: 'jpeg', quality: 1.0 },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      allowTaint: true,
-      logging: false,
-      scrollY: 0,
-    },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-  };
-}
-
-function runHtml2Pdf(html2pdf: Html2PdfFunction, htmlContent: string): Promise<{ element: HTMLElement; remove: () => void }> {
-  // Append element on-screen and fully opaque so html2canvas captures real pixels.
-  // We avoid z-index because negative values can cause the paint engine to skip
-  // rendering, and we avoid opacity because html2canvas respects it and would
-  // produce transparent pixels. pointer-events: none prevents UI interference.
-  // The element is only present for ~32 ms (two paint frames), then removed.
-  const element = document.createElement('div');
-  element.innerHTML = htmlContent;
-  element.style.cssText = `
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 210mm;
-    background: #ffffff;
-    pointer-events: none;
-  `;
-  document.body.appendChild(element);
-
-  // Force layout recalculation so html2canvas picks up computed styles
-  void element.offsetHeight;
-
-  // Wait for two animation frames to ensure the browser has painted the element
-  return new Promise(resolve => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        resolve({ element, remove: () => { if (document.body.contains(element)) document.body.removeChild(element); } });
-      });
-    });
-  });
+  return response.blob();
 }
 
 export async function downloadPdf(filename: string, htmlContent: string) {
-  if (typeof window === 'undefined') return;
-
   try {
-    const html2pdf = await getHtml2Pdf();
-    const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
-    const opt = pdfGenerationOptions(filename);
-    try {
-      await html2pdf().from(element).set(opt).save();
-    } finally {
-      remove();
-    }
+    const blob = await generatePdfOnServer(htmlContent, filename);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   } catch (err) {
     console.error('PDF generation failed:', err);
     useAppStore.setState({ lastNotice: 'PDF generation failed. Check console or try again.' });
@@ -507,21 +436,9 @@ export async function downloadPdf(filename: string, htmlContent: string) {
 }
 
 export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, fallbackText: string) {
-  if (typeof window === 'undefined') return;
-
   try {
     useAppStore.setState({ lastNotice: 'Generating PDF...' });
-    const html2pdf = await getHtml2Pdf();
-    const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
-    const opt = pdfGenerationOptions(filename);
-
-    let blob: Blob;
-    try {
-      blob = await html2pdf().from(element).set(opt).outputPdf('blob');
-    } finally {
-      remove();
-    }
-
+    const blob = await generatePdfOnServer(htmlContent, filename);
     const file = new File([blob], filename, { type: 'application/pdf' });
 
     // Try native Web Share API (works on mobile — shares PDF directly to WhatsApp)
@@ -567,6 +484,3 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
     useAppStore.setState({ lastNotice: 'Failed to generate PDF for sharing. Please try downloading instead.' });
   }
 }
-
-
-
