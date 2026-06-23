@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import {
-  CheckCircle, XCircle, AlertTriangle, Users, Settings, Shield,
-  FileText, ClipboardList, Clock, UserCheck, UserX, Plus, Trash2, Edit3,
+  CheckCircle, XCircle, Users, Settings, Shield,
+  FileText, ClipboardList, Clock, Plus, Trash2,
 } from 'lucide-react';
 import { Button, Field, Modal, Panel, PanelHeader, controlStyle, Badge } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
@@ -102,16 +102,6 @@ function actionColor(docType: string): string {
   return colors[docType] || 'var(--accent)';
 }
 
-const levelLabels = [
-  'Waiting for Manager',
-  'Waiting for Supervisor',
-  'Waiting for QA Review',
-  'Waiting for Finance',
-  'Waiting for Store Incharge',
-  'Waiting for Distribution Manager',
-  'Waiting for Head Approval',
-];
-
 function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
   const [approvals, setApprovals] = useState<PendingApproval[]>(presetPendingApprovals);
   const [showModal, setShowModal] = useState(false);
@@ -119,19 +109,15 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
   const [selectedApproval, setSelectedApproval] = useState<PendingApproval | null>(null);
   const [comments, setComments] = useState('');
 
-  const [approvalLoading, setApprovalLoading] = useState(true);
-  const [approvalError, setApprovalError] = useState('');
-
   const fetchPendingApprovals = useCallback(async () => {
-    setApprovalLoading(true);
-    setApprovalError('');
     try {
       const res = await listPendingApprovalsInBackend();
-      if ((res as any)?.pendingApprovals?.length) setApprovals((res as any).pendingApprovals);
+      const pendingData = res as Record<string, unknown>;
+      if ((pendingData?.pendingApprovals as Record<string, unknown>[])?.length) setApprovals(pendingData?.pendingApprovals as PendingApproval[]);
     } catch {
       // Keep preset data
-    } finally {
-      setApprovalLoading(false);
+    } catch {
+      // Keep preset data
     }
   }, []);
 
@@ -317,20 +303,16 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
   const [showAddLevel, setShowAddLevel] = useState(false);
   const [newLevelRole, setNewLevelRole] = useState('');
   const [newLevelLabel, setNewLevelLabel] = useState('');
-  const [approvalLoading, setApprovalLoading] = useState(true);
-  const [approvalError, setApprovalError] = useState('');
-
   const currentConfig = configs.find(c => c.docType === selectedDocType);
 
   const fetchApprovalData = useCallback(async () => {
-    setApprovalLoading(true);
-    setApprovalError('');
     try {
-      const [pendingRes, configRes] = await Promise.all([
+      const [_, configRes] = await Promise.all([
         listPendingApprovalsInBackend(),
         getApprovalConfigInBackend(selectedDocType),
       ]);
-      const cfg = (configRes as any)?.config;
+      const configData = configRes as Record<string, unknown>;
+      const cfg = configData?.config as ApprovalConfig | undefined;
       if (cfg) {
         setConfigs(prev => prev.map(c =>
           c.docType === selectedDocType
@@ -340,8 +322,8 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
       }
     } catch {
       // Keep preset data
-    } finally {
-      setApprovalLoading(false);
+    } catch {
+      // Keep preset data
     }
   }, [selectedDocType]);
 

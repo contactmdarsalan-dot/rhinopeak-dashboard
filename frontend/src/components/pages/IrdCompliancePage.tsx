@@ -349,11 +349,12 @@ export function IrdCompliancePage() {
     setIrdError('');
     try {
       const statusRes = await getIRDComplianceStatusInBackend();
-      if ((statusRes as any)?.checks) {
-        const checks: ComplianceItem[] = (statusRes as any).checks.map((c: any) => ({
-          label: c.label ?? '',
+      const checksData = (statusRes as Record<string, unknown>)?.checks as Record<string, unknown>[] | undefined;
+      if (checksData) {
+        const checks: ComplianceItem[] = checksData.map((c: Record<string, unknown>) => ({
+          label: String(c.label ?? ''),
           compliant: c.status === 'Complete' || c.status === 'compliant',
-          notes: c.notes ?? '',
+          notes: String(c.notes ?? ''),
         }));
         if (checks.length) setComplianceItems(checks);
       }
@@ -374,8 +375,9 @@ export function IrdCompliancePage() {
         setIrdLoading(true);
         try {
           const res = await getVATReturnSummaryInBackend(fiscalYear, 'monthly');
-          if ((res as any)?.vatReturn) {
-            setVatData((res as any).vatReturn);
+          const vatRes = res as Record<string, unknown>;
+          if (vatRes?.vatReturn) {
+            setVatData(vatRes?.vatReturn as VatReturnData);
           }
         } catch {
           // Fallback to preset data

@@ -10,6 +10,7 @@ import { type ActivePage, useAppStore } from '@/lib/store';
 import { translate } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -103,7 +104,7 @@ export function Sidebar() {
         }}
       >
         {sidebarCollapsed ? (
-          <img src="/favicon.png" alt="Logo Icon" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+          <Image src="/favicon.png" alt="Logo Icon" width={28} height={28} style={{ objectFit: 'contain' }} />
         ) : (
           <motion.div
             initial={{ opacity: 0 }}
@@ -112,7 +113,7 @@ export function Sidebar() {
             transition={{ duration: 0.15 }}
             style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
           >
-            <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+            <Image src="/rhinokhata_logo.png" alt="RhinoKhata Logo" width={120} height={32} style={{ objectFit: 'contain' }} />
             <p style={{ color: plan === 'pro' ? 'var(--success)' : 'var(--warning)', fontSize: 10, whiteSpace: 'nowrap', fontWeight: 700, paddingLeft: 4 }}>
               {plan === 'pro' ? t('workspace.pro') : t('workspace.free')}
             </p>

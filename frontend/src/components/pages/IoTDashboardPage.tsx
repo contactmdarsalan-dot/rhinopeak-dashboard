@@ -91,25 +91,28 @@ export function IoTDashboardPage() {
         });
       }
       if (machRes?.machines) {
-        setMachines(machRes.machines.map((m: any) => ({
-          id: m.id ?? m.machineCode,
-          name: m.name, machineCode: m.machineCode, type: m.type ?? '',
-          status: m.status, workCenter: m.workCenterName ?? '',
-          lastReading: m.lastReadingAt ? new Date(m.lastReadingAt).toLocaleString() : '',
-          lastValue: m.lastValue ?? 0,
+        const machineList = machRes.machines as Record<string, unknown>[];
+        setMachines(machineList.map((m: Record<string, unknown>) => ({
+          id: String(m.id ?? m.machineCode ?? ''),
+          name: String(m.name ?? ''), machineCode: String(m.machineCode ?? ''), type: String(m.type ?? ''),
+          status: String(m.status ?? ''), workCenter: String(m.workCenterName ?? ''),
+          lastReading: m.lastReadingAt ? new Date(String(m.lastReadingAt)).toLocaleString() : '',
+          lastValue: Number(m.lastValue ?? 0),
         })));
       }
       if (cntRes?.counters) {
-        setCounters(cntRes.counters.map((c: any) => ({
-          id: c.id, machine: c.machineId ?? '',
-          goodCount: c.goodCount, rejectCount: c.rejectCount, totalCount: c.totalCount,
-          runTime: c.runTimeMinutes, downtime: c.downtimeMinutes,
-          shift: c.shift, operator: c.operator, date: c.timestamp ? c.timestamp.split('T')[0] : '',
+        const counterList = cntRes.counters as Record<string, unknown>[];
+        setCounters(counterList.map((c: Record<string, unknown>) => ({
+          id: String(c.id ?? ''), machine: String(c.machineId ?? ''),
+          goodCount: Number(c.goodCount), rejectCount: Number(c.rejectCount), totalCount: Number(c.totalCount),
+          runTime: Number(c.runTimeMinutes), downtime: Number(c.downtimeMinutes),
+          shift: String(c.shift ?? ''), operator: String(c.operator ?? ''), date: c.timestamp ? String(c.timestamp).split('T')[0] : '',
         })));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('IoT data fetch error:', err);
-      setError(err?.message ?? 'Failed to load IoT data');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load IoT data';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -123,8 +126,9 @@ export function IoTDashboardPage() {
       setShowRegisterModal(false);
       setRegisterForm({ name: '', machineCode: '', type: '', workCenter: '', manufacturer: '', model: '' });
       fetchData();
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to register machine');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to register machine';
+      setError(errorMessage);
     }
   };
 
@@ -133,8 +137,9 @@ export function IoTDashboardPage() {
     try {
       await deleteMachineInBackend(id);
       fetchData();
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to delete machine');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete machine';
+      setError(errorMessage);
     }
   };
 
@@ -144,8 +149,8 @@ export function IoTDashboardPage() {
       setShowCounterModal(false);
       setCounterForm({ machineId: '', goodCount: 0, rejectCount: 0, runTimeMinutes: 0, downtimeMinutes: 0, shift: 'Morning', operator: '' });
       fetchData();
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to record counter');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to record counter';
     }
   };
 
