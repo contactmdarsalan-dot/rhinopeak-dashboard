@@ -441,7 +441,7 @@ export function preloadHtml2Pdf() {
   getHtml2Pdf().catch(() => undefined);
 }
 
-function pdfGenerationOptions(filename: string, element?: HTMLElement) {
+function pdfGenerationOptions(filename: string) {
   return {
     margin: [10, 10, 10, 10],
     filename,
@@ -451,37 +451,41 @@ function pdfGenerationOptions(filename: string, element?: HTMLElement) {
       useCORS: true,
       allowTaint: true,
       logging: false,
-      width: element?.scrollWidth,
-      height: element?.scrollHeight,
-      windowWidth: element?.scrollWidth,
-      windowHeight: element?.scrollHeight,
+      scrollY: 0,
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
   };
 }
 
 function runHtml2Pdf(html2pdf: Html2PdfFunction, htmlContent: string): Promise<{ element: HTMLElement; remove: () => void }> {
-  // Keep element fully opaque and on-screen for html2canvas to capture correctly.
-  // Position it at a location that doesn't disrupt the visible page but is still
-  // renderable by html2canvas. Using position: absolute avoids z-index issues
-  // that some browsers have with html2canvas on fixed elements.
+  // Append element on-screen and fully opaque so html2canvas captures real pixels.
+  // We avoid z-index because negative values can cause the paint engine to skip
+  // rendering, and we avoid opacity because html2canvas respects it and would
+  // produce transparent pixels. pointer-events: none prevents UI interference.
+  // The element is only present for ~32 ms (two paint frames), then removed.
   const element = document.createElement('div');
   element.innerHTML = htmlContent;
   element.style.cssText = `
-    position: absolute;
+    position: fixed;
     left: 0;
     top: 0;
     width: 210mm;
     background: #ffffff;
-    z-index: -9999;
     pointer-events: none;
   `;
   document.body.appendChild(element);
 
-  // Force a style/layout recalculation so html2canvas picks up computed styles
+  // Force layout recalculation so html2canvas picks up computed styles
   void element.offsetHeight;
 
-  return Promise.resolve({ element, remove: () => { if (document.body.contains(element)) document.body.removeChild(element); } });
+  // Wait for two animation frames to ensure the browser has painted the element
+  return new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve({ element, remove: () => { if (document.body.contains(element)) document.body.removeChild(element); } });
+      });
+    });
+  });
 }
 
 export async function downloadPdf(filename: string, htmlContent: string) {
@@ -490,7 +494,7 @@ export async function downloadPdf(filename: string, htmlContent: string) {
   try {
     const html2pdf = await getHtml2Pdf();
     const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
-    const opt = pdfGenerationOptions(filename, element);
+    const opt = pdfGenerationOptions(filename);
     try {
       await html2pdf().from(element).set(opt).save();
     } finally {
@@ -509,7 +513,7 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
     useAppStore.setState({ lastNotice: 'Generating PDF...' });
     const html2pdf = await getHtml2Pdf();
     const { element, remove } = await runHtml2Pdf(html2pdf, htmlContent);
-    const opt = pdfGenerationOptions(filename, element);
+    const opt = pdfGenerationOptions(filename);
 
     let blob: Blob;
     try {
