@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 _CHROMIUM_PATH = os.environ.get("PLAYWRIGHT_CHROMIUM_PATH")  # Optional override
 
 
-def generate_pdf(html_content: str, *, timeout_ms: int = 15000) -> bytes:
+def generate_pdf(html_content: str, *, timeout_ms: int = 30000) -> bytes:
     """Render a full HTML document to A4 PDF bytes via Playwright.
 
     Args:

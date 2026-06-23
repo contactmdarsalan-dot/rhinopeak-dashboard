@@ -1,6 +1,7 @@
 'use client';
 
 import { type Address, type AppSettings, type Business, type Currency, type Customer, type InvoiceTemplate, type Sale } from '@/lib/domain';
+import { refreshAccessToken } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -404,15 +405,35 @@ async function generatePdfOnServer(htmlContent: string, filename: string): Promi
     headers['Authorization'] = `Bearer ${session.accessToken}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}/pdf/generate`, {
+  let response = await fetch(`${API_BASE_URL}/pdf/generate`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ html: htmlContent, filename }),
   });
 
+  // Token expired — refresh and retry once (mirrors request() logic in api.ts)
+  if (response.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      const newSession = useAppStore.getState().session;
+      if (newSession?.accessToken) {
+        headers['Authorization'] = `Bearer ${newSession.accessToken}`;
+      }
+      response = await fetch(`${API_BASE_URL}/pdf/generate`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ html: htmlContent, filename }),
+      });
+    }
+  }
+
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData?.error ?? `PDF generation failed with status ${response.status}`);
+    let errorMsg = `PDF generation failed (HTTP ${response.status})`;
+    try {
+      const errorData = await response.json();
+      if (errorData?.error) errorMsg = errorData.error;
+    } catch { /* ignore parse errors */ }
+    throw new Error(errorMsg);
   }
 
   return response.blob();
@@ -431,8 +452,9 @@ export async function downloadPdf(filename: string, htmlContent: string) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unknown error';
     console.error('PDF generation failed:', err);
-    useAppStore.setState({ lastNotice: 'PDF generation failed. Check console or try again.' });
+    useAppStore.setState({ lastNotice: `PDF generation failed: ${message}` });
   } finally {
     useAppStore.getState().setPdfGenerating(false);
   }
@@ -484,8 +506,9 @@ export async function sharePdfOnWhatsApp(filename: string, htmlContent: string, 
       lastNotice: 'Invoice downloaded and WhatsApp opened. Attach the PDF file and send.',
     });
   } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unknown error';
     console.error('PDF share generation failed:', err);
-    useAppStore.setState({ lastNotice: 'Failed to generate PDF for sharing. Please try downloading instead.' });
+    useAppStore.setState({ lastNotice: `PDF share failed: ${message}` });
   } finally {
     useAppStore.getState().setPdfGenerating(false);
   }

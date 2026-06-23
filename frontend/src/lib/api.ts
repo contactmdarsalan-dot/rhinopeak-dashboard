@@ -462,6 +462,14 @@ async function platformRequest<T>(path: string, accessToken?: string, options: R
   return payload as T;
 }
 
+/**
+ * Attempt to refresh the user's session token.
+ * Returns true if the refresh succeeded and the store was updated.
+ */
+export async function refreshAccessToken(): Promise<boolean> {
+  return _tryRefreshToken();
+}
+
 export async function getBackendHealth() {
   return request<{ ok: boolean; database: string; counts: Record<string, number> }>('/health');
 }
