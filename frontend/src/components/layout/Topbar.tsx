@@ -379,40 +379,39 @@ export function Topbar() {
                   onClick={() => setShowNotifs(false)}
                 />
                 <motion.div
-                  className="topbar-bottom-sheet"
+                  className="topbar-fullscreen"
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
                 >
-                  <div className="bottom-sheet-handle" />
-                  <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                  <div className="topbar-fullscreen-header">
                     <div>
-                      <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 15 }}>{t('topbar.notifications')}</p>
-                      <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
+                      <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 17 }}>{t('topbar.notifications')}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
                     </div>
                     <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
-                      <X size={14} />
+                      <X size={20} />
                     </Button>
                   </div>
-                  <div style={{ overflowY: 'auto', maxHeight: 'calc(85dvh - 60px)' }}>
+                  <div className="topbar-fullscreen-body">
                     {notifications.length ? notifications.map((alert) => (
-                      <div key={alert.id} style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 12 }}>
+                      <div key={alert.id} style={{ padding: '16px 0', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 12 }}>
                         <div
                           style={{
-                            width: 8,
-                            height: 8,
+                            width: 10,
+                            height: 10,
                             borderRadius: '50%',
-                            marginTop: 5,
+                            marginTop: 4,
                             flexShrink: 0,
                             background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
                           }}
                         />
-                        <p style={{ color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.5 }}>{alert.message}</p>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.5 }}>{alert.message}</p>
                       </div>
                     )) : (
-                      <div style={{ padding: '20px', textAlign: 'center' }}>
-                        <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{t('topbar.noNotifications')}</p>
+                      <div style={{ padding: '24px', textAlign: 'center' }}>
+                        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{t('topbar.noNotifications')}</p>
                       </div>
                     )}
                   </div>
@@ -498,24 +497,23 @@ export function Topbar() {
                   onClick={() => setShowProfile(false)}
                 />
                 <motion.div
-                  className="topbar-bottom-sheet"
+                  className="topbar-fullscreen"
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
                 >
-                  <div className="bottom-sheet-handle" />
-                  <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                  <div className="topbar-fullscreen-header">
                     <div>
-                      <p style={{ color: 'var(--text-primary)', fontSize: 16, fontWeight: 700 }}>{currentUser.name}</p>
-                      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>{tx(currentUser.role)}</p>
-                      <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{currentUser.email}</p>
+                      <p style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 700 }}>{currentUser.name}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4 }}>{tx(currentUser.role)}</p>
+                      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 2 }}>{currentUser.email}</p>
                     </div>
                     <Button variant="ghost" size="icon-sm" onClick={() => setShowProfile(false)}>
-                      <X size={14} />
+                      <X size={20} />
                     </Button>
                   </div>
-                  <div style={{ padding: '12px 16px', display: 'grid', gap: 6 }}>
+                  <div className="topbar-fullscreen-body" style={{ display: 'grid', gap: 8 }}>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -524,9 +522,9 @@ export function Topbar() {
                         setShowProfile(false);
                       }}
                       className="w-full justify-start"
-                      style={{ fontSize: 14, padding: '12px 14px', borderRadius: 12 }}
+                      style={{ fontSize: 15, padding: '14px 16px', borderRadius: 12 }}
                     >
-                      <Settings size={16} style={{ marginRight: 10 }} />
+                      <Settings size={18} style={{ marginRight: 12 }} />
                       {t('topbar.accountSettings')}
                     </Button>
                     <Button
@@ -534,9 +532,9 @@ export function Topbar() {
                       size="sm"
                       onClick={logout}
                       className="w-full justify-start"
-                      style={{ fontSize: 14, padding: '12px 14px', borderRadius: 12, color: 'var(--danger)' }}
+                      style={{ fontSize: 15, padding: '14px 16px', borderRadius: 12, color: 'var(--danger)' }}
                     >
-                      <LogOut size={16} style={{ marginRight: 10 }} /> {t('topbar.logout')}
+                      <LogOut size={18} style={{ marginRight: 12 }} /> {t('topbar.logout')}
                     </Button>
                   </div>
                 </motion.div>

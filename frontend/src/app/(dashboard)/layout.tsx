@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
@@ -22,7 +22,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const hydrateFromBackend = useAppStore((s) => s.hydrateFromBackend);
   const logout = useAppStore((s) => s.logout);
   const markBackendOffline = useAppStore((s) => s.markBackendOffline);
-  
+  const markBackendOnline = useAppStore((s) => s.markBackendOnline);
+
   const router = useRouter();
   const pathname = usePathname();
   const [hydrated, setHydrated] = useState(false);
@@ -38,11 +39,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated, router, hydrated]);
 
-  useEffect(() => {
-    if (!isAuthenticated || backendStatus !== 'idle' || !session?.accessToken) return;
+  const doBootstrap = useCallback((token: string) => {
     import('@/lib/api').then(({ getBootstrap }) => {
-      getBootstrap(session.accessToken)
-        .then(hydrateFromBackend)
+      getBootstrap(token)
+        .then((response) => {
+          hydrateFromBackend(response);
+          markBackendOnline();
+        })
         .catch((error: Error) => {
           const message = error.message || 'Backend API is not reachable.';
           if (/token|session/i.test(message)) {
@@ -53,7 +56,29 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           markBackendOffline(message);
         });
     });
-  }, [backendStatus, hydrateFromBackend, isAuthenticated, logout, markBackendOffline, router, session?.accessToken]);
+  }, [hydrateFromBackend, logout, markBackendOffline, markBackendOnline, router]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !session?.accessToken) return;
+    if (backendStatus === 'idle') doBootstrap(session.accessToken);
+  }, [backendStatus, doBootstrap, isAuthenticated, session?.accessToken]);
+
+  // Periodic health check — retry if offline so badge recovers when backend comes back
+  useEffect(() => {
+    if (!isAuthenticated || !session?.accessToken) return;
+    if (backendStatus !== 'offline') return;
+    const interval = setInterval(() => {
+      import('@/lib/api').then(({ getBackendHealth }) => {
+        getBackendHealth()
+          .then(() => {
+            markBackendOnline();
+            doBootstrap(session.accessToken);
+          })
+          .catch(() => undefined);
+      });
+    }, 30_000);
+    return () => clearInterval(interval);
+  }, [backendStatus, doBootstrap, isAuthenticated, markBackendOnline, session?.accessToken]);
 
   if (!hydrated || !isAuthenticated) return null;
 
