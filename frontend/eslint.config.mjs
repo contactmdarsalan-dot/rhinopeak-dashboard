@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "scratch/**",
     "next-env.d.ts",
+    "public/**/*.min.js",
   ]),
 ]);
 
