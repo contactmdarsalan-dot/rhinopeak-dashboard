@@ -1,6 +1,6 @@
 'use client';
-import { useCallback, useMemo, useState } from 'react';
-import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Moon, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, Sun, User, Users, WalletCards, BellRing, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
@@ -116,6 +116,15 @@ export function Topbar() {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const isMobile = useMediaQuery('(max-width: 760px)');
+
+  useEffect(() => {
+    if (isMobile && (showNotifs || showProfile)) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+    return () => { document.body.classList.remove('no-scroll'); };
+  }, [isMobile, showNotifs, showProfile]);
   const pathname = usePathname();
   const router = useRouter();
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
@@ -150,9 +159,6 @@ export function Topbar() {
 
   const activeBusiness = businesses.find((business) => business.id === activeBusinessId) ?? businesses[0];
 
-  const theme = useAppStore((s) => s.theme);
-  const setTheme = useAppStore((s) => s.setTheme);
-
   const breadcrumbs = useMemo(() => {
     const parts = pathname.split('/').filter(Boolean);
     if (parts.length <= 1) return null;
@@ -168,8 +174,6 @@ export function Topbar() {
     }
     return resolved.slice(0, -1);
   }, [pathname, settings.language]);
-
-  const nextTheme = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
 
   return (
     <header
@@ -336,18 +340,6 @@ export function Topbar() {
           <Languages size={15} />
           {settings.language === 'ne' ? 'NE' : 'EN'}
         </Button>
-
-        <Button
-          variant="outline"
-          size="icon"
-          className="topbar-icon-button"
-          onClick={() => setTheme(nextTheme)}
-          title={`Theme: ${theme}`}
-        >
-          {theme === 'dark' ? <Sun size={15} /> : theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-        </Button>
-
-
 
       <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
         <Button

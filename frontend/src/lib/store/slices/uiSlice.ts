@@ -119,7 +119,7 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
   backendStatus: 'idle',
   backendMessage: '',
   markBackendOffline: (message) => set({ backendStatus: 'offline', backendMessage: message }),
-  theme: 'system',
+  theme: 'light',
   setTheme: (theme) => {
     localStorage.setItem('rhinopeak-theme', theme);
     set({ theme });

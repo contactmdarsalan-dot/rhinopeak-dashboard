@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
@@ -25,12 +25,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   
   const router = useRouter();
   const pathname = usePathname();
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     if (!isAuthenticated) {
       router.push('/login');
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, hydrated]);
 
   useEffect(() => {
     if (!isAuthenticated || backendStatus !== 'idle' || !session?.accessToken) return;
@@ -49,7 +55,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     });
   }, [backendStatus, hydrateFromBackend, isAuthenticated, logout, markBackendOffline, router, session?.accessToken]);
 
-  if (!isAuthenticated) return null;
+  if (!hydrated || !isAuthenticated) return null;
 
   return (
       <div className="app-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>

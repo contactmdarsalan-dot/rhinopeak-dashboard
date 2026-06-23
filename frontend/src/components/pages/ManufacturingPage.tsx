@@ -3,6 +3,7 @@ import { useAppStore } from '@/lib/store';
 import { uiText } from '@/lib/i18n';
 import { sp, br, fs } from '@/lib/layout';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import {
   Factory, Package, GitBranch, ClipboardList, FileSpreadsheet,
   DollarSign, Truck, PackageOpen, ArrowUpDown, Plus, BarChart3,
@@ -223,7 +224,7 @@ export function ManufacturingPage() {
         {modules.map((mod) => {
           const Icon = mod.icon;
           return (
-            <a
+            <Link
               key={mod.id}
               href={mod.href}
               style={{
@@ -281,7 +282,7 @@ export function ManufacturingPage() {
                 <Plus size={14} />
                 <span>{t('Open Module')}</span>
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>
