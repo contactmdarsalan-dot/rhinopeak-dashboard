@@ -1656,6 +1656,491 @@ export async function parseBankStatementPDF(pdfBase64: string) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// Manufacturing ERP API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listWorkCentersInBackend() {
+  return request<{ workCenters: import('@/lib/domain').WorkCenter[] }>('/manufacturing/work-centers');
+}
+
+export async function createWorkCenterInBackend(payload: Partial<import('@/lib/domain').WorkCenter>) {
+  return request<{ workCenter: import('@/lib/domain').WorkCenter }>('/manufacturing/work-centers', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateWorkCenterInBackend(id: string, payload: Partial<import('@/lib/domain').WorkCenter>) {
+  return request<{ workCenter: import('@/lib/domain').WorkCenter }>(`/manufacturing/work-centers/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteWorkCenterInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/work-centers/${id}`, { method: 'DELETE' });
+}
+
+export async function listBOMsInBackend() {
+  return request<{ boms: import('@/lib/domain').BOM[] }>('/manufacturing/boms');
+}
+
+export async function createBOMInBackend(payload: Partial<import('@/lib/domain').BOM>) {
+  return request<{ bom: import('@/lib/domain').BOM }>('/manufacturing/boms', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateBOMInBackend(id: string, payload: Partial<import('@/lib/domain').BOM>) {
+  return request<{ bom: import('@/lib/domain').BOM }>(`/manufacturing/boms/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteBOMInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/boms/${id}`, { method: 'DELETE' });
+}
+
+export async function listRoutingsInBackend() {
+  return request<{ routings: import('@/lib/domain').Routing[] }>('/manufacturing/routings');
+}
+
+export async function createRoutingInBackend(payload: Partial<import('@/lib/domain').Routing>) {
+  return request<{ routing: import('@/lib/domain').Routing }>('/manufacturing/routings', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateRoutingInBackend(id: string, payload: Partial<import('@/lib/domain').Routing>) {
+  return request<{ routing: import('@/lib/domain').Routing }>(`/manufacturing/routings/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteRoutingInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/routings/${id}`, { method: 'DELETE' });
+}
+
+export async function listWorkOrdersInBackend() {
+  return request<{ workOrders: import('@/lib/domain').WorkOrder[] }>('/manufacturing/work-orders');
+}
+
+export async function createWorkOrderInBackend(payload: Partial<import('@/lib/domain').WorkOrder>) {
+  return request<{ workOrder: import('@/lib/domain').WorkOrder }>('/manufacturing/work-orders', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateWorkOrderInBackend(id: string, payload: Partial<import('@/lib/domain').WorkOrder>) {
+  return request<{ workOrder: import('@/lib/domain').WorkOrder }>(`/manufacturing/work-orders/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteWorkOrderInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/work-orders/${id}`, { method: 'DELETE' });
+}
+
+export async function listBatchRecordsInBackend() {
+  return request<{ batchRecords: import('@/lib/domain').BatchRecord[] }>('/manufacturing/batch-records');
+}
+
+export async function createBatchRecordInBackend(payload: Partial<import('@/lib/domain').BatchRecord>) {
+  return request<{ batchRecord: import('@/lib/domain').BatchRecord }>('/manufacturing/batch-records', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateBatchRecordInBackend(id: string, payload: Partial<import('@/lib/domain').BatchRecord>) {
+  return request<{ batchRecord: import('@/lib/domain').BatchRecord }>(`/manufacturing/batch-records/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteBatchRecordInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/batch-records/${id}`, { method: 'DELETE' });
+}
+export async function listCostCardsInBackend() {
+  return request<{ standardCostCards: import('@/lib/domain').StandardCostCard[] }>('/manufacturing/standard-cost-cards');
+}
+
+export async function createCostCardInBackend(payload: Partial<import('@/lib/domain').StandardCostCard>) {
+  return request<{ standardCostCard: import('@/lib/domain').StandardCostCard }>('/manufacturing/standard-cost-cards', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateCostCardInBackend(id: string, payload: Partial<import('@/lib/domain').StandardCostCard>) {
+  return request<{ standardCostCard: import('@/lib/domain').StandardCostCard }>(`/manufacturing/standard-cost-cards/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCostCardInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/standard-cost-cards/${id}`, { method: 'DELETE' });
+}
+
+// Special manufacturing endpoints
+
+export async function getWhereUsedInBackend(componentId: string) {
+  return request<{ whereUsed: import('@/lib/domain').BOM[] }>(`/manufacturing/where-used/${componentId}`);
+}
+
+export async function getCostRollupInBackend(bomId: string) {
+  return request<{ rollup: Record<string, unknown> }>(`/manufacturing/boms/${bomId}/cost-rollup`);
+}
+
+export async function getBatchGenealogyInBackend(batchId: string) {
+  return request<{ genealogy: Record<string, unknown> }>(`/manufacturing/batch-records/${batchId}/genealogy`);
+}
+export async function listGRNsInBackend() {
+  return request<{ grns: import('@/lib/domain').GRN[] }>('/manufacturing/grns');
+}
+
+export async function createGRNInBackend(payload: Partial<import('@/lib/domain').GRN>) {
+  return request<{ grn: import('@/lib/domain').GRN }>('/manufacturing/grns', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateGRNInBackend(id: string, payload: Partial<import('@/lib/domain').GRN>) {
+  return request<{ grn: import('@/lib/domain').GRN }>(`/manufacturing/grns/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteGRNInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/grns/${id}`, { method: 'DELETE' });
+}
+
+export async function listGDNsInBackend() {
+  return request<{ gdns: import('@/lib/domain').GDN[] }>('/manufacturing/gdns');
+}
+
+export async function createGDNInBackend(payload: Partial<import('@/lib/domain').GDN>) {
+  return request<{ gdn: import('@/lib/domain').GDN }>('/manufacturing/gdns', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateGDNInBackend(id: string, payload: Partial<import('@/lib/domain').GDN>) {
+  return request<{ gdn: import('@/lib/domain').GDN }>(`/manufacturing/gdns/${id}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteGDNInBackend(id: string) {
+  return request<{ ok: boolean }>(`/manufacturing/gdns/${id}`, { method: 'DELETE' });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Manufacturing OEE / KPI API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listOEEMetricsInBackend(params?: { workCenterId?: string; dateFrom?: string; dateTo?: string; page?: number; pageSize?: number }) {
+  const search = new URLSearchParams();
+  if (params?.workCenterId) search.set('workCenterId', params.workCenterId);
+  if (params?.dateFrom) search.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) search.set('dateTo', params.dateTo);
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  const qs = search.toString();
+  return request<{ oeeMetrics: import('@/lib/domain').OEEMetric[] }>(`/manufacturing/oee${qs ? `?${qs}` : ''}`);
+}
+
+export async function recordOEEMetricsInBackend(payload: Partial<import('@/lib/domain').OEEMetric>) {
+  return request<{ oeeMetric: import('@/lib/domain').OEEMetric }>('/manufacturing/oee', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getOEESummaryInBackend(dateFrom?: string, dateTo?: string) {
+  const search = new URLSearchParams();
+  if (dateFrom) search.set('dateFrom', dateFrom);
+  if (dateTo) search.set('dateTo', dateTo);
+  const qs = search.toString();
+  return request<import('@/lib/domain').OEESummary>(`/manufacturing/oee/summary${qs ? `?${qs}` : ''}`);
+}
+
+export async function listDowntimeEntriesInBackend(params?: { workCenterId?: string; dateFrom?: string; dateTo?: string; page?: number; pageSize?: number }) {
+  const search = new URLSearchParams();
+  if (params?.workCenterId) search.set('workCenterId', params.workCenterId);
+  if (params?.dateFrom) search.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) search.set('dateTo', params.dateTo);
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  const qs = search.toString();
+  return request<{ downtimeEntries: import('@/lib/domain').DowntimeEntry[] }>(`/manufacturing/downtime${qs ? `?${qs}` : ''}`);
+}
+
+export async function recordDowntimeEntryInBackend(payload: Partial<import('@/lib/domain').DowntimeEntry>) {
+  return request<{ downtimeEntry: import('@/lib/domain').DowntimeEntry }>('/manufacturing/downtime', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Manufacturing Audit Log API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listManufacturingAuditLogsInBackend(params?: { targetKind?: string; targetId?: string; page?: number; pageSize?: number }) {
+  const search = new URLSearchParams();
+  if (params?.targetKind) search.set('targetKind', params.targetKind);
+  if (params?.targetId) search.set('targetId', params.targetId);
+  if (params?.page) search.set('page', String(params.page));
+  if (params?.pageSize) search.set('pageSize', String(params.pageSize));
+  const qs = search.toString();
+  return request<{ auditLogs: import('@/lib/domain').AuditLog[] }>(`/manufacturing/audit${qs ? `?${qs}` : ''}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Manufacturing Approval Workflow API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getApprovalConfigInBackend(docType: string) {
+  return request<{ config: import('@/lib/domain').ApprovalConfig }>(`/manufacturing/approval/config/${docType}`);
+}
+
+export async function setApprovalConfigInBackend(payload: Record<string, unknown>) {
+  return request<{ config: import('@/lib/domain').ApprovalConfig }>('/manufacturing/approval/config', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function submitForApprovalInBackend(documentType: string, documentId: string) {
+  return request<{ approval: import('@/lib/domain').ApprovalRecord }>('/manufacturing/approval/submit', {
+    method: 'POST',
+    body: JSON.stringify({ documentType, documentId }),
+  });
+}
+
+export async function approveDocumentInBackend(approvalId: string, comments?: string) {
+  return request<{ approval: import('@/lib/domain').ApprovalRecord }>(`/manufacturing/approval/${approvalId}/approve`, {
+    method: 'POST',
+    body: JSON.stringify({ comments: comments ?? '' }),
+  });
+}
+
+export async function rejectDocumentInBackend(approvalId: string, reason?: string) {
+  return request<{ approval: import('@/lib/domain').ApprovalRecord }>(`/manufacturing/approval/${approvalId}/reject`, {
+    method: 'POST',
+    body: JSON.stringify({ reason: reason ?? '' }),
+  });
+}
+
+export async function getApprovalStatusInBackend(docType: string, docId: string) {
+  return request<{ status: import('@/lib/domain').ApprovalStatus }>(`/manufacturing/approval/status/${docType}/${docId}`);
+}
+
+export async function listPendingApprovalsInBackend(role?: string, page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (role) search.set('role', role);
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ pendingApprovals: import('@/lib/domain').PendingApproval[] }>(`/manufacturing/approval/pending${qs ? `?${qs}` : ''}`);
+}
+
+export async function listApprovalHistoryInBackend(documentType?: string, page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (documentType) search.set('documentType', documentType);
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ history: import('@/lib/domain').ApprovalHistory[] }>(`/manufacturing/approval/history${qs ? `?${qs}` : ''}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IRD Compliance API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getIRDComplianceStatusInBackend() {
+  return request<import('@/lib/domain').IRDComplianceStatus>('/manufacturing/ird/compliance-status');
+}
+
+export async function generateIRDSalesReportInBackend(fiscalYear: string, fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  search.set('fiscalYear', fiscalYear);
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  return request<import('@/lib/domain').IRDSalesReport>(`/manufacturing/ird/sales-report?${search.toString()}`);
+}
+
+export async function generateIRDPurchaseReportInBackend(fiscalYear: string, fromDate?: string, toDate?: string) {
+  const search = new URLSearchParams();
+  search.set('fiscalYear', fiscalYear);
+  if (fromDate) search.set('fromDate', fromDate);
+  if (toDate) search.set('toDate', toDate);
+  return request<import('@/lib/domain').IRDPurchaseReport>(`/manufacturing/ird/purchase-report?${search.toString()}`);
+}
+
+export async function getVATReturnSummaryInBackend(fiscalYear: string, period: string) {
+  const search = new URLSearchParams();
+  search.set('fiscalYear', fiscalYear);
+  search.set('period', period);
+  return request<import('@/lib/domain').VATReturnSummary>(`/manufacturing/ird/vat-return?${search.toString()}`);
+}
+
+export async function generateTDSCertificateInBackend(fiscalYear: string, panNumber: string) {
+  const search = new URLSearchParams();
+  search.set('fiscalYear', fiscalYear);
+  search.set('panNumber', panNumber);
+  return request<import('@/lib/domain').TDSCertificate>(`/manufacturing/ird/tds-certificate?${search.toString()}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Costing Engine API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getMarginalCostInBackend(productId: string) {
+  return request<{ marginalCost: import('@/lib/domain').MarginalCostResult }>(`/manufacturing/costing/marginal/${productId}`);
+}
+
+export async function getAbsorptionCostInBackend(productId: string, overheadRate?: number) {
+  const qs = overheadRate ? `?overheadRate=${overheadRate}` : '';
+  return request<{ absorptionCost: import('@/lib/domain').AbsorptionCostResult }>(`/manufacturing/costing/absorption/${productId}${qs}`);
+}
+
+export async function getVarianceAnalysisInBackend(productId: string, period?: string) {
+  const qs = period ? `?period=${period}` : '';
+  return request<{ variance: import('@/lib/domain').VarianceAnalysisResult }>(`/manufacturing/costing/variance/${productId}${qs}`);
+}
+
+export async function listVarianceAnalysesInBackend(period?: string) {
+  const qs = period ? `?period=${period}` : '';
+  return request<{ analyses: import('@/lib/domain').VarianceAnalysisResult[] }>(`/manufacturing/costing/variances${qs}`);
+}
+
+export async function getBreakEvenInBackend(productId: string, periodFixedCosts?: number) {
+  const search = new URLSearchParams();
+  if (periodFixedCosts) search.set('periodFixedCosts', String(periodFixedCosts));
+  const qs = search.toString();
+  return request<{ breakEven: import('@/lib/domain').MarginalCostResult }>(`/manufacturing/costing/break-even/${productId}${qs ? `?${qs}` : ''}`);
+}
+
+export async function getScrapCostInBackend(productId: string, period?: string) {
+  const qs = period ? `?period=${period}` : '';
+  return request<{ scrap: import('@/lib/domain').ScrapCostResult }>(`/manufacturing/costing/scrap/${productId}${qs}`);
+}
+
+export async function listScrapAnalysesInBackend(period?: string) {
+  const qs = period ? `?period=${period}` : '';
+  return request<{ scrapAnalyses: import('@/lib/domain').ScrapCostResult[] }>(`/manufacturing/costing/scrap-analyses${qs}`);
+}
+
+export async function allocateByproductCostInBackend(payload: { productId: string; byproductValue: number }) {
+  return request<{ byproduct: import('@/lib/domain').ByproductCostResult }>('/manufacturing/costing/byproduct', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MRP Engine API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function calculateMRPInBackend(productId: string, demandQty?: number, horizonWeeks?: number) {
+  const search = new URLSearchParams();
+  if (demandQty) search.set('demandQty', String(demandQty));
+  if (horizonWeeks) search.set('horizonWeeks', String(horizonWeeks));
+  const qs = search.toString();
+  return request<{ mrp: import('@/lib/domain').MRPResult }>(`/manufacturing/mrp/calculate/${productId}${qs ? `?${qs}` : ''}`);
+}
+
+export async function getCapacityPlanningInBackend(periodStart?: string, periodEnd?: string) {
+  const search = new URLSearchParams();
+  if (periodStart) search.set('periodStart', periodStart);
+  if (periodEnd) search.set('periodEnd', periodEnd);
+  const qs = search.toString();
+  return request<{ capacity: import('@/lib/domain').CapacityResult }>(`/manufacturing/mrp/capacity${qs ? `?${qs}` : ''}`);
+}
+
+export async function getPurchaseRequisitionsInBackend(productId?: string) {
+  const qs = productId ? `?productId=${productId}` : '';
+  return request<{ requisitions: import('@/lib/domain').RequisitionResult }>(`/manufacturing/mrp/requisitions${qs}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// QMS API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getQMSDashboardInBackend() {
+  return request<{ dashboard: import('@/lib/domain').QMSDashboard }>('/manufacturing/qms/dashboard');
+}
+
+export async function listNCRsInBackend(status?: string, page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (status) search.set('status', status);
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ ncrs: import('@/lib/domain').NCR[] }>(`/manufacturing/qms/ncrs${qs ? `?${qs}` : ''}`);
+}
+
+export async function createNCRInBackend(payload: Partial<import('@/lib/domain').NCR>) {
+  return request<{ ncr: import('@/lib/domain').NCR }>('/manufacturing/qms/ncrs', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateNCRInBackend(ncrId: string, payload: Partial<import('@/lib/domain').NCR>) {
+  return request<{ ncr: import('@/lib/domain').NCR }>(`/manufacturing/qms/ncrs/${ncrId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteNCRInBackend(ncrId: string) {
+  return request<{ ok: boolean }>(`/manufacturing/qms/ncrs/${ncrId}`, { method: 'DELETE' });
+}
+
+export async function listCAPAsInBackend(status?: string, page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (status) search.set('status', status);
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ capas: import('@/lib/domain').CAPA[] }>(`/manufacturing/qms/capas${qs ? `?${qs}` : ''}`);
+}
+
+export async function createCAPAInBackend(payload: Partial<import('@/lib/domain').CAPA>) {
+  return request<{ capa: import('@/lib/domain').CAPA }>('/manufacturing/qms/capas', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateCAPAInBackend(capaId: string, payload: Partial<import('@/lib/domain').CAPA>) {
+  return request<{ capa: import('@/lib/domain').CAPA }>(`/manufacturing/qms/capas/${capaId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCAPAInBackend(capaId: string) {
+  return request<{ ok: boolean }>(`/manufacturing/qms/capas/${capaId}`, { method: 'DELETE' });
+}
+
+export async function listInspectionPlansInBackend(page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ inspection_plans: import('@/lib/domain').InspectionPlan[] }>(`/manufacturing/qms/inspection-plans${qs ? `?${qs}` : ''}`);
+}
+
+export async function createInspectionPlanInBackend(payload: Partial<import('@/lib/domain').InspectionPlan>) {
+  return request<{ inspection_plan: import('@/lib/domain').InspectionPlan }>('/manufacturing/qms/inspection-plans', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // AI Product Identification API
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -1727,4 +2212,136 @@ export async function getTDSSummaryInBackend(fromDate?: string, toDate?: string)
 
 export async function getTaxLiabilityInBackend() {
   return request<import('@/lib/domain').TaxLiabilityResponse>('/tax/liability');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ISO/GMP Compliance API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getComplianceDashboardInBackend() {
+  return request<{ dashboard: import('@/lib/domain').ComplianceDashboard }>('/manufacturing/compliance/dashboard');
+}
+
+export async function listDocumentsInBackend(docType?: string, status?: string, page?: number, pageSize?: number) {
+  const search = new URLSearchParams();
+  if (docType) search.set('docType', docType);
+  if (status) search.set('status', status);
+  if (page) search.set('page', String(page));
+  if (pageSize) search.set('pageSize', String(pageSize));
+  const qs = search.toString();
+  return request<{ documents: import('@/lib/domain').ComplianceDocument[] }>(`/manufacturing/compliance/documents${qs ? `?${qs}` : ''}`);
+}
+
+export async function createComplianceDocumentInBackend(payload: Partial<import('@/lib/domain').ComplianceDocument>) {
+  return request<{ document: import('@/lib/domain').ComplianceDocument }>('/manufacturing/compliance/documents', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateDocumentInBackend(docId: string, payload: Partial<import('@/lib/domain').ComplianceDocument>) {
+  return request<{ document: import('@/lib/domain').ComplianceDocument }>(`/manufacturing/compliance/documents/${docId}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteComplianceDocumentInBackend(docId: string) {
+  return request<{ ok: boolean }>(`/manufacturing/compliance/documents/${docId}`, { method: 'DELETE' });
+}
+
+export async function listESignaturesInBackend(documentId?: string) {
+  const qs = documentId ? `?documentId=${documentId}` : '';
+  return request<{ esignatures: import('@/lib/domain').ESignature[] }>(`/manufacturing/compliance/esignatures${qs}`);
+}
+
+export async function createESignatureInBackend(payload: Partial<import('@/lib/domain').ESignature>) {
+  return request<{ esignature: import('@/lib/domain').ESignature }>('/manufacturing/compliance/esignatures', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function listChecklistsInBackend(area?: string) {
+  const qs = area ? `?area=${area}` : '';
+  return request<{ checklists: import('@/lib/domain').ComplianceChecklist[] }>(`/manufacturing/compliance/checklists${qs}`);
+}
+
+export async function createChecklistInBackend(payload: Partial<import('@/lib/domain').ComplianceChecklist>) {
+  return request<{ checklist: import('@/lib/domain').ComplianceChecklist }>('/manufacturing/compliance/checklists', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function getChecklistInBackend(checklistId: string) {
+  return request<{ checklist: import('@/lib/domain').ComplianceChecklist }>(`/manufacturing/compliance/checklists/${checklistId}`);
+}
+
+export async function submitAuditResultInBackend(payload: Partial<import('@/lib/domain').AuditResult>) {
+  return request<{ auditResult: import('@/lib/domain').AuditResult }>('/manufacturing/compliance/audit-results', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function listAuditResultsInBackend(area?: string) {
+  const qs = area ? `?area=${area}` : '';
+  return request<{ auditResults: import('@/lib/domain').AuditResult[] }>(`/manufacturing/compliance/audit-results${qs}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IoT & Machine Integration API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function getIotDashboardInBackend() {
+  return request<{ dashboard: import('@/lib/domain').IotDashboard }>('/manufacturing/iot/dashboard');
+}
+
+export async function listMachinesInBackend(workCenterId?: string) {
+  const qs = workCenterId ? `?workCenterId=${workCenterId}` : '';
+  return request<{ machines: import('@/lib/domain').IoTMachine[] }>(`/manufacturing/iot/machines${qs}`);
+}
+
+export async function registerMachineInBackend(payload: Partial<import('@/lib/domain').IoTMachine>) {
+  return request<{ machine: import('@/lib/domain').IoTMachine }>('/manufacturing/iot/machines', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function updateMachineInBackend(machineId: string, payload: Partial<import('@/lib/domain').IoTMachine>) {
+  return request<{ machine: import('@/lib/domain').IoTMachine }>(`/manufacturing/iot/machines/${machineId}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteMachineInBackend(machineId: string) {
+  return request<{ ok: boolean }>(`/manufacturing/iot/machines/${machineId}`, { method: 'DELETE' });
+}
+
+export async function getMachineReadingsInBackend(machineId: string, sensorId?: string, limit?: number) {
+  const search = new URLSearchParams();
+  if (sensorId) search.set('sensorId', sensorId);
+  if (limit) search.set('limit', String(limit));
+  const qs = search.toString();
+  return request<{ readings: import('@/lib/domain').SensorReading[] }>(`/manufacturing/iot/machines/${machineId}/readings${qs ? `?${qs}` : ''}`);
+}
+
+export async function mrpExplodeInBackend(productId: string, demandQty: number = 0) {
+  return request<{ mrpExplosion: import('@/lib/domain').MrpExplosion }>(
+    `/manufacturing/mrp/explode/${productId}?demandQty=${demandQty}`
+  );
+}
+
+export async function streamSensorEventsInBackend(machineId: string, afterId?: string) {
+  const qs = afterId ? `?afterId=${afterId}` : '';
+  return request<{ stream: { events: import('@/lib/domain').SensorReading[]; count: number; lastId: string } }>(
+    `/manufacturing/iot/stream/${machineId}${qs}`
+  );
+}
+
+export async function getProductionCountersInBackend(machineId?: string) {
+  const qs = machineId ? `?machineId=${machineId}` : '';
+  return request<{ counters: import('@/lib/domain').ProductionCounter[] }>(`/manufacturing/iot/counters${qs}`);
+}
+
+export async function recordProductionCounterInBackend(payload: Partial<import('@/lib/domain').ProductionCounter>) {
+  return request<{ counter: import('@/lib/domain').ProductionCounter }>('/manufacturing/iot/counters', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
 }

@@ -146,6 +146,7 @@ from .routes import auth as _auth_routes
 from .routes import platform as _platform_routes
 from .routes import workspace as _workspace_routes
 from .routes import mobile as _mobile_routes
+from .routes import manufacturing as _manufacturing_routes
 
 _all_routes = collect_routes(
     _health_routes,
@@ -153,6 +154,7 @@ _all_routes = collect_routes(
     _platform_routes,
     _workspace_routes,
     _mobile_routes,
+    _manufacturing_routes,
 )
 populate_table(_all_routes)
 

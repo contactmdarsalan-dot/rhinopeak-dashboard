@@ -25,7 +25,8 @@ export type PermissionArea =
   | 'Reports'
   | 'Team'
   | 'Billing'
-  | 'Settings';
+  | 'Settings'
+  | 'Manufacturing';
 export type PermissionKey =
   | 'dashboard.view'
   | 'sales.view'
@@ -58,6 +59,8 @@ export type PermissionKey =
   | 'roles.manage'
   | 'billing.manage'
   | 'settings.manage'
+  | 'manufacturing.view'
+  | 'manufacturing.manage'
   | 'account.delete';
 
 export interface PermissionDefinition {
@@ -935,6 +938,8 @@ export const permissionCatalog: PermissionDefinition[] = [
   { key: 'roles.manage', label: 'Manage roles', area: 'Team', description: 'Create custom roles and assign feature permissions.' },
   { key: 'billing.manage', label: 'Manage billing', area: 'Billing', description: 'Upgrade plan, downgrade plan, and export billing history.' },
   { key: 'settings.manage', label: 'Manage settings', area: 'Settings', description: 'Edit workspace settings, notifications, and security controls.' },
+  { key: 'manufacturing.view', label: 'View manufacturing', area: 'Manufacturing', description: 'Read BOMs, routings, work orders, batch records, cost cards, GRNs, GDNs, and OEE dashboards.' },
+  { key: 'manufacturing.manage', label: 'Manage manufacturing', area: 'Manufacturing', description: 'Create and edit BOMs, routings, work orders, batch records, cost cards, GRNs, GDNs, approve workflow.' },
   { key: 'account.delete', label: 'Delete account', area: 'Settings', description: 'Export and clear account data.' },
 ];
 
@@ -981,6 +986,8 @@ export const systemWorkspaceRoles: WorkspaceRole[] = [
       'team.view',
       'users.invite',
       'settings.manage',
+      'manufacturing.view',
+      'manufacturing.manage',
     ],
     createdAt: '',
   },
@@ -1002,6 +1009,7 @@ export const systemWorkspaceRoles: WorkspaceRole[] = [
       'cashbank.view',
       'documents.view',
       'reminders.manage',
+      'manufacturing.view',
     ],
     createdAt: '',
   },
@@ -1392,6 +1400,877 @@ export interface TaxLiabilityResponse {
   totalTaxLiability: number;
   vatCompliance: string;
   tdsCompliance: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Manufacturing ERP Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface WorkCenter {
+  id: string; code: string; name: string; department: string;
+  location: string; description: string; capacityPerShift: number;
+  capacityUnit: string; active: boolean; createdAt?: string; updatedAt?: string;
+}
+
+export interface BOMItem {
+  componentId: string; componentName: string; quantity: number;
+  unit: string; scrapPercent: number;
+  /** For cost roll-up: cost per unit of this component (if known) */
+  costPerUnit?: number;
+  /** If true, this component is itself a sub-assembly (links to another BOM by productId/version) */
+  isSubAssembly?: boolean;
+  /** Optional link to child BOM id for multi-level drill-down */
+  childBomId?: string;
+}
+
+export interface BOM {
+  id: string; productId: string; productName: string; version: string;
+  description: string; items: BOMItem[]; revisionNo: number;
+  status: string; effectiveDate: string;
+  /** Parent BOM id for multi-level hierarchy. Null for top-level assemblies. */
+  parentBomId?: string;
+  /** Whether this BOM's product is manufactured internally (vs purchased) */
+  isAssembly?: boolean;
+  /** Optional link to a Routing id for the manufacturing process */
+  routingId?: string;
+  /** Standard cost from cost card if available */
+  standardCost?: number;
+  createdAt?: string; updatedAt?: string;
+}
+
+export interface RoutingOperation {
+  operationNo: number; operationName: string; workCenterId: string;
+  workCenterName: string; setupTime: number; runTime: number; queueTime: number;
+}
+
+export interface Routing {
+  id: string; name: string; productId: string; productName: string;
+  operations: RoutingOperation[]; active: boolean; version: string;
+  totalSetupTime: number; totalRunTime: number; createdAt?: string; updatedAt?: string;
+}
+
+export interface WorkOrder {
+  id: string; orderNo: string; productId: string; productName: string;
+  bomId: string; bomVersion: string; routingId: string; quantity: number;
+  quantityProduced: number; quantityScrapped: number; scheduledStart: string;
+  scheduledEnd: string; actualStart: string; actualEnd: string; priority: string;
+  status: string; notes: string;
+  /** Operation-level tracking – mirrors routing steps with actual progress */
+  operations?: WorkOrderOperation[];
+  /** Assigned work center for scheduling */
+  workCenterId?: string;
+  workCenterName?: string;
+  createdAt?: string; updatedAt?: string;
+}
+
+export interface WorkOrderOperation {
+  operationNo: number;
+  operationName: string;
+  workCenterId: string;
+  workCenterName: string;
+  plannedSetupMin: number;
+  plannedRunMin: number;
+  actualSetupMin?: number;
+  actualRunMin?: number;
+  status: 'Pending' | 'In Progress' | 'Completed' | 'Skipped';
+  operatorName?: string;
+  startedAt?: string;
+  completedAt?: string;
+  notes?: string;
+}
+
+export interface MaterialCheckItem {
+  componentId: string;
+  componentName: string;
+  requiredQty: number;
+  availableStock: number;
+  shortQty: number;
+  unit: string;
+  status: 'Available' | 'Short' | 'Out of Stock';
+}
+
+export interface BMRMaterial {
+  componentId: string; componentName: string; lotNo: string;
+  quantityIssued: number; quantityUsed: number; quantityReturned: number;
+  /** Lot traceability — supplier, QC status, received/expiry dates */
+  supplierName?: string;
+  receivedDate?: string;
+  expiryDate?: string;
+  qcStatus?: 'Passed' | 'Quarantine' | 'Rejected';
+}
+
+export interface BMRSignoff {
+  operatorName: string; step: string; timestamp: string; notes: string;
+}
+
+export interface BMRIPC {
+  parameter: string; value: string; target: string; result: string;
+}
+
+export interface BatchRecord {
+  id: string; batchNo: string; productId: string; productName: string;
+  bomId: string; bomVersion: string; workOrderId: string;
+  manufacturingDate: string; expiryDate: string;
+  rawMaterials: BMRMaterial[]; equipment: string[]; operatorSignoffs: BMRSignoff[];
+  inProcessControls: BMRIPC[]; yieldExpected: number; yieldActual: number;
+  yieldPercent: number; deviation: string; qaDecision: string;
+  qaInspector: string; status: string;
+  /** QA hold/release workflow */
+  holdRecords?: QAHold[];
+  qaDecisionDate?: string;
+  coaGenerated?: boolean;
+  createdAt?: string; updatedAt?: string;
+}
+
+export interface QAHold {
+  id: string;
+  batchNo: string;
+  reason: string;
+  heldBy: string;
+  heldAt: string;
+  releasedBy?: string;
+  releasedAt?: string;
+  releaseNotes?: string;
+  status: 'Active' | 'Released';
+}
+
+export interface COATestResult {
+  parameter: string;
+  testMethod: string;
+  specification: string;
+  result: string;
+  resultUnit: string;
+  status: 'Pass' | 'Fail' | 'N/A';
+  testedBy: string;
+  testedAt: string;
+}
+
+export interface CertificateOfAnalysis {
+  id: string;
+  certificateNo: string;
+  batchNo: string;
+  productId: string;
+  productName: string;
+  issueDate: string;
+  issuedBy: string;
+  testResults: COATestResult[];
+  overallStatus: 'Pass' | 'Fail' | 'Pending';
+  notes: string;
+  signatureUrl?: string;
+  createdAt?: string;
+}
+
+export interface CostComponent {
+  name: string; category: string; amount: number; basis: string; notes: string;
+}
+
+export interface StandardCostCard {
+  id: string; productId: string; productName: string; version: string;
+  revisionNo: number; status: string; effectiveDate: string;
+  directMaterials: CostComponent[]; directLabor: CostComponent[];
+  variableOverhead: CostComponent[]; fixedOverhead: CostComponent[];
+  totalStandardCost: number; marginPercent: number; sellingPrice: number;
+  createdAt?: string; updatedAt?: string;
+}
+
+export interface GRNItem {
+  itemId: string; itemName: string; orderedQty: number; receivedQty: number;
+  acceptedQty: number; rejectedQty: number; unit: string;
+}
+
+export interface GRN {
+  id: string; grnNo: string; poReference: string; supplierId: string; supplierName: string;
+  receivedDate: string; receivedBy: string; status: string;
+  inspectionStatus: string; items: GRNItem[]; notes: string;
+  createdAt?: string; updatedAt?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Costing & MRP Types (Phase 5)
+// ═══════════════════════════════════════════════════════════════════════
+
+/** Purchase Price Variance record — compares standard cost vs actual purchase cost */
+export interface PPVRecord {
+  id: string;
+  productId: string;
+  productName: string;
+  poReference: string;
+  supplierName: string;
+  purchaseDate: string;
+  quantity: number;
+  unit: string;
+  /** Standard (expected) cost per unit */
+  standardCost: number;
+  /** Actual purchase cost per unit */
+  actualCost: number;
+  /** Variance per unit (actual - standard) */
+  unitVariance: number;
+  /** Total variance (unitVariance * quantity) */
+  totalVariance: number;
+  /** Favorable if actual < standard, Unfavorable if actual > standard */
+  varianceType: 'Favorable' | 'Unfavorable';
+  /** Possible cause of variance */
+  cause?: string;
+  createdAt?: string;
+}
+
+/** Single MRP netting calculation step */
+export interface MRPNettingItem {
+  productId: string;
+  productName: string;
+  period: string; // e.g. "2026-W01", "2026-01"
+  /** Gross requirements from demand (sales orders, forecasts) */
+  grossRequirements: number;
+  /** Scheduled receipts from purchase/work orders already placed */
+  scheduledReceipts: number;
+  /** Projected on-hand balance at end of period */
+  projectedOnHand: number;
+  /** Net requirements after accounting for on-hand and scheduled receipts */
+  netRequirements: number;
+  /** Planned order release quantity (to cover net requirements) */
+  plannedOrderRelease: number;
+  /** Lead time offset in periods */
+  leadTimeOffset: number;
+  unit: string;
+}
+
+/** MRP planning item — product-level MRP summary with time-phased netting grid */
+export interface MRPPlanningItem {
+  productId: string;
+  productName: string;
+  sku: string;
+  /** Current on-hand inventory */
+  onHand: number;
+  /** Safety stock quantity */
+  safetyStock: number;
+  /** Lead time in days */
+  leadTimeDays: number;
+  /** Order policy: Fixed quantity or Lot-for-lot */
+  orderPolicy: 'Fixed Qty' | 'Lot-for-Lot';
+  /** Fixed order quantity (if Fixed Qty policy) */
+  fixedOrderQty?: number;
+  /** Time-phased netting grid */
+  periods: MRPNettingItem[];
+  createdAt?: string;
+}
+
+/** Landed cost component added to a purchased item */
+export interface LandedCostComponent {
+  name: string;
+  /** e.g. 'Freight', 'Insurance', 'Customs Duty', 'Handling', 'Inspection' */
+  category: 'Freight' | 'Insurance' | 'Customs Duty' | 'Handling' | 'Inspection' | 'Other';
+  amount: number;
+  allocationBasis: 'By Quantity' | 'By Value' | 'By Volume' | 'Fixed';
+  notes: string;
+}
+
+/** Landed cost summary for a purchase or product */
+export interface LandedCostSummary {
+  id: string;
+  productId: string;
+  productName: string;
+  poReference?: string;
+  supplierName?: string;
+  /** Original purchase cost before landed costs */
+  baseCost: number;
+  /** Quantity received */
+  quantity: number;
+  unit: string;
+  /** Landed cost components added */
+  components: LandedCostComponent[];
+  /** Total landed cost added (sum of components) */
+  totalLandedCost: number;
+  /** Total cost = baseCost + totalLandedCost */
+  totalCost: number;
+  /** Landed cost per unit */
+  landedCostPerUnit: number;
+  /** Effective cost per unit after landed costs */
+  effectiveUnitCost: number;
+  currency?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface GDNItem {
+  itemId: string; itemName: string; quantity: number; unit: string; batchNo: string;
+}
+
+export interface GDN {
+  id: string; gdnNo: string; referenceNo: string; dispatchType: string;
+  customerId: string; customerName: string; workOrderRef: string;
+  dispatchDate: string; dispatchedBy: string; status: string;
+  items: GDNItem[]; notes: string; createdAt?: string; updatedAt?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Costing Engine Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface MarginalCostResult {
+  productId: string;
+  productName: string;
+  version: string;
+  directMaterials: number;
+  directLabor: number;
+  variableOverhead: number;
+  fixedOverhead: number;
+  variableCost: number;
+  fixedCost: number;
+  totalCost: number;
+  sellingPrice: number;
+  contributionMargin: number;
+  contributionRatio: number;
+  error?: string;
+  periodFixedCosts?: number;
+  breakEvenUnits?: number;
+  breakEvenRevenue?: number;
+  marginOfSafety?: string;
+}
+
+export interface AbsorptionCostResult {
+  productId: string;
+  productName: string;
+  directMaterials: number;
+  directLabor: number;
+  variableOverhead: number;
+  fixedOverhead: number;
+  overheadRate: number;
+  absorbedOverhead: number;
+  totalAbsorptionCost: number;
+  underOverAbsorption: number;
+  sellingPrice: number;
+  profitPerUnit: number;
+  error?: string;
+}
+
+export interface VarianceAnalysisResult {
+  productId: string;
+  productName: string;
+  period: string;
+  batchCount: number;
+  totalProduced: number;
+  standard: { materialCost: number; laborCost: number; variableOverhead: number; fixedOverhead: number; totalCost: number };
+  actual: { materialCost: number; laborCost: number; overheadCost: number; totalCost: number };
+  variances: { materialVariance: number; laborVariance: number; overheadVariance: number; totalVariance: number; favorable: boolean };
+  variancePercent: number;
+}
+
+export interface ScrapCostResult {
+  productId: string;
+  period: string;
+  totalProduced: number;
+  totalRejected: number;
+  standardCostPerUnit: number;
+  scrapValue: number;
+  scrapRate: number;
+  yieldVariance: number;
+  expectedYield: number;
+  actualYield: number;
+}
+
+export interface ByproductCostResult {
+  productId: string;
+  productName: string;
+  byproductValue: number;
+  netProductionCost: number;
+  costReduction: number;
+  totalCost: number;
+  variableCost: number;
+  fixedCost: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MRP Engine Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface MRPPeriod {
+  period: string;
+  weekStart: string;
+  weekEnd: string;
+  grossRequirements: number;
+  scheduledReceipts: number;
+  projectedOnHand: number;
+  netRequirements: number;
+  plannedOrderRelease: number;
+}
+
+export interface MRPComponent {
+  componentId: string;
+  componentName: string;
+  qtyPerUnit: number;
+  totalRequired: number;
+  onHand: number;
+  netRequirement: number;
+  unit: string;
+}
+
+export interface MRPResult {
+  productId: string;
+  productName: string;
+  bomVersion: string;
+  horizonWeeks: number;
+  demandQty: number;
+  onHand: number;
+  leadTimeDays: number;
+  safetyStock: number;
+  periods: MRPPeriod[];
+  components: MRPComponent[];
+  error?: string;
+}
+
+export interface MrpExplosionNode {
+  componentId: string;
+  componentName: string;
+  qtyPerUnit: number;
+  demandQty: number;
+  onHand: number;
+  netRequirement: number;
+  unit: string;
+  hasChildren: boolean;
+  level: number;
+  children: MrpExplosionNode[];
+}
+
+export interface MrpExplosion {
+  productId: string;
+  productName: string;
+  bomVersion: string;
+  demandQty: number;
+  levels: number;
+  totalComponents: number;
+  leafComponents: number;
+  tree: MrpExplosionNode[];
+  error?: string;
+}
+
+export interface CapacityPlan {
+  workCenterId: string;
+  workCenterName: string;
+  availableHours: number;
+  loadHours: number;
+  utilization: number;
+  status: string;
+  workOrderCount: number;
+}
+
+export interface CapacityResult {
+  period: string;
+  workCenters: CapacityPlan[];
+  overallUtilization: number;
+  overloadedCount: number;
+}
+
+export interface PurchaseRequisition {
+  id: string;
+  componentId: string;
+  componentName: string;
+  quantity: number;
+  unit: string;
+  alreadyOnOrder: boolean;
+  existingPOReference: string;
+  priority: string;
+}
+
+export interface RequisitionResult {
+  requisitions: PurchaseRequisition[];
+  count: number;
+  totalValue: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// QMS Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface NCR {
+  id: string;
+  title: string;
+  description: string;
+  source: string;
+  severity: string;
+  category: string;
+  productId: string;
+  productName: string;
+  batchNo: string;
+  detectedBy: string;
+  detectedAt: string;
+  status: string;
+  rootCause: string;
+  correctiveAction: string;
+  preventiveAction: string;
+  closedBy: string;
+  closedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CAPA {
+  id: string;
+  title: string;
+  description: string;
+  ncrId: string;
+  rootCause: string;
+  actionType: string;
+  assignedTo: string;
+  dueDate: string;
+  priority: string;
+  status: string;
+  implementation: string;
+  verification: string;
+  effectivenessCheck: string;
+  closedBy: string;
+  closedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InspectionPlan {
+  id: string;
+  title: string;
+  productId: string;
+  productName: string;
+  checks: InspectionCheck[];
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InspectionCheck {
+  parameter: string;
+  specification: string;
+  method: string;
+  frequency: string;
+  tool: string;
+}
+
+export interface QMSDashboard {
+  totalNCRs: number;
+  openNCRs: number;
+  criticalNCRs: number;
+  totalCAPAs: number;
+  openCAPAs: number;
+  overdueCAPAs: number;
+  complianceRate: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// OEE / KPI Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface OEEMetric {
+  id: string;
+  workCenterId: string;
+  workCenterName: string;
+  date: string;
+  availability: number;
+  performance: number;
+  quality: number;
+  oee: number;
+  plannedProductionTime: number;
+  actualProductionTime: number;
+  idealCycleTime: number;
+  totalPieces: number;
+  goodPieces: number;
+  rejectPieces: number;
+  createdAt?: string;
+}
+
+export interface OEESummary {
+  workCenters: { workCenterId: string; workCenterName: string; avgOEE: number }[];
+  overallOEE: number;
+  availability: number;
+  performance: number;
+  quality: number;
+  totalGoodPieces: number;
+  totalRejectPieces: number;
+}
+
+export interface DowntimeEntry {
+  id: string;
+  workCenterId: string;
+  workCenterName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  category: 'Breakdown' | 'Setup' | 'Maintenance' | 'Material Shortage' | 'Operator' | 'Quality' | 'Other';
+  reason: string;
+  notes: string;
+  createdAt?: string;
+}
+
+export interface ProductionKPI {
+  totalProduced: number;
+  totalRejected: number;
+  rejectionRate: number;
+  yieldPercent: number;
+  throughputPerHour: number;
+  onTimeDelivery: number;
+  scheduleAdherence: number;
+  energyCostPerUnit: number;
+}
+
+export interface ShiftRecord {
+  id: string;
+  workCenterId: string;
+  workCenterName: string;
+  date: string;
+  shift: 'Morning' | 'Afternoon' | 'Night';
+  produced: number;
+  rejected: number;
+  downtimeMinutes: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Approval Workflow Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface ApprovalLevel {
+  level: number;
+  role: string;
+  label: string;
+}
+
+export interface ApprovalConfig {
+  enabled: boolean;
+  documentType: string;
+  levels: ApprovalLevel[];
+}
+
+export interface ApprovalRecord {
+  id: string;
+  workspaceId: string;
+  documentType: string;
+  documentId: string;
+  submittedBy: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  currentLevel: number;
+  levels: ApprovalLevel[];
+  approvals: {
+    level: number;
+    approvedBy: string;
+    approvedAt: string;
+    comments: string;
+  }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApprovalStatus {
+  status: string;
+  currentLevel: number;
+  totalLevels: number;
+  approvals: { level: number; approvedBy: string; approvedAt: string }[];
+}
+
+export interface PendingApproval {
+  id: string;
+  approvalId: string;
+  documentType: string;
+  documentId: string;
+  submittedBy: string;
+  submittedAt: string;
+  level: number;
+  label: string;
+}
+
+export interface ApprovalHistory {
+  id: string;
+  approvalId: string;
+  documentType: string;
+  documentId: string;
+  status: string;
+  submittedBy: string;
+  submittedAt: string;
+  updatedAt: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IRD Compliance Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface ComplianceCheckItem {
+  label: string;
+  status: 'Complete' | 'Pending' | 'Overdue';
+}
+
+export interface IRDComplianceStatus {
+  overallStatus: string;
+  checks: ComplianceCheckItem[];
+  lastFiled: string;
+  lastFiledPeriod: string;
+  nextDueDate: string;
+}
+
+export interface IRDSalesReport {
+  fiscalYear: string;
+  period: string;
+  totalSales: number;
+  taxableSales: number;
+  exemptSales: number;
+  vatAmount: number;
+  entries: { invoiceNo: string; date: string; customer: string; pan: string; amount: number; vat: number }[];
+}
+
+export interface IRDPurchaseReport {
+  fiscalYear: string;
+  period: string;
+  totalPurchases: number;
+  taxablePurchases: number;
+  exemptPurchases: number;
+  vatAmount: number;
+  entries: { billNo: string; date: string; supplier: string; pan: string; amount: number; vat: number }[];
+}
+
+export interface VATReturnSummary {
+  fiscalYear: string;
+  period: string;
+  salesVAT: number;
+  purchaseVAT: number;
+  netVAT: number;
+  status: string;
+}
+
+export interface TDSCertificate {
+  fiscalYear: string;
+  panNumber: string;
+  supplierName: string;
+  tdsAmount: number;
+  entries: { billNo: string; date: string; amount: number; tdsRate: number; tdsAmount: number }[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ISO/GMP Compliance Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface ComplianceDocument {
+  id: string;
+  title: string;
+  documentType: string; // SOP, WI, Form, Template, Policy, Manual
+  documentNumber: string;
+  revision: number;
+  department: string;
+  description: string;
+  content: string;
+  status: string; // Draft, Under Review, Approved, Obsolete
+  author: string;
+  reviewer: string;
+  approver: string;
+  effectiveDate: string;
+  reviewDate: string;
+  tags: string[];
+  changeHistory: { revision: number; date: string; change: string; author: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ESignature {
+  id: string;
+  documentId: string;
+  documentTitle: string;
+  signerName: string;
+  signerRole: string;
+  signatureType: string; // Review, Approve, Acknowledge, Witness
+  comments: string;
+  signedAt: string;
+  ipAddress: string;
+  createdAt: string;
+}
+
+export interface ComplianceChecklist {
+  id: string;
+  title: string;
+  area: string; // GMP, ISO 9001, ISO 14001, ISO 45001, HACCP, Food Safety
+  items: { question: string; required: boolean; category: string }[];
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuditResult {
+  id: string;
+  checklistId: string;
+  checklistTitle: string;
+  area: string;
+  auditor: string;
+  auditDate: string;
+  department: string;
+  responses: { itemIndex: number; passed: boolean; notes: string }[];
+  overallStatus: string; // Pass, Fail, Conditional
+  correctiveActions: string;
+  score: number;
+  createdAt: string;
+}
+
+export interface ComplianceDashboard {
+  totalDocuments: number;
+  sopCount: number;
+  approvedDocuments: number;
+  draftDocuments: number;
+  totalAudits: number;
+  passedAudits: number;
+  auditPassRate: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IoT / Machine Integration Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface IoTMachine {
+  id: string;
+  name: string;
+  machineCode: string;
+  workCenterId: string;
+  workCenterName: string;
+  type: string;
+  manufacturer: string;
+  model: string;
+  serialNumber: string;
+  installationDate: string;
+  status: string; // Active, Idle, Maintenance, Down
+  specifications: Record<string, unknown>;
+  sensors: { sensorId: string; type: string; unit: string; location: string }[];
+  connectionType: string;
+  connectionEndpoint: string;
+  apiKey: string;
+  lastReadingAt?: string;
+  lastValue?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SensorReading {
+  id: string;
+  machineId: string;
+  sensorId: string;
+  value: number;
+  unit: string;
+  timestamp: string;
+  createdAt: string;
+}
+
+export interface ProductionCounter {
+  id: string;
+  machineId: string;
+  goodCount: number;
+  rejectCount: number;
+  totalCount: number;
+  runTimeMinutes: number;
+  downtimeMinutes: number;
+  timestamp: string;
+  shift: string;
+  operator: string;
+  createdAt: string;
+}
+
+export interface IotDashboard {
+  totalMachines: number;
+  activeMachines: number;
+  idleMachines: number;
+  downMachines: number;
+  totalGoodCount: number;
+  totalRejectCount: number;
+  totalRunMinutes: number;
+  yieldPercent: number;
 }
 
 export const emptySettings: AppSettings = {

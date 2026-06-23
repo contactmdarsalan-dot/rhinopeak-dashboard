@@ -6,8 +6,7 @@ import {
   ArrowUpDown, DollarSign, FileSpreadsheet,
   Receipt, ShoppingBag, Wallet, Users, Package, Building2, Settings, LogIn, LogOut, ShieldAlert,
 } from 'lucide-react';
-import { Badge, Panel, PanelHeader } from '@/components/ui/Primitives';
-import { Button } from '@/components/ui/button';
+import { Badge, Button, Panel, PanelHeader } from '@/components/ui/Primitives';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency, downloadCsv } from '@/lib/utils';
 import { uiText } from '@/lib/i18n';
@@ -134,7 +133,7 @@ export function AuditTrailPage() {
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <div style={{ display: 'flex', gap: 4, background: 'var(--bg-card)', borderRadius: 10, padding: 3, border: '1px solid var(--border)' }}>
         {(['all', 'financial', 'platform'] as const).map(v => (
-          <Button key={v} variant={view === v ? 'default' : 'ghost'} size="sm" onClick={() => setView(v)}>
+                  <Button key={v} variant={view === v ? 'primary' : 'ghost'} size="sm" onClick={() => setView(v)}>
             {v === 'all' ? <><Filter size={12} /> All</> : v === 'financial' ? <><DollarSign size={12} /> Financial</> : <><ShieldAlert size={12} /> Platform</>}
           </Button>
         ))}

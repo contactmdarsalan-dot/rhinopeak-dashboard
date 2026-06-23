@@ -36,6 +36,9 @@ COLLECTION_NAMES = frozenset({
     "audit_logs", "accounts", "journal_entries", "orders", "godowns",
     "batches", "support_tickets", "platforms", "plans", "invoices",
     "checkout_sessions", "cost_centers", "budgets", "receivables",
+    # Manufacturing ERP collections (Phase 1)
+    "work_centers", "boms", "routings", "work_orders",
+    "batch_records", "standard_cost_cards", "grns", "gdns",
 })
 
 
@@ -158,6 +161,53 @@ def ensure_indexes() -> None:
     _create_index(db.audit_logs, [("action", ASCENDING), ("timestamp", DESCENDING)], name="idx_audit_action_timestamp")
     db.audit_logs.create_index([("module", ASCENDING), ("timestamp", DESCENDING)])
     db.audit_logs.create_index([("success", ASCENDING), ("timestamp", DESCENDING)])
+
+    # Business-query indexes: money movements by account, party ledger by party, etc.
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.accountId", ASCENDING)],
+        name="idx_workspace_kind_account",
+        partialFilterExpression={
+            "kind": {"$in": ["money_movements", "cash_bank_accounts"]},
+            "payload.accountId": {"$exists": True},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.partyId", ASCENDING)],
+        name="idx_workspace_kind_party",
+        partialFilterExpression={
+            "kind": "party_ledger",
+            "payload.partyId": {"$exists": True},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.customer", ASCENDING)],
+        name="idx_workspace_kind_customer",
+        partialFilterExpression={
+            "kind": "sales",
+            "payload.customer": {"$exists": True},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.supplier", ASCENDING)],
+        name="idx_workspace_kind_supplier_name",
+        partialFilterExpression={
+            "kind": "purchases",
+            "payload.supplier": {"$exists": True},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.recordType", ASCENDING), ("payload.recordId", ASCENDING)],
+        name="idx_workspace_kind_record_link",
+        partialFilterExpression={
+            "kind": "documents",
+            "payload.recordType": {"$exists": True},
+        },
+    )
 
     # Ensure all named collections exist (so they have the default _id index)
     for name in COLLECTION_NAMES:

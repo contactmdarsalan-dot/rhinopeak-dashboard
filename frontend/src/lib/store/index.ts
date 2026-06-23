@@ -67,6 +67,7 @@ export const useAppStore = create<AppState>()(
         activePage: state.activePage,
         sidebarCollapsed: state.sidebarCollapsed,
         globalSearch: state.globalSearch,
+        theme: state.theme,
         isAuthenticated: state.isAuthenticated,
         currentUser: state.currentUser,
         session: state.session,

@@ -82,6 +82,8 @@ function roleCan(roleDefinitions: WorkspaceRole[], roleName: UserRole, permissio
   return permissionsForRole(roleDefinitions, roleName).includes(permission);
 }
 
+export type Theme = 'light' | 'dark' | 'system';
+
 export interface UiSlice {
   activePage: ActivePage;
   setActivePage: (page: ActivePage) => void;
@@ -94,6 +96,8 @@ export interface UiSlice {
   backendStatus: BackendStatus;
   backendMessage: string;
   markBackendOffline: (message: string) => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
 }
 
 export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get) => ({
@@ -115,4 +119,9 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
   backendStatus: 'idle',
   backendMessage: '',
   markBackendOffline: (message) => set({ backendStatus: 'offline', backendMessage: message }),
+  theme: 'system',
+  setTheme: (theme) => {
+    localStorage.setItem('rhinopeak-theme', theme);
+    set({ theme });
+  },
 });

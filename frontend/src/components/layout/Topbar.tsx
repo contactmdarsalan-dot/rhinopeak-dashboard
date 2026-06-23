@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing, X } from 'lucide-react';
+import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Moon, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, Sun, User, Users, WalletCards, BellRing, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
@@ -150,6 +150,27 @@ export function Topbar() {
 
   const activeBusiness = businesses.find((business) => business.id === activeBusinessId) ?? businesses[0];
 
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
+
+  const breadcrumbs = useMemo(() => {
+    const parts = pathname.split('/').filter(Boolean);
+    if (parts.length <= 1) return null;
+    const resolved: { label: string; href: string }[] = [];
+    let href = '';
+    for (const part of parts) {
+      href += `/${part}`;
+      const titleKey = pageTitleKey[href as keyof typeof pageTitleKey];
+      resolved.push({
+        label: titleKey ? translate(settings.language, titleKey) : part.charAt(0).toUpperCase() + part.slice(1),
+        href,
+      });
+    }
+    return resolved.slice(0, -1);
+  }, [pathname, settings.language]);
+
+  const nextTheme = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
+
   return (
     <header
       className="app-topbar"
@@ -171,10 +192,16 @@ export function Topbar() {
       }}
     >
       <div className="topbar-title" style={{ flex: '1 1 180px', minWidth: 160 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm, marginBottom: sp.xs }}>
-           <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, fontFamily: "'Segoe UI', system-ui, sans-serif", letterSpacing: '-0.3px' }}>RhinoKhata</span>
-           <span style={{ color: 'var(--border-strong)', fontSize: 10 }}>/</span>
-           <span style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 700 }}>{activeBusiness.name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: sp.xs, flexWrap: 'wrap' }}>
+          <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '-0.3px' }}>RhinoKhata</span>
+          <span style={{ color: 'var(--border)', fontSize: 9 }}>/</span>
+          <span style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 700 }}>{activeBusiness.name}</span>
+          {breadcrumbs?.map((crumb, i) => (
+            <span key={crumb.href} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ color: 'var(--border)', fontSize: 9 }}>/</span>
+              <span style={{ color: i === breadcrumbs.length - 1 ? 'var(--text-secondary)' : 'var(--text-muted)', fontSize: 11, fontWeight: 500 }}>{crumb.label}</span>
+            </span>
+          ))}
         </div>
         <motion.h1 
           key={pathname}
@@ -297,7 +324,8 @@ export function Topbar() {
         <Badge tone={backendStatus === 'online' ? 'success' : backendStatus === 'offline' ? 'danger' : 'info'}>
           {backendStatus === 'online' ? t('topbar.dbOnline') : backendStatus === 'offline' ? t('topbar.dbOffline') : t('topbar.dbCheck')}
         </Badge>
-      </span>        <Button
+      </span>
+        <Button
           variant="outline"
           size="sm"
           onClick={() => updateSettings({ language: settings.language === 'ne' ? 'en' : 'ne' })}
@@ -307,6 +335,16 @@ export function Topbar() {
         >
           <Languages size={15} />
           {settings.language === 'ne' ? 'NE' : 'EN'}
+        </Button>
+
+        <Button
+          variant="outline"
+          size="icon"
+          className="topbar-icon-button"
+          onClick={() => setTheme(nextTheme)}
+          title={`Theme: ${theme}`}
+        >
+          {theme === 'dark' ? <Sun size={15} /> : theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
         </Button>
 
 

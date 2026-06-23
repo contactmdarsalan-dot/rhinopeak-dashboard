@@ -19,9 +19,13 @@ from . import get, post
 
 @get(["mobile", "bootstrap"])
 def mobile_bootstrap(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    key = _cache_key(user["workspaceId"], "bootstrap", user["id"])
+    raw = request.GET.get("include", "")
+    include: set[str] | None = None
+    if raw.strip():
+        include = {key.strip() for key in raw.split(",") if key.strip()}
+    key = _cache_key(user["workspaceId"], "bootstrap", user["id"]) + (f":{raw}" if include else "")
     return {
-        "bootstrap": _cached_json(key, lambda: bootstrap_payload(user)),
+        "bootstrap": _cached_json(key, lambda: bootstrap_payload(user, include)),
         "mobile": {
             "apiVersion": "4.0-mongo",
             "offlineCache": True,
@@ -78,7 +82,11 @@ def mobile_sync_push(request: HttpRequest, body: dict[str, Any], user: dict[str,
 
 @get(["mobile", "sync", "pull"])
 def mobile_sync_pull(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    return {"bootstrap": bootstrap_payload(user)}
+    raw = request.GET.get("include", "")
+    include: set[str] | None = None
+    if raw.strip():
+        include = {key.strip() for key in raw.split(",") if key.strip()}
+    return {"bootstrap": bootstrap_payload(user, include)}
 
 
 @get(["mobile", "dashboard"])

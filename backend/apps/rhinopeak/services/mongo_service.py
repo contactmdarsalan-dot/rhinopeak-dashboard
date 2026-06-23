@@ -1229,9 +1229,13 @@ def require_platform_role(actor: dict[str, Any], allowed_roles: set[str], messag
         raise AppError(403, message)
 
 
-def bootstrap_payload(user: dict[str, Any]) -> dict[str, Any]:
+def bootstrap_payload(user: dict[str, Any], include: set[str] | None = None) -> dict[str, Any]:
     """
-    Returns all workspace data needed to hydrate the frontend store.
+    Returns workspace data to hydrate the frontend store.
+
+    Supports selective loading: pass `include` with a set of keys to
+    fetch only those modules. When `include` is None, all modules
+    are returned (full bootstrap).
 
     Performance note:
     - Master data (customers, suppliers, inventory, etc.) is fetched in full.
@@ -1244,54 +1248,89 @@ def bootstrap_payload(user: dict[str, Any]) -> dict[str, Any]:
     """
     workspace = workspace_for(user)
     workspace_id = workspace["id"]
-    businesses = [business_payload(strip_mongo_id(row) or {}) for row in collection("businesses").find({"workspaceId": workspace_id}).sort("createdAt", 1)]
-    settings_doc = strip_mongo_id(collection("settings").find_one({"workspaceId": workspace_id}))
-    team = [hydrate_user(row) or {} for row in collection("users").find({"workspaceId": workspace_id}).sort("createdAt", 1)]
-    roles = [strip_mongo_id(row) or {} for row in collection("roles").find({"workspaceId": workspace_id}).sort([("systemRole", -1), ("createdAt", 1)])]
-    return {
-        "plan": workspace.get("plan", "free"),
-        "billingCycle": workspace.get("billingCycle", "monthly"),
-        "trialEndsAt": workspace.get("trialEndsAt", ""),
-        "activeBusinessId": businesses[0]["id"] if businesses else "",
-        "businesses": businesses,
-        "teamMembers": [user_payload(row) for row in team if row],
-        "roleDefinitions": [role_payload(row) for row in roles if row],
+
+    def need(key: str) -> bool:
+        return include is None or key in include
+
+    def payload() -> dict[str, Any]:
+        result: dict[str, Any] = {}
+
+        if need("plan"):
+            result["plan"] = workspace.get("plan", "free")
+        if need("billingCycle"):
+            result["billingCycle"] = workspace.get("billingCycle", "monthly")
+        if need("trialEndsAt"):
+            result["trialEndsAt"] = workspace.get("trialEndsAt", "")
+
+        if need("businesses") or need("activeBusinessId"):
+            businesses = [business_payload(strip_mongo_id(row) or {}) for row in collection("businesses").find({"workspaceId": workspace_id}).sort("createdAt", 1)]
+            if need("activeBusinessId"):
+                result["activeBusinessId"] = businesses[0]["id"] if businesses else ""
+            if need("businesses"):
+                result["businesses"] = businesses
+            del businesses
+
+        if need("settings"):
+            settings_doc = strip_mongo_id(collection("settings").find_one({"workspaceId": workspace_id}))
+            result["settings"] = settings_payload(settings_doc)
+        else:
+            settings_doc = None
+
+        if need("teamMembers") or need("roleDefinitions"):
+            team = [hydrate_user(row) or {} for row in collection("users").find({"workspaceId": workspace_id}).sort("createdAt", 1)]
+            roles = [strip_mongo_id(row) or {} for row in collection("roles").find({"workspaceId": workspace_id}).sort([("systemRole", -1), ("createdAt", 1)])]
+            if need("teamMembers"):
+                result["teamMembers"] = [user_payload(row) for row in team if row]
+            if need("roleDefinitions"):
+                result["roleDefinitions"] = [role_payload(row) for row in roles if row]
+
         # High-volume: last 90 days only (max 500 records each)
-        "sales": list_records_recent(workspace_id, "sales", days=90),
-        "purchases": list_records_recent(workspace_id, "purchases", days=90),
-        "expenses": list_records_recent(workspace_id, "expenses", days=90),
-        "moneyMovements": list_records_recent(workspace_id, "money_movements", days=90),
-        "journalEntries": list_records_recent(workspace_id, "journal_entries", days=90),
-        "inventoryMovements": list_records_recent(workspace_id, "inventory_movements", days=90),
-        # Master data: fetch all (small collections, rarely exceed thousands)
-        "parties": list_records(workspace_id, "parties"),
-        "partyLedger": list_records(workspace_id, "party_ledger"),
-        "expenseCategories": expense_category_names(workspace_id),
-        "cashBankAccounts": list_records(workspace_id, "cash_bank_accounts"),
-        "documents": list_records(workspace_id, "documents"),
-        "billScans": [{k: v for k, v in scan.items() if k != "imageDataUrl"} for scan in list_records(workspace_id, "bill_scans")],
-        "reminderTemplates": list_records(workspace_id, "reminder_templates"),
-        "reminderLogs": list_records(workspace_id, "reminder_logs"),
-        "syncOperations": list_records(workspace_id, "sync_operations"),
-        "customers": list_records(workspace_id, "customers"),
-        "suppliers": list_records(workspace_id, "suppliers"),
-        "creditLedger": list_records(workspace_id, "credit_ledger"),
-        "inventory": list_records(workspace_id, "inventory"),
-        "inventoryCategories": inventory_category_names(workspace_id),
-        "reports": list_records(workspace_id, "reports"),
-        "auditLogs": list_records(workspace_id, "audit_logs"),
-        "billingHistory": list_records(workspace_id, "billing_history"),
-        "platformOrganizations": [],
-        "featureFlags": [
-            {
-                **flag,
-                "enabled": is_platform_feature_enabled_for_workspace(flag["id"], workspace_id)
-            }
-            for flag in platform_feature_flags()
-        ],
-        "supportTickets": list_records(workspace_id, "support_tickets"),
-        "settings": settings_payload(settings_doc),
-    }
+        for key, kind, recent in [
+            ("sales", "sales", True),
+            ("purchases", "purchases", True),
+            ("expenses", "expenses", True),
+            ("moneyMovements", "money_movements", True),
+            ("journalEntries", "journal_entries", True),
+            ("inventoryMovements", "inventory_movements", True),
+            ("parties", "parties", False),
+            ("partyLedger", "party_ledger", False),
+            ("cashBankAccounts", "cash_bank_accounts", False),
+            ("documents", "documents", False),
+            ("billScans", "bill_scans", False),
+            ("reminderTemplates", "reminder_templates", False),
+            ("reminderLogs", "reminder_logs", False),
+            ("syncOperations", "sync_operations", False),
+            ("customers", "customers", False),
+            ("suppliers", "suppliers", False),
+            ("creditLedger", "credit_ledger", False),
+            ("inventory", "inventory", False),
+            ("reports", "reports", False),
+            ("auditLogs", "audit_logs", False),
+            ("billingHistory", "billing_history", False),
+            ("supportTickets", "support_tickets", False),
+        ]:
+            if not need(key):
+                continue
+            records = list_records_recent(workspace_id, kind) if recent else list_records(workspace_id, kind)
+            if key == "billScans":
+                records = [{k: v for k, v in scan.items() if k != "imageDataUrl"} for scan in records]
+            result[key] = records
+
+        if need("expenseCategories"):
+            result["expenseCategories"] = expense_category_names(workspace_id)
+        if need("inventoryCategories"):
+            result["inventoryCategories"] = inventory_category_names(workspace_id)
+        if need("platformOrganizations"):
+            result["platformOrganizations"] = []
+        if need("featureFlags"):
+            result["featureFlags"] = [
+                {**flag, "enabled": is_platform_feature_enabled_for_workspace(flag["id"], workspace_id)}
+                for flag in platform_feature_flags()
+            ]
+
+        return result
+
+    return payload()
 
 
 def create_default_roles(workspace_id: str) -> dict[str, dict[str, Any]]:

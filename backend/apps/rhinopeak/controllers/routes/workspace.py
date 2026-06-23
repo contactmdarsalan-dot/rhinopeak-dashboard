@@ -173,8 +173,12 @@ from . import delete, get, patch, post
 @get(["bootstrap"])
 def workspace_bootstrap(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
     from apps.rhinopeak.controllers.shared import _cache_key
-    key = _cache_key(user["workspaceId"], "bootstrap", user["id"])
-    return {"bootstrap": _cached_json(key, lambda: bootstrap_payload(user))}
+    raw = request.GET.get("include", "")
+    include: set[str] | None = None
+    if raw.strip():
+        include = {key.strip() for key in raw.split(",") if key.strip()}
+    key = _cache_key(user["workspaceId"], "bootstrap", user["id"]) + (f":{raw}" if include else "")
+    return {"bootstrap": _cached_json(key, lambda: bootstrap_payload(user, include))}
 
 
 # ── Records / Details ─────────────────────────────────────────────────────────

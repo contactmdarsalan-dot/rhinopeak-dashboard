@@ -3,7 +3,7 @@ import {
   LayoutDashboard, ShoppingCart, BarChart2, Users, Calculator,
   Package, FileText, Settings, ChevronLeft, CreditCard, ShieldCheck,
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
-  BrainCircuit, MessageSquare, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText,
+  BrainCircuit, MessageSquare, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText, Factory,
 } from 'lucide-react';
 import { sp, br } from '@/lib/layout';
 import { type ActivePage, useAppStore } from '@/lib/store';
@@ -11,6 +11,7 @@ import { translate } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type NavCategory = { category: string; items: { id: string; href: string; labelKey: string; icon: React.ElementType }[] };
 
@@ -20,6 +21,7 @@ const NAV_GROUPS: NavCategory[] = [
     items: [
       { id: 'guide', href: '/guide', labelKey: 'nav.guide', icon: FileText },
       { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+      { id: 'manufacturing', href: '/manufacturing', labelKey: 'nav.manufacturing', icon: Factory },
       { id: 'quick-add', href: '/quick-add', labelKey: 'nav.quickAdd', icon: PlusCircle },
       { id: 'scan-bill', href: '/scan-bill', labelKey: 'nav.scanBill', icon: BrainCircuit },
       { id: 'analytics', href: '/analytics', labelKey: 'nav.analytics', icon: BarChart2 },
@@ -72,13 +74,13 @@ export function Sidebar() {
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
 
   return (
-    <aside
+    <motion.aside
+      animate={{ width: sidebarCollapsed ? 64 : 220 }}
+      transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
       style={{
-        width: sidebarCollapsed ? 64 : 220,
         background: 'var(--bg-secondary)',
         borderRight: '1px solid var(--border)',
         boxShadow: '1px 0 12px rgba(0,0,0,0.02)',
-        transition: 'width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
@@ -86,6 +88,7 @@ export function Sidebar() {
         top: 0,
         zIndex: 40,
         flexShrink: 0,
+        overflow: 'hidden',
       }}
     >
       {/* Logo */}
@@ -102,12 +105,18 @@ export function Sidebar() {
         {sidebarCollapsed ? (
           <img src="/favicon.png" alt="Logo Icon" style={{ width: 28, height: 28, objectFit: 'contain' }} />
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+          >
             <img src="/rhinokhata_logo.png" alt="RhinoKhata Logo" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
             <p style={{ color: plan === 'pro' ? 'var(--success)' : 'var(--warning)', fontSize: 10, whiteSpace: 'nowrap', fontWeight: 700, paddingLeft: 4 }}>
               {plan === 'pro' ? t('workspace.pro') : t('workspace.free')}
             </p>
-          </div>
+          </motion.div>
         )}
       </div>
 
@@ -119,18 +128,29 @@ export function Sidebar() {
 
           return (
             <div key={group.category} style={{ marginBottom: sidebarCollapsed ? sp.md : sp.xl }}>
-              {!sidebarCollapsed && (
-                <p style={{                      padding: `0 ${sp.lg}px`,
+              <AnimatePresence>
+                {!sidebarCollapsed && (
+                  <motion.p
+                    key={group.category}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.15 }}
+                    style={{
+                      padding: `0 ${sp.lg}px`,
                       marginBottom: sp.sm,
                       fontSize: 10,
                       fontWeight: 700,
                       textTransform: 'uppercase',
                       letterSpacing: 0.5,
-                      color: 'var(--text-muted)'
-                }}>
-                  {group.category}
-                </p>
-              )}
+                      color: 'var(--text-muted)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {group.category}
+                  </motion.p>
+                )}
+              </AnimatePresence>
               {visibleItems.map(({ id, href, labelKey, icon: Icon }) => {
                 const active = pathname === href;
                 const label = t(labelKey as Parameters<typeof translate>[1]);
@@ -145,14 +165,12 @@ export function Sidebar() {
                       gap: sp.lg,
                       width: '100%',
                       padding: sidebarCollapsed ? `10px ${sp.xl}px` : `9px ${sp.lg}px`,
-
                       borderRadius: br.lg,
                       border: 'none',
                       cursor: 'pointer',
                       marginBottom: 2,
                       background: active ? 'var(--accent-glow)' : 'transparent',
                       color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      transition: 'background 0.2s ease, color 0.2s ease, transform 0.1s ease',
                       justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
                       textDecoration: 'none',
                       position: 'relative',
@@ -170,15 +188,9 @@ export function Sidebar() {
                         (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-secondary)';
                       }
                     }}
-                    onMouseDown={(e) => {
-                        (e.currentTarget as HTMLAnchorElement).style.transform = 'scale(0.98)';
-                    }}
-                    onMouseUp={(e) => {
-                        (e.currentTarget as HTMLAnchorElement).style.transform = 'scale(1)';
-                    }}
                   >
                     {active && (
-                      <div style={{
+                      <motion.div layoutId="sidebar-active-indicator" style={{
                         position: 'absolute',
                         left: -8,
                         width: 4,
@@ -188,11 +200,20 @@ export function Sidebar() {
                       }} />
                     )}
                     <Icon size={18} strokeWidth={active ? 2.5 : 1.5} style={{ flexShrink: 0, color: active ? 'var(--accent)' : 'inherit' }} />
-                    {!sidebarCollapsed && (
-                      <span style={{ fontSize: 13, fontWeight: active ? 650 : 500, whiteSpace: 'nowrap' }}>
-                        {label}
-                      </span>
-                    )}
+                    <AnimatePresence mode="wait">
+                      {!sidebarCollapsed && (
+                        <motion.span
+                          key="label"
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -8 }}
+                          transition={{ duration: 0.12 }}
+                          style={{ fontSize: 13, fontWeight: active ? 650 : 500, whiteSpace: 'nowrap' }}
+                        >
+                          {label}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </Link>
                 );
               })}
@@ -256,6 +277,6 @@ export function Sidebar() {
           {!sidebarCollapsed && <span style={{ fontSize: 13 }}>{t('nav.collapse')}</span>}
         </Button>
       </div>
-    </aside>
+    </motion.aside>
   );
 }
