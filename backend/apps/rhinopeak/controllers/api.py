@@ -149,6 +149,7 @@ from .routes import workspace as _workspace_routes
 from .routes import mobile as _mobile_routes
 from .routes import manufacturing as _manufacturing_routes
 from .routes import pdf as _pdf_routes
+from .routes import advanced_erp as _advanced_erp_routes
 
 _all_routes = collect_routes(
     _health_routes,
@@ -158,6 +159,7 @@ _all_routes = collect_routes(
     _mobile_routes,
     _manufacturing_routes,
     _pdf_routes,
+    _advanced_erp_routes,
 )
 populate_table(_all_routes)
 

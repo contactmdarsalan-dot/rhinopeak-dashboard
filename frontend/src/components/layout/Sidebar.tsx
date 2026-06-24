@@ -4,6 +4,7 @@ import {
   Package, FileText, Settings, ChevronLeft, CreditCard, ShieldCheck,
   PlusCircle, ReceiptText, WalletCards, Archive, BellRing, Building2,
   BrainCircuit, MessageSquare, TrendingUp, DollarSign, Percent, FileSpreadsheet, ScrollText, Factory,
+  Warehouse, ClipboardCheck, BarChart3, Cpu, Globe, Link2, Clock,
 } from 'lucide-react';
 import { sp, br } from '@/lib/layout';
 import { type ActivePage, useAppStore } from '@/lib/store';
@@ -23,6 +24,8 @@ const NAV_GROUPS: NavCategory[] = [
       { id: 'guide', href: '/guide', labelKey: 'nav.guide', icon: FileText },
       { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
       { id: 'manufacturing', href: '/manufacturing', labelKey: 'nav.manufacturing', icon: Factory },
+      { id: 'qc-advanced', href: '/qc-advanced', labelKey: 'nav.qc', icon: ClipboardCheck },
+      { id: 'labor-tracking', href: '/labor-tracking', labelKey: 'nav.labor', icon: Clock },
       { id: 'quick-add', href: '/quick-add', labelKey: 'nav.quickAdd', icon: PlusCircle },
       { id: 'scan-bill', href: '/scan-bill', labelKey: 'nav.scanBill', icon: BrainCircuit },
       { id: 'analytics', href: '/analytics', labelKey: 'nav.analytics', icon: BarChart2 },
@@ -35,6 +38,8 @@ const NAV_GROUPS: NavCategory[] = [
       { id: 'sales', href: '/sales', labelKey: 'nav.sales', icon: ShoppingCart },
       { id: 'purchases', href: '/purchases', labelKey: 'nav.purchases', icon: ReceiptText },
       { id: 'inventory', href: '/inventory', labelKey: 'nav.inventory', icon: Package },
+      { id: 'wms', href: '/wms', labelKey: 'nav.wms', icon: Warehouse },
+      { id: 'procurement', href: '/procurement', labelKey: 'nav.procurement', icon: TrendingUp },
       { id: 'invoicing', href: '/invoicing', labelKey: 'nav.invoicing', icon: ScrollText },
     ],
   },
@@ -46,6 +51,9 @@ const NAV_GROUPS: NavCategory[] = [
       { id: 'accounting', href: '/accounting', labelKey: 'nav.accounting', icon: Calculator },
       { id: 'advanced-accounting', href: '/advanced-accounting', labelKey: 'nav.advancedAccounting', icon: TrendingUp },
       { id: 'bank-reconciliation', href: '/bank-reconciliation', labelKey: 'nav.bankReconciliation', icon: DollarSign },
+      { id: 'bank-feeds', href: '/bank-feeds', labelKey: 'nav.bankFeeds', icon: Link2 },
+      { id: 'e-invoice', href: '/e-invoice', labelKey: 'nav.einvoice', icon: Globe },
+      { id: 'costing-advanced', href: '/costing-advanced', labelKey: 'nav.costing', icon: BarChart3 },
       { id: 'tax-compliance', href: '/tax-compliance', labelKey: 'nav.taxCompliance', icon: Percent },
       { id: 'audit-trail', href: '/audit-trail', labelKey: 'nav.auditTrail', icon: FileSpreadsheet },
     ],

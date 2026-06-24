@@ -353,6 +353,78 @@ ENTITY_SCHEMAS: dict[str, EntitySchema] = {
         "required": ["id", "sourceType", "inputHash", "inputData", "intent", "slots", "confidence", "createdBy", "createdAt"],
         "optional": ["rawResult"],
     },
+    # ═══ Phase 2: Multi-Tier WMS ═══
+    "warehouse": {
+        "collection": "records",
+        "required": ["id", "name", "code", "address", "inCharge", "active", "createdAt", "updatedAt"],
+        "optional": ["description", "phone", "email", "deletedAt"],
+    },
+    "zone": {
+        "collection": "records",
+        "required": ["id", "warehouseId", "name", "code", "zoneType", "active", "createdAt", "updatedAt"],
+        "optional": ["description", "deletedAt"],
+    },
+    "aisle": {
+        "collection": "records",
+        "required": ["id", "zoneId", "name", "code", "active", "createdAt", "updatedAt"],
+        "optional": ["description", "deletedAt"],
+    },
+    "bin": {
+        "collection": "records",
+        "required": ["id", "aisleId", "name", "code", "binType", "capacity", "active", "createdAt", "updatedAt"],
+        "optional": ["currentWeight", "barcode", "deletedAt"],
+    },
+    # ═══ Phase 3: QC Gatekeeping ═══
+    "qcTicket": {
+        "collection": "records",
+        "required": ["id", "grnId", "batchId", "productId", "productName", "inspector", "sampleSize", "status", "createdAt", "updatedAt"],
+        "optional": ["testResults", "disposition", "rejectedQty", "passedQty", "closedAt", "notes", "deletedAt"],
+    },
+    # ═══ Phase 4: Dynamic Costing ═══
+    "costLayer": {
+        "collection": "records",
+        "required": ["id", "productId", "batchId", "quantity", "unitCost", "receivedAt", "createdAt"],
+        "optional": ["remainingQty", "deletedAt"],
+    },
+    # ═══ Phase 1: Predictive Procurement ═══
+    "procurementProposal": {
+        "collection": "records",
+        "required": ["id", "productId", "productName", "suggestedQty", "forecastedConsumption", "leadTimeDemand", "safetyStock", "confidence", "status", "createdAt", "updatedAt"],
+        "optional": ["vendorId", "vendorName", "expectedDeliveryDate", "approvedAt", "approvedBy", "poId", "deletedAt"],
+    },
+    # ═══ Phase 5: Bank Live Feeds ═══
+    "bankFeedConnection": {
+        "collection": "records",
+        "required": ["id", "accountId", "accountName", "provider", "status", "lastSyncAt", "createdAt", "updatedAt"],
+        "optional": ["encryptedCredentials", "config", "errorMessage", "deletedAt"],
+    },
+    "reconciliationRule": {
+        "collection": "records",
+        "required": ["id", "name", "matchType", "confidenceThreshold", "active", "createdAt", "updatedAt"],
+        "optional": ["conditions", "deletedAt"],
+    },
+    # ═══ Phase 6: e-Invoicing & Forex ═══
+    "eInvoiceLog": {
+        "collection": "records",
+        "required": ["id", "referenceId", "referenceType", "payload", "status", "createdAt", "updatedAt"],
+        "optional": ["gatewayResponse", "submittedAt", "errorMessage", "deletedAt"],
+    },
+    "forexValuation": {
+        "collection": "records",
+        "required": ["id", "referenceId", "referenceType", "originalCurrency", "originalAmount", "fxRate", "baseCurrencyAmount", "gainLoss", "valuationDate", "createdAt"],
+        "optional": ["deletedAt"],
+    },
+    # ═══ Phase 7: Labor Overheads ═══
+    "workOrderLabor": {
+        "collection": "records",
+        "required": ["id", "workOrderId", "employeeName", "hoursWorked", "hourlyRate", "totalCost", "task", "clockedInAt", "createdAt"],
+        "optional": ["clockedOutAt", "employeeId", "deletedAt"],
+    },
+    "machineRunLog": {
+        "collection": "records",
+        "required": ["id", "machineId", "machineName", "workOrderId", "runtimeHours", "downtimeHours", "recordedAt", "createdAt"],
+        "optional": ["notes", "operatorName", "deletedAt"],
+    },
 }
 
 RECORD_SCHEMA_BY_KIND = {
@@ -382,4 +454,24 @@ RECORD_SCHEMA_BY_KIND = {
     "feature_flags": "featureFlag",
     "support_tickets": "supportTicket",
     "learning_memory": "learningMemory",
+    # Phase 2: WMS
+    "warehouses": "warehouse",
+    "zones": "zone",
+    "aisles": "aisle",
+    "bins": "bin",
+    # Phase 3: QC
+    "qc_tickets": "qcTicket",
+    # Phase 4: Costing
+    "cost_layers": "costLayer",
+    # Phase 1: Procurement
+    "procurement_proposals": "procurementProposal",
+    # Phase 5: Bank
+    "bank_feed_connections": "bankFeedConnection",
+    "reconciliation_rules": "reconciliationRule",
+    # Phase 6: e-Invoicing & Forex
+    "e_invoice_logs": "eInvoiceLog",
+    "forex_valuations": "forexValuation",
+    # Phase 7: Labor
+    "work_order_labors": "workOrderLabor",
+    "machine_run_logs": "machineRunLog",
 }

@@ -2418,3 +2418,367 @@ export async function recordProductionCounterInBackend(payload: Partial<import('
     method: 'POST', body: JSON.stringify(payload),
   });
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 2: WMS API — Warehouses / Zones / Aisles / Bins
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listWarehousesInBackend(page = 1, pageSize = 50) {
+  return request<{ warehouses: import('@/lib/domain').Warehouse[] }>(`/wms/warehouses?page=${page}&pageSize=${pageSize}`);
+}
+
+export async function createWarehouseInBackend(payload: Partial<import('@/lib/domain').Warehouse>) {
+  return request<{ warehouse: import('@/lib/domain').Warehouse }>('/wms/warehouses', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getWarehouseInBackend(whId: string) {
+  return request<{ warehouse: import('@/lib/domain').Warehouse }>(`/wms/warehouses/${whId}`);
+}
+
+export async function updateWarehouseInBackend(whId: string, payload: Partial<import('@/lib/domain').Warehouse>) {
+  return request<{ warehouse: import('@/lib/domain').Warehouse }>(`/wms/warehouses/${whId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function deleteWarehouseInBackend(whId: string) {
+  return request<{ ok: boolean }>(`/wms/warehouses/${whId}`, { method: 'DELETE' });
+}
+
+export async function getWarehouseHierarchyInBackend(whId: string) {
+  return request<import('@/lib/domain').WarehouseHierarchy>(`/wms/warehouses/${whId}/hierarchy`);
+}
+
+export async function listZonesInBackend(warehouseId?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (warehouseId) qs.set('warehouseId', warehouseId);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ zones: import('@/lib/domain').Zone[] }>(`/wms/zones?${qs}`);
+}
+
+export async function createZoneInBackend(payload: Partial<import('@/lib/domain').Zone>) {
+  return request<{ zone: import('@/lib/domain').Zone }>('/wms/zones', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getZoneInBackend(zoneId: string) {
+  return request<{ zone: import('@/lib/domain').Zone }>(`/wms/zones/${zoneId}`);
+}
+
+export async function updateZoneInBackend(zoneId: string, payload: Partial<import('@/lib/domain').Zone>) {
+  return request<{ zone: import('@/lib/domain').Zone }>(`/wms/zones/${zoneId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function deleteZoneInBackend(zoneId: string) {
+  return request<{ ok: boolean }>(`/wms/zones/${zoneId}`, { method: 'DELETE' });
+}
+
+export async function listAislesInBackend(zoneId?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (zoneId) qs.set('zoneId', zoneId);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ aisles: import('@/lib/domain').Aisle[] }>(`/wms/aisles?${qs}`);
+}
+
+export async function createAisleInBackend(payload: Partial<import('@/lib/domain').Aisle>) {
+  return request<{ aisle: import('@/lib/domain').Aisle }>('/wms/aisles', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getAisleInBackend(aisleId: string) {
+  return request<{ aisle: import('@/lib/domain').Aisle }>(`/wms/aisles/${aisleId}`);
+}
+
+export async function updateAisleInBackend(aisleId: string, payload: Partial<import('@/lib/domain').Aisle>) {
+  return request<{ aisle: import('@/lib/domain').Aisle }>(`/wms/aisles/${aisleId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function deleteAisleInBackend(aisleId: string) {
+  return request<{ ok: boolean }>(`/wms/aisles/${aisleId}`, { method: 'DELETE' });
+}
+
+export async function listBinsInBackend(aisleId?: string, binType?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (aisleId) qs.set('aisleId', aisleId);
+  if (binType) qs.set('binType', binType);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ bins: import('@/lib/domain').Bin[] }>(`/wms/bins?${qs}`);
+}
+
+export async function createBinInBackend(payload: Partial<import('@/lib/domain').Bin>) {
+  return request<{ bin: import('@/lib/domain').Bin }>('/wms/bins', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getBinInBackend(binId: string) {
+  return request<{ bin: import('@/lib/domain').Bin }>(`/wms/bins/${binId}`);
+}
+
+export async function updateBinInBackend(binId: string, payload: Partial<import('@/lib/domain').Bin>) {
+  return request<{ bin: import('@/lib/domain').Bin }>(`/wms/bins/${binId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function deleteBinInBackend(binId: string) {
+  return request<{ ok: boolean }>(`/wms/bins/${binId}`, { method: 'DELETE' });
+}
+
+export async function createBinTransferInBackend(payload: Partial<import('@/lib/domain').BinTransfer>) {
+  return request<{ binTransfer: import('@/lib/domain').BinTransfer }>('/wms/bin-transfers', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function listBinTransfersInBackend(page = 1, pageSize = 50) {
+  return request<{ binTransfers: import('@/lib/domain').BinTransfer[] }>(`/wms/bin-transfers?page=${page}&pageSize=${pageSize}`);
+}
+
+export async function allocateFifoFefoInBackend(productId: string, quantity: number, method = 'fefo') {
+  return request<import('@/lib/domain').FifoFefoAllocation>('/wms/allocate', {
+    method: 'POST', body: JSON.stringify({ productId, quantity, method }),
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 3: QC API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listQcTicketsInBackend(status?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (status) qs.set('status', status);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ qcTickets: import('@/lib/domain').QcTicket[] }>(`/qc/tickets?${qs}`);
+}
+
+export async function createQcTicketInBackend(payload: Partial<import('@/lib/domain').QcTicket>) {
+  return request<{ qcTicket: import('@/lib/domain').QcTicket }>('/qc/tickets', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getQcTicketInBackend(ticketId: string) {
+  return request<{ qcTicket: import('@/lib/domain').QcTicket }>(`/qc/tickets/${ticketId}`);
+}
+
+export async function updateQcTicketInBackend(ticketId: string, payload: Partial<import('@/lib/domain').QcTicket>) {
+  return request<{ qcTicket: import('@/lib/domain').QcTicket }>(`/qc/tickets/${ticketId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function closeQcTicketInBackend(ticketId: string, disposition: string) {
+  return request<{ qcTicket: import('@/lib/domain').QcTicket; disposition: string }>(`/qc/tickets/${ticketId}/close`, {
+    method: 'POST', body: JSON.stringify({ disposition }),
+  });
+}
+
+export async function getQcDashboardInBackend() {
+  return request<import('@/lib/domain').QcDashboard>('/qc/dashboard');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 4: Costing API (AVCO / FIFO Layers)
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function avcoInboundInBackend(productId: string, quantity: number, unitCost: number) {
+  return request<import('@/lib/domain').AvcoResult>('/costing/avco/inbound', {
+    method: 'POST', body: JSON.stringify({ productId, quantity, unitCost }),
+  });
+}
+
+export async function avcoOutboundInBackend(productId: string, quantity: number) {
+  return request<import('@/lib/domain').AvcoResult>('/costing/avco/outbound', {
+    method: 'POST', body: JSON.stringify({ productId, quantity }),
+  });
+}
+
+export async function getAvcoStatusInBackend(productId: string) {
+  return request<import('@/lib/domain').AvcoStatus>(`/costing/avco/${productId}`);
+}
+
+export async function fifoAddLayerInBackend(productId: string, batchId: string, quantity: number, unitCost: number) {
+  return request<import('@/lib/domain').CostLayer>('/costing/fifo/layers', {
+    method: 'POST', body: JSON.stringify({ productId, batchId, quantity, unitCost }),
+  });
+}
+
+export async function fifoConsumeInBackend(productId: string, quantity: number) {
+  return request<import('@/lib/domain').FifoConsumption>('/costing/fifo/consume', {
+    method: 'POST', body: JSON.stringify({ productId, quantity }),
+  });
+}
+
+export async function getFifoLayersInBackend(productId: string) {
+  return request<{ productId: string; layers: import('@/lib/domain').CostLayer[] }>(`/costing/fifo/layers/${productId}`);
+}
+
+export async function getCostLayerSummaryInBackend(productId: string) {
+  return request<import('@/lib/domain').CostLayerSummary>(`/costing/summary/${productId}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 1: Procurement Engine API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function analyzeReorderInBackend(productId: string, days = 90, serviceLevel = 0.95) {
+  return request<import('@/lib/domain').ReorderAnalysis>(`/procurement/analyze/${productId}`, {
+    method: 'POST', body: JSON.stringify({ days, serviceLevel }),
+  });
+}
+
+export async function generateProcurementProposalsInBackend(days = 90, serviceLevel = 0.95) {
+  return request<{ proposalsGenerated: number; proposals: import('@/lib/domain').ProcurementProposal[] }>('/procurement/generate', {
+    method: 'POST', body: JSON.stringify({ days, serviceLevel }),
+  });
+}
+
+export async function listProcurementProposalsInBackend(status?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (status) qs.set('status', status);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ proposals: import('@/lib/domain').ProcurementProposal[] }>(`/procurement/proposals?${qs}`);
+}
+
+export async function getProcurementProposalInBackend(proposalId: string) {
+  return request<{ proposal: import('@/lib/domain').ProcurementProposal }>(`/procurement/proposals/${proposalId}`);
+}
+
+export async function approveProcurementProposalInBackend(proposalId: string, approvedBy = '') {
+  return request<{ proposal: import('@/lib/domain').ProcurementProposal }>(`/procurement/proposals/${proposalId}/approve`, {
+    method: 'POST', body: JSON.stringify({ approvedBy }),
+  });
+}
+
+export async function rejectProcurementProposalInBackend(proposalId: string) {
+  return request<{ proposal: import('@/lib/domain').ProcurementProposal }>(`/procurement/proposals/${proposalId}/reject`, {
+    method: 'POST',
+  });
+}
+
+export async function convertProposalToPoInBackend(proposalId: string) {
+  return request<{ purchaseOrder: unknown; proposalId: string }>(`/procurement/proposals/${proposalId}/convert`, {
+    method: 'POST',
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 5: Bank Feed & Fuzzy Reconciliation API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listBankFeedConnectionsInBackend(page = 1, pageSize = 50) {
+  return request<{ bankFeedConnections: import('@/lib/domain').BankFeedConnection[] }>(`/bank-feeds/connections?page=${page}&pageSize=${pageSize}`);
+}
+
+export async function createBankFeedConnectionInBackend(payload: Partial<import('@/lib/domain').BankFeedConnection>) {
+  return request<{ bankFeedConnection: import('@/lib/domain').BankFeedConnection }>('/bank-feeds/connections', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getBankFeedConnectionInBackend(connId: string) {
+  return request<{ bankFeedConnection: import('@/lib/domain').BankFeedConnection }>(`/bank-feeds/connections/${connId}`);
+}
+
+export async function updateBankFeedConnectionInBackend(connId: string, payload: Partial<import('@/lib/domain').BankFeedConnection>) {
+  return request<{ bankFeedConnection: import('@/lib/domain').BankFeedConnection }>(`/bank-feeds/connections/${connId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function deleteBankFeedConnectionInBackend(connId: string) {
+  return request<{ ok: boolean }>(`/bank-feeds/connections/${connId}`, { method: 'DELETE' });
+}
+
+export async function parseMt940InBackend(mt940Text: string) {
+  return request<import('@/lib/domain').Mt940ParseResult>('/bank-feeds/parse-mt940', {
+    method: 'POST', body: JSON.stringify({ mt940Text }),
+  });
+}
+
+export async function autoReconcileWithFuzzyInBackend(statementId: string) {
+  return request<import('@/lib/domain').AutoReconcileResult>(`/bank-feeds/auto-reconcile/${statementId}`, {
+    method: 'POST',
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 6: E-Invoice & Forex API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function queueEInvoiceInBackend(referenceType: string, referenceId: string, jurisdiction = 'nepal') {
+  return request<{ eInvoiceLog: import('@/lib/domain').EInvoiceLog }>('/einvoice/queue', {
+    method: 'POST', body: JSON.stringify({ referenceType, referenceId, jurisdiction }),
+  });
+}
+
+export async function listEInvoiceLogsInBackend(status?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (status) qs.set('status', status);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ eInvoiceLogs: import('@/lib/domain').EInvoiceLog[] }>(`/einvoice/logs?${qs}`);
+}
+
+export async function markEInvoiceDispatchedInBackend(logId: string, gatewayResponse = '') {
+  return request<{ eInvoiceLog: import('@/lib/domain').EInvoiceLog }>(`/einvoice/logs/${logId}/dispatch`, {
+    method: 'POST', body: JSON.stringify({ gatewayResponse }),
+  });
+}
+
+export async function markEInvoiceFailedInBackend(logId: string, errorMessage = '') {
+  return request<{ eInvoiceLog: import('@/lib/domain').EInvoiceLog }>(`/einvoice/logs/${logId}/fail`, {
+    method: 'POST', body: JSON.stringify({ errorMessage }),
+  });
+}
+
+export async function calculateUnrealizedForexInBackend() {
+  return request<import('@/lib/domain').ForexCalculateResult>('/forex/calculate', { method: 'POST' });
+}
+
+export async function listForexValuationsInBackend(page = 1, pageSize = 50) {
+  return request<{ forexValuations: import('@/lib/domain').ForexValuation[] }>(`/forex/valuations?page=${page}&pageSize=${pageSize}`);
+}
+
+export async function getForexSummaryInBackend() {
+  return request<import('@/lib/domain').ForexSummary>('/forex/summary');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 7: Labor & Machine Tracking API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function clockInLaborInBackend(payload: Partial<import('@/lib/domain').WorkOrderLabor>) {
+  return request<{ workOrderLabor: import('@/lib/domain').WorkOrderLabor }>('/labor/clock-in', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function clockOutLaborInBackend(laborId: string) {
+  return request<{ workOrderLabor: import('@/lib/domain').WorkOrderLabor }>(`/labor/clock-out/${laborId}`, {
+    method: 'POST',
+  });
+}
+
+export async function listWorkOrderLaborsInBackend(workOrderId?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (workOrderId) qs.set('workOrderId', workOrderId);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ workOrderLabors: import('@/lib/domain').WorkOrderLabor[] }>(`/labor/entries?${qs}`);
+}
+
+export async function getWorkOrderLaborInBackend(laborId: string) {
+  return request<{ workOrderLabor: import('@/lib/domain').WorkOrderLabor }>(`/labor/entries/${laborId}`);
+}
+
+export async function deleteWorkOrderLaborInBackend(laborId: string) {
+  return request<{ ok: boolean }>(`/labor/entries/${laborId}`, { method: 'DELETE' });
+}
+
+export async function recordMachineRunInBackend(payload: Partial<import('@/lib/domain').MachineRunLog>) {
+  return request<{ machineRunLog: import('@/lib/domain').MachineRunLog }>('/labor/machine-runs', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function listMachineRunLogsInBackend(workOrderId?: string, machineId?: string, page = 1, pageSize = 50) {
+  const qs = new URLSearchParams();
+  if (workOrderId) qs.set('workOrderId', workOrderId);
+  if (machineId) qs.set('machineId', machineId);
+  qs.set('page', String(page)); qs.set('pageSize', String(pageSize));
+  return request<{ machineRunLogs: import('@/lib/domain').MachineRunLog[] }>(`/labor/machine-runs?${qs}`);
+}
+
+export async function getMachineRunLogInBackend(logId: string) {
+  return request<{ machineRunLog: import('@/lib/domain').MachineRunLog }>(`/labor/machine-runs/${logId}`);
+}
+
+export async function deleteMachineRunLogInBackend(logId: string) {
+  return request<{ ok: boolean }>(`/labor/machine-runs/${logId}`, { method: 'DELETE' });
+}
+
+export async function getWorkOrderCostSummaryInBackend(workOrderId: string) {
+  return request<import('@/lib/domain').WorkOrderCostSummary>(`/labor/work-order-cost/${workOrderId}`);
+}

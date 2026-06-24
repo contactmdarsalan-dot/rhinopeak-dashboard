@@ -30,6 +30,13 @@ type TranslationKey =
   | 'nav.aiChat'
   | 'nav.guide'
   | 'nav.manufacturing'
+  | 'nav.wms'
+  | 'nav.procurement'
+  | 'nav.qc'
+  | 'nav.labor'
+  | 'nav.costing'
+  | 'nav.bankFeeds'
+  | 'nav.einvoice'
   | 'nav.workCenters'
   | 'nav.boms'
   | 'nav.routings'
@@ -240,6 +247,12 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.invoicing': 'Invoicing',
     'nav.guide': 'Getting Started',
     'nav.manufacturing': 'Manufacturing',
+    'nav.wms': 'Warehouse (WMS)',
+    'nav.qc': 'Quality Control',
+    'nav.labor': 'Labor Tracking',
+    'nav.costing': 'Costing Engine',
+    'nav.bankFeeds': 'Bank Feeds',
+    'nav.einvoice': 'E-Invoicing',
     'nav.workCenters': 'Work Centers',
     'nav.boms': 'Bills of Materials',
     'nav.routings': 'Routings',
@@ -451,6 +464,12 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.invoicing': 'इनभ्वाइसिङ',
     'nav.guide': 'सुरुवात गाइड',
     'nav.manufacturing': 'उत्पादन',
+    'nav.wms': 'गोदाम (WMS)',
+    'nav.qc': 'गुणस्तर नियन्त्रण',
+    'nav.labor': 'श्रम ट्र्याकिङ',
+    'nav.costing': 'लागत इन्जिन',
+    'nav.bankFeeds': 'बैंक फीड',
+    'nav.einvoice': 'ई-इनभ्वाइस',
     'nav.workCenters': 'कार्य केन्द्र',
     'nav.boms': 'सामग्री सूची',
     'nav.routings': 'मार्गनिर्देशन',

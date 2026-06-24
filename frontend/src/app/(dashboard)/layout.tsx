@@ -12,6 +12,8 @@ import { useAppStore } from '@/lib/store';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { NoticeBanner } from '@/components/ui/Notification';
+import { CommandPalette } from '@/components/layout/CommandPalette';
+import { QuickPreview } from '@/components/layout/QuickPreview';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
@@ -28,6 +30,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [hydrated, setHydrated] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
     setHydrated(true);
@@ -91,6 +94,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [backendStatus, doBootstrap, isAuthenticated, markBackendOnline, session?.accessToken]);
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); setCommandPaletteOpen(p => !p); }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
   if (!hydrated || !isAuthenticated) return null;
 
   return (
@@ -128,6 +139,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </div>
       <MobileBottomNav />
       <OnboardingTour />
+      <CommandPalette isOpen={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
+      <QuickPreview />
     </div>
   );
 }

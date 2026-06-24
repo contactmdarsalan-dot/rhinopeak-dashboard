@@ -2302,6 +2302,344 @@ export interface IotDashboard {
   yieldPercent: number;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 2: WMS Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface Warehouse {
+  id: string;
+  name: string;
+  code: string;
+  address: string;
+  inCharge: string;
+  description?: string;
+  phone?: string;
+  email?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Zone {
+  id: string;
+  warehouseId: string;
+  name: string;
+  code: string;
+  zoneType: 'storage' | 'picking' | 'quarantine' | 'returns' | 'bulk';
+  description?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Aisle {
+  id: string;
+  zoneId: string;
+  name: string;
+  code: string;
+  description?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Bin {
+  id: string;
+  aisleId: string;
+  name: string;
+  code: string;
+  binType: 'storage' | 'picking' | 'quarantine' | 'returns' | 'damage';
+  capacity: number;
+  currentWeight?: number;
+  barcode?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WarehouseHierarchy {
+  warehouse: Warehouse;
+  zones: (Zone & { aisles: (Aisle & { bins: Bin[] })[] })[];
+}
+
+export interface BinTransfer {
+  id: string;
+  referenceNo: string;
+  fromBinId: string;
+  toBinId: string;
+  items: { productId: string; productName: string; quantity: number; batchId?: string }[];
+  status: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FifoFefoAllocation {
+  allocations: { batchId: string; batchNo: string; allocatedQty: number; unitCost: number }[];
+  method: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 3: QC Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface QcTicket {
+  id: string;
+  grnId: string;
+  batchId: string;
+  productId: string;
+  productName: string;
+  inspector: string;
+  sampleSize: number;
+  testResults?: { testName: string; result: string; passed: boolean }[];
+  status: 'Open' | 'Closed';
+  disposition?: 'Passed' | 'Rejected' | 'Partial';
+  rejectedQty?: number;
+  passedQty?: number;
+  closedAt?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QcDashboard {
+  totalTickets: number;
+  openTickets: number;
+  passed: number;
+  rejected: number;
+  quarantinedBatches: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 4: Costing Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface AvcoResult {
+  movingAverageCost: number;
+  previousCost: number;
+  previousStock: number;
+  incomingQty: number;
+  totalQty: number;
+  method: string;
+}
+
+export interface AvcoStatus {
+  productId: string;
+  productName: string;
+  currentStock: number;
+  movingAverageCost: number;
+  totalValue: number;
+  method: string;
+}
+
+export interface CostLayer {
+  id: string;
+  productId: string;
+  batchId: string;
+  quantity: number;
+  remainingQty: number;
+  unitCost: number;
+  receivedAt: string;
+  createdAt: string;
+}
+
+export interface FifoConsumption {
+  consumption: { layerId: string; batchId: string; consumedQty: number; unitCost: number; subtotal: number }[];
+  totalCost: number;
+  method: string;
+}
+
+export interface CostLayerSummary {
+  productId: string;
+  productName: string;
+  sellingPrice: number;
+  movingAverageCost: number;
+  avcoMargin: number;
+  avcoMarginPercent: number;
+  fifoActiveLayers: number;
+  fifoActiveQuantity: number;
+  fifoAverageCost: number;
+  fifoValuation: number;
+  fifoLayers: CostLayer[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 1: Procurement Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface ReorderAnalysis {
+  productId: string;
+  productName: string;
+  sku: string;
+  currentStock: number;
+  reorderLevel: number;
+  averageDailyDemand: number;
+  leadTimeDays: number;
+  leadTimeDemand: number;
+  safetyStock: number;
+  reorderPoint: number;
+  suggestedOrderQty: number;
+  estimatedDaysRemaining: number;
+  serviceLevel: number;
+  daysAnalyzed: number;
+  salesVelocity: {
+    totalSold: number;
+    saleCount: number;
+    daysAnalyzed: number;
+    velocityPerDay: number;
+    velocityPerWeek: number;
+    velocityPerMonth: number;
+    daysBetweenSales: number;
+  };
+}
+
+export interface ProcurementProposal {
+  id: string;
+  productId: string;
+  productName: string;
+  sku: string;
+  suggestedQty: number;
+  forecastedConsumption: number;
+  leadTimeDemand: number;
+  safetyStock: number;
+  reorderPoint: number;
+  currentStock: number;
+  avgDailyDemand: number;
+  vendorId: string;
+  vendorName: string;
+  confidence: number;
+  status: 'Draft' | 'Approved' | 'Rejected' | 'Placed';
+  poId?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 5: Bank Feed Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface BankFeedConnection {
+  id: string;
+  accountId: string;
+  accountName: string;
+  provider: 'mt940' | 'openbanking' | 'nchl' | 'manual';
+  status: string;
+  config?: Record<string, unknown>;
+  lastSyncAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Mt940ParseResult {
+  entries: { date: string; entryDate: string; type: string; amount: number; currency: string; raw: string }[];
+  totalEntries: number;
+}
+
+export interface AutoReconcileResult {
+  statementId: string;
+  totalEntries: number;
+  matchedCount: number;
+  unmatchedCount: number;
+  autoReconciled: boolean;
+  matched: { statementEntry: unknown; bookEntry: unknown; confidence: number; autoMatched: boolean }[];
+  unmatchedBankEntries: unknown[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 6: E-Invoice & Forex Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface EInvoiceLog {
+  id: string;
+  referenceId: string;
+  referenceType: string;
+  jurisdiction: string;
+  payload: Record<string, unknown>;
+  format: string;
+  status: string;
+  gatewayResponse?: string;
+  submittedAt?: string;
+  errorMessage?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ForexValuation {
+  id: string;
+  referenceId: string;
+  referenceType: string;
+  originalCurrency: string;
+  originalAmount: number;
+  fxRate: number;
+  baseCurrencyAmount: number;
+  gainLoss: number;
+  valuationDate: string;
+  createdAt: string;
+}
+
+export interface ForexSummary {
+  byCurrency: { currency: string; count: number; totalGainLoss: number }[];
+  totalUnrealizedGainLoss: number;
+  isGain: boolean;
+  valuationsCount: number;
+}
+
+export interface ForexCalculateResult {
+  baseCurrency: string;
+  entriesAnalyzed: number;
+  totalUnrealizedGainLoss: number;
+  isGain: boolean;
+  valuations: ForexValuation[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 7: Labor Tracking Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface WorkOrderLabor {
+  id: string;
+  workOrderId: string;
+  employeeName: string;
+  employeeId?: string;
+  task: string;
+  hourlyRate: number;
+  hoursWorked: number;
+  totalCost: number;
+  clockedInAt: string;
+  clockedOutAt?: string;
+  status: 'Active' | 'Completed';
+  createdAt: string;
+}
+
+export interface MachineRunLog {
+  id: string;
+  machineId: string;
+  machineName: string;
+  workOrderId: string;
+  runtimeHours: number;
+  downtimeHours: number;
+  operatorName?: string;
+  notes?: string;
+  recordedAt: string;
+  createdAt: string;
+}
+
+export interface WorkOrderCostSummary {
+  workOrderId: string;
+  workOrderNo: string;
+  productName: string;
+  materialCost: number;
+  laborCost: number;
+  laborEntries: number;
+  machineCost: number;
+  machineHours: number;
+  machineEntries: number;
+  totalCost: number;
+  overheadRate: number;
+}
+
 export const emptySettings: AppSettings = {
   businessName: '',
   panVatNumber: '',
