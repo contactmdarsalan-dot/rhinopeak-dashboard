@@ -17,6 +17,7 @@ from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.security import make_id
 from apps.rhinopeak.models import UserAccount
 from apps.rhinopeak.services.common import customer_segment, require_permission, sale_total, stock_status
+from apps.rhinopeak.services.accounting_service import create_journal_entry as acct_create_journal_entry
 
 
 def apply_inventory_delta(user: UserAccount, product_id: str, delta: float) -> dict[str, Any] | None:
@@ -111,6 +112,11 @@ def create_sale(user: UserAccount, payload: dict[str, Any]) -> dict[str, Any]:
     sale["amount"] = sale_total(sale.get("items", []), sale.get("status", "Completed"))
     ensure_customer_for_sale(user, sale)
     put_record(user.workspace, "sales", sale)
+    ws_id = str(user.workspace_id)
+    user_id = str(user.id)
+    sale_id = sale.get("id", "")
+    sale_date = sale.get("date", today_string())
+
     if sale.get("status") != "Refunded":
         for item in sale.get("items", []):
             quantity = float(item.get("quantity", 0))
@@ -124,36 +130,38 @@ def create_sale(user: UserAccount, payload: dict[str, Any]) -> dict[str, Any]:
                     "productName": item.get("productName", ""),
                     "delta": -quantity,
                     "reason": "Sale",
-                    "note": sale.get("id", ""),
+                    "note": sale_id,
                     "user": user.name,
-                    "createdAt": today_string(),
+                    "createdAt": sale_date,
                 },
             )
-        # Record COGS: Dr. Cost of Goods Sold, Cr. Inventory
+
+        # Post Revenue entry: Dr Accounts Receivable, Cr Sales Revenue
+        acct_create_journal_entry(
+            ws_id, user_id, user.name,
+            {"date": sale_date, "memo": f"Sale {sale_id}", "source": "Sale",
+             "sourceId": sale_id, "lines": [
+                 {"accountId": "1100", "debit": round(sale["amount"], 2), "credit": 0},
+                 {"accountId": "4000", "debit": 0, "credit": round(sale["amount"], 2)},
+             ]},
+        )
+        # Post COGS entry: Dr Cost of Goods Sold, Cr Inventory
         total_cogs = round(sum(
             float(item.get("quantity", 0)) * float(item.get("costPrice", 0))
             for item in sale.get("items", [])
         ), 2)
         if total_cogs > 0:
-            put_record(
-                user.workspace,
-                "journal_entries",
-                {
-                    "id": make_id("JRN"),
-                    "date": sale.get("date", today_string()),
-                    "source": "Sale",
-                    "sourceId": sale.get("id", ""),
-                    "memo": f"COGS for {sale.get('id', '')}",
-                    "lines": [
-                        {"accountId": "acct-cogs", "accountName": "Cost of Goods Sold", "debit": total_cogs, "credit": 0},
-                        {"accountId": "acct-inventory", "accountName": "Inventory", "debit": 0, "credit": total_cogs},
-                    ],
-                    "locked": False,
-                    "createdBy": user.name,
-                },
+            acct_create_journal_entry(
+                ws_id, user_id, user.name,
+                {"date": sale_date, "memo": f"COGS for {sale_id}", "source": "Sale",
+                 "sourceId": sale_id, "lines": [
+                     {"accountId": "acct-cogs", "debit": total_cogs, "credit": 0},
+                     {"accountId": "acct-inventory", "debit": 0, "credit": total_cogs},
+                 ]},
             )
+
     recalculate_customers(user)
-    create_audit(user.workspace, user.name, "Created sale", "Sales", f"{sale.get('id')} recorded.")
+    create_audit(user.workspace, user.name, "Created sale", "Sales", f"{sale_id} recorded.")
     return {"sale": sale, "bootstrap": bootstrap_payload(user)}
 
 

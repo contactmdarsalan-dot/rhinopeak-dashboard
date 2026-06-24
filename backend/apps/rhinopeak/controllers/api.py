@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import os
@@ -111,6 +111,7 @@ from .shared import (
     _query_int,
     _rate_limit_store,
     bearer_token,
+    bearer_or_cookie_token,
     check_rate_limit as _check_rate_limit,
     validated_payload as _validated_payload,
 )

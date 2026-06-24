@@ -986,7 +986,7 @@ def related_records_for_detail(workspace_id: str, kind: str, record: dict[str, A
             "purchases": _related_purchases(workspace_id, kind, record, record_id, party_id, product_id, supplier_name),
             "expenses": _filter_records(workspace_id, "expenses", paymentAccountId=record_id),
             "moneyMovements": _filter_records(workspace_id, "money_movements", accountId=record_id, referenceId=record_id),
-            "journalEntries": _filter_records(workspace_id, "journal_entries", sourceId=record_id),
+            "journalEntries": _filter_journal_entries(workspace_id, sourceId=record_id),
             "inventoryMovements": _filter_records(workspace_id, "inventory_movements", productId=product_id or record_id, referenceId=record_id),
             "documents": _filter_records(workspace_id, "documents", referenceId=record_id),
             "reminders": _filter_records(workspace_id, "reminder_logs", partyId=party_id, customerId=customer_id),
@@ -1290,7 +1290,6 @@ def bootstrap_payload(user: dict[str, Any], include: set[str] | None = None) -> 
             ("purchases", "purchases", True),
             ("expenses", "expenses", True),
             ("moneyMovements", "money_movements", True),
-            ("journalEntries", "journal_entries", True),
             ("inventoryMovements", "inventory_movements", True),
             ("parties", "parties", False),
             ("partyLedger", "party_ledger", False),
@@ -1315,6 +1314,12 @@ def bootstrap_payload(user: dict[str, Any], include: set[str] | None = None) -> 
             if key == "billScans":
                 records = [{k: v for k, v in scan.items() if k != "imageDataUrl"} for scan in records]
             result[key] = records
+
+        if need("journalEntries"):
+            result["journalEntries"] = [
+                strip_mongo_id(doc)
+                for doc in collection("journal_entries").find({"workspaceId": workspace_id}).sort("date", -1).limit(500)
+            ]
 
         if need("expenseCategories"):
             result["expenseCategories"] = expense_category_names(workspace_id)
@@ -1777,21 +1782,50 @@ def apply_cash_bank_movement(user: dict[str, Any], movement: dict[str, Any]) -> 
 
 
 def create_journal_entry(user: dict[str, Any], source: str, source_id: str, memo: str, lines: list[dict[str, Any]], date: str | None = None) -> dict[str, Any]:
-    return put_record(
-        user["workspaceId"],
-        "journal_entries",
-        {
-            "id": make_id("JRN"),
-            "date": date or today_string(),
-            "source": source,
-            "sourceId": source_id,
-            "memo": memo,
-            "lines": lines,
-            "locked": False,
-            "createdBy": user["name"],
-            "createdAt": iso_now(),
-        },
-    )
+    total_debit = sum(float(line.get("debit", 0)) for line in lines)
+    total_credit = sum(float(line.get("credit", 0)) for line in lines)
+    
+    formatted_lines = []
+    for line in lines:
+        formatted_lines.append({
+            "accountId": line.get("accountId", ""),
+            "accountCode": line.get("accountCode", ""),
+            "accountName": line.get("accountName", ""),
+            "nature": line.get("nature", ""),
+            "normalBalance": line.get("normalBalance", "D"),
+            "debit": float(line.get("debit", 0)),
+            "credit": float(line.get("credit", 0)),
+        })
+
+    doc = {
+        "workspaceId": user["workspaceId"],
+        "journalId": source_id,
+        "date": date or today_string(),
+        "source": source,
+        "sourceId": source_id,
+        "memo": memo,
+        "lines": formatted_lines,
+        "totalDebit": round(total_debit, 2),
+        "totalCredit": round(total_credit, 2),
+        "locked": False,
+        "createdBy": user["name"],
+        "createdByUserId": user.get("id", ""),
+        "createdAt": iso_now(),
+        "updatedAt": iso_now(),
+    }
+    collection("journal_entries").insert_one(doc)
+    return strip_mongo_id(doc)
+
+
+def _filter_journal_entries(workspace_id: str, **matches: str) -> list[dict[str, Any]]:
+    wanted = {key: value for key, value in matches.items() if value}
+    if not wanted:
+        return []
+    q = {"workspaceId": workspace_id}
+    for key, value in wanted.items():
+        q[key] = value
+    return [strip_mongo_id(doc) for doc in collection("journal_entries").find(q).limit(25)]
+
 
 
 def ensure_customer_for_sale(user: dict[str, Any], sale: dict[str, Any]) -> None:

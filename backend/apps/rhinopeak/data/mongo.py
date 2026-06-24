@@ -39,6 +39,12 @@ COLLECTION_NAMES = frozenset({
     # Manufacturing ERP collections (Phase 1)
     "work_centers", "boms", "routings", "work_orders",
     "batch_records", "standard_cost_cards", "grns", "gdns",
+    # Accounting Modules
+    "purchase_orders", "supplier_invoices", "gdns_dispatch",
+    "fixed_assets", "depreciation_runs", "fx_rates", "fx_revaluations",
+    "ecl_provisions", "bad_debt_writeoffs", "payroll_runs",
+    "adjusting_entries", "manufacturing_entries",
+    "sales_orders", "sales_invoices", "inventory_adjustments",
 })
 
 

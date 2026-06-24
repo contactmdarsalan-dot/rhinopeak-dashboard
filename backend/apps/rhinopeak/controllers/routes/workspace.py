@@ -26,6 +26,8 @@ from apps.rhinopeak.services.accounting_service import (
     update_account,
     validate_accounting_equation,
     delete_journal_entry as delete_je,
+    drill_down,
+    ledger_to_journal,
 )
 from apps.rhinopeak.services.advanced_accounting_service import (
     ageing_analysis,
@@ -165,6 +167,73 @@ from apps.rhinopeak.services.tax_compliance_service import (
 )
 from apps.rhinopeak.services.voucher_service import VOUCHER_TYPE_META, create_voucher, delete_voucher, get_voucher, list_vouchers
 from apps.rhinopeak.domain.voucher_validation import VoucherCreateRequest
+from apps.rhinopeak.services.accounting_modules import (
+    # Purchase flow
+    create_purchase_order as mod_create_po,
+    list_purchase_orders as mod_list_pos,
+    get_purchase_order as mod_get_po,
+    update_purchase_order as mod_update_po,
+    create_grn as mod_create_grn,
+    list_grns as mod_list_grns,
+    get_grn as mod_get_grn,
+    create_supplier_invoice as mod_create_si,
+    list_supplier_invoices as mod_list_sis,
+    get_supplier_invoice as mod_get_si,
+    create_gdn as mod_create_gdn,
+    # FX
+    upsert_fx_rate,
+    list_fx_rates,
+    get_fx_rate,
+    run_fx_revaluation,
+    list_fx_revaluations,
+    # ECL / Bad Debt
+    calculate_ecl,
+    post_ecl_provision,
+    write_off_bad_debt,
+    list_ecl_provisions,
+    list_bad_debt_writeoffs,
+    # Fixed Assets
+    register_fixed_asset,
+    list_fixed_assets,
+    get_fixed_asset,
+    update_fixed_asset,
+    dispose_fixed_asset,
+    calculate_depreciation,
+    run_depreciation,
+    list_depreciation_runs,
+    # Payroll
+    process_payroll,
+    list_payroll_runs,
+    get_payroll_run,
+    # Manufacturing Accounting
+    post_manufacturing_entry,
+    list_manufacturing_entries,
+    # Adjusting Entries
+    create_accrual_entry,
+    create_prepayment_entry,
+    create_provision_entry,
+    list_adjusting_entries,
+    # Sales Order flow
+    create_sales_order as mod_create_so,
+    list_sales_orders as mod_list_sos,
+    get_sales_order as mod_get_so,
+    update_sales_order as mod_update_so,
+    create_sales_invoice,
+    list_sales_invoices,
+    get_sales_invoice,
+    # Adjusted Trial Balance
+    adjusted_trial_balance,
+    # Inventory Adjustment
+    post_inventory_adjustment,
+    # Operational integration
+    post_grn_accounting,
+    post_gdn_accounting,
+    post_manufacturing_completion_accounting,
+    # VAT Register
+    vat_register,
+    # Financial Statement Detail
+    financial_statement_detail,
+)
 from . import delete, get, patch, post
 
 
@@ -183,7 +252,7 @@ def workspace_bootstrap(request: HttpRequest, body: dict[str, Any], user: dict[s
 
 # ── Records / Details ─────────────────────────────────────────────────────────
 
-@get(["records", "None"])
+@get(["records", ":id"])
 def records_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     page_size = _query_int(request, "page_size", 50, minimum=1, maximum=200)
     page_size = _query_int(request, "pageSize", page_size, minimum=1, maximum=200)
@@ -198,12 +267,13 @@ def records_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any
     )
 
 
-@get(["details", "None", ":id"])
+@get(["details", ":entity", ":id"])
 def details_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     from urllib.parse import unquote
-    # id is the second captured group, there should be entity and record_id
+    # entity is the first captured group, id is the second
     # The format is details/{entity}/{id}
-    return {"detail": detail_payload(user, id, unquote(kw.get("id", "")))}
+    entity = kw.get("entity", "")
+    return {"detail": detail_payload(user, entity, unquote(id))}
 
 
 # ── Sales ─────────────────────────────────────────────────────────────────────
@@ -213,13 +283,13 @@ def sales_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any
     return create_sale(user, body)
 
 
-@patch(["sales", "None"])
+@patch(["sales", ":id"])
 def sales_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     from apps.rhinopeak.services.mongo_service import patch_sale
     return patch_sale(user, id, body)
 
 
-@delete(["sales", "None"])
+@delete(["sales", ":id"])
 def sales_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_sale(user, id)
 
@@ -231,12 +301,12 @@ def parties_create(request: HttpRequest, body: dict[str, Any], user: dict[str, A
     return create_party(user, body)
 
 
-@patch(["parties", "None"])
+@patch(["parties", ":id"])
 def parties_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_party(user, id, body)
 
 
-@delete(["parties", "None"])
+@delete(["parties", ":id"])
 def parties_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_party(user, id)
 
@@ -253,12 +323,12 @@ def purchases_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_purchase(user, body)
 
 
-@patch(["purchases", "None"])
+@patch(["purchases", ":id"])
 def purchases_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_purchase(user, id, body)
 
 
-@delete(["purchases", "None"])
+@delete(["purchases", ":id"])
 def purchases_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_purchase(user, id)
 
@@ -270,12 +340,12 @@ def expenses_create(request: HttpRequest, body: dict[str, Any], user: dict[str, 
     return create_expense(user, body)
 
 
-@patch(["expenses", "None"])
+@patch(["expenses", ":id"])
 def expenses_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_expense(user, id, body)
 
 
-@delete(["expenses", "None"])
+@delete(["expenses", ":id"])
 def expenses_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_expense(user, id)
 
@@ -285,12 +355,12 @@ def expense_categories_create(request: HttpRequest, body: dict[str, Any], user: 
     return create_expense_category(user, body)
 
 
-@patch(["expenses", "categories", "None"])
+@patch(["expenses", "categories", ":id"])
 def expense_categories_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_expense_category(user, unquote(id), body)
 
 
-@delete(["expenses", "categories", "None"])
+@delete(["expenses", "categories", ":id"])
 def expense_categories_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_expense_category(user, unquote(id))
 
@@ -302,12 +372,12 @@ def cash_bank_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_cash_bank_account(user, body)
 
 
-@patch(["cash-bank-accounts", "None"])
+@patch(["cash-bank-accounts", ":id"])
 def cash_bank_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_cash_bank_account(user, id, body)
 
 
-@delete(["cash-bank-accounts", "None"])
+@delete(["cash-bank-accounts", ":id"])
 def cash_bank_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_cash_bank_account(user, id)
 
@@ -317,12 +387,12 @@ def money_movements_create(request: HttpRequest, body: dict[str, Any], user: dic
     return create_money_movement(user, body)
 
 
-@patch(["money-movements", "None"])
+@patch(["money-movements", ":id"])
 def money_movements_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "money-movements", id, body)
 
 
-@delete(["money-movements", "None"])
+@delete(["money-movements", ":id"])
 def money_movements_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "money-movements", id)
 
@@ -334,12 +404,12 @@ def documents_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_document(user, body)
 
 
-@patch(["documents", "None"])
+@patch(["documents", ":id"])
 def documents_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "documents", id, body)
 
 
-@delete(["documents", "None"])
+@delete(["documents", ":id"])
 def documents_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_document(user, id)
 
@@ -360,32 +430,32 @@ def bill_scans_upload(request: HttpRequest, body: dict[str, Any], user: dict[str
     return upload_bill_scan(user, body)
 
 
-@get(["bill-scans", "None"])
+@get(["bill-scans", ":id"])
 def bill_scans_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return get_bill_scan(user, id)
 
 
-@post(["bill-scans", "None", "parse"])
+@post(["bill-scans", ":id", "parse"])
 def bill_scans_parse(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return parse_bill_scan(user, id, body)
 
 
-@post(["bill-scans", "None", "approve"])
+@post(["bill-scans", ":id", "approve"])
 def bill_scans_approve(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return approve_bill_scan(user, id, body)
 
 
-@post(["bill-scans", "None", "ai", "parse"])
+@post(["bill-scans", ":id", "ai", "parse"])
 def bill_scans_ai_parse(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return parse_bill_scan_ai(user, id, body)
 
 
-@patch(["bill-scans", "None"])
+@patch(["bill-scans", ":id"])
 def bill_scans_generic_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "bill-scans", id, body)
 
 
-@delete(["bill-scans", "None"])
+@delete(["bill-scans", ":id"])
 def bill_scans_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "bill-scans", id)
 
@@ -397,12 +467,12 @@ def reminder_templates_create(request: HttpRequest, body: dict[str, Any], user: 
     return create_reminder_template(user, body)
 
 
-@patch(["reminder-templates", "None"])
+@patch(["reminder-templates", ":id"])
 def reminder_templates_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "reminder-templates", id, body)
 
 
-@delete(["reminder-templates", "None"])
+@delete(["reminder-templates", ":id"])
 def reminder_templates_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "reminder-templates", id)
 
@@ -412,12 +482,12 @@ def reminders_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_reminder_log(user, body)
 
 
-@patch(["reminders", "None"])
+@patch(["reminders", ":id"])
 def reminders_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "reminders", id, body)
 
 
-@delete(["reminders", "None"])
+@delete(["reminders", ":id"])
 def reminders_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "reminders", id)
 
@@ -434,12 +504,12 @@ def sync_pull(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], 
     return {"bootstrap": bootstrap_payload(user)}
 
 
-@patch(["sync-operations", "None"])
+@patch(["sync-operations", ":id"])
 def sync_operations_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "sync-operations", id, body)
 
 
-@delete(["sync-operations", "None"])
+@delete(["sync-operations", ":id"])
 def sync_operations_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "sync-operations", id)
 
@@ -451,12 +521,12 @@ def customers_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_customer(user, body)
 
 
-@patch(["customers", "None"])
+@patch(["customers", ":id"])
 def customers_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_customer(user, id, body)
 
 
-@delete(["customers", "None"])
+@delete(["customers", ":id"])
 def customers_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "customers", id)
 
@@ -468,12 +538,12 @@ def suppliers_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_supplier(user, body)
 
 
-@patch(["suppliers", "None"])
+@patch(["suppliers", ":id"])
 def suppliers_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_supplier(user, id, body)
 
 
-@delete(["suppliers", "None"])
+@delete(["suppliers", ":id"])
 def suppliers_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_supplier(user, id)
 
@@ -483,12 +553,12 @@ def credit_ledger_create(request: HttpRequest, body: dict[str, Any], user: dict[
     return create_credit_entry(user, body)
 
 
-@patch(["credit-ledger", "None"])
+@patch(["credit-ledger", ":id"])
 def credit_ledger_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "credit-ledger", id, body)
 
 
-@delete(["credit-ledger", "None"])
+@delete(["credit-ledger", ":id"])
 def credit_ledger_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "credit-ledger", id)
 
@@ -500,12 +570,12 @@ def inventory_categories_create(request: HttpRequest, body: dict[str, Any], user
     return create_inventory_category(user, body)
 
 
-@patch(["inventory", "categories", "None"])
+@patch(["inventory", "categories", ":id"])
 def inventory_categories_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_inventory_category(user, unquote(id), body)
 
 
-@delete(["inventory", "categories", "None"])
+@delete(["inventory", "categories", ":id"])
 def inventory_categories_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_inventory_category(user, unquote(id))
 
@@ -515,12 +585,12 @@ def inventory_create(request: HttpRequest, body: dict[str, Any], user: dict[str,
     return create_product(user, body)
 
 
-@patch(["inventory", "None"])
+@patch(["inventory", ":id"])
 def inventory_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "inventory", id, body)
 
 
-@delete(["inventory", "None"])
+@delete(["inventory", ":id"])
 def inventory_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "inventory", id)
 
@@ -530,12 +600,12 @@ def inventory_movements_create(request: HttpRequest, body: dict[str, Any], user:
     return create_movement(user, body)
 
 
-@patch(["inventory-movements", "None"])
+@patch(["inventory-movements", ":id"])
 def inventory_movements_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "inventory-movements", id, body)
 
 
-@delete(["inventory-movements", "None"])
+@delete(["inventory-movements", ":id"])
 def inventory_movements_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "inventory-movements", id)
 
@@ -550,12 +620,12 @@ def inventory_godowns_create(request: HttpRequest, body: dict[str, Any], user: d
     return {"godown": create_godown(user["workspaceId"], body)}
 
 
-@patch(["inventory", "godowns", "None"])
+@patch(["inventory", "godowns", ":id"])
 def inventory_godowns_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"godown": update_godown(user["workspaceId"], id, body)}
 
 
-@delete(["inventory", "godowns", "None"])
+@delete(["inventory", "godowns", ":id"])
 def inventory_godowns_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     from apps.rhinopeak.services.inventory_management_service import delete_godown as del_godown
     return del_godown(user["workspaceId"], id)
@@ -571,7 +641,7 @@ def inventory_stock_groups_create(request: HttpRequest, body: dict[str, Any], us
     return {"stockGroup": create_stock_group(user["workspaceId"], body)}
 
 
-@delete(["inventory", "stock-groups", "None"])
+@delete(["inventory", "stock-groups", ":id"])
 def inventory_stock_groups_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_stock_group(user["workspaceId"], id)
 
@@ -598,12 +668,12 @@ def inventory_batches_create(request: HttpRequest, body: dict[str, Any], user: d
     return {"batch": create_batch(user["workspaceId"], body)}
 
 
-@patch(["inventory", "batches", "None"])
+@patch(["inventory", "batches", ":id"])
 def inventory_batches_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"batch": update_batch(user["workspaceId"], id, body)}
 
 
-@delete(["inventory", "batches", "None"])
+@delete(["inventory", "batches", ":id"])
 def inventory_batches_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_batch(user["workspaceId"], id)
 
@@ -628,12 +698,12 @@ def inventory_purchase_orders_create(request: HttpRequest, body: dict[str, Any],
     return {"purchaseOrder": create_purchase_order(user["workspaceId"], body)}
 
 
-@patch(["inventory", "purchase-orders", "None"])
+@patch(["inventory", "purchase-orders", ":id"])
 def inventory_purchase_orders_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"purchaseOrder": update_purchase_order(user["workspaceId"], id, body)}
 
 
-@delete(["inventory", "purchase-orders", "None"])
+@delete(["inventory", "purchase-orders", ":id"])
 def inventory_purchase_orders_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_purchase_order(user["workspaceId"], id)
 
@@ -652,12 +722,12 @@ def inventory_sales_orders_create(request: HttpRequest, body: dict[str, Any], us
     return {"salesOrder": create_sales_order(user["workspaceId"], body)}
 
 
-@patch(["inventory", "sales-orders", "None"])
+@patch(["inventory", "sales-orders", ":id"])
 def inventory_sales_orders_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"salesOrder": update_sales_order(user["workspaceId"], id, body)}
 
 
-@delete(["inventory", "sales-orders", "None"])
+@delete(["inventory", "sales-orders", ":id"])
 def inventory_sales_orders_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_sales_order(user["workspaceId"], id)
 
@@ -676,7 +746,7 @@ def inventory_stock_transfers_create(request: HttpRequest, body: dict[str, Any],
     return {"transfer": create_stock_transfer(user["workspaceId"], body)}
 
 
-@delete(["inventory", "stock-transfers", "None"])
+@delete(["inventory", "stock-transfers", ":id"])
 def inventory_stock_transfers_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_stock_transfer(user["workspaceId"], id)
 
@@ -696,12 +766,12 @@ def reports_create(request: HttpRequest, body: dict[str, Any], user: dict[str, A
     return create_report(user, body)
 
 
-@patch(["reports", "None"])
+@patch(["reports", ":id"])
 def reports_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_generic_record(user, "reports", id, body)
 
 
-@delete(["reports", "None"])
+@delete(["reports", ":id"])
 def reports_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_generic_record(user, "reports", id)
 
@@ -760,12 +830,12 @@ def roles_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any
     return create_role(user, body)
 
 
-@patch(["roles", "None"])
+@patch(["roles", ":id"])
 def roles_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_role(user, id, body)
 
 
-@delete(["roles", "None"])
+@delete(["roles", ":id"])
 def roles_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_role(user, id)
 
@@ -777,7 +847,7 @@ def users_invite(request: HttpRequest, body: dict[str, Any], user: dict[str, Any
     return invite_user(user, body)
 
 
-@patch(["users", "None", "role"])
+@patch(["users", ":id", "role"])
 def users_role_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return update_user_role(user, id, str(body.get("role", "")))
 
@@ -848,12 +918,12 @@ def tax_tds_create(request: HttpRequest, body: dict[str, Any], user: dict[str, A
     return {"tdsEntry": create_tds_entry(user["workspaceId"], body)}
 
 
-@patch(["tax", "tds", "None"])
+@patch(["tax", "tds", ":id"])
 def tax_tds_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"tdsEntry": update_tds_entry(user["workspaceId"], id, body)}
 
 
-@delete(["tax", "tds", "None"])
+@delete(["tax", "tds", ":id"])
 def tax_tds_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_tds_entry(user["workspaceId"], id)
 
@@ -889,22 +959,22 @@ def bank_recon_parse_pdf(request: HttpRequest, body: dict[str, Any], user: dict[
     return parse_bank_statement_pdf(body)
 
 
-@get(["bank-reconciliation", "statements", "None"])
+@get(["bank-reconciliation", "statements", ":id"])
 def bank_recon_statements_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"statement": get_bank_statement(user["workspaceId"], id)}
 
 
-@delete(["bank-reconciliation", "statements", "None"])
+@delete(["bank-reconciliation", "statements", ":id"])
 def bank_recon_statements_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_bank_statement(user["workspaceId"], id)
 
 
-@post(["bank-reconciliation", "statements", "None", "reconcile"])
+@post(["bank-reconciliation", "statements", ":id", "reconcile"])
 def bank_recon_statements_reconcile(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return reconcile_statement(user["workspaceId"], id)
 
 
-@post(["bank-reconciliation", "statements", "None", "match"])
+@post(["bank-reconciliation", "statements", ":id", "match"])
 def bank_recon_statements_match(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return manual_match(
         user["workspaceId"],
@@ -936,12 +1006,12 @@ def accounting_accounts_create(request: HttpRequest, body: dict[str, Any], user:
     return {"account": create_account(user["workspaceId"], _validated_payload(AccountCreateRequest, body))}
 
 
-@patch(["accounting", "accounts", "None"])
+@patch(["accounting", "accounts", ":id"])
 def accounting_accounts_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"account": update_account(user["workspaceId"], id, _validated_payload(AccountUpdateRequest, body))}
 
 
-@delete(["accounting", "accounts", "None"])
+@delete(["accounting", "accounts", ":id"])
 def accounting_accounts_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_account(user["workspaceId"], id)
 
@@ -963,12 +1033,12 @@ def accounting_journal_entries_list(request: HttpRequest, body: dict[str, Any], 
     )
 
 
-@get(["accounting", "journal-entries", "None"])
+@get(["accounting", "journal-entries", ":id"])
 def accounting_journal_entries_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"journalEntry": get_journal_entry(user["workspaceId"], id)}
 
 
-@delete(["accounting", "journal-entries", "None"])
+@delete(["accounting", "journal-entries", ":id"])
 def accounting_journal_entries_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_journal_entry(user["workspaceId"], id)
 
@@ -1007,7 +1077,7 @@ def accounting_validate(request: HttpRequest, body: dict[str, Any], user: dict[s
     return validate_accounting_equation(user["workspaceId"])
 
 
-@get(["accounting", "accounts", "None", "ledger"])
+@get(["accounting", "accounts", ":id", "ledger"])
 def accounting_account_ledger(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return account_ledger(
         user["workspaceId"],
@@ -1043,12 +1113,12 @@ def accounting_vouchers_list(request: HttpRequest, body: dict[str, Any], user: d
     )
 
 
-@get(["accounting", "vouchers", "None"])
+@get(["accounting", "vouchers", ":id"])
 def accounting_vouchers_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"voucher": get_voucher(user["workspaceId"], id)}
 
 
-@delete(["accounting", "vouchers", "None"])
+@delete(["accounting", "vouchers", ":id"])
 def accounting_vouchers_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_voucher(user["workspaceId"], id)
 
@@ -1112,12 +1182,12 @@ def accounting_cost_centers_create(request: HttpRequest, body: dict[str, Any], u
     return {"costCenter": create_cost_center(user["workspaceId"], body)}
 
 
-@patch(["accounting", "cost-centers", "None"])
+@patch(["accounting", "cost-centers", ":id"])
 def accounting_cost_centers_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"costCenter": update_cost_center(user["workspaceId"], id, body)}
 
 
-@delete(["accounting", "cost-centers", "None"])
+@delete(["accounting", "cost-centers", ":id"])
 def accounting_cost_centers_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_cost_center(user["workspaceId"], id)
 
@@ -1139,12 +1209,410 @@ def accounting_budgets_create(request: HttpRequest, body: dict[str, Any], user: 
     return {"budget": create_budget(user["workspaceId"], body)}
 
 
-@patch(["accounting", "budgets", "None"])
+@patch(["accounting", "budgets", ":id"])
 def accounting_budgets_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return {"budget": update_budget(user["workspaceId"], id, body)}
 
 
-@delete(["accounting", "budgets", "None"])
+@delete(["accounting", "budgets", ":id"])
 def accounting_budgets_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
     return delete_budget(user["workspaceId"], id)
+
+
+# ── Drill-down (Financial Statement → Ledger → Journal → Source) ─────────
+
+@get(["accounting", "drill-down", ":id"])
+def accounting_drill_down(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return drill_down(user["workspaceId"], id)
+
+
+@get(["accounting", "ledger-to-journal", ":accountId"])
+def accounting_ledger_to_journal(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], accountId: str, **kw: Any) -> dict[str, Any]:
+    return ledger_to_journal(
+        user["workspaceId"],
+        accountId,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── Purchase Orders ──────────────────────────────────────────────────────
+
+@get(["accounting", "purchase-orders"])
+def mod_purchase_orders_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_list_pos(
+        user["workspaceId"],
+        status=str(request.GET.get("status", "")) or None,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "purchase-orders"])
+def mod_purchase_orders_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"purchaseOrder": mod_create_po(user["workspaceId"], user["id"], user["name"], body)}
+
+
+@get(["accounting", "purchase-orders", ":id"])
+def mod_purchase_orders_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return mod_get_po(user["workspaceId"], id)
+
+
+@patch(["accounting", "purchase-orders", ":id"])
+def mod_purchase_orders_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"purchaseOrder": mod_update_po(user["workspaceId"], id, body)}
+
+
+# ── GRN (Goods Received Note) ────────────────────────────────────────────
+
+@get(["accounting", "grns"])
+def mod_grns_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_list_grns(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "grns"])
+def mod_grns_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_create_grn(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "grns", ":id"])
+def mod_grns_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return mod_get_grn(user["workspaceId"], id)
+
+
+# ── Supplier Invoices ────────────────────────────────────────────────────
+
+@get(["accounting", "supplier-invoices"])
+def mod_supplier_invoices_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_list_sis(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "supplier-invoices"])
+def mod_supplier_invoices_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"supplierInvoice": mod_create_si(user["workspaceId"], user["id"], user["name"], body)}
+
+
+@get(["accounting", "supplier-invoices", ":id"])
+def mod_supplier_invoices_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return mod_get_si(user["workspaceId"], id)
+
+
+# ── GDN (Goods Dispatch Note) ────────────────────────────────────────────
+
+@post(["accounting", "gdns"])
+def mod_gdns_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_create_gdn(user["workspaceId"], user["id"], user["name"], body)
+
+
+# ── FX Rates ─────────────────────────────────────────────────────────────
+
+@get(["accounting", "fx-rates"])
+def mod_fx_rates_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"fxRates": list_fx_rates(user["workspaceId"], currency=str(request.GET.get("currency", "")) or None)}
+
+
+@post(["accounting", "fx-rates"])
+def mod_fx_rates_upsert(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return upsert_fx_rate(user["workspaceId"], body)
+
+
+@get(["accounting", "fx-rates", ":currency"])
+def mod_fx_rates_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], currency: str, **kw: Any) -> dict[str, Any]:
+    return get_fx_rate(user["workspaceId"], currency, as_of_date=str(request.GET.get("asOfDate", "")) or None)
+
+
+# ── FX Revaluations ──────────────────────────────────────────────────────
+
+@post(["accounting", "fx-revaluations"])
+def mod_fx_revaluations_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return run_fx_revaluation(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "fx-revaluations"])
+def mod_fx_revaluations_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_fx_revaluations(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── ECL / Bad Debt ───────────────────────────────────────────────────────
+
+@get(["accounting", "ecl", "calculate"])
+def mod_ecl_calculate(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return calculate_ecl(user["workspaceId"], as_of_date=str(request.GET.get("asOfDate", "")) or None)
+
+
+@post(["accounting", "ecl", "provisions"])
+def mod_ecl_provisions_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return post_ecl_provision(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "ecl", "provisions"])
+def mod_ecl_provisions_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_ecl_provisions(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "ecl", "write-offs"])
+def mod_ecl_writeoffs_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return write_off_bad_debt(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "ecl", "write-offs"])
+def mod_ecl_writeoffs_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_bad_debt_writeoffs(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── Fixed Assets ─────────────────────────────────────────────────────────
+
+@get(["accounting", "fixed-assets", "categories"])
+def mod_fa_categories(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    from apps.rhinopeak.services.accounting_modules import FIXED_ASSET_CATEGORIES
+    return {"categories": [{"slug": k, **v} for k, v in FIXED_ASSET_CATEGORIES.items()]}
+
+
+@get(["accounting", "fixed-assets"])
+def mod_fa_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_fixed_assets(
+        user["workspaceId"],
+        category=str(request.GET.get("category", "")) or None,
+        status=str(request.GET.get("status", "")) or None,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "fixed-assets"])
+def mod_fa_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return register_fixed_asset(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "fixed-assets", ":id"])
+def mod_fa_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"asset": get_fixed_asset(user["workspaceId"], id)}
+
+
+@patch(["accounting", "fixed-assets", ":id"])
+def mod_fa_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"asset": update_fixed_asset(user["workspaceId"], id, body)}
+
+
+@post(["accounting", "fixed-assets", ":id", "dispose"])
+def mod_fa_dispose(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    body["assetId"] = id
+    return dispose_fixed_asset(user["workspaceId"], user["id"], user["name"], body)
+
+
+# ── Depreciation ─────────────────────────────────────────────────────────
+
+@get(["accounting", "depreciation", "calculate"])
+def mod_depr_calculate(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return calculate_depreciation(user["workspaceId"], as_of_date=str(request.GET.get("asOfDate", "")) or None)
+
+
+@post(["accounting", "depreciation", "run"])
+def mod_depr_run(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return run_depreciation(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "depreciation", "runs"])
+def mod_depr_runs_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_depreciation_runs(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── Payroll ──────────────────────────────────────────────────────────────
+
+@post(["accounting", "payroll"])
+def mod_payroll_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return process_payroll(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "payroll"])
+def mod_payroll_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_payroll_runs(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@get(["accounting", "payroll", ":id"])
+def mod_payroll_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"payrollRun": get_payroll_run(user["workspaceId"], id)}
+
+
+# ── Manufacturing Accounting ─────────────────────────────────────────────
+
+@get(["accounting", "manufacturing", "entry-types"])
+def mod_mfg_entry_types(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"entryTypes": ["material_issue", "labor_applied", "overhead_applied", "completion", "variance"]}
+
+
+@post(["accounting", "manufacturing", "entries"])
+def mod_mfg_entries_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return post_manufacturing_entry(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "manufacturing", "entries"])
+def mod_mfg_entries_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_manufacturing_entries(
+        user["workspaceId"],
+        entry_type=str(request.GET.get("type", "")) or None,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── Adjusting Entries ────────────────────────────────────────────────────
+
+@post(["accounting", "adjusting", "accruals"])
+def mod_adjusting_accruals_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return create_accrual_entry(user["workspaceId"], user["id"], user["name"], body)
+
+
+@post(["accounting", "adjusting", "prepayments"])
+def mod_adjusting_prepayments_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return create_prepayment_entry(user["workspaceId"], user["id"], user["name"], body)
+
+
+@post(["accounting", "adjusting", "provisions"])
+def mod_adjusting_provisions_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return create_provision_entry(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "adjusting", "entries"])
+def mod_adjusting_entries_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_adjusting_entries(
+        user["workspaceId"],
+        adj_type=str(request.GET.get("type", "")) or None,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+# ── Sales Orders ─────────────────────────────────────────────────────────
+
+@get(["accounting", "sales-orders"])
+def mod_sales_orders_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return mod_list_sos(
+        user["workspaceId"],
+        status=str(request.GET.get("status", "")) or None,
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "sales-orders"])
+def mod_sales_orders_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"salesOrder": mod_create_so(user["workspaceId"], user["id"], user["name"], body)}
+
+
+@get(["accounting", "sales-orders", ":id"])
+def mod_sales_orders_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return mod_get_so(user["workspaceId"], id)
+
+
+@patch(["accounting", "sales-orders", ":id"])
+def mod_sales_orders_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"salesOrder": mod_update_so(user["workspaceId"], id, body)}
+
+
+# ── Sales Invoices ───────────────────────────────────────────────────────
+
+@get(["accounting", "sales-invoices"])
+def mod_sales_invoices_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return list_sales_invoices(
+        user["workspaceId"],
+        page=_query_int(request, "page", 1),
+        page_size=_query_int(request, "pageSize", 50, minimum=1, maximum=200),
+    )
+
+
+@post(["accounting", "sales-invoices"])
+def mod_sales_invoices_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return create_sales_invoice(user["workspaceId"], user["id"], user["name"], body)
+
+
+@get(["accounting", "sales-invoices", ":id"])
+def mod_sales_invoices_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"salesInvoice": get_sales_invoice(user["workspaceId"], id)}
+
+
+# ── Adjusted Trial Balance ───────────────────────────────────────────────
+
+@get(["accounting", "adjusted-trial-balance"])
+def mod_adjusted_trial_balance(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return adjusted_trial_balance(
+        user["workspaceId"],
+        as_at=str(request.GET.get("asAt", "")) or None,
+    )
+
+
+# ── Inventory Adjustments ────────────────────────────────────────────────
+
+@post(["accounting", "inventory-adjustments"])
+def mod_inventory_adjustments_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return post_inventory_adjustment(user["workspaceId"], user["id"], user["name"], body)
+
+
+# ── GRN / GDN Accounting Integration ─────────────────────────────────────
+
+@post(["accounting", "operations", "post-grn", ":id"])
+def mod_post_grn_accounting(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return post_grn_accounting(user["workspaceId"], user["id"], user["name"], id)
+
+
+@post(["accounting", "operations", "post-gdn", ":id"])
+def mod_post_gdn_accounting(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return post_gdn_accounting(user["workspaceId"], user["id"], user["name"], id)
+
+
+@post(["accounting", "operations", "manufacturing-completion"])
+def mod_mfg_completion_accounting(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return post_manufacturing_completion_accounting(user["workspaceId"], user["id"], user["name"], body)
+
+
+# ── VAT Register ─────────────────────────────────────────────────────────
+
+@get(["accounting", "vat-register"])
+def mod_vat_register(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return vat_register(
+        user["workspaceId"],
+        from_date=str(request.GET.get("fromDate", "")) or None,
+        to_date=str(request.GET.get("toDate", "")) or None,
+    )
+
+
+# ── Financial Statement Detail / Drill-down ──────────────────────────────
+
+@get(["accounting", "financial-statement-detail"])
+def mod_financial_statement_detail(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return financial_statement_detail(
+        user["workspaceId"],
+        statement_type=str(request.GET.get("type", "")),
+        account_id=str(request.GET.get("accountId", "")) or None,
+        from_date=str(request.GET.get("fromDate", "")) or None,
+        to_date=str(request.GET.get("toDate", "")) or None,
+    )
 

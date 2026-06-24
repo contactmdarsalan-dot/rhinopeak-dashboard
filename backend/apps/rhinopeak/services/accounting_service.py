@@ -32,16 +32,27 @@ SYSTEM_ACCOUNTS = [
     {"code": "1020", "name": "Petty Cash", "slug": "current_assets"},
     {"code": "1100", "name": "Accounts Receivable", "slug": "current_assets"},
     {"code": "1200", "name": "Inventory", "slug": "current_assets", "accountId": "acct-inventory"},
+    {"code": "1250", "name": "Work In Progress", "slug": "current_assets", "accountId": "acct-wip"},
     {"code": "1300", "name": "Prepaid Expenses", "slug": "current_assets"},
+    {"code": "1350", "name": "Allowance for Doubtful Accounts", "slug": "contra_asset", "accountId": "acct-allowance-doubtful"},
     {"code": "1400", "name": "Fixed Assets", "slug": "fixed_assets"},
+    {"code": "1410", "name": "Land", "slug": "fixed_assets"},
+    {"code": "1420", "name": "Buildings", "slug": "fixed_assets"},
+    {"code": "1430", "name": "Plant and Machinery", "slug": "fixed_assets"},
+    {"code": "1440", "name": "Furniture and Fixtures", "slug": "fixed_assets"},
+    {"code": "1450", "name": "Computer Equipment", "slug": "fixed_assets"},
+    {"code": "1460", "name": "Vehicles", "slug": "fixed_assets"},
     {"code": "1500", "name": "Accumulated Depreciation", "slug": "contra_asset", "accountId": "acct-accum-depr"},
     {"code": "1600", "name": "Investments", "slug": "investments"},
     {"code": "2000", "name": "Accounts Payable", "slug": "current_liabilities"},
     {"code": "2100", "name": "Unearned Revenue", "slug": "current_liabilities"},
-    {"code": "2200", "name": "VAT Payable", "slug": "current_liabilities"},
+    {"code": "2200", "name": "VAT Payable", "slug": "current_liabilities", "accountId": "acct-vat-payable"},
+    {"code": "2210", "name": "VAT Input (Receivable)", "slug": "current_assets", "accountId": "acct-vat-input"},
     {"code": "2300", "name": "Outstanding Expenses", "slug": "current_liabilities"},
     {"code": "2400", "name": "Short Term Loans", "slug": "current_liabilities"},
     {"code": "2500", "name": "Bank Loan", "slug": "long_term_liabilities"},
+    {"code": "2600", "name": "Accrued Liabilities", "slug": "current_liabilities"},
+    {"code": "2700", "name": "Provisions", "slug": "current_liabilities"},
     {"code": "3000", "name": "Owner Capital", "slug": "capital_account"},
     {"code": "3100", "name": "Reserves and Surplus", "slug": "capital_account"},
     {"code": "3200", "name": "Retained Earnings", "slug": "capital_account", "accountId": "acct-retained-earnings"},
@@ -52,24 +63,32 @@ SYSTEM_ACCOUNTS = [
     {"code": "4400", "name": "Interest Income", "slug": "indirect_income"},
     {"code": "4500", "name": "Commission Income", "slug": "indirect_income"},
     {"code": "4600", "name": "Miscellaneous Income", "slug": "indirect_income"},
+    {"code": "4700", "name": "Foreign Exchange Gain", "slug": "indirect_income", "accountId": "acct-fx-gain"},
     {"code": "5000", "name": "Purchases", "slug": "direct_expenses"},
     {"code": "5100", "name": "Raw Materials", "slug": "direct_expenses"},
     {"code": "5200", "name": "Manufacturing Expenses", "slug": "direct_expenses"},
     {"code": "5300", "name": "Cost of Goods Sold", "slug": "direct_expenses", "accountId": "acct-cogs"},
+    {"code": "5310", "name": "Manufacturing Overhead Applied", "slug": "direct_expenses", "accountId": "acct-mfg-overhead"},
+    {"code": "5320", "name": "Manufacturing Cost Variance", "slug": "indirect_expenses", "accountId": "acct-mfg-variance"},
     {"code": "5400", "name": "Freight and Transport", "slug": "direct_expenses"},
     {"code": "5500", "name": "Inventory Loss", "slug": "indirect_expenses"},
-    {"code": "6000", "name": "Salary and Wages", "slug": "indirect_expenses"},
+    {"code": "6000", "name": "Salary and Wages", "slug": "indirect_expenses", "accountId": "acct-salary-wages"},
+    {"code": "6010", "name": "Payroll Tax Expense", "slug": "indirect_expenses", "accountId": "acct-payroll-tax"},
+    {"code": "6020", "name": "Employee Benefits", "slug": "indirect_expenses", "accountId": "acct-employee-benefits"},
     {"code": "6100", "name": "Rent and Utilities", "slug": "indirect_expenses"},
     {"code": "6200", "name": "Office and Admin", "slug": "indirect_expenses"},
     {"code": "6300", "name": "Marketing and Advertising", "slug": "indirect_expenses"},
     {"code": "6400", "name": "Travel and Conveyance", "slug": "indirect_expenses"},
     {"code": "6500", "name": "Repairs and Maintenance", "slug": "indirect_expenses"},
-    {"code": "6600", "name": "Bad Debt Expense", "slug": "indirect_expenses"},
-    {"code": "6700", "name": "Depreciation Expense", "slug": "indirect_expenses"},
+    {"code": "6600", "name": "Bad Debt Expense", "slug": "indirect_expenses", "accountId": "acct-bad-debt"},
+    {"code": "6700", "name": "Depreciation Expense", "slug": "indirect_expenses", "accountId": "acct-depreciation"},
     {"code": "6800", "name": "Interest Expense", "slug": "indirect_expenses"},
     {"code": "6900", "name": "Insurance", "slug": "indirect_expenses"},
     {"code": "7000", "name": "Bank Charges", "slug": "indirect_expenses"},
-    {"code": "7100", "name": "Miscellaneous Expenses", "slug": "indirect_expenses"},
+    {"code": "7100", "name": "Foreign Exchange Loss", "slug": "indirect_expenses", "accountId": "acct-fx-loss"},
+    {"code": "7200", "name": "Miscellaneous Expenses", "slug": "indirect_expenses"},
+    {"code": "7300", "name": "Expected Credit Loss Expense", "slug": "indirect_expenses", "accountId": "acct-ecl-expense"},
+    {"code": "7400", "name": "Fixed Asset Disposal Loss", "slug": "indirect_expenses", "accountId": "acct-fa-disposal-loss"},
 ]
 
 
@@ -233,16 +252,63 @@ def create_journal_entry(ws, user_id, user_name, payload):
     if abs(total_dr - total_cr) > 0.01:
         raise AppError(400, f"Entry not balanced: dr={total_dr:.2f} cr={total_cr:.2f}")
     jrn = collection("journal_entries")
+    auto_reverse = payload.get("autoReverse", False)
+    auto_reverse_date = payload.get("autoReverseDate", None)
     doc = {
         "workspaceId": ws, "journalId": source_id, "date": date, "source": source,
         "sourceId": source_id, "memo": memo or f"Journal via {source}",
         "lines": lines, "totalDebit": total_dr, "totalCredit": total_cr,
-        "locked": False, "createdBy": user_name, "createdByUserId": user_id,
+        "locked": False, "approvalStatus": "Approved",
+        "approvedBy": None, "approvedAt": None, "rejectionReason": None,
+        "autoReverse": auto_reverse,
+        "autoReverseDate": auto_reverse_date,
+        "reversedByEntry": None,
+        "createdBy": user_name, "createdByUserId": user_id,
         "createdAt": _now(), "updatedAt": _now(),
     }
+    if source == "Adjustment" or source == "Journal Voucher":
+        doc["approvalStatus"] = "Draft"
     jrn.insert_one(doc)
+    # Post auto-reversal entry immediately if requested
+    if auto_reverse and auto_reverse_date:
+        _post_auto_reversal(ws, user_id, user_name, doc)
     _recalc(ws)
     return strip_mongo_id(doc)
+
+
+def _post_auto_reversal(ws, user_id, user_name, original_entry):
+    """Create a reversing entry for the given journal entry."""
+    reversed_lines = []
+    for line in original_entry["lines"]:
+        reversed_lines.append({
+            "accountId": line["accountId"],
+            "debit": line["credit"],
+            "credit": line["debit"],
+        })
+    reverse_doc = {
+        "workspaceId": ws,
+        "journalId": f"REV-{original_entry['journalId']}",
+        "date": original_entry.get("autoReverseDate", original_entry["date"]),
+        "source": "Reversal",
+        "sourceId": original_entry["journalId"],
+        "memo": f"Auto-reversal of {original_entry.get('memo', '')}",
+        "lines": reversed_lines,
+        "totalDebit": original_entry["totalCredit"],
+        "totalCredit": original_entry["totalDebit"],
+        "locked": True,
+        "approvalStatus": "Approved",
+        "approvedBy": None, "approvedAt": None, "rejectionReason": None,
+        "autoReverse": False, "autoReverseDate": None,
+        "reversedByEntry": None,
+        "createdBy": user_name, "createdByUserId": user_id,
+        "createdAt": _now(), "updatedAt": _now(),
+    }
+    jrn = collection("journal_entries")
+    jrn.insert_one(reverse_doc)
+    jrn.update_one(
+        {"journalId": original_entry["journalId"]},
+        {"$set": {"reversedByEntry": reverse_doc["journalId"], "updatedAt": _now()}}
+    )
 
 
 def list_journal_entries(ws, page=1, page_size=50, from_date=None, to_date=None, account_id=None):
@@ -273,6 +339,56 @@ def get_journal_entry(ws, journal_id):
     return strip_mongo_id(e)
 
 
+def submit_journal_entry(ws, journal_id):
+    """Submit a draft/adjustment journal entry for approval."""
+    jrn = collection("journal_entries")
+    e = jrn.find_one({"workspaceId": ws, "journalId": journal_id})
+    if not e:
+        raise AppError(404, "Journal entry not found")
+    if e.get("approvalStatus") != "Draft":
+        raise AppError(400, f"Cannot submit entry with status '{e.get('approvalStatus')}'")
+    jrn.update_one({"journalId": journal_id}, {"$set": {
+        "approvalStatus": "Pending", "updatedAt": _now(),
+    }})
+    return {"ok": True, "approvalStatus": "Pending"}
+
+
+def approve_journal_entry(ws, journal_id, user_name):
+    """Approve a pending journal entry."""
+    jrn = collection("journal_entries")
+    e = jrn.find_one({"workspaceId": ws, "journalId": journal_id})
+    if not e:
+        raise AppError(404, "Journal entry not found")
+    if e.get("approvalStatus") != "Pending":
+        raise AppError(400, f"Cannot approve entry with status '{e.get('approvalStatus')}'")
+    jrn.update_one({"journalId": journal_id}, {"$set": {
+        "approvalStatus": "Approved",
+        "approvedBy": user_name,
+        "approvedAt": _now(),
+        "rejectionReason": None,
+        "updatedAt": _now(),
+    }})
+    return {"ok": True, "approvalStatus": "Approved", "approvedBy": user_name}
+
+
+def reject_journal_entry(ws, journal_id, user_name, reason=""):
+    """Reject a pending journal entry with a reason."""
+    jrn = collection("journal_entries")
+    e = jrn.find_one({"workspaceId": ws, "journalId": journal_id})
+    if not e:
+        raise AppError(404, "Journal entry not found")
+    if e.get("approvalStatus") != "Pending":
+        raise AppError(400, f"Cannot reject entry with status '{e.get('approvalStatus')}'")
+    jrn.update_one({"journalId": journal_id}, {"$set": {
+        "approvalStatus": "Rejected",
+        "approvedBy": None,
+        "approvedAt": None,
+        "rejectionReason": reason,
+        "updatedAt": _now(),
+    }})
+    return {"ok": True, "approvalStatus": "Rejected", "rejectionReason": reason}
+
+
 def delete_journal_entry(ws, journal_id):
     jrn = collection("journal_entries")
     e = jrn.find_one({"workspaceId": ws, "journalId": journal_id})
@@ -282,6 +398,8 @@ def delete_journal_entry(ws, journal_id):
         raise AppError(400, "Locked entry cannot be deleted")
     if e.get("source") in ("Sale", "Purchase", "Expense"):
         raise AppError(400, "Auto-generated entries cannot be manually deleted")
+    if e.get("approvalStatus") == "Pending":
+        raise AppError(400, "Pending entry cannot be deleted — reject it first")
     jrn.delete_one({"journalId": journal_id})
     _recalc(ws)
     return {"ok": True}
@@ -591,6 +709,86 @@ def close_period(ws, user_id, user_name, period_end_date=None):
         "sourceId": source_id,
         "lines": lines,
     })
+
+
+def drill_down(ws, journal_id):
+    """Drill down from Journal Entry → Source Document.
+    Returns the journal entry metadata and the linked source document from any module.
+    """
+    jrn = collection("journal_entries")
+    entry = jrn.find_one({"workspaceId": ws, "journalId": journal_id})
+    if not entry:
+        raise AppError(404, "Journal entry not found")
+
+    source = entry.get("source", "")
+    source_id = entry.get("sourceId", "")
+    result = {"journalEntry": strip_mongo_id(entry), "sourceDocument": None}
+
+    source_kind_map = {
+        "Sale": "sales",
+        "Sale Return": "sales",
+        "Purchase": "purchases",
+        "Purchase Return": "purchases",
+        "Payment": "money_movements",
+        "Receipt": "money_movements",
+        "Expense": "expenses",
+        "Payroll": "payroll_runs",
+        "Inventory Write-Down": "inventory_movements",
+        "Depreciation": "depreciation_runs",
+        "FX Revaluation": "fx_revaluations",
+        "ECL Provision": "ecl_provisions",
+        "Bad Debt Write-off": "bad_debt_writeoffs",
+        "Manufacturing": "manufacturing_entries",
+        "GRN": "grns",
+        "GDN": "gdns",
+        "Fixed Asset Disposal": "fixed_assets",
+        "Inventory Adjustment": "inventory_adjustments",
+        "Closing": None,
+        "Adjustment": None,
+    }
+
+    kind = source_kind_map.get(source)
+    if kind and source_id:
+        doc = collection("records").find_one({"workspaceId": ws, "kind": kind, "id": source_id})
+        if doc:
+            result["sourceDocument"] = {"kind": kind, "data": strip_mongo_id(doc.get("payload", doc))}
+        else:
+            doc = collection(kind).find_one({"workspaceId": ws, "id": source_id})
+            if doc:
+                result["sourceDocument"] = {"kind": kind, "data": strip_mongo_id(doc)}
+            else:
+                _drill_fallback(result, ws, source, source_id)
+
+    return result
+
+
+def _drill_fallback(result, ws, source, source_id):
+    """Try additional collections for sources that may be stored in multiple places."""
+    fallbacks = {
+        "Sale": ["sales_invoices", "sales_orders"],
+        "GDN": ["gdns_dispatch"],
+        "Manufacturing": ["work_orders"],
+        "Depreciation": ["fixed_assets"],
+    }
+    for coll_name in fallbacks.get(source, []):
+        doc = collection(coll_name).find_one({"workspaceId": ws, "id": source_id})
+        if doc:
+            result["sourceDocument"] = {"kind": coll_name, "data": strip_mongo_id(doc)}
+            return
+
+
+def ledger_to_journal(ws, account_id, page=1, page_size=50):
+    """Get all journal entries for an account (bridge: Ledger → Journal)."""
+    jrn = collection("journal_entries")
+    q = {"workspaceId": ws, "lines.accountId": account_id}
+    total = jrn.count_documents(q)
+    entries = list(jrn.find(q).sort("date", -1).skip((page - 1) * page_size).limit(page_size))
+    return {
+        "accountId": account_id,
+        "entries": [strip_mongo_id(e) for e in entries],
+        "pagination": {"page": page, "pageSize": page_size, "total": total,
+                       "totalPages": max(1, (total + page_size - 1) // page_size)},
+    }
 
 
 def account_ledger(ws, account_id, from_date=None, to_date=None, page=1, page_size=50):

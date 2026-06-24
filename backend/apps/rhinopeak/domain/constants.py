@@ -19,6 +19,7 @@ ALL_PERMISSIONS: list[str] = [
     "cashbank.view",
     "cashbank.manage",
     "accounting.view",
+    "accounting.manage",
     "analytics.view",
     "reports.view",
     "reports.generate",
@@ -33,6 +34,19 @@ ALL_PERMISSIONS: list[str] = [
     "billing.manage",
     "settings.manage",
     "account.delete",
+    # Accounting Modules
+    "fixedassets.view",
+    "fixedassets.manage",
+    "payroll.view",
+    "payroll.manage",
+    "fx.view",
+    "fx.manage",
+    "ecl.view",
+    "ecl.manage",
+    "manufacturing_accounting.view",
+    "manufacturing_accounting.manage",
+    "purchase_orders.view",
+    "purchase_orders.manage",
 ]
 
 SYSTEM_ROLES = [

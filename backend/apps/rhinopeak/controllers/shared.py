@@ -145,5 +145,5 @@ def bearer_or_cookie_token(request: HttpRequest, required: bool = True) -> str |
     if token:
         return token
     if required:
-        raise AppError(401, "Authorization header or login cookie is required.")
+        raise AppError(401, "Authorization header with Bearer token or login cookie is required.")
     return None

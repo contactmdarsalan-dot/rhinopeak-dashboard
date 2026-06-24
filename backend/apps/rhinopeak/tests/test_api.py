@@ -38,6 +38,15 @@ class RhinoPeakApiTestCase(SimpleTestCase):
     def setUp(self) -> None:
         mongo_client().drop_database(self.mongo_database_name)
         ensure_indexes()
+        collection("platform_feature_flags").insert_one({
+            "id": "pf-mobile-api",
+            "name": "Mobile API access",
+            "area": "Security",
+            "description": "Enable mobile bootstrap and token-based API access.",
+            "enabled": True,
+            "rollout": 100,
+            "risk": "Medium"
+        })
         self.client = Client()
         self.suffix = uuid.uuid4().hex[:10]
 
