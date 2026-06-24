@@ -300,6 +300,7 @@ const seedAccounts = [
   { id: 'acct-capital', code: '3000', name: 'Capital', type: 'Equity' as const, system: true, active: true },
   { id: 'acct-sales', code: '4000', name: 'Sales Revenue', type: 'Income' as const, system: true, active: true },
   { id: 'acct-purchases', code: '5000', name: 'Purchases', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-cogs', code: '5010', name: 'Cost of Sales', type: 'Expense' as const, system: true, active: true },
   { id: 'acct-expenses', code: '5100', name: 'Operating Expenses', type: 'Expense' as const, system: true, active: true },
 ];
 
@@ -489,9 +490,28 @@ function journalFromPurchase(purchase: Purchase): JournalEntry {
     createdBy: purchase.createdBy,
     createdAt: nowStamp(),
     lines: [
-      { accountId: 'acct-purchases', accountName: 'Purchases / Inventory', debit: Math.max(0, purchase.amount - purchase.taxTotal), credit: 0 },
+      { accountId: 'acct-inventory', accountName: 'Inventory', debit: Math.max(0, purchase.amount - purchase.taxTotal), credit: 0 },
       { accountId: 'acct-vat', accountName: 'VAT Input', debit: purchase.taxTotal, credit: 0 },
       { accountId: purchase.payment === 'Credit' ? 'acct-ap' : 'acct-cash', accountName: purchase.payment === 'Credit' ? 'Accounts Payable' : 'Cash / Bank', debit: 0, credit: purchase.amount },
+    ],
+  };
+}
+
+function journalFromSaleCOGS(sale: Sale): JournalEntry | null {
+  const totalCOGS = sale.items.reduce((sum, item) => sum + item.quantity * (item.costPrice ?? 0), 0);
+  if (totalCOGS <= 0) return null;
+  return {
+    id: makeId('JRN'),
+    date: sale.date,
+    source: 'Sale',
+    sourceId: sale.id,
+    memo: `COGS: ${sale.invoiceNo ?? sale.id} - ${sale.customer}`,
+    locked: false,
+    createdBy: sale.createdBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: 'acct-cogs', accountName: 'Cost of Sales', debit: totalCOGS, credit: 0 },
+      { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: totalCOGS },
     ],
   };
 }
@@ -1146,7 +1166,12 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       creditLedger,
       inventory,
       inventoryMovements,
-      journalEntries: [journalFromSale(sale), ...state.journalEntries],
+      journalEntries: (() => {
+        const entries = [journalFromSale(sale)];
+        const cogs = journalFromSaleCOGS(sale);
+        if (cogs) entries.push(cogs);
+        return [...entries, ...state.journalEntries];
+      })(),
       auditLogs: addAudit(state, 'Created sale', 'Sales', `${sale.id} for ${customer.name}.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: sale.id }),
       lastNotice: `${sale.id} recorded successfully.`,
     });

@@ -44,7 +44,7 @@ import {
   validateAccountingEquationInBackend,
 } from '@/lib/api';
 
-type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger';
+type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger' | 'vat';
 
 const TABS: { id: AccountingTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -55,6 +55,7 @@ const TABS: { id: AccountingTab; label: string; icon: React.ElementType }[] = [
   { id: 'profit-loss', label: 'P&L', icon: Hash },
   { id: 'balance-sheet', label: 'Balance Sheet', icon: FileText },
   { id: 'ledger', label: 'Account Ledger', icon: ChevronRight },
+  { id: 'vat', label: 'VAT Reports', icon: FileText },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────
@@ -1053,7 +1054,7 @@ function ProfitLossTab() {
         </div>
       ) : !data ? null : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp.lg + 2 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: sp.lg + 2 }}>
             {/* Income */}
             <Panel>
               <PanelHeader title={tx('Income')} subtitle={`${data.income.rows.length} ${tx('accounts')}`} />
@@ -1083,9 +1084,9 @@ function ProfitLossTab() {
               </div>
             </Panel>
 
-            {/* Expense */}
+            {/* Cost of Sales (affects gross profit) */}
             <Panel>
-              <PanelHeader title={tx('Expenses')} subtitle={`${data.expense.rows.length} ${tx('accounts')}`} />
+              <PanelHeader title={tx('Cost of Sales')} subtitle={tx('Direct costs tied to revenue')} />
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
                   <thead>
@@ -1095,12 +1096,47 @@ function ProfitLossTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.expense.rows.map((row, idx) => (
+                    {data.expense.rows.filter((r) => r.affectsGrossProfit).map((row, idx) => (
                       <tr key={row.accountId ?? idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                         <td style={{ padding: '8px 12px', color: 'var(--text-primary)' }}>{row.name}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--danger)', fontWeight: 650 }}>{cg(row.amount)}</td>
                       </tr>
                     ))}
+                    {data.expense.rows.filter((r) => r.affectsGrossProfit).length === 0 && (
+                      <tr><td colSpan={2} style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>{tx('No cost of sales recorded')}</td></tr>
+                    )}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ borderTop: '2px solid var(--border)' }}>
+                      <td style={{ padding: '8px 12px', fontWeight: 800, color: 'var(--text-primary)' }}>{tx('Total Cost of Sales')}</td>
+                      <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 800, color: 'var(--danger)' }}>{cg(data.expense.rows.filter((r) => r.affectsGrossProfit).reduce((s, r) => s + r.amount, 0))}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </Panel>
+
+            {/* Operating Expenses */}
+            <Panel>
+              <PanelHeader title={tx('Operating Expenses')} subtitle={`${data.expense.rows.filter((r) => !r.affectsGrossProfit).length} ${tx('accounts')}`} />
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Account')}</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Amount')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.expense.rows.filter((r) => !r.affectsGrossProfit).map((row, idx) => (
+                      <tr key={row.accountId ?? idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '8px 12px', color: 'var(--text-primary)' }}>{row.name}</td>
+                        <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--danger)', fontWeight: 650 }}>{cg(row.amount)}</td>
+                      </tr>
+                    ))}
+                    {data.expense.rows.filter((r) => !r.affectsGrossProfit).length === 0 && (
+                      <tr><td colSpan={2} style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>{tx('No operating expenses recorded')}</td></tr>
+                    )}
                   </tbody>
                   <tfoot>
                     <tr style={{ borderTop: '2px solid var(--border)' }}>
@@ -1848,6 +1884,117 @@ function VouchersTab() {
   );
 }
 
+// ─── VAT Reports Tab ──────────────────────────────────────────────────
+
+function VATTab() {
+  const language = useAppStore((s) => s.settings.language);
+  const { journalEntries, sales, purchases } = useAppStore();
+  const tx = useCallback((v: string) => uiText(language, v), [language]);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState(todayStr());
+
+  const vatData = useMemo(() => {
+    const from = fromDate || '2000-01-01';
+    const to = toDate || '2099-12-31';
+
+    const outputVAT = journalEntries
+      .filter((je) => je.date >= from && je.date <= to && je.source === 'Sale')
+      .reduce((sum, je) => sum + je.lines.filter((l) => l.accountId === 'acct-vat' && l.credit > 0).reduce((s, l) => s + l.credit, 0), 0);
+
+    const inputVAT = journalEntries
+      .filter((je) => je.date >= from && je.date <= to && (je.source === 'Purchase' || je.source === 'Expense'))
+      .reduce((sum, je) => sum + je.lines.filter((l) => l.accountId === 'acct-vat' && l.debit > 0).reduce((s, l) => s + l.debit, 0), 0);
+
+    const netVAT = outputVAT - inputVAT;
+
+    // Monthly breakdown
+    const months = new Map<string, { output: number; input: number }>();
+    const allEntries = journalEntries.filter((je) => je.date >= from && je.date <= to && je.lines.some((l) => l.accountId === 'acct-vat'));
+    for (const je of allEntries) {
+      const month = je.date.slice(0, 7);
+      if (!months.has(month)) months.set(month, { output: 0, input: 0 });
+      const m = months.get(month)!;
+      m.output += je.lines.filter((l) => l.accountId === 'acct-vat' && l.credit > 0).reduce((s, l) => s + l.credit, 0);
+      m.input += je.lines.filter((l) => l.accountId === 'acct-vat' && l.debit > 0).reduce((s, l) => s + l.debit, 0);
+    }
+
+    return { outputVAT, inputVAT, netVAT, months: Array.from(months.entries()).sort(([a], [b]) => a.localeCompare(b)) };
+  }, [journalEntries, fromDate, toDate]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg + 2 }}>
+      <div style={{ display: 'flex', gap: sp.lg, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <Field label={tx('From date')}>
+          <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)}
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
+        </Field>
+        <Field label={tx('To date')}>
+          <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)}
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '8px 12px', color: 'var(--text-primary)', fontSize: fs.lg, outline: 'none' }} />
+        </Field>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: sp.lg }}>
+        <Panel>
+          <div style={{ padding: sp.xl, textAlign: 'center' }}>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Output VAT')}</div>
+            <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--danger)', marginTop: 8 }}>{cg(vatData.outputVAT)}</div>
+          </div>
+        </Panel>
+        <Panel>
+          <div style={{ padding: sp.xl, textAlign: 'center' }}>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Input VAT')}</div>
+            <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--success)', marginTop: 8 }}>{cg(vatData.inputVAT)}</div>
+          </div>
+        </Panel>
+        <Panel>
+          <div style={{ padding: sp.xl, textAlign: 'center' }}>
+            <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net VAT')}</div>
+            <div style={{ fontSize: 28, fontWeight: 800, color: vatData.netVAT >= 0 ? 'var(--danger)' : 'var(--success)', marginTop: 8 }}>
+              {vatData.netVAT >= 0 ? '' : '-'}{cg(Math.abs(vatData.netVAT))}
+            </div>
+            <div style={{ fontSize: fs.xs, color: 'var(--text-muted)', marginTop: 4 }}>
+              {vatData.netVAT >= 0 ? tx('Payable to tax authority') : tx('Refundable from tax authority')}
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel>
+        <PanelHeader title={tx('Monthly VAT Breakdown')} subtitle={`${vatData.months.length} ${tx('months')}`} />
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.lg }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Month')}</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Output VAT')}</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Input VAT')}</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: fs.sm, fontWeight: 650, textTransform: 'uppercase' }}>{tx('Net VAT')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vatData.months.map(([month, data]) => {
+                const net = data.output - data.input;
+                return (
+                  <tr key={month} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-primary)', fontWeight: 600 }}>{month}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--danger)' }}>{cg(data.output)}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--success)' }}>{cg(data.input)}</td>
+                    <td style={{ padding: '8px 12px', textAlign: 'right', color: net >= 0 ? 'var(--danger)' : 'var(--success)', fontWeight: 700 }}>{cg(net)}</td>
+                  </tr>
+                );
+              })}
+              {vatData.months.length === 0 && (
+                <tr><td colSpan={4} style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>{tx('No VAT transactions found in this period')}</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────
 
 const TAB_COMPONENTS: Record<AccountingTab, React.ElementType> = {
@@ -1859,6 +2006,7 @@ const TAB_COMPONENTS: Record<AccountingTab, React.ElementType> = {
   'profit-loss': ProfitLossTab,
   'balance-sheet': BalanceSheetTab,
   ledger: LedgerTab,
+  vat: VATTab,
 };
 
 export function AccountingPage() {

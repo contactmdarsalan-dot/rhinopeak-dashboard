@@ -322,10 +322,14 @@ async function _tryRefreshToken(): Promise<boolean> {
 
 async function _doRefresh(): Promise<boolean> {
   try {
+    const refreshToken = _storeGetState?.()?.session?.refreshToken;
+    if (!refreshToken) return false;
+
     const res = await fetch(apiUrl('/auth/refresh'), {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
     });
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) return false;
@@ -389,6 +393,13 @@ function persistedAccessToken() {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
+
+  // Attach access token from store if available (covers cases where cookies
+  // are blocked or SameSite restricts cross-origin cookie delivery)
+  const token = _storeGetState?.()?.session?.accessToken;
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
 
   const response = await fetch(apiUrl(path), {
     ...options,
