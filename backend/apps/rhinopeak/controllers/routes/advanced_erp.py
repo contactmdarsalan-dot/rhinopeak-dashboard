@@ -14,7 +14,7 @@ from apps.rhinopeak.services.wms_service import (
     create_aisle, list_aisles, get_aisle, update_aisle, delete_aisle,
     create_bin, list_bins, get_bin, update_bin, delete_bin,
     get_warehouse_hierarchy, create_bin_transfer, list_bin_transfers,
-    allocate_fifo_fefo,
+    allocate_fifo_fefo, check_expiring_batches,
 )
 
 @get(["wms", "warehouses"])
@@ -406,3 +406,50 @@ def labor_machine_runs_delete(request: HttpRequest, body: dict[str, Any], user: 
 @get(["labor", "work-order-cost", ":work_order_id"])
 def labor_work_order_cost(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], work_order_id: str, **kw):
     return get_work_order_cost_summary(user["workspaceId"], work_order_id)
+
+
+# ─── Batch Expiry (FEFO) ────────────────────────────────────────────
+
+@get(["wms", "expiring-batches"])
+def wms_expiring_batches(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw):
+    days = _query_int(request, "days", 30, minimum=1, maximum=365)
+    return check_expiring_batches(user["workspaceId"], days=days)
+
+
+# ─── E-Invoice Webhook Receiver ─────────────────────────────────────
+
+from django.http import JsonResponse, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from apps.rhinopeak.services.e_invoice_service import _get, _put, _now
+
+@csrf_exempt
+@require_POST
+def einvoice_webhook(request: HttpRequest):
+    """Receive e-invoice gateway callbacks (dispatch confirmation / failure)."""
+    try:
+        import json
+        payload = json.loads(request.body)
+    except Exception:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    log_id = payload.get("logId") or payload.get("id")
+    status = payload.get("status", "").lower()
+    if not log_id or status not in ("dispatched", "failed"):
+        return JsonResponse({"error": "logId and status (dispatched|failed) required"}, status=400)
+    ws = request.GET.get("workspaceId")
+    if not ws:
+        return JsonResponse({"error": "workspaceId query param required"}, status=400)
+    existing = _get(ws, "e_invoice_logs", log_id)
+    if not existing:
+        return JsonResponse({"error": "Log not found"}, status=404)
+    existing["invoiceStatus"] = status
+    existing["gatewayResponse"] = payload.get("gatewayResponse") or payload.get("response")
+    existing["dispatchedAt"] = _now() if status == "dispatched" else existing.get("dispatchedAt")
+    existing["updatedAt"] = _now()
+    _put(ws, "e_invoice_logs", log_id, existing)
+    return JsonResponse({"ok": True, "status": status})
+
+
+@get(["einvoice", "webhook-url"])
+def einvoice_webhook_info(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw):
+    return {"webhookUrl": f"/api/einvoice/webhook?workspaceId={user['workspaceId']}"}

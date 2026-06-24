@@ -18,21 +18,24 @@ export function EInvoicePage() {
   const [queueForm, setQueueForm] = useState({ referenceType: 'sales', referenceId: '', jurisdiction: 'nepal' });
   const [forexSummary, setForexSummary] = useState<ForexSummary | null>(null);
   const [forexValuations, setForexValuations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
 
   const loadLogs = async () => {
+    setLoading(true);
     try {
       const r = await listEInvoiceLogsInBackend();
       setLogs(r.eInvoiceLogs || []);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   const loadForex = async () => {
+    setLoading(true);
     try {
       const s = await getForexSummaryInBackend();
       setForexSummary(s);
       const v = await listForexValuationsInBackend();
       setForexValuations(v.forexValuations || []);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => {
@@ -74,6 +77,12 @@ export function EInvoicePage() {
 
       {tab === 'einvoice' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+          {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading invoices...</div>}
+          {!loading && logs.length === 0 && (
+            <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+              No e-invoice logs found. Queue an invoice to get started.
+            </div>
+          )}
           {logs.map(l => (
             <div key={l.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: sp.md }}>
@@ -99,6 +108,12 @@ export function EInvoicePage() {
 
       {tab === 'forex' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading forex data...</div>}
+          {!loading && !forexSummary && (
+            <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+              No forex data available. Click "Calculate Forex" to generate.
+            </div>
+          )}
           {forexSummary && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: sp.lg }}>
               <div style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl }}>

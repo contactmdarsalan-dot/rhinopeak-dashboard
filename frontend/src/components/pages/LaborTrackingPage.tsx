@@ -22,8 +22,10 @@ export function LaborTrackingPage() {
   const [showMachineRun, setShowMachineRun] = useState(false);
   const [clockForm, setClockForm] = useState({ workOrderId: '', employeeName: '', employeeId: '', task: '', hourlyRate: 100 });
   const [machineForm, setMachineForm] = useState({ workOrderId: '', machineName: '', machineId: '', runtimeHours: 0, downtimeHours: 0, operatorName: '' });
+  const [loading, setLoading] = useState(false);
 
   const loadData = async () => {
+    setLoading(true);
     try {
       if (tab === 'labor') {
         const r = await listWorkOrderLaborsInBackend(workOrderId || undefined);
@@ -35,7 +37,7 @@ export function LaborTrackingPage() {
         const r = await getWorkOrderCostSummaryInBackend(workOrderId);
         setCostSummary(r);
       }
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => { loadData(); }, [tab, workOrderId]);
@@ -85,6 +87,12 @@ export function LaborTrackingPage() {
 
       {tab === 'labor' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+          {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading labor entries...</div>}
+          {!loading && labors.length === 0 && (
+            <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+              No labor entries found. Clock in to get started.
+            </div>
+          )}
           {activeLabors.length > 0 && (
             <>
               <h3 style={{ color: 'var(--success)', margin: 0 }}>Active ({activeLabors.length})</h3>
@@ -116,6 +124,12 @@ export function LaborTrackingPage() {
 
       {tab === 'machines' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+          {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading machine runs...</div>}
+          {!loading && machineLogs.length === 0 && (
+            <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+              No machine logs found. Record a run to get started.
+            </div>
+          )}
           {machineLogs.map(m => (
             <div key={m.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
@@ -128,6 +142,12 @@ export function LaborTrackingPage() {
         </div>
       )}
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading cost summary...</div>}
+      {!loading && tab === 'cost' && !costSummary && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No cost data found. Enter a work order ID to view costs.
+        </div>
+      )}
       {tab === 'cost' && costSummary && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.lg }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: sp.lg }}>

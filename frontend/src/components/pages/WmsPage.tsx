@@ -18,6 +18,7 @@ export function WmsPage() {
   const [tab, setTab] = useState<Tab>('warehouses');
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState<any>({});
   const [warehouses, setWarehouses] = useState<WarehouseType[]>([]);
@@ -30,6 +31,7 @@ export function WmsPage() {
   const pageSize = 10;
 
   const loadData = async () => {
+    setLoading(true);
     try {
       if (tab === 'warehouses') {
         const r = await listWarehousesInBackend(page, pageSize);
@@ -42,6 +44,7 @@ export function WmsPage() {
         setBins(r.bins || []);
       }
     } catch {}
+    finally { setLoading(false); }
   };
 
   useEffect(() => { loadData(); }, [tab, page, selectedWh, selectedZone]);
@@ -127,6 +130,12 @@ export function WmsPage() {
           style={{ ...controlStyle, flex: 1, padding: `${sp.sm}px ${sp.md}px`, fontSize: fs.sm }} />
       </div>
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading...</div>}
+      {!loading && tab === 'warehouses' && warehouses.length === 0 && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No warehouses found. Click "+ New" to create one.
+        </div>
+      )}
       {tab === 'warehouses' && (
         <>
           <div style={{ display: 'flex', gap: sp.md, flexWrap: 'wrap' }}>
@@ -166,6 +175,11 @@ export function WmsPage() {
         </>
       )}
 
+      {!loading && tab === 'zones' && zones.length === 0 && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No zones found. Select a warehouse and click "+ New" to create one.
+        </div>
+      )}
       {tab === 'zones' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
           {zones.map(z => (

@@ -215,6 +215,88 @@ def ensure_indexes() -> None:
         },
     )
 
+    # ── Advanced ERP: indexes on records by kind ─────────────────────
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.code", ASCENDING)],
+        name="idx_workspace_kind_wms_code",
+        partialFilterExpression={
+            "kind": {"$in": ["warehouses", "zones", "aisles", "bins"]},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.warehouseId", ASCENDING)],
+        name="idx_workspace_kind_warehouse_ref",
+        partialFilterExpression={
+            "kind": {"$in": ["zones", "aisles", "bins"]},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.status", ASCENDING)],
+        name="idx_workspace_kind_qc_status",
+        partialFilterExpression={
+            "kind": "qc_tickets",
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.batchId", ASCENDING)],
+        name="idx_workspace_kind_batch",
+        partialFilterExpression={
+            "kind": {"$in": ["cost_layers", "qc_tickets"]},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.productId", ASCENDING)],
+        name="idx_workspace_kind_product_ref",
+        partialFilterExpression={
+            "kind": {"$in": ["cost_layers", "procurement_proposals"]},
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.status", ASCENDING), ("payload.createdAt", DESCENDING)],
+        name="idx_workspace_kind_proposal_status",
+        partialFilterExpression={
+            "kind": "procurement_proposals",
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.statementId", ASCENDING)],
+        name="idx_workspace_kind_statement",
+        partialFilterExpression={
+            "kind": "bank_feed_connections",
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.invoiceStatus", ASCENDING)],
+        name="idx_workspace_kind_einvoice_status",
+        partialFilterExpression={
+            "kind": "e_invoice_logs",
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.currency", ASCENDING)],
+        name="idx_workspace_kind_forex_currency",
+        partialFilterExpression={
+            "kind": "forex_valuations",
+        },
+    )
+    _create_index(
+        db.records,
+        [("workspaceId", ASCENDING), ("kind", ASCENDING), ("payload.workOrderId", ASCENDING)],
+        name="idx_workspace_kind_work_order",
+        partialFilterExpression={
+            "kind": {"$in": ["work_order_labors", "machine_run_logs"]},
+        },
+    )
+
     # Ensure all named collections exist (so they have the default _id index)
     for name in COLLECTION_NAMES:
         try:

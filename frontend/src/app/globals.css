@@ -2699,8 +2699,49 @@
   --sidebar-ring: oklch(0.524 0.097 174.2 / 0.4);
 }
 
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 body.no-scroll {
   overflow: hidden !important;
   padding-right: var(--scrollbar-width, 0px);
+}
+
+/* ── Phase 8: Pointer cursor visual treat on interactive elements ── */
+button:not(:disabled),
+label,
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+summary,
+details,
+.nav-group-label,
+.sidebar-item,
+[role="button"],
+[role="tab"],
+[role="listbox"],
+[role="menuitem"],
+[role="option"],
+[role="switch"],
+.tab-btn,
+.clickable {
+  cursor: pointer;
+}
+
+input[type="text"]:not(:disabled),
+input[type="number"]:not(:disabled),
+input[type="email"]:not(:disabled),
+input[type="search"]:not(:disabled),
+input[type="url"]:not(:disabled),
+input[type="tel"]:not(:disabled),
+textarea:not(:disabled),
+[contenteditable="true"] {
+  cursor: text;
+}
+
+a, a * {
+  cursor: pointer;
 }
 

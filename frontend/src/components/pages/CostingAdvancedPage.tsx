@@ -19,15 +19,17 @@ export function CostingAdvancedPage() {
   const [inboundForm, setInboundForm] = useState({ productId: '', quantity: 0, unitCost: 0 });
   const [outboundForm, setOutboundForm] = useState({ productId: '', quantity: 0 });
   const [layerForm, setLayerForm] = useState({ productId: '', batchId: '', quantity: 0, unitCost: 0 });
+  const [loading, setLoading] = useState(false);
 
   const loadData = async (pid: string) => {
     if (!pid) return;
+    setLoading(true);
     try {
       const s = await getCostLayerSummaryInBackend(pid);
       setSummary(s);
       const a = await getAvcoStatusInBackend(pid);
       setAvcoStatus(a);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => { if (productId) loadData(productId); }, [productId]);
@@ -49,6 +51,12 @@ export function CostingAdvancedPage() {
         <Button onClick={() => { setLayerForm({ productId, batchId: '', quantity: 0, unitCost: 0 }); setShowLayer(true); }}>Add FIFO Layer</Button>
       </div>
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading AVCO status...</div>}
+      {!loading && !avcoStatus && productId && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No AVCO data for this product.
+        </div>
+      )}
       {avcoStatus && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: sp.lg }}>
           <div style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.xl }}>
@@ -66,6 +74,12 @@ export function CostingAdvancedPage() {
         </div>
       )}
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading FIFO layers...</div>}
+      {!loading && !summary && productId && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No cost layer data for this product.
+        </div>
+      )}
       {summary && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
           <h3 style={{ color: 'var(--text-primary)', margin: 0 }}>FIFO Cost Layers for {summary.productName}</h3>

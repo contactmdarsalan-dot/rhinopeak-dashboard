@@ -23,12 +23,14 @@ export function BankFeedsPage() {
   const [parsedEntries, setParsedEntries] = useState<any>(null);
   const [reconcileResult, setReconcileResult] = useState<any>(null);
   const [statementId, setStatementId] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const loadData = async () => {
+    setLoading(true);
     try {
       const r = await listBankFeedConnectionsInBackend();
       setConnections(r.bankFeedConnections || []);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => { loadData(); }, []);
@@ -77,6 +79,12 @@ export function BankFeedsPage() {
 
       {tab === 'connections' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
+          {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading connections...</div>}
+          {!loading && connections.length === 0 && (
+            <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+              No bank feed connections. Click "New Connection" to add one.
+            </div>
+          )}
           {connections.map(c => (
             <div key={c.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>

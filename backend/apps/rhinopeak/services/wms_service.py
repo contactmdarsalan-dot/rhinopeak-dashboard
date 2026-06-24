@@ -348,3 +348,29 @@ def allocate_fifo_fefo(ws, product_id, required_qty, method="fefo"):
     if remaining > 0:
         raise AppError(400, f"Insufficient stock. Short by {remaining} units.")
     return {"allocations": allocation, "method": method.upper()}
+
+
+def check_expiring_batches(ws, days=30):
+    """Find all inventory batches expiring within N days for FEFO enforcement."""
+    from datetime import datetime, timedelta
+    warning_date = (datetime.utcnow() + timedelta(days=days)).strftime("%Y-%m-%d")
+    expiring = []
+    items = collection("records").find(
+        {"workspaceId": ws, "kind": "inventory", "payload.deletedAt": {"$exists": False}},
+    )
+    for item in items:
+        payload = item.get("payload", {})
+        batches = payload.get("batches") or []
+        for batch in batches:
+            expiry = batch.get("expiryDate")
+            if expiry and expiry <= warning_date:
+                expiring.append({
+                    "productId": payload.get("productId"),
+                    "productName": payload.get("productName"),
+                    "batchNo": batch.get("batchNo"),
+                    "batchId": batch.get("batchId"),
+                    "expiryDate": expiry,
+                    "quantity": batch.get("qty", 0),
+                    "daysUntilExpiry": (datetime.strptime(expiry, "%Y-%m-%d") - datetime.utcnow()).days,
+                })
+    return {"expiringBatches": sorted(expiring, key=lambda x: x["daysUntilExpiry"]), "total": len(expiring)}

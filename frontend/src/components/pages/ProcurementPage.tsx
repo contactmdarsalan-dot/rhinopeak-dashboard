@@ -18,13 +18,15 @@ export function ProcurementPage() {
   const [filterStatus, setFilterStatus] = useState('');
   const [proposals, setProposals] = useState<ProcurementProposal[]>([]);
   const [generating, setGenerating] = useState(false);
+  const [loading, setLoading] = useState(false);
   const pageSize = 10;
 
   const loadData = async () => {
+    setLoading(true);
     try {
       const r = await listProcurementProposalsInBackend(filterStatus || undefined, page, pageSize);
       setProposals(r.proposals || []);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => { loadData(); }, [page, filterStatus]);
@@ -76,6 +78,7 @@ export function ProcurementPage() {
         </select>
       </div>
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading proposals...</div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
         {filtered.map(p => (
           <div key={p.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg }}>

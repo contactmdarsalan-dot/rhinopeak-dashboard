@@ -19,15 +19,17 @@ export function QcAdvancedPage() {
   const [form, setForm] = useState<any>({});
   const [tickets, setTickets] = useState<QcTicket[]>([]);
   const [dashboard, setDashboard] = useState<QcDashboard | null>(null);
+  const [loading, setLoading] = useState(false);
   const pageSize = 10;
 
   const loadData = async () => {
+    setLoading(true);
     try {
       const r = await listQcTicketsInBackend(undefined, page, pageSize);
       setTickets(r.qcTickets || []);
       const d = await getQcDashboardInBackend();
       setDashboard(d);
-    } catch {}
+    } catch {} finally { setLoading(false); }
   };
 
   useEffect(() => { loadData(); }, [page]);
@@ -68,6 +70,12 @@ export function QcAdvancedPage() {
         <Button onClick={() => { setForm({}); setShowForm(true); }} disabled={!canManage}><Plus size={14} /> New QC Ticket</Button>
       </div>
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading dashboard...</div>}
+      {!loading && !dashboard && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No dashboard data available.
+        </div>
+      )}
       {kpiItems.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: sp.lg }}>
           {kpiItems.map((k, i) => (
@@ -85,6 +93,12 @@ export function QcAdvancedPage() {
           style={{ ...controlStyle, flex: 1, padding: `${sp.sm}px ${sp.md}px`, fontSize: fs.sm }} />
       </div>
 
+      {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading tickets...</div>}
+      {!loading && filtered.length === 0 && (
+        <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
+          No tickets found. Click "New QC Ticket" to create one.
+        </div>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
         {filtered.map(t => (
           <div key={t.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg }}>

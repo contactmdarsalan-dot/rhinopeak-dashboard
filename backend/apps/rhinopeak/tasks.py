@@ -4,6 +4,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+from apps.rhinopeak.data.mongo import collection
+
 @shared_task
 def debug_task():
     logger.info("Celery debug task executed successfully.")
@@ -72,4 +74,82 @@ def anomaly_detection_task(self, workspace_id: str) -> dict:
         }
     except Exception as exc:
         logger.error(f"Anomaly detection failed: {exc}", extra={"workspace_id": workspace_id})
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60)
+def predictive_procurement_task(self, workspace_id: str) -> dict:
+    """Run predictive procurement analysis for all products in a workspace."""
+    logger.info(f"Running predictive procurement for workspace: {workspace_id}")
+    try:
+        from apps.rhinopeak.services.procurement_engine_service import analyze_reorder
+        proposals_generated = 0
+        items = collection("records").find(
+            {"workspaceId": workspace_id, "kind": "inventory", "payload.deletedAt": {"$exists": False}},
+            {"payload.productId": 1, "payload.productName": 1},
+        )
+        for item in items:
+            try:
+                result = analyze_reorder(workspace_id, item["payload"].get("productId"))
+                if result and result.get("suggestedQty", 0) > 0:
+                    proposals_generated += 1
+            except Exception:
+                continue
+        logger.info(f"Predictive procurement complete: {proposals_generated} proposals generated",
+                     extra={"workspace_id": workspace_id, "proposals": proposals_generated})
+        return {"workspace_id": workspace_id, "proposals_generated": proposals_generated}
+    except Exception as exc:
+        logger.error(f"Predictive procurement failed: {exc}", extra={"workspace_id": workspace_id})
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=120)
+def sync_bank_feeds_task(self, workspace_id: str) -> dict:
+    """Sync all active bank feed connections for a workspace."""
+    logger.info(f"Syncing bank feeds for workspace: {workspace_id}")
+    try:
+        from apps.rhinopeak.services.bank_feed_service import auto_reconcile
+        synced = 0
+        connections = collection("records").find(
+            {"workspaceId": workspace_id, "kind": "bank_feed_connections", "payload.deletedAt": {"$exists": False}},
+        )
+        for conn in connections:
+            try:
+                auto_reconcile(workspace_id, conn["id"])
+                synced += 1
+            except Exception:
+                continue
+        logger.info(f"Bank feed sync complete: {synced} connections synced",
+                     extra={"workspace_id": workspace_id, "synced": synced})
+        return {"workspace_id": workspace_id, "synced": synced}
+    except Exception as exc:
+        logger.error(f"Bank feed sync failed: {exc}", extra={"workspace_id": workspace_id})
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=300)
+def check_batch_expiry_task(self, workspace_id: str) -> dict:
+    """Check all inventory batches for imminent expiry (FEFO enforcement)."""
+    logger.info(f"Checking batch expiry for workspace: {workspace_id}")
+    try:
+        from datetime import datetime, timedelta
+        now = datetime.utcnow()
+        warning_days = 30
+        warning_date = now + timedelta(days=warning_days)
+        expiring = 0
+        items = collection("records").find(
+            {"workspaceId": workspace_id, "kind": "inventory", "payload.deletedAt": {"$exists": False}},
+            {"payload.productId": 1, "payload.productName": 1, "payload.batches": 1},
+        )
+        for item in items:
+            batches = item.get("payload", {}).get("batches") or []
+            for batch in batches:
+                expiry = batch.get("expiryDate")
+                if expiry and expiry <= warning_date.strftime("%Y-%m-%d"):
+                    expiring += 1
+        logger.info(f"Batch expiry check complete: {expiring} batches expiring within {warning_days} days",
+                     extra={"workspace_id": workspace_id, "expiring": expiring})
+        return {"workspace_id": workspace_id, "expiring_batches": expiring}
+    except Exception as exc:
+        logger.error(f"Batch expiry check failed: {exc}", extra={"workspace_id": workspace_id})
         raise self.retry(exc=exc)

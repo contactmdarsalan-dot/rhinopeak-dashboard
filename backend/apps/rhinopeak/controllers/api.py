@@ -242,6 +242,11 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
             _record_http_metric(method, route, 302, time.perf_counter() - started_at)
             return response
 
+        # E-invoice gateway webhook (unauthenticated, external caller)
+        if method == "POST" and segments == ["einvoice", "webhook"]:
+            from apps.rhinopeak.controllers.routes.advanced_erp import einvoice_webhook
+            return einvoice_webhook(request)
+
         # Platform routes: authenticate and dispatch
         if segments[:1] == ["platform"] and method != "GET":
             if segments[1:3] in [["auth", "state"], ["auth", "setup-owner"], ["auth", "login"]]:
