@@ -6,6 +6,9 @@ import {
   createDocumentInBackend,
   createExpenseInBackend,
   createExpenseCategoryInBackend,
+  createGRNInBackend,
+  createGDNInBackend,
+  createWorkOrderInBackend,
   createInventoryCategoryInBackend,
   createMovementInBackend,
   createMoneyMovementInBackend,
@@ -29,6 +32,9 @@ import {
   deleteProductInBackend,
   deletePurchaseInBackend,
   deleteRoleInBackend,
+  deleteGRNInBackend,
+  deleteGDNInBackend,
+  deleteWorkOrderInBackend,
   deleteInventoryCategoryInBackend,
   deleteMovementInBackend,
   deleteMoneyMovementInBackend,
@@ -61,6 +67,7 @@ import {
   patchSupplierInBackend,
   patchSyncOperationInBackend,
   patchUserRoleInBackend,
+  closePeriodInBackend,
   type BackendBootstrap,
 } from '@/lib/api';
 import {
@@ -91,6 +98,7 @@ import {
   type Address,
   type Currency,
   type JournalEntry,
+  type JournalLine,
   type MoneyMovement,
   type MoneyMovementType,
   type MovementReason,
@@ -101,6 +109,9 @@ import {
   type PartyType,
   type PaymentMethod,
   type FeatureFlag,
+  type GRN,
+  type GDN,
+  type WorkOrder,
   type PermissionKey,
   type PlanType,
   type PlatformOrganization,
@@ -258,6 +269,9 @@ export interface MoneyMovementInput {
   partyName?: string;
   referenceId?: string;
   note: string;
+  /** For Transfer/contra entries: the destination/source account */
+  toAccountId?: string;
+  toAccountName?: string;
 }
 
 export interface DocumentInput {
@@ -295,13 +309,24 @@ const seedAccounts = [
   { id: 'acct-bank', code: '1010', name: 'Bank', type: 'Asset' as const, system: true, active: true },
   { id: 'acct-ar', code: '1100', name: 'Accounts Receivable', type: 'Asset' as const, system: true, active: true },
   { id: 'acct-inventory', code: '1200', name: 'Inventory', type: 'Asset' as const, system: true, active: true },
+  { id: 'acct-wip', code: '1300', name: 'Work in Progress', type: 'Asset' as const, system: true, active: true },
+  { id: 'acct-finished-goods', code: '1400', name: 'Finished Goods', type: 'Asset' as const, system: true, active: true },
+  { id: 'acct-fixed-assets', code: '1500', name: 'Fixed Assets', type: 'Asset' as const, system: true, active: true },
+  { id: 'acct-accum-depr', code: '1510', name: 'Accumulated Depreciation', type: 'Asset' as const, system: true, active: true },
   { id: 'acct-ap', code: '2000', name: 'Accounts Payable', type: 'Liability' as const, system: true, active: true },
   { id: 'acct-vat', code: '2100', name: 'VAT Payable', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-salary-payable', code: '2200', name: 'Salary Payable', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-grn-clearing', code: '2300', name: 'GRN Clearing / Accruals', type: 'Liability' as const, system: true, active: true },
   { id: 'acct-capital', code: '3000', name: 'Capital', type: 'Equity' as const, system: true, active: true },
   { id: 'acct-sales', code: '4000', name: 'Sales Revenue', type: 'Income' as const, system: true, active: true },
   { id: 'acct-purchases', code: '5000', name: 'Purchases', type: 'Expense' as const, system: true, active: true },
   { id: 'acct-cogs', code: '5010', name: 'Cost of Sales', type: 'Expense' as const, system: true, active: true },
   { id: 'acct-expenses', code: '5100', name: 'Operating Expenses', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-inv-adjustment', code: '5200', name: 'Inventory Adjustments', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-damage-loss', code: '5210', name: 'Damage Loss', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-theft-loss', code: '5220', name: 'Theft Loss', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-salary-expense', code: '5300', name: 'Salary Expense', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-depreciation', code: '5400', name: 'Depreciation Expense', type: 'Expense' as const, system: true, active: true },
 ];
 
 function inventoryCategoriesFrom(categories: string[], inventory: InventoryProduct[] = []) {
@@ -516,6 +541,43 @@ function journalFromSaleCOGS(sale: Sale): JournalEntry | null {
   };
 }
 
+function journalFromMoneyMovement(movement: MoneyMovement): JournalEntry | null {
+  const isCredit = movement.type === 'Payment' || movement.type === 'Withdrawal';
+  const offsetName = movement.partyName || movement.note || movement.type;
+  const source: JournalEntry['source'] = movement.type === 'Payment' || movement.type === 'Withdrawal' ? 'Payment' : 'Receipt';
+  return {
+    id: makeId('JRN'),
+    date: movement.date,
+    source,
+    sourceId: movement.id,
+    memo: `${movement.type}: ${movement.accountName} - ${offsetName}`,
+    locked: false,
+    createdBy: movement.createdBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: movement.accountId, accountName: movement.accountName, debit: isCredit ? 0 : movement.amount, credit: isCredit ? movement.amount : 0 },
+      { accountId: 'acct-expenses', accountName: 'Operating Expenses', debit: isCredit ? movement.amount : 0, credit: isCredit ? 0 : movement.amount },
+    ],
+  };
+}
+
+function journalFromContra(movement: MoneyMovement, fromAccount: CashBankAccount, toAccount: CashBankAccount): JournalEntry {
+  return {
+    id: makeId('JRN'),
+    date: movement.date,
+    source: 'Payment',
+    sourceId: movement.id,
+    memo: `Contra: ${fromAccount.name} → ${toAccount.name} — ${movement.amount}`,
+    locked: false,
+    createdBy: movement.createdBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: toAccount.id, accountName: toAccount.name, debit: movement.amount, credit: 0 },
+      { accountId: fromAccount.id, accountName: fromAccount.name, debit: 0, credit: movement.amount },
+    ],
+  };
+}
+
 function journalFromExpense(expense: Expense): JournalEntry {
   return {
     id: makeId('JRN'),
@@ -531,6 +593,148 @@ function journalFromExpense(expense: Expense): JournalEntry {
       { accountId: 'acct-vat', accountName: 'VAT Input', debit: expense.taxAmount, credit: 0 },
       { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: expense.amount },
     ],
+  };
+}
+
+function journalFromStockMovement(movement: InventoryMovement, product: InventoryProduct, user: string): JournalEntry | null {
+  const value = Math.abs(movement.delta) * (movement.costPerUnit ?? product.costPrice ?? 0);
+  if (value <= 0) return null;
+  const isPositive = movement.delta > 0;
+  let debitAcct: string, debitName: string, creditAcct: string, creditName: string;
+  switch (movement.reason) {
+    case 'Stock In':
+    case 'Correction':
+      if (isPositive) {
+        debitAcct = 'acct-inventory'; debitName = 'Inventory';
+        creditAcct = 'acct-inv-adjustment'; creditName = 'Inventory Adjustments';
+      } else {
+        debitAcct = 'acct-inv-adjustment'; debitName = 'Inventory Adjustments';
+        creditAcct = 'acct-inventory'; creditName = 'Inventory';
+      }
+      break;
+    case 'Damage':
+      debitAcct = 'acct-damage-loss'; debitName = 'Damage Loss';
+      creditAcct = 'acct-inventory'; creditName = 'Inventory';
+      break;
+    case 'Theft':
+      debitAcct = 'acct-theft-loss'; debitName = 'Theft Loss';
+      creditAcct = 'acct-inventory'; creditName = 'Inventory';
+      break;
+    case 'Return':
+      debitAcct = 'acct-inventory'; debitName = 'Inventory';
+      creditAcct = 'acct-cogs'; creditName = 'Cost of Sales';
+      break;
+    case 'Transfer':
+      if (isPositive) {
+        debitAcct = 'acct-inventory'; debitName = 'Inventory';
+        creditAcct = 'acct-inv-adjustment'; creditName = 'Inventory Adjustments';
+      } else {
+        debitAcct = 'acct-inv-adjustment'; debitName = 'Inventory Adjustments';
+        creditAcct = 'acct-inventory'; creditName = 'Inventory';
+      }
+      break;
+    default:
+      return null;
+  }
+  return {
+    id: makeId('JRN'),
+    date: movement.createdAt.slice(0, 10),
+    source: 'Inventory',
+    sourceId: movement.id,
+    memo: `${movement.reason}: ${product.name} (${movement.delta > 0 ? '+' : ''}${movement.delta})`,
+    locked: false,
+    createdBy: user,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: debitAcct, accountName: debitName, debit: value, credit: 0 },
+      { accountId: creditAcct, accountName: creditName, debit: 0, credit: value },
+    ],
+  };
+}
+
+function journalFromGRN(grn: GRN, inventory: InventoryProduct[]): JournalEntry | null {
+  const totalAccepted = grn.items.reduce((s, i) => s + i.acceptedQty, 0);
+  if (totalAccepted <= 0) return null;
+  const totalValue = grn.items.reduce((sum, item) => {
+    const product = inventory.find((p) => p.id === item.itemId);
+    return sum + item.acceptedQty * (item.costPrice ?? product?.costPrice ?? 100);
+  }, 0);
+  return {
+    id: makeId('JRN'),
+    date: grn.receivedDate,
+    source: 'Inventory',
+    sourceId: grn.id,
+    memo: `GRN: ${grn.grnNo} - ${grn.supplierName}`,
+    locked: false,
+    createdBy: grn.receivedBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: 'acct-inventory', accountName: 'Inventory', debit: totalValue, credit: 0 },
+      { accountId: 'acct-grn-clearing', accountName: 'GRN Clearing', debit: 0, credit: totalValue },
+    ],
+  };
+}
+
+function journalFromGDN(gdn: GDN, inventory: InventoryProduct[]): JournalEntry | null {
+  const totalQty = gdn.items.reduce((s, i) => s + i.quantity, 0);
+  if (totalQty <= 0) return null;
+  const totalValue = gdn.items.reduce((sum, item) => {
+    const product = inventory.find((p) => p.id === item.itemId);
+    return sum + item.quantity * (item.costPrice ?? product?.costPrice ?? 100);
+  }, 0);
+  return {
+    id: makeId('JRN'),
+    date: gdn.dispatchDate,
+    source: 'Inventory',
+    sourceId: gdn.id,
+    memo: `GDN: ${gdn.gdnNo} - ${gdn.customerName}`,
+    locked: false,
+    createdBy: gdn.dispatchedBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: 'acct-cogs', accountName: 'Cost of Sales', debit: totalValue, credit: 0 },
+      { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: totalValue },
+    ],
+  };
+}
+
+function journalFromWorkOrder(wo: WorkOrder, inventory: InventoryProduct[], createdBy: string): JournalEntry | null {
+  if (wo.quantityProduced <= 0) return null;
+  const product = inventory.find((p) => p.id === wo.productId);
+  const costPerUnit = product?.costPrice ?? 200;
+  const totalValue = wo.quantityProduced * costPerUnit;
+  return {
+    id: makeId('JRN'),
+    date: wo.actualEnd || wo.scheduledEnd,
+    source: 'Manufacturing',
+    sourceId: wo.id,
+    memo: `Work Order: ${wo.orderNo} - ${wo.productName}`,
+    locked: false,
+    createdBy,
+    createdAt: nowStamp(),
+    lines: [
+      { accountId: 'acct-finished-goods', accountName: 'Finished Goods', debit: totalValue, credit: 0 },
+      { accountId: 'acct-wip', accountName: 'Work in Progress', debit: 0, credit: totalValue },
+    ],
+  };
+}
+
+export function reverseJournalEntry(original: JournalEntry, reason: string): JournalEntry {
+  return {
+    id: makeId('JRN'),
+    date: today(),
+    source: original.source,
+    sourceId: original.sourceId,
+    memo: `REVERSAL: ${reason} — ${original.memo}`,
+    locked: false,
+    createdBy: original.createdBy,
+    createdAt: nowStamp(),
+    lines: original.lines.map((line) => ({
+      accountId: line.accountId,
+      accountName: line.accountName,
+      debit: line.credit,
+      credit: line.debit,
+    })),
   };
 }
 
@@ -584,6 +788,9 @@ export interface DataSlice {
   inventory: InventoryProduct[];
   inventoryCategories: string[];
   inventoryMovements: InventoryMovement[];
+  grns: GRN[];
+  gdns: GDN[];
+  workOrders: WorkOrder[];
   reports: GeneratedReport[];
   auditLogs: AuditLog[];
   billingHistory: BillingRecord[];
@@ -652,6 +859,13 @@ export interface DataSlice {
   recordStockMovement: (input: StockMovementInput) => boolean;
   updateStockMovement: (movementId: string, patch: Partial<InventoryMovement>) => void;
   deleteStockMovement: (movementId: string) => boolean;
+  addGRN: (input: GRN) => boolean;
+  deleteGRN: (grnId: string) => boolean;
+  addGDN: (input: GDN) => boolean;
+  deleteGDN: (gdnId: string) => boolean;
+  addWorkOrder: (input: WorkOrder) => boolean;
+  updateWorkOrder: (woId: string, patch: Partial<WorkOrder>) => void;
+  deleteWorkOrder: (woId: string) => boolean;
   generateReport: (input: ReportInput) => boolean;
   updateReport: (reportId: string, patch: Partial<GeneratedReport>) => void;
   deleteReport: (reportId: string) => boolean;
@@ -681,6 +895,18 @@ export interface DataSlice {
   updateInvoiceNumberSeries: (seriesId: string, patch: Partial<InvoiceNumberSeries>) => void;
   deleteInvoiceNumberSeries: (seriesId: string) => void;
   convertCurrency: (amount: number, from: Currency, to: Currency, date?: string) => number;
+  recordCreditNote: (saleId: string, amount: number, reason: string) => boolean;
+  recordDebitNote: (purchaseId: string, amount: number, reason: string) => boolean;
+  postDepreciation: (amount: number, date: string, note: string) => boolean;
+  closePeriod: (periodEndDate: string) => Promise<boolean>;
+  recordSalaryPayment: (employeeName: string, amount: number, date: string, note: string) => boolean;
+  postManufacturingConsumption: (workOrderId: string, items: { productId: string; productName: string; quantity: number; costPrice: number }[], date: string) => boolean;
+  postScrapEntry: (workOrderId: string, scrapAmount: number, date: string, note: string) => boolean;
+  postByproductCredit: (workOrderId: string, byproductValue: number, date: string, note: string) => boolean;
+  postFinishedGoods: (batchRecordId: string, productName: string, quantity: number, actualCost: number, standardCost: number, date: string, note: string) => boolean;
+  generateSampleData: () => void;
+  bulkDeleteSales: (saleIds: string[]) => boolean;
+  bulkDeletePurchases: (purchaseIds: string[]) => boolean;
 }
 
 export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, get) => ({
@@ -878,6 +1104,9 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
   inventory: [],
   inventoryCategories: defaultInventoryCategories,
   inventoryMovements: [],
+  grns: [],
+  gdns: [],
+  workOrders: [],
   reports: [],
   auditLogs: [],
   billingHistory: [],
@@ -962,6 +1191,9 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       inventory: payload.inventory,
       inventoryCategories: inventoryCategoriesFrom([...(state.inventoryCategories ?? []), ...(payload.inventoryCategories ?? [])], payload.inventory),
       inventoryMovements: payload.inventoryMovements,
+      grns: payload.grns ?? state.grns,
+      gdns: payload.gdns ?? state.gdns,
+      workOrders: payload.workOrders ?? state.workOrders,
       reports: payload.reports,
       auditLogs: payload.auditLogs,
       billingHistory: payload.billingHistory,
@@ -1222,6 +1454,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
 
     let inventory = state.inventory;
     let inventoryMovements = state.inventoryMovements;
+    let journalEntries = state.journalEntries;
     if (sale.status !== 'Refunded' && status === 'Refunded') {
       sale.items.forEach((item) => {
         inventory = applyInventoryDelta(inventory, item.productId, item.quantity);
@@ -1239,6 +1472,10 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
           ...inventoryMovements,
         ];
       });
+      const saleJE = state.journalEntries.find((je) => je.source === 'Sale' && je.sourceId === saleId && je.memo.includes(sale.customer));
+      const cogsJE = state.journalEntries.find((je) => je.source === 'Sale' && je.sourceId === saleId && je.memo.startsWith('COGS'));
+      if (saleJE) journalEntries = [reverseJournalEntry(saleJE, `Sale ${sale.invoiceNo ?? saleId} refunded`), ...journalEntries];
+      if (cogsJE) journalEntries = [reverseJournalEntry(cogsJE, `COGS reversal for ${sale.invoiceNo ?? saleId}`), ...journalEntries];
     }
     if (sale.status === 'Refunded' && status !== 'Refunded') {
       sale.items.forEach((item) => {
@@ -1261,6 +1498,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       customers: recalculateCustomers(state.customers, sales),
       inventory,
       inventoryMovements,
+      journalEntries,
       auditLogs: addAudit(state, 'Updated sale status', 'Sales', `${saleId} changed to ${status}.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
       lastNotice: `${saleId} updated.`,
     });
@@ -1278,10 +1516,15 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     if (!sale || sale.deletedAt) return false;
 
     let inventory = state.inventory;
+    let journalEntries = state.journalEntries;
     if (sale.status !== 'Refunded') {
       sale.items.forEach((item) => {
         inventory = applyInventoryDelta(inventory, item.productId, item.quantity);
       });
+      const saleJE = state.journalEntries.find((je) => je.source === 'Sale' && je.sourceId === saleId && je.memo.includes(sale.customer));
+      const cogsJE = state.journalEntries.find((je) => je.source === 'Sale' && je.sourceId === saleId && je.memo.startsWith('COGS'));
+      if (saleJE) journalEntries = [reverseJournalEntry(saleJE, `Sale ${sale.invoiceNo ?? saleId} deleted`), ...journalEntries];
+      if (cogsJE) journalEntries = [reverseJournalEntry(cogsJE, `COGS reversal for ${sale.invoiceNo ?? saleId}`), ...journalEntries];
     }
 
     const sales = state.sales.map((entry) => (
@@ -1298,6 +1541,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       sales,
       customers: recalculateCustomers(state.customers, sales),
       inventory,
+      journalEntries,
       auditLogs: addAudit(state, 'Soft-deleted sale', 'Sales', `${saleId} removed from active sales.`, { amount: sale.amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
       lastNotice: `${saleId} moved to audit trail.`,
     });
@@ -1595,8 +1839,12 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage purchases permission to delete purchases.' });
       return false;
     }
+    const purchase = state.purchases.find((entry) => entry.id === purchaseId);
+    const purchaseRef = purchase?.billNo ?? purchaseId;
+    const purchaseJE = purchase ? state.journalEntries.find((je) => je.source === 'Purchase' && je.sourceId === purchaseId) : null;
     set((current) => ({
-      purchases: current.purchases.filter((purchase) => purchase.id !== purchaseId),
+      purchases: current.purchases.filter((p) => p.id !== purchaseId),
+      journalEntries: purchaseJE ? [reverseJournalEntry(purchaseJE, `Purchase ${purchaseRef} deleted`), ...current.journalEntries] : current.journalEntries,
       auditLogs: addAudit(current, 'Deleted purchase', 'Purchases', purchaseId, { entityType: 'Purchase', entityId: purchaseId }),
       lastNotice: 'Purchase deleted.',
     }));
@@ -1612,8 +1860,23 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     }
     const supplier = state.suppliers.find((item) => item.id === supplierId);
     if (!supplier || amount <= 0) return false;
+    const pmtJE: JournalEntry = {
+      id: makeId('JRN'),
+      date: today(),
+      source: 'Payment',
+      sourceId: supplierId,
+      memo: `Supplier payment: ${supplier.name} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-ap', accountName: 'Accounts Payable', debit: amount, credit: 0 },
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: amount },
+      ],
+    };
     set((current) => ({
       suppliers: current.suppliers.map((item) => item.id === supplierId ? { ...item, payableBalance: Math.max(0, item.payableBalance - amount) } : item),
+      journalEntries: [pmtJE, ...current.journalEntries],
       auditLogs: addAudit(current, 'Paid supplier', 'Purchases', `${supplier.name}: ${amount} by ${paymentMethod}.`, { amount, entityType: 'Supplier', entityId: supplierId }),
       lastNotice: 'Supplier payment saved.',
     }));
@@ -1694,8 +1957,15 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage expenses permission to delete expenses.' });
       return false;
     }
+    const expense = state.expenses.find((entry) => entry.id === expenseId);
+    const expenseJE = expense ? state.journalEntries.find((je) => je.source === 'Expense' && je.sourceId === expenseId) : null;
+    const assocMovement = expense ? state.moneyMovements.find((m) => m.referenceId === expenseId) : null;
+    const reversalJE = expenseJE ? reverseJournalEntry(expenseJE, `Expense ${expenseId} deleted`) : null;
     set((current) => ({
-      expenses: current.expenses.filter((expense) => expense.id !== expenseId),
+      expenses: current.expenses.filter((e) => e.id !== expenseId),
+      moneyMovements: assocMovement ? current.moneyMovements.filter((m) => m.id !== assocMovement.id) : current.moneyMovements,
+      cashBankAccounts: assocMovement ? applyCashBankBalance(current.cashBankAccounts, { ...assocMovement, type: assocMovement.type === 'Payment' ? 'Receipt' as const : 'Deposit' as const }) : current.cashBankAccounts,
+      journalEntries: reversalJE ? [reversalJE, ...current.journalEntries] : current.journalEntries,
       auditLogs: addAudit(current, 'Deleted expense', 'Expenses', expenseId, { entityType: 'Expense', entityId: expenseId }),
       lastNotice: 'Expense deleted.',
     }));
@@ -1868,6 +2138,42 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     }
     const account = state.cashBankAccounts.find((item) => item.id === input.accountId);
     if (!account || input.amount <= 0) return false;
+
+    // Contra / Transfer between two cash/bank accounts
+    if (input.type === 'Transfer' && input.toAccountId) {
+      const toAccount = state.cashBankAccounts.find((item) => item.id === input.toAccountId);
+      if (!toAccount) {
+        set({ lastNotice: 'Destination account not found for transfer.' });
+        return false;
+      }
+      const movement: MoneyMovement = {
+        id: makeId('MOVM'),
+        accountId: account.id,
+        accountName: account.name,
+        type: 'Transfer',
+        amount: Math.max(0, input.amount),
+        date: input.date,
+        partyId: input.partyId,
+        partyName: input.partyName,
+        referenceId: input.referenceId,
+        note: `→ ${toAccount.name}: ${input.note.trim()}`,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+      };
+      const journalEntry = journalFromContra(movement, account, toAccount);
+      const outMovement: MoneyMovement = { ...movement, id: makeId('MOVM'), type: 'Payment', note: `Transfer from ${account.name}` };
+      const inMovement: MoneyMovement = { ...movement, id: makeId('MOVM'), accountId: toAccount.id, accountName: toAccount.name, type: 'Receipt', note: `Transfer from ${account.name}` };
+      set((current) => ({
+        moneyMovements: [outMovement, inMovement, ...current.moneyMovements],
+        cashBankAccounts: applyCashBankBalance(applyCashBankBalance(current.cashBankAccounts, outMovement), inMovement),
+        journalEntries: [journalEntry, ...current.journalEntries],
+        auditLogs: addAudit(current, 'Contra transfer', 'Cash & Bank', `${account.name} → ${toAccount.name}: ${movement.amount}.`, { amount: movement.amount, entityType: 'MoneyMovement', entityId: movement.id }),
+        lastNotice: `Transfer saved: ${account.name} → ${toAccount.name}.`,
+      }));
+      void createMoneyMovementInBackend(movement).catch(() => undefined);
+      return true;
+    }
+
     const movement: MoneyMovement = {
       id: makeId('MOVM'),
       accountId: account.id,
@@ -1882,13 +2188,20 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       createdBy: state.currentUser.name,
       createdAt: nowStamp(),
     };
+    const journalEntry = journalFromMoneyMovement(movement);
+
     set((current) => ({
       moneyMovements: [movement, ...current.moneyMovements],
       cashBankAccounts: applyCashBankBalance(current.cashBankAccounts, movement),
+      journalEntries: journalEntry ? [journalEntry, ...current.journalEntries] : current.journalEntries,
       auditLogs: addAudit(current, 'Recorded money movement', 'Cash & Bank', `${movement.type}: ${movement.amount}.`, { amount: movement.amount, referenceNo: movement.referenceId, entityType: 'MoneyMovement', entityId: movement.id }),
       lastNotice: 'Money movement saved.',
     }));
-    void createMoneyMovementInBackend(movement).catch(() => undefined);
+    void createMoneyMovementInBackend(movement)
+      .then((response) => set((current) => ({
+        journalEntries: response.bootstrap.journalEntries ?? current.journalEntries,
+      })))
+      .catch(() => undefined);
     return true;
   },
 
@@ -1914,8 +2227,17 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage cash & bank permission to delete money movements.' });
       return false;
     }
+    const movement = state.moneyMovements.find((m) => m.id === movementId);
+    const movJE = movement ? state.journalEntries.find((je) => (je.source === 'Receipt' || je.source === 'Payment') && je.sourceId === movementId) : null;
+    const reversalJE = movJE ? reverseJournalEntry(movJE, `Money movement ${movementId} deleted`) : null;
+    const balanceRestore = movement ? applyCashBankBalance(state.cashBankAccounts, {
+      ...movement,
+      type: (movement.type === 'Payment' || movement.type === 'Withdrawal' ? 'Receipt' : 'Payment') as MoneyMovement['type'],
+    }) : state.cashBankAccounts;
     set((current) => ({
-      moneyMovements: current.moneyMovements.filter((movement) => movement.id !== movementId),
+      moneyMovements: current.moneyMovements.filter((m) => m.id !== movementId),
+      cashBankAccounts: balanceRestore,
+      journalEntries: reversalJE ? [reversalJE, ...current.journalEntries] : current.journalEntries,
       auditLogs: addAudit(current, 'Deleted money movement', 'Cash & Bank', movementId, { entityType: 'MoneyMovement', entityId: movementId }),
       lastNotice: 'Money movement deleted.',
     }));
@@ -2331,10 +2653,25 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
           : sale
       ))
       : state.sales;
+    const pmtJE: JournalEntry = {
+      id: makeId('JRN'),
+      date: today(),
+      source: 'Receipt',
+      sourceId: entry.id,
+      memo: `Credit payment: ${customer.name} — ${paidAmount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: paidAmount, credit: 0 },
+        { accountId: 'acct-ar', accountName: 'Accounts Receivable', debit: 0, credit: paidAmount },
+      ],
+    };
     set({
       creditLedger,
       customers,
       sales,
+      journalEntries: [pmtJE, ...state.journalEntries],
       auditLogs: addAudit(state, 'Cleared credit', 'Customers', `${customer.name} paid ${paidAmount}.`, { amount: paidAmount, entityType: 'CreditLedgerEntry', entityId: entry.id }),
       lastNotice: cleared ? `${customer.name} credit cleared.` : `${customer.name} credit payment saved.`,
     });
@@ -2743,9 +3080,12 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       costPerUnit: input.costPerUnit,
     };
 
+    const journalEntry = journalFromStockMovement(movement, product, state.currentUser.name);
+
     set({
       inventory,
       inventoryMovements: [movement, ...state.inventoryMovements],
+      journalEntries: journalEntry ? [journalEntry, ...state.journalEntries] : state.journalEntries,
       auditLogs: addAudit(state, 'Recorded stock movement', 'Inventory', `${product.name}: ${input.delta > 0 ? '+' : ''}${input.delta}.`, { entityType: 'InventoryMovement', entityId: movement.id }),
       lastNotice: 'Stock movement saved.',
     });
@@ -2753,6 +3093,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       .then((response) => set({
         inventory: response.bootstrap.inventory,
         inventoryMovements: response.bootstrap.inventoryMovements,
+        journalEntries: response.bootstrap.journalEntries ?? get().journalEntries,
       }))
       .catch(() => undefined);
     return true;
@@ -2786,6 +3127,130 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       lastNotice: 'Stock movement deleted.',
     }));
     void deleteMovementInBackend(movementId).catch(() => undefined);
+    return true;
+  },
+
+  addGRN: (input) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to add GRN.' });
+      return false;
+    }
+    const grn: GRN = { ...input, createdAt: nowStamp() };
+    const journalEntry = journalFromGRN(grn, state.inventory);
+    set((current) => ({
+      grns: [grn, ...current.grns],
+      journalEntries: journalEntry ? [journalEntry, ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Added GRN', 'Inventory', grn.grnNo, { entityType: 'GRN', entityId: grn.id }),
+      lastNotice: 'GRN saved.',
+    }));
+    void createGRNInBackend(grn).catch(() => undefined);
+    return true;
+  },
+
+  deleteGRN: (grnId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to delete GRN.' });
+      return false;
+    }
+    const grnJE = state.journalEntries.find((je) => je.memo.startsWith('GRN:') && je.sourceId === grnId);
+    set((current) => ({
+      grns: current.grns.filter((g) => g.id !== grnId),
+      journalEntries: grnJE ? [reverseJournalEntry(grnJE, `GRN ${grnId} deleted`), ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Deleted GRN', 'Inventory', grnId, { entityType: 'GRN', entityId: grnId }),
+      lastNotice: 'GRN deleted.',
+    }));
+    void deleteGRNInBackend(grnId).catch(() => undefined);
+    return true;
+  },
+
+  addGDN: (input) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to add GDN.' });
+      return false;
+    }
+    const gdn: GDN = { ...input, createdAt: nowStamp() };
+    const journalEntry = journalFromGDN(gdn, state.inventory);
+    set((current) => ({
+      gdns: [gdn, ...current.gdns],
+      journalEntries: journalEntry ? [journalEntry, ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Added GDN', 'Inventory', gdn.gdnNo, { entityType: 'GDN', entityId: gdn.id }),
+      lastNotice: 'GDN saved.',
+    }));
+    void createGDNInBackend(gdn).catch(() => undefined);
+    return true;
+  },
+
+  deleteGDN: (gdnId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to delete GDN.' });
+      return false;
+    }
+    const gdnJE = state.journalEntries.find((je) => je.memo.startsWith('GDN:') && je.sourceId === gdnId);
+    set((current) => ({
+      gdns: current.gdns.filter((g) => g.id !== gdnId),
+      journalEntries: gdnJE ? [reverseJournalEntry(gdnJE, `GDN ${gdnId} deleted`), ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Deleted GDN', 'Inventory', gdnId, { entityType: 'GDN', entityId: gdnId }),
+      lastNotice: 'GDN deleted.',
+    }));
+    void deleteGDNInBackend(gdnId).catch(() => undefined);
+    return true;
+  },
+
+  addWorkOrder: (input) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to add work orders.' });
+      return false;
+    }
+    const wo: WorkOrder = { ...input, createdAt: nowStamp() };
+    const journalEntry = wo.quantityProduced > 0 ? journalFromWorkOrder(wo, state.inventory, state.currentUser.name) : null;
+    set((current) => ({
+      workOrders: [wo, ...current.workOrders],
+      journalEntries: journalEntry ? [journalEntry, ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Added Work Order', 'Manufacturing', wo.orderNo, { entityType: 'WorkOrder', entityId: wo.id }),
+      lastNotice: 'Work order saved.',
+    }));
+    void createWorkOrderInBackend(wo).catch(() => undefined);
+    return true;
+  },
+
+  updateWorkOrder: (woId, patch) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to update work orders.' });
+      return;
+    }
+    const previous = state.workOrders.find((wo) => wo.id === woId);
+    if (!previous) return;
+    const updated: WorkOrder = { ...previous, ...patch };
+    const producedChanged = updated.quantityProduced > 0 && previous.quantityProduced !== updated.quantityProduced;
+    const journalEntry = producedChanged ? journalFromWorkOrder(updated, state.inventory, state.currentUser.name) : null;
+    set((current) => ({
+      workOrders: current.workOrders.map((wo) => wo.id === woId ? updated : wo),
+      journalEntries: journalEntry ? [journalEntry, ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Updated Work Order', 'Manufacturing', updated.orderNo, { entityType: 'WorkOrder', entityId: woId }),
+      lastNotice: 'Work order updated.',
+    }));
+  },
+
+  deleteWorkOrder: (woId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.manage')) {
+      set({ lastNotice: 'You need Manage manufacturing permission to delete work orders.' });
+      return false;
+    }
+    const woJE = state.journalEntries.find((je) => je.source === 'Manufacturing' && je.sourceId === woId);
+    set((current) => ({
+      workOrders: current.workOrders.filter((wo) => wo.id !== woId),
+      journalEntries: woJE ? [reverseJournalEntry(woJE, `Work Order ${woId} deleted`), ...current.journalEntries] : current.journalEntries,
+      auditLogs: addAudit(current, 'Deleted Work Order', 'Manufacturing', woId, { entityType: 'WorkOrder', entityId: woId }),
+      lastNotice: 'Work order deleted.',
+    }));
+    void deleteWorkOrderInBackend(woId).catch(() => undefined);
     return true;
   },
 
@@ -3194,4 +3659,482 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
   setLanguage: (language) => set((state) => ({
     settings: { ...state.settings, language },
   })),
+
+  recordCreditNote: (saleId, amount, reason) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
+      set({ lastNotice: 'You need Create sales permission to issue credit notes.' });
+      return false;
+    }
+    const sale = state.sales.find((s) => s.id === saleId);
+    if (!sale || amount <= 0) return false;
+    const cn: JournalEntry = {
+      id: makeId('JRN'),
+      date: today(),
+      source: 'Sale',
+      sourceId: saleId,
+      memo: `CREDIT NOTE: ${sale.invoiceNo ?? saleId} — ${reason} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: sale.payment === 'Credit' ? 'acct-ar' : 'acct-cash', accountName: sale.payment === 'Credit' ? 'Accounts Receivable' : 'Cash / Bank', debit: 0, credit: amount },
+        { accountId: 'acct-sales', accountName: 'Sales Revenue', debit: amount, credit: 0 },
+        { accountId: 'acct-vat', accountName: 'VAT Payable', debit: 0, credit: 0 },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [cn, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Issued credit note', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount} credited.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
+      lastNotice: `Credit note issued for ${sale.invoiceNo ?? saleId}.`,
+    }));
+    return true;
+  },
+
+  recordDebitNote: (purchaseId, amount, reason) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'purchases.manage')) {
+      set({ lastNotice: 'You need Manage purchases permission to issue debit notes.' });
+      return false;
+    }
+    const purchase = state.purchases.find((p) => p.id === purchaseId);
+    if (!purchase || amount <= 0) return false;
+    const dn: JournalEntry = {
+      id: makeId('JRN'),
+      date: today(),
+      source: 'Purchase',
+      sourceId: purchaseId,
+      memo: `DEBIT NOTE: ${purchase.billNo ?? purchaseId} — ${reason} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: purchase.payment === 'Credit' ? 'acct-ap' : 'acct-cash', accountName: purchase.payment === 'Credit' ? 'Accounts Payable' : 'Cash / Bank', debit: 0, credit: amount },
+        { accountId: 'acct-inventory', accountName: 'Inventory', debit: amount, credit: 0 },
+        { accountId: 'acct-vat', accountName: 'VAT Input', debit: 0, credit: 0 },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [dn, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Issued debit note', 'Purchases', `${purchase.billNo ?? purchaseId}: ${amount} debited.`, { amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchaseId }),
+      lastNotice: `Debit note issued for ${purchase.billNo ?? purchaseId}.`,
+    }));
+    return true;
+  },
+
+  postDepreciation: (amount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting access to post depreciation.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const depJE: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Adjustment',
+      sourceId: `dep-${date}`,
+      memo: `Depreciation: ${note || 'Fixed asset depreciation'} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-depreciation', accountName: 'Depreciation Expense', debit: amount, credit: 0 },
+        { accountId: 'acct-accum-depr', accountName: 'Accumulated Depreciation', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [depJE, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Posted depreciation', 'Accounting', `${date}: ${amount} depreciation.`, { amount, entityType: 'JournalEntry', entityId: depJE.id }),
+      lastNotice: `Depreciation of ${amount} posted for ${date}.`,
+    }));
+    return true;
+  },
+
+  closePeriod: async (periodEndDate) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting access to close a period.' });
+      return false;
+    }
+    try {
+      const response = await closePeriodInBackend(periodEndDate);
+      const closingJE = response.journalEntry as unknown as JournalEntry;
+      set((current) => ({
+        journalEntries: closingJE ? [closingJE, ...current.journalEntries] : current.journalEntries,
+        auditLogs: addAudit(current, 'Closed period', 'Accounting', `Period closed at ${periodEndDate}.`, { entityType: 'JournalEntry', entityId: closingJE?.id }),
+        lastNotice: `Period closed successfully through ${periodEndDate}.`,
+      }));
+      return true;
+    } catch (e: unknown) {
+      set({ lastNotice: e instanceof Error ? e.message : 'Failed to close period.' });
+      return false;
+    }
+  },
+
+  recordSalaryPayment: (employeeName, amount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting access to record salary payments.' });
+      return false;
+    }
+    if (amount <= 0 || !employeeName.trim()) return false;
+    const salaryId = makeId('SAL');
+    const accrual: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Adjustment',
+      sourceId: salaryId,
+      memo: `Salary accrued: ${employeeName} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-salary-expense', accountName: 'Salary Expense', debit: amount, credit: 0 },
+        { accountId: 'acct-salary-payable', accountName: 'Salary Payable', debit: 0, credit: amount },
+      ],
+    };
+    const payment: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Payment',
+      sourceId: salaryId,
+      memo: `Salary paid: ${employeeName} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-salary-payable', accountName: 'Salary Payable', debit: amount, credit: 0 },
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [accrual, payment, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Recorded salary', 'Accounting', `${employeeName}: ${amount} paid.`, { amount, entityType: 'JournalEntry', entityId: salaryId }),
+      lastNotice: `Salary recorded for ${employeeName}.`,
+    }));
+    return true;
+  },
+
+  postManufacturingConsumption: (workOrderId, items, date) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view') && !roleCan(state.roleDefinitions, state.currentUser.role, 'manufacturing.view')) {
+      set({ lastNotice: 'Insufficient permissions to post manufacturing consumption.' });
+      return false;
+    }
+    if (items.length === 0) return false;
+    const totalCost = items.reduce((s, i) => s + (i.costPrice * i.quantity), 0);
+    const je: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Manufacturing',
+      sourceId: workOrderId,
+      memo: `Material consumed for Work Order ${workOrderId} — ${totalCost}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-wip', accountName: 'Work in Progress', debit: totalCost, credit: 0 },
+        { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: totalCost },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Posted material consumption', 'Manufacturing', `WO ${workOrderId}: ${items.length} items consumed.`, { entityType: 'WorkOrder', entityId: workOrderId, amount: totalCost }),
+      lastNotice: `Material consumption posted for Work Order ${workOrderId}.`,
+    }));
+    return true;
+  },
+
+  postScrapEntry: (workOrderId, scrapAmount, date, note) => {
+    const state = get();
+    if (scrapAmount <= 0) return false;
+    const je: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Manufacturing',
+      sourceId: workOrderId,
+      memo: `Scrap: ${note || 'Work Order scrap'} — ${scrapAmount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-cogs', accountName: 'Cost of Goods Sold', debit: scrapAmount, credit: 0 },
+        { accountId: 'acct-wip', accountName: 'Work in Progress', debit: 0, credit: scrapAmount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Posted scrap loss', 'Manufacturing', `WO ${workOrderId}: ${scrapAmount} scrap.`, { entityType: 'WorkOrder', entityId: workOrderId, amount: scrapAmount }),
+      lastNotice: `Scrap entry posted for Work Order ${workOrderId}.`,
+    }));
+    return true;
+  },
+
+  postByproductCredit: (workOrderId, byproductValue, date, note) => {
+    const state = get();
+    if (byproductValue <= 0) return false;
+    const je: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Manufacturing',
+      sourceId: workOrderId,
+      memo: `Byproduct: ${note || 'Byproduct recovery'} — ${byproductValue}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-wip', accountName: 'Work in Progress', debit: 0, credit: byproductValue },
+        { accountId: 'acct-inventory', accountName: 'Inventory', debit: byproductValue, credit: 0 },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Posted byproduct credit', 'Manufacturing', `WO ${workOrderId}: ${byproductValue} byproduct.`, { entityType: 'WorkOrder', entityId: workOrderId, amount: byproductValue }),
+      lastNotice: `Byproduct credit posted for Work Order ${workOrderId}.`,
+    }));
+    return true;
+  },
+
+  postFinishedGoods: (batchRecordId, productName, quantity, actualCost, standardCost, date, note) => {
+    const state = get();
+    if (quantity <= 0 || actualCost <= 0) return false;
+    const variance = standardCost > 0 ? actualCost - standardCost : 0;
+    const varianceAbs = Math.abs(variance);
+    const lines: JournalLine[] = [
+      { accountId: 'acct-finished-goods', accountName: 'Finished Goods', debit: quantity > 0 ? actualCost : 0, credit: 0 },
+      { accountId: 'acct-wip', accountName: 'Work in Progress', debit: 0, credit: actualCost },
+    ];
+    if (variance !== 0 && varianceAbs > 0.01) {
+      lines.push({
+        accountId: variance > 0 ? 'acct-cogs' : 'acct-inv-adjustment',
+        accountName: variance > 0 ? 'Cost of Goods Sold' : 'Inventory Adjustments',
+        debit: variance > 0 ? varianceAbs : 0,
+        credit: variance < 0 ? varianceAbs : 0,
+      });
+    }
+    const je: JournalEntry = {
+      id: makeId('JRN'),
+      date,
+      source: 'Manufacturing',
+      sourceId: batchRecordId,
+      memo: `Finished goods: ${note || productName} x${quantity} — actual ${actualCost}${variance !== 0 ? `, variance ${variance > 0 ? '+' : ''}${variance}` : ''}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines,
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Posted finished goods', 'Manufacturing', `Batch ${batchRecordId}: ${productName} x${quantity}.`, { entityType: 'BatchRecord', entityId: batchRecordId, amount: actualCost }),
+      lastNotice: `Finished goods posted for ${productName}.`,
+    }));
+    return true;
+  },
+
+  generateSampleData: () => {
+    const state = get();
+    const today = new Date();
+    const randInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const d = (daysAgo: number) => {
+      const dt = new Date(today);
+      dt.setDate(dt.getDate() - daysAgo);
+      return dt.toISOString().slice(0, 10);
+    };
+
+    const sampleCustomers: Customer[] = [
+      { id: makeId('CUST'), name: 'Hari Bahadur Thapa', email: 'hari@email.com', phone: '9851123456', address: 'Kathmandu', tags: ['VIP'], segment: 'VIP', birthday: '1985-06-15', source: 'Referral', totalSpent: 0, orders: 0, lastOrder: d(3), balance: 0, preferredLanguage: 'ne', notes: '', createdAt: d(60), priceLevelId: 'pl-retail' },
+      { id: makeId('CUST'), name: 'Sita Devi Sharma', email: 'sita@email.com', phone: '9842123456', address: 'Lalitpur', tags: ['Regular'], segment: 'Regular', birthday: '1990-03-22', source: 'Walk-in', totalSpent: 0, orders: 0, lastOrder: d(10), balance: 0, preferredLanguage: 'en', notes: '', createdAt: d(45), priceLevelId: 'pl-retail' },
+      { id: makeId('CUST'), name: 'Ram Krishna Adhikari', email: 'ram@email.com', phone: '9863123456', address: 'Bhaktapur', tags: ['Wholesale'], segment: 'Regular', birthday: '1978-11-08', source: 'Social Media', totalSpent: 0, orders: 0, lastOrder: d(7), balance: 0, preferredLanguage: 'ne', notes: '', createdAt: d(30), priceLevelId: 'pl-wholesale' },
+      { id: makeId('CUST'), name: 'Gita Kumari Poudel', email: 'gita@email.com', phone: '9855123456', address: 'Patan', tags: ['Occasional'], segment: 'Occasional', birthday: '1995-09-12', source: 'Friend', totalSpent: 0, orders: 0, lastOrder: d(20), balance: 0, preferredLanguage: 'ne', notes: '', createdAt: d(20) },
+      { id: makeId('CUST'), name: 'Krishna Prasad Neupane', email: 'krishna@email.com', phone: '9844123456', address: 'Kirtipur', tags: ['At-Risk'], segment: 'At-Risk', birthday: '1982-01-30', source: 'Website', totalSpent: 0, orders: 0, lastOrder: d(45), balance: 0, preferredLanguage: 'en', notes: '', createdAt: d(90) },
+    ];
+
+    const sampleSuppliers: Supplier[] = [
+      { id: makeId('SUP'), name: 'Nepal Steel Mills', phone: '01-4412345', email: 'info@nepalsteel.com', address: 'Naxal, Kathmandu', pan: '302345678', contactPerson: 'Rajesh Shrestha', payableBalance: 0, notes: '', createdAt: d(90) },
+      { id: makeId('SUP'), name: 'Himalayan Traders', phone: '01-4423456', email: 'info@himalayantraders.com', address: 'New Road, Kathmandu', pan: '303456789', contactPerson: 'Anil Tamang', payableBalance: 0, notes: '', createdAt: d(80) },
+      { id: makeId('SUP'), name: 'Kathmandu Hardware Supply', phone: '01-4434567', email: 'info@kathmanduhardware.com', address: 'Kalimati, Kathmandu', pan: '304567890', contactPerson: 'Sagar KC', payableBalance: 0, notes: '', createdAt: d(70) },
+    ];
+
+    const sampleProducts: InventoryProduct[] = [
+      { id: makeId('PRD'), name: 'Cement (OPC) 50kg', sku: 'CEM-001', category: 'Building Materials', stock: 200, reorderLevel: 50, price: 850, costPrice: 720, supplier: 'Nepal Steel Mills', status: 'In Stock', brand: 'Shivam', unit: 'bags', barcode: '8901234567891', location: 'Aisle 1', taxRate: 13, createdAt: d(60), updatedAt: d(10), active: true },
+      { id: makeId('PRD'), name: 'TMT Rod 16mm', sku: 'TMT-016', category: 'Steel', stock: 150, reorderLevel: 30, price: 1200, costPrice: 980, supplier: 'Nepal Steel Mills', status: 'In Stock', brand: 'Jagdamba', unit: 'pcs', barcode: '8901234567892', location: 'Aisle 2', taxRate: 13, createdAt: d(55), updatedAt: d(8), active: true },
+      { id: makeId('PRD'), name: 'GI Pipe 2 inch', sku: 'PIP-002', category: 'Plumbing', stock: 80, reorderLevel: 20, price: 650, costPrice: 520, supplier: 'Himalayan Traders', status: 'In Stock', brand: 'Nepal Pipe', unit: 'pcs', barcode: '8901234567893', location: 'Aisle 3', taxRate: 13, createdAt: d(50), updatedAt: d(5), active: true },
+      { id: makeId('PRD'), name: 'Paint White 10L', sku: 'PNT-001', category: 'Paint', stock: 40, reorderLevel: 10, price: 3200, costPrice: 2600, supplier: 'Himalayan Traders', status: 'In Stock', brand: 'Asian', unit: 'pails', barcode: '8901234567894', location: 'Aisle 4', taxRate: 13, createdAt: d(45), updatedAt: d(3), active: true },
+      { id: makeId('PRD'), name: 'PVC Pipe 4 inch', sku: 'PIP-004', category: 'Plumbing', stock: 120, reorderLevel: 25, price: 450, costPrice: 350, supplier: 'Kathmandu Hardware Supply', status: 'In Stock', brand: 'Nepal Pipe', unit: 'pcs', barcode: '8901234567895', location: 'Aisle 3', taxRate: 13, createdAt: d(40), updatedAt: d(2), active: true },
+      { id: makeId('PRD'), name: 'Electrical Wire 2.5mm', sku: 'ELW-001', category: 'Electrical', stock: 60, reorderLevel: 15, price: 1800, costPrice: 1450, supplier: 'Kathmandu Hardware Supply', status: 'In Stock', brand: 'Parmax', unit: 'rolls', barcode: '8901234567896', location: 'Aisle 5', taxRate: 13, createdAt: d(35), updatedAt: d(1), active: true },
+    ];
+
+    const sampleSales: Sale[] = [];
+    const sampleJEs: JournalEntry[] = [];
+    for (let i = 0; i < 10; i++) {
+      const product = sampleProducts[i % sampleProducts.length];
+      const customer = sampleCustomers[i % sampleCustomers.length];
+      const qty = randInt(1, 10);
+      const unitPrice = product.price;
+      const lineTotal = unitPrice * qty;
+      const tax = Math.round(lineTotal * 0.13);
+      const total = lineTotal + tax;
+      const saleId = makeId('SAL');
+      const daysAgo = randInt(0, 28);
+      const sale: Sale = {
+        id: saleId, customerId: customer.id, customer: customer.name,
+        products: `Sample sale #${1000 + i}`, date: d(daysAgo), payment: i % 3 === 0 ? 'Credit' as const : 'Cash' as const,
+        amount: total, taxTotal: tax, taxableAmount: lineTotal,
+        status: i < 8 ? 'Completed' as const : 'Pending' as const,
+        invoiceType: i % 3 === 0 ? 'Tax Invoice' as const : 'Normal Bill' as const,
+        items: [{ productId: product.id, productName: product.name, quantity: qty, unitPrice, discount: 0, tax, sku: product.sku, unit: product.unit, costPrice: product.costPrice, lineTotal }],
+        createdAt: d(daysAgo), auditTrail: [],
+        currency: 'NPR', exchangeRate: 1, priceLevelId: 'pl-retail',
+        createdBy: state.currentUser.name, creditDueDate: i % 3 === 0 ? d(daysAgo - 15) : undefined,
+      };
+      sampleSales.push(sale);
+
+      sampleJEs.push({
+        id: makeId('JRN'), date: d(daysAgo), source: 'Sale', sourceId: saleId,
+        memo: `Sale ${sale.id}: ${customer.name} — ${total}`,
+        locked: false, createdBy: state.currentUser.name, createdAt: d(daysAgo),
+        lines: [
+          { accountId: sale.payment === 'Credit' ? 'acct-ar' : 'acct-cash', accountName: sale.payment === 'Credit' ? 'Accounts Receivable' : 'Cash / Bank', debit: total, credit: 0 },
+          { accountId: 'acct-sales', accountName: 'Sales Revenue', debit: 0, credit: lineTotal },
+          { accountId: 'acct-vat', accountName: 'VAT Output', debit: 0, credit: tax },
+        ],
+      });
+
+      sampleJEs.push({
+        id: makeId('JRN'), date: d(daysAgo), source: 'Adjustment', sourceId: saleId,
+        memo: `COGS for ${sale.id}`,
+        locked: false, createdBy: state.currentUser.name, createdAt: d(daysAgo),
+        lines: [
+          { accountId: 'acct-cogs', accountName: 'Cost of Goods Sold', debit: product.costPrice * qty, credit: 0 },
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: product.costPrice * qty },
+        ],
+      });
+    }
+
+    const samplePurchases: Purchase[] = [];
+    for (let i = 0; i < 5; i++) {
+      const product = sampleProducts[(i + 2) % sampleProducts.length];
+      const supplier = sampleSuppliers[i % sampleSuppliers.length];
+      const qty = randInt(20, 70);
+      const unitCost = product.costPrice;
+      const lineTotal = unitCost * qty;
+      const tax = Math.round(lineTotal * 0.13);
+      const total = lineTotal + tax;
+      const purchaseId = makeId('PUR');
+      const daysAgo = randInt(5, 25);
+      samplePurchases.push({
+        id: purchaseId, supplierId: supplier.id, supplierName: supplier.name,
+        billNo: `PO-${2000 + i}`, date: d(daysAgo), dueDate: d(daysAgo - 15),
+        payment: i === 0 ? 'Credit' as const : 'Cash' as const,
+        amount: total, taxTotal: tax, subtotal: lineTotal, discountTotal: 0,
+        status: i < 4 ? 'Received' as const : 'Pending' as const,
+        items: [{ productId: product.id, productName: product.name, quantity: qty, unit: product.unit || 'pcs', unitCost, discount: 0, tax, lineTotal }],
+        notes: '', attachmentIds: [], createdBy: state.currentUser.name, createdAt: d(daysAgo),
+      });
+
+      sampleJEs.push({
+        id: makeId('JRN'), date: d(daysAgo), source: 'Purchase', sourceId: purchaseId,
+        memo: `Purchase ${supplier.name} — ${total}`,
+        locked: false, createdBy: state.currentUser.name, createdAt: d(daysAgo),
+        lines: [
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: lineTotal, credit: 0 },
+          { accountId: 'acct-vat', accountName: 'VAT Input', debit: tax, credit: 0 },
+          { accountId: i === 0 ? 'acct-ap' : 'acct-cash', accountName: i === 0 ? 'Accounts Payable' : 'Cash / Bank', debit: 0, credit: total },
+        ],
+      });
+    }
+
+    const sampleExpenses: Expense[] = [];
+    for (let i = 0; i < 3; i++) {
+      const expId = makeId('EXP');
+      const categories = ['Rent', 'Utilities', 'Office Supplies'];
+      const amounts = [25000, 4500, 3200];
+      const daysAgo = randInt(2, 15);
+      sampleExpenses.push({
+        id: expId, date: d(daysAgo), amount: amounts[i], category: categories[i],
+        vendor: 'Sample Vendor', paymentAccountId: 'acct-cash', paymentMethod: 'Cash' as const,
+        taxAmount: Math.round(amounts[i] * 0.13), recurring: false,
+        note: `Sample ${categories[i]} expense`, attachmentIds: [],
+        createdBy: state.currentUser.name, createdAt: d(daysAgo),
+      });
+
+      sampleJEs.push({
+        id: makeId('JRN'), date: d(daysAgo), source: 'Expense', sourceId: expId,
+        memo: `Expense: ${categories[i]} — ${amounts[i]}`,
+        locked: false, createdBy: state.currentUser.name, createdAt: d(daysAgo),
+        lines: [
+          { accountId: 'acct-expenses', accountName: 'Expenses', debit: amounts[i], credit: 0 },
+          { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: amounts[i] },
+        ],
+      });
+    }
+
+    const sampleCash: CashBankAccount[] = [
+      { id: 'acct-cash', name: 'Cash in Hand', type: 'Cash' as const, institution: '', accountNumber: '', balance: 350000, openingBalance: 500000, active: true, createdAt: d(365) },
+      { id: makeId('ACB'), name: 'Nabil Bank - Current', type: 'Bank' as const, institution: 'Nabil Bank', accountNumber: '00123456789', balance: 1200000, openingBalance: 1000000, active: true, createdAt: d(365) },
+    ];
+
+    set({
+      customers: sampleCustomers,
+      suppliers: sampleSuppliers,
+      inventory: sampleProducts,
+      sales: sampleSales,
+      purchases: samplePurchases,
+      expenses: sampleExpenses,
+      cashBankAccounts: sampleCash,
+      journalEntries: sampleJEs,
+      lastNotice: `Sample data generated: ${sampleCustomers.length} customers, ${sampleSuppliers.length} suppliers, ${sampleProducts.length} products, ${sampleSales.length} sales, ${samplePurchases.length} purchases, ${sampleExpenses.length} expenses, ${sampleJEs.length} journal entries.`,
+    });
+  },
+
+  bulkDeleteSales: (saleIds) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.delete')) {
+      set({ lastNotice: 'You need Delete sales permission.' });
+      return false;
+    }
+    let deleted = 0;
+    set((current) => {
+      const remaining = current.sales.filter((s) => {
+        if (saleIds.includes(s.id)) {
+          deleted++;
+          return false;
+        }
+        return true;
+      });
+      return {
+        sales: remaining,
+        journalEntries: current.journalEntries.filter((je) => !saleIds.includes(je.sourceId) || (je.source !== 'Sale' && je.source !== 'Adjustment')),
+        auditLogs: addAudit(current, 'Bulk deleted sales', 'Sales', `${deleted} sales removed.`),
+        lastNotice: `${deleted} sale(s) deleted.`,
+      };
+    });
+    return true;
+  },
+
+  bulkDeletePurchases: (purchaseIds) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'purchases.manage')) {
+      set({ lastNotice: 'You need Manage purchases permission.' });
+      return false;
+    }
+    let deleted = 0;
+    set((current) => {
+      const remaining = current.purchases.filter((p) => {
+        if (purchaseIds.includes(p.id)) {
+          deleted++;
+          return false;
+        }
+        return true;
+      });
+      return {
+        purchases: remaining,
+        journalEntries: current.journalEntries.filter((je) => !purchaseIds.includes(je.sourceId) || je.source !== 'Purchase'),
+        auditLogs: addAudit(current, 'Bulk deleted purchases', 'Purchases', `${deleted} purchases removed.`),
+        lastNotice: `${deleted} purchase(s) deleted.`,
+      };
+    });
+    return true;
+  },
 });

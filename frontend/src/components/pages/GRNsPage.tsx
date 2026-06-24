@@ -6,14 +6,7 @@ import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { sp, br, fs, th } from '@/lib/layout';
-
-interface GRNItem { itemId: string; itemName: string; orderedQty: number; receivedQty: number; acceptedQty: number; rejectedQty: number; unit: string; }
-interface GRN {
-  id: string; grnNo: string; poReference: string; supplierId: string; supplierName: string;
-  receivedDate: string; receivedBy: string; status: string;
-  inspectionStatus: string; items: GRNItem[]; notes: string;
-  createdAt?: string; updatedAt?: string;
-}
+import type { GRN, GRNItem } from '@/lib/domain';
 
 const statuses = ['Pending','Completed','Cancelled'];
 const inspStatuses = ['Pending','Passed','Partial','Failed'];
@@ -25,19 +18,10 @@ const emptyGRN = (): GRN => ({
   receivedBy: '', status: 'Pending', inspectionStatus: 'Pending', items: [], notes: ''
 });
 
-const presetGRNs: GRN[] = [
-  { id:'GRN-P1', grnNo:'GRN-2026-001', poReference:'PO-2026-001', supplierId:'SUP-001', supplierName:'SteelCo Ltd', receivedDate:'2026-01-12', receivedBy:'Ram Sharma', status:'Completed', inspectionStatus:'Passed', items:[{ itemId:'ITM-001', itemName:'Steel Plate 6mm', orderedQty:500, receivedQty:500, acceptedQty:495, rejectedQty:5, unit:'pcs' }], notes:'All items in good condition' },
-  { id:'GRN-P2', grnNo:'GRN-2026-002', poReference:'PO-2026-002', supplierId:'SUP-002', supplierName:'MotorWorks Inc', receivedDate:'2026-01-18', receivedBy:'Sita Rai', status:'Completed', inspectionStatus:'Partial', items:[{ itemId:'ITM-002', itemName:'Motor Unit 2HP', orderedQty:50, receivedQty:48, acceptedQty:45, rejectedQty:3, unit:'pcs' }], notes:'3 units had cosmetic defects' },
-  { id:'GRN-P3', grnNo:'GRN-2026-003', poReference:'PO-2026-003', supplierId:'SUP-003', supplierName:'RubberTech', receivedDate:'2026-01-22', receivedBy:'Hari Gurung', status:'Pending', inspectionStatus:'Pending', items:[{ itemId:'ITM-003', itemName:'Rubber Gasket', orderedQty:1000, receivedQty:1000, acceptedQty:0, rejectedQty:0, unit:'pcs' }], notes:'Awaiting inspection' },
-  { id:'GRN-P4', grnNo:'GRN-2026-004', poReference:'PO-2026-004', supplierId:'SUP-004', supplierName:'FastenerPro', receivedDate:'2026-02-03', receivedBy:'Ram Sharma', status:'Completed', inspectionStatus:'Failed', items:[{ itemId:'ITM-004', itemName:'Bolt M10x30', orderedQty:2000, receivedQty:2000, acceptedQty:1500, rejectedQty:500, unit:'pcs' }], notes:'Thread mismatch on 500 units — returned to supplier' },
-  { id:'GRN-P5', grnNo:'GRN-2026-005', poReference:'PO-2026-006', supplierId:'SUP-006', supplierName:'ChipSource', receivedDate:'2026-02-17', receivedBy:'Anita Thapa', status:'Completed', inspectionStatus:'Passed', items:[{ itemId:'ITM-005', itemName:'Electronic Module X1', orderedQty:100, receivedQty:100, acceptedQty:100, rejectedQty:0, unit:'pcs' }], notes:'' },
-];
-
 export function GRNsPage() {
-  const { settings, hasPermission } = useAppStore();
+  const { settings, hasPermission, grns, addGRN, deleteGRN } = useAppStore();
   const t = (k: string) => uiText(settings.language, k);
   const canManage = hasPermission('manufacturing.manage');
-  const [records, setRecords] = useState<GRN[]>(presetGRNs);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
@@ -49,8 +33,8 @@ export function GRNsPage() {
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return records.filter(r => r.grnNo.toLowerCase().includes(q) || r.supplierName.toLowerCase().includes(q) || r.poReference.toLowerCase().includes(q));
-  }, [records, search]);
+    return grns.filter(r => r.grnNo.toLowerCase().includes(q) || r.supplierName.toLowerCase().includes(q) || r.poReference.toLowerCase().includes(q));
+  }, [grns, search]);
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
 
@@ -59,28 +43,26 @@ export function GRNsPage() {
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
-    const grn = { ...form, updatedAt: new Date().toISOString() };
     if (editing) {
-      setRecords(prev => prev.map(r => r.id === editing.id ? { ...grn, id: editing.id } : r));
-    } else {
-      setRecords(prev => [...prev, { ...grn, id: 'GRN-' + Date.now(), createdAt: new Date().toISOString() }]);
+      deleteGRN(editing.id);
     }
+    addGRN({ ...form, id: editing?.id || 'GRN-' + Date.now() });
     setShowForm(false); setEditing(null);
   };
 
-  const handleDelete = (id: string) => setRecords(prev => prev.filter(r => r.id !== id));
+  const handleDelete = (id: string) => deleteGRN(id);
   const addItem = () => { if (!itemForm.itemName.trim()) return; setForm({ ...form, items: [...form.items, { ...itemForm }] }); setItemForm(emptyItem()); setItemIdx(-1); };
   const editItem = (idx: number) => { setItemForm({ ...form.items[idx] }); setItemIdx(idx); };
   const updateItem = () => { if (itemIdx < 0) { addItem(); return; } const items = [...form.items]; items[itemIdx] = { ...itemForm }; setForm({ ...form, items }); setItemForm(emptyItem()); setItemIdx(-1); };
   const deleteItem = (idx: number) => { setForm({ ...form, items: form.items.filter((_, i) => i !== idx) }); if (itemIdx === idx) { setItemForm(emptyItem()); setItemIdx(-1); } };
 
   const kpi = useMemo(() => {
-    const totalItems = records.reduce((a, r) => a + r.items.reduce((s, i) => s + i.receivedQty, 0), 0);
-    const totalAccepted = records.reduce((a, r) => a + r.items.reduce((s, i) => s + i.acceptedQty, 0), 0);
-    const totalRejected = records.reduce((a, r) => a + r.items.reduce((s, i) => s + i.rejectedQty, 0), 0);
-    const pending = records.filter(r => r.status === 'Pending').length;
+    const totalItems = grns.reduce((a, r) => a + r.items.reduce((s, i) => s + i.receivedQty, 0), 0);
+    const totalAccepted = grns.reduce((a, r) => a + r.items.reduce((s, i) => s + i.acceptedQty, 0), 0);
+    const totalRejected = grns.reduce((a, r) => a + r.items.reduce((s, i) => s + i.rejectedQty, 0), 0);
+    const pending = grns.filter(r => r.status === 'Pending').length;
     return { totalItems, totalAccepted, totalRejected, pending };
-  }, [records]);
+  }, [grns]);
 
   return (
     <div style={{ display:'flex', flexDirection:'column', gap: sp['2xl'] }}>

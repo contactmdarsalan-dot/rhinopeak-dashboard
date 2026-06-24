@@ -41,6 +41,8 @@ describe('Permission Catalog', () => {
       'roles.manage',
       'billing.manage',
       'settings.manage',
+      'manufacturing.view',
+      'manufacturing.manage',
       'account.delete',
     ];
 

@@ -568,7 +568,7 @@ export interface JournalLine {
 export interface JournalEntry {
   id: string;
   date: string;
-  source: 'Sale' | 'Purchase' | 'Expense' | 'Receipt' | 'Payment' | 'Adjustment';
+  source: 'Sale' | 'Purchase' | 'Expense' | 'Receipt' | 'Payment' | 'Adjustment' | 'Inventory' | 'Manufacturing';
   sourceId: string;
   memo: string;
   lines: JournalLine[];
@@ -1603,6 +1603,7 @@ export interface StandardCostCard {
 export interface GRNItem {
   itemId: string; itemName: string; orderedQty: number; receivedQty: number;
   acceptedQty: number; rejectedQty: number; unit: string;
+  costPrice?: number;
 }
 
 export interface GRN {
@@ -1720,6 +1721,7 @@ export interface LandedCostSummary {
 
 export interface GDNItem {
   itemId: string; itemName: string; quantity: number; unit: string; batchNo: string;
+  costPrice?: number;
 }
 
 export interface GDN {

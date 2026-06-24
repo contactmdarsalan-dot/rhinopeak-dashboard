@@ -22,6 +22,12 @@ import {
   type TrialBalanceResponse,
   type VoucherTypeMeta,
   type VoucherType,
+  type CashFlowResponse,
+  type RatioAnalysisResponse,
+  type RatioItem,
+  type AgeingAnalysisResponse,
+  type BudgetVarianceReport,
+  type ReconciliationSummary,
 } from '@/lib/domain';
 import {
   seedAccountsInBackend,
@@ -42,9 +48,22 @@ import {
   listVouchersInBackend,
   deleteVoucherInBackend,
   validateAccountingEquationInBackend,
+  getCashFlowInBackend,
+  getFundFlowInBackend,
+  getRatioAnalysisInBackend,
+  getAgeingAnalysisInBackend,
+  getComparativeBalanceSheetInBackend,
+  listCostCentersInBackend,
+  listBudgetsInBackend,
+  getCostCenterReportInBackend,
+  getBudgetVarianceInBackend,
+  listBankStatementsInBackend,
+  importBankStatementInBackend,
+  getReconciliationSummaryInBackend,
+  reconcileStatementInBackend,
 } from '@/lib/api';
 
-type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger' | 'vat';
+type AccountingTab = 'overview' | 'coa' | 'journal' | 'vouchers' | 'trial-balance' | 'profit-loss' | 'balance-sheet' | 'ledger' | 'vat' | 'bank-rec' | 'advanced';
 
 const TABS: { id: AccountingTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -56,6 +75,8 @@ const TABS: { id: AccountingTab; label: string; icon: React.ElementType }[] = [
   { id: 'balance-sheet', label: 'Balance Sheet', icon: FileText },
   { id: 'ledger', label: 'Account Ledger', icon: ChevronRight },
   { id: 'vat', label: 'VAT Reports', icon: FileText },
+  { id: 'bank-rec', label: 'Bank Rec', icon: ArrowLeftRight },
+  { id: 'advanced', label: 'Advanced', icon: LayoutDashboard },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────
@@ -1995,6 +2016,308 @@ function VATTab() {
   );
 }
 
+// ─── Bank Reconciliation Tab ──────────────────────────────────────────
+
+function BankReconTab() {
+  const language = useAppStore((s) => s.settings.language);
+  const setActivePage = useAppStore((s) => s.setActivePage);
+  const tx = useCallback((v: string) => uiText(language, v), [language]);
+  const [summary, setSummary] = useState<ReconciliationSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    getReconciliationSummaryInBackend()
+      .then((res) => { if (!cancelled) setSummary(res as unknown as ReconciliationSummary); })
+      .catch(() => { if (!cancelled) setError('Failed to load summary'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) {
+    return (<div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:60, gap:8 }}>
+      <Loader2 size={18} className="animate-spin" style={{ color:'var(--text-muted)' }} />
+      <span style={{ color:'var(--text-muted)', fontSize:13 }}>{tx('Loading bank reconciliation...')}</span>
+    </div>);
+  }
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+      {error && <div style={{ padding:'10px 14px', borderRadius:10, background:'color-mix(in srgb, var(--danger) 10%, transparent)', color:'var(--danger)', fontSize:13, display:'flex', alignItems:'center', gap:8 }}><AlertCircle size={15} /> {error}</div>}
+      {summary && (
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:12 }}>
+          <StatTile label={tx('Total Statements')} value={summary.totalStatements} tone="accent"/>
+          <StatTile label={tx('Reconciled')} value={summary.reconciled} tone="success"/>
+          <StatTile label={tx('Partially Reconciled')} value={summary.partiallyReconciled} tone="warning"/>
+          <StatTile label={tx('Pending')} value={summary.pending} tone="neutral"/>
+        </div>
+      )}
+      <Panel>
+        <PanelHeader title={tx('Bank Reconciliation')} subtitle={tx('Match bank statements with book entries')} />
+        <div style={{ padding:24, textAlign:'center', color:'var(--text-muted)', fontSize:13 }}>
+          <p style={{ marginBottom:16 }}>{tx('Full bank reconciliation with CSV/PDF import, auto-matching, and manual matching is available.')}</p>
+          <Button onClick={() => setActivePage('bank-reconciliation')}>
+            <ArrowLeftRight size={14} /> {tx('Go to Bank Reconciliation')}
+          </Button>
+        </div>
+      </Panel>
+      {summary && summary.recentStatements && summary.recentStatements.length > 0 && (
+        <Panel>
+          <PanelHeader title={tx('Recent Statements')} subtitle={`${summary.recentStatements.length} ${tx('imported')}`} />
+          <div style={{ overflowX:'auto' }}>
+            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
+              <thead>
+                <tr style={{ borderBottom:'1px solid var(--border)', textAlign:'left' }}>
+                  <th style={{ padding:'8px 12px', color:'var(--text-muted)' }}>{tx('Account')}</th>
+                  <th style={{ padding:'8px 12px', color:'var(--text-muted)' }}>{tx('Period')}</th>
+                  <th style={{ padding:'8px 12px', textAlign:'right', color:'var(--text-muted)' }}>{tx('Opening')}</th>
+                  <th style={{ padding:'8px 12px', textAlign:'right', color:'var(--text-muted)' }}>{tx('Closing')}</th>
+                  <th style={{ padding:'8px 12px', textAlign:'center', color:'var(--text-muted)' }}>{tx('Status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.recentStatements.map((stmt) => (
+                  <tr key={stmt.statementId} style={{ borderBottom:'1px solid var(--border-subtle)' }}>
+                    <td style={{ padding:'8px 12px', fontWeight:600, color:'var(--text-primary)' }}>{stmt.bankAccountName}</td>
+                    <td style={{ padding:'8px 12px', color:'var(--text-secondary)' }}>{stmt.statementPeriod}</td>
+                    <td style={{ padding:'8px 12px', textAlign:'right', color:'var(--text-primary)' }}>{cg(stmt.openingBalance)}</td>
+                    <td style={{ padding:'8px 12px', textAlign:'right', color:'var(--text-primary)' }}>{cg(stmt.closingBalance)}</td>
+                    <td style={{ padding:'8px 12px', textAlign:'center' }}>
+                      <Badge tone={stmt.status === 'Reconciled' ? 'success' : stmt.status === 'Partially Reconciled' ? 'warning' : 'neutral'}>
+                        {tx(stmt.status)}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+    </div>
+  );
+}
+
+// ─── Advanced Reports Tab ─────────────────────────────────────────────
+
+function renderCashFlow(data: CashFlowResponse | null, tx: (v: string) => string) {
+  if (!data) return <div style={{padding:40,textAlign:'center',color:'var(--text-muted)',fontSize:13}}>{tx('No data available')}</div>;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12}}>
+        <StatTile label={tx('Opening Cash')} value={cg(data.openingCash)} tone="accent"/>
+        <StatTile label={tx('Closing Cash')} value={cg(data.closingCash)} tone="success"/>
+        <StatTile label={tx('Net Cash Change')} value={cg(data.netCashChange)} tone={data.netCashChange>=0?'success':'danger'}/>
+      </div>
+      <Panel>
+        <PanelHeader title={tx('Operating Activities')} subtitle={tx('Indirect Method')}/>
+        <div style={{padding:16,display:'flex',flexDirection:'column',gap:8,fontSize:13}}>
+          <div style={{display:'flex',justifyContent:'space-between'}}><span>Net Profit</span><strong>{cg(data.operatingActivities.netProfit)}</strong></div>
+          <div style={{display:'flex',justifyContent:'space-between',paddingLeft:12,color:'var(--text-secondary)'}}><span>Depreciation Adjustment</span><span>{cg(data.operatingActivities.adjustments.depreciation)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',paddingLeft:12,color:'var(--text-secondary)'}}><span>Changes in Receivables</span><span>{cg(data.operatingActivities.adjustments.changesInReceivables)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',paddingLeft:12,color:'var(--text-secondary)'}}><span>Changes in Payables</span><span>{cg(data.operatingActivities.adjustments.changesInPayables)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',paddingLeft:12,color:'var(--text-secondary)'}}><span>Changes in Inventory</span><span>{cg(data.operatingActivities.adjustments.changesInInventory)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,borderTop:'1px solid var(--border)',paddingTop:8,marginTop:4}}><span>Net Cash from Operating Activities</span><span>{cg(data.operatingActivities.netCashFromOperations)}</span></div>
+        </div>
+      </Panel>
+      <Panel>
+        <PanelHeader title={tx('Investing & Financing Activities')}/>
+        <div style={{padding:16,display:'flex',flexDirection:'column',gap:8,fontSize:13}}>
+          <div style={{display:'flex',justifyContent:'space-between'}}><span>Net Cash from Investing Activities</span><strong>{cg(data.investingActivities.netCashFromInvesting)}</strong></div>
+          <div style={{display:'flex',justifyContent:'space-between'}}><span>Net Cash from Financing Activities</span><strong>{cg(data.financingActivities.netCashFromFinancing)}</strong></div>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function renderRatios(data: RatioAnalysisResponse | null) {
+  if (!data) return <div style={{padding:40,textAlign:'center',color:'var(--text-muted)',fontSize:13}}>No data available</div>;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      {Object.entries(data.ratios).map(([category, ratios]: [string, Record<string, RatioItem>]) => (
+        <Panel key={category} style={{padding:0}}>
+          <PanelHeader title={category.toUpperCase() + ' RATIOS'}/>
+          <div style={{overflowX:'auto'}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+              <thead><tr style={{borderBottom:'1px solid var(--border)',textAlign:'left'}}>
+                <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>Ratio</th>
+                <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>Formula</th>
+                <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>Benchmark</th>
+                <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>Value</th>
+              </tr></thead>
+              <tbody>
+                {Object.entries(ratios).map(([name, r]: [string, RatioItem]) => (
+                  <tr key={name} style={{borderBottom:'1px solid var(--border-subtle)'}}>
+                    <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{name.replace(/([A-Z])/g, ' $1')}</td>
+                    <td style={{padding:'8px 12px',color:'var(--text-secondary)'}}>{r.formula}</td>
+                    <td style={{padding:'8px 12px',color:'var(--text-muted)'}}>{r.benchmark}</td>
+                    <td style={{padding:'8px 12px',textAlign:'right',fontWeight:700,color:'var(--text-primary)'}}>{r.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function renderAging(data: AgeingAnalysisResponse | null, tx: (v: string) => string) {
+  if (!data) return <div style={{padding:40,textAlign:'center',color:'var(--text-muted)',fontSize:13}}>{tx('No data available')}</div>;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      <StatTile label={tx('Total Outstanding')} value={cg(data.totalAmount)} tone="warning"/>
+      <Panel>
+        <PanelHeader title={tx('Ageing Buckets')} subtitle={tx('Outstanding time distribution')}/>
+        <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+          <thead><tr style={{borderBottom:'1px solid var(--border)',textAlign:'left'}}>
+            <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>{tx('Time Range')}</th>
+            <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Invoices')}</th>
+            <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Amount')}</th>
+          </tr></thead>
+          <tbody>
+            {data.buckets.map((b, idx) => (
+              <tr key={idx} style={{borderBottom:'1px solid var(--border-subtle)'}}>
+                <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{b.label}</td>
+                <td style={{padding:'8px 12px',textAlign:'right',color:'var(--text-secondary)'}}>{b.count}</td>
+                <td style={{padding:'8px 12px',textAlign:'right',fontWeight:700,color:'var(--text-primary)'}}>{cg(b.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </Panel>
+    </div>
+  );
+}
+
+function renderCostCenters(data: Record<string, unknown>[] | null, tx: (v: string) => string) {
+  if (!data || data.length === 0) return <div style={{padding:40,textAlign:'center',color:'var(--text-muted)',fontSize:13}}>{tx('No cost center data available')}</div>;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      {data.map((cc, idx) => (
+        <Panel key={idx}>
+          <PanelHeader title={(cc.name as string) || (cc.costCenterId as string)} subtitle={tx('Cost Center Report')}/>
+          <div style={{padding:16}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(130px, 1fr))',gap:16,marginBottom:16}}>
+              <StatTile label="Budget Amount" value={cg(cc.budgetAmount as number)} tone="neutral"/>
+              <StatTile label="Actual Amount" value={cg(cc.actualAmount as number)} tone="accent"/>
+              <StatTile label="Variance" value={cg(cc.variance as number)} tone={(cc.variance as number)>=0?'success':'danger'}/>
+            </div>
+          </div>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function renderBudgets(data: BudgetVarianceReport | null, tx: (v: string) => string) {
+  if (!data) return <div style={{padding:40,textAlign:'center',color:'var(--text-muted)',fontSize:13}}>{tx('No budget data available')}</div>;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:12}}>
+        <StatTile label={tx('Total Budgeted')} value={cg(data.totalBudgeted)} tone="accent"/>
+        <StatTile label={tx('Total Actual')} value={cg(data.totalActual)} tone="neutral"/>
+        <StatTile label={tx('Total Variance')} value={cg(data.totalVariance)} tone={data.totalVariance>=0?'success':'danger'}/>
+      </div>
+      <Panel>
+        <PanelHeader title={tx('Budget Variance Report')}/>
+        <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+          <thead><tr style={{borderBottom:'1px solid var(--border)',textAlign:'left'}}>
+            <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>{tx('Budget')}</th>
+            <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>{tx('Category')}</th>
+            <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Budgeted')}</th>
+            <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Actual')}</th>
+            <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Variance')}</th>
+            <th style={{padding:'8px 12px',textAlign:'center',color:'var(--text-muted)'}}>{tx('Status')}</th>
+          </tr></thead>
+          <tbody>
+            {data.budgets?.map((b) => (
+              <tr key={b.budgetId} style={{borderBottom:'1px solid var(--border-subtle)'}}>
+                <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{b.name}</td>
+                <td style={{padding:'8px 12px',color:'var(--text-secondary)'}}>{b.category}</td>
+                <td style={{padding:'8px 12px',textAlign:'right',color:'var(--text-primary)'}}>{cg(b.budgetedAmount)}</td>
+                <td style={{padding:'8px 12px',textAlign:'right',color:'var(--text-primary)'}}>{cg(b.actualAmount)}</td>
+                <td style={{padding:'8px 12px',textAlign:'right',color:b.variance>=0?'var(--success)':'var(--danger)'}}>{cg(b.variance)} ({b.variancePercent}%)</td>
+                <td style={{padding:'8px 12px',textAlign:'center'}}>
+                  <Badge tone={b.status==='Under Budget'?'success':b.status==='On Track'?'info':'warning'}>{tx(b.status)}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </Panel>
+    </div>
+  );
+}
+
+function AdvancedTab() {
+  const language = useAppStore((s) => s.settings.language);
+  const tx = useCallback((v: string) => uiText(language, v), [language]);
+  const [activeSub, setActiveSub] = useState<'cashflow'|'ratios'|'ageing'|'costcenters'|'budgets'>('cashflow');
+  const [cfData, setCfData] = useState<CashFlowResponse | null>(null);
+  const [ratioData, setRatioData] = useState<RatioAnalysisResponse | null>(null);
+  const [agingData, setAgingData] = useState<AgeingAnalysisResponse | null>(null);
+  const [ccData, setCcData] = useState<Record<string, unknown>[] | null>(null);
+  const [budgetData, setBudgetData] = useState<BudgetVarianceReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async (sub: string) => {
+    setLoading(true); setError('');
+    try {
+      if (sub === 'cashflow') setCfData(await getCashFlowInBackend() as CashFlowResponse);
+      else if (sub === 'ratios') setRatioData(await getRatioAnalysisInBackend() as RatioAnalysisResponse);
+      else if (sub === 'ageing') setAgingData(await getAgeingAnalysisInBackend('Receivables') as AgeingAnalysisResponse);
+      else if (sub === 'costcenters') setCcData((await getCostCenterReportInBackend()).report as unknown as Record<string, unknown>[]);
+      else if (sub === 'budgets') setBudgetData((await getBudgetVarianceInBackend()).report as BudgetVarianceReport);
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed to load'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(activeSub); }, [activeSub, load]);
+
+  const subs = [
+    { id: 'cashflow' as const, label: 'Cash Flow' },
+    { id: 'ratios' as const, label: 'Ratios' },
+    { id: 'ageing' as const, label: 'Aging' },
+    { id: 'costcenters' as const, label: 'Cost Centers' },
+    { id: 'budgets' as const, label: 'Budgets' },
+  ];
+
+  const renderData = () => {
+    if (loading) return <div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 className="animate-spin" style={{color:'var(--text-muted)'}}/></div>;
+    if (error) return <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--danger) 10%, transparent)',color:'var(--danger)',fontSize:13,display:'flex',alignItems:'center',gap:8}}><AlertCircle size={15}/>{error}</div>;
+
+    switch (activeSub) {
+      case 'cashflow': return renderCashFlow(cfData, tx);
+      case 'ratios': return renderRatios(ratioData);
+      case 'ageing': return renderAging(agingData, tx);
+      case 'costcenters': return renderCostCenters(ccData, tx);
+      case 'budgets': return renderBudgets(budgetData, tx);
+      default: return null;
+    }
+  };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+      <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+        {subs.map((s) => (
+          <UIButton key={s.id} variant={activeSub === s.id ? 'default' : 'ghost'} size="sm" onClick={() => setActiveSub(s.id)}>
+            {tx(s.label)}
+          </UIButton>
+        ))}
+      </div>
+      <Panel>
+        <PanelHeader title={tx(subs.find((s) => s.id === activeSub)?.label ?? '')} />
+        {renderData()}
+      </Panel>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────
 
 const TAB_COMPONENTS: Record<AccountingTab, React.ElementType> = {
@@ -2007,6 +2330,8 @@ const TAB_COMPONENTS: Record<AccountingTab, React.ElementType> = {
   'balance-sheet': BalanceSheetTab,
   ledger: LedgerTab,
   vat: VATTab,
+  'bank-rec': BankReconTab,
+  advanced: AdvancedTab,
 };
 
 export function AccountingPage() {

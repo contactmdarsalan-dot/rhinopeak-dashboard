@@ -16,6 +16,9 @@ import type {
   DocumentAttachment,
   Expense,
   FeatureFlag,
+  GRN,
+  GDN,
+  WorkOrder,
   GeneratedReport,
   InventoryMovement,
   InventoryProduct,
@@ -89,6 +92,9 @@ export interface BackendBootstrap {
   inventory: InventoryProduct[];
   inventoryCategories?: string[];
   inventoryMovements: InventoryMovement[];
+  grns?: GRN[];
+  gdns?: GDN[];
+  workOrders?: WorkOrder[];
   reports: GeneratedReport[];
   auditLogs: AuditLog[];
   billingHistory: BillingRecord[];

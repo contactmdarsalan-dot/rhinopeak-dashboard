@@ -1,125 +1,13 @@
-import { useState, useEffect, useRef, useMemo, useCallback, type DependencyList } from 'react';
-import { useAppStore } from '@/lib/store';
-import { planLimits } from '@/lib/domain';
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-export function useDebounce<T>(value: T, delay = 300): T {
-  const [debounced, setDebounced] = useState(value);
+export function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
+    const timer = setTimeout(() => setDebouncedValue(value), delay);
     return () => clearTimeout(timer);
   }, [value, delay]);
-  return debounced;
-}
-
-export function useSearch<T>(
-  items: T[],
-  fields: (keyof T)[],
-  initial = '',
-  debounceMs = 250,
-) {
-  const [query, setQuery] = useState(initial);
-  const debouncedQuery = useDebounce(query, debounceMs);
-  const searchLower = debouncedQuery.toLowerCase();
-
-  const filtered = useMemo(
-    () => {
-      if (!searchLower) return items;
-      return items.filter((item) =>
-        fields.some((field) => {
-          const value = item[field];
-          if (typeof value === 'string') return value.toLowerCase().includes(searchLower);
-          if (typeof value === 'number') return String(value).includes(searchLower);
-          if (Array.isArray(value)) return value.some((v) => String(v).toLowerCase().includes(searchLower));
-          return false;
-        }),
-      );
-    },
-    [items, searchLower, fields],
-  );
-
-  return { query, setQuery, filtered, debouncedQuery };
-}
-
-export function usePagination<T>(items: T[], pageSize = 10) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-
-  const clampedPage = Math.min(currentPage, totalPages);
-  const startIndex = (clampedPage - 1) * pageSize;
-  const paginatedItems = useMemo(
-    () => items.slice(startIndex, startIndex + pageSize),
-    [items, startIndex, pageSize],
-  );
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCurrentPage((prev) => Math.min(prev, totalPages));
-  }, [totalPages]);
-
-  return {
-    currentPage: clampedPage,
-    setCurrentPage,
-    totalPages,
-    paginatedItems,
-    startIndex,
-    endIndex: Math.min(startIndex + pageSize, items.length),
-    totalItems: items.length,
-    hasNext: clampedPage < totalPages,
-    hasPrev: clampedPage > 1,
-    next: () => setCurrentPage((p) => Math.min(totalPages, p + 1)),
-    prev: () => setCurrentPage((p) => Math.max(1, p - 1)),
-    goTo: setCurrentPage,
-  };
-}
-
-export function usePlanGate(feature: string, page: string) {
-  const plan = useAppStore((s) => s.plan);
-  const setActivePage = useAppStore((s) => s.setActivePage);
-  const canPro = plan === 'pro';
-
-  const gate = useCallback(() => {
-    if (!canPro) {
-      setActivePage(page as never);
-      return false;
-    }
-    return true;
-  }, [canPro, page, setActivePage]);
-
-  return { canPro, gate, plan };
-}
-
-export function useFreeLimit(key: keyof typeof planLimits, count: number) {
-  const plan = useAppStore((s) => s.plan);
-  const setActivePage = useAppStore((s) => s.setActivePage);
-  const limit = plan === 'pro' ? Infinity : planLimits[key];
-  const isLimited = plan === 'free' && count >= limit;
-
-  const checkLimit = useCallback(() => {
-    if (isLimited) {
-      setActivePage('billing' as never);
-      return false;
-    }
-    return true;
-  }, [isLimited, setActivePage]);
-
-  return { limit, isLimited, checkLimit };
-}
-
-export function useKeyboardShortcut(key: string, handler: () => void) {
-  const stableHandler = useRef(handler);
-  useEffect(() => {
-    stableHandler.current = handler;
-  });
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === key) {
-        event.preventDefault();
-        stableHandler.current();
-      }
-    };
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, [key]);
+  return debouncedValue;
 }
 
 export function useMediaQuery(query: string): boolean {
@@ -138,57 +26,55 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function useMemoCompare<T>(factory: () => T, _deps: DependencyList, _compare: (a: T, b: T) => boolean): T {
-  return factory();
+export interface Shortcut {
+  key: string;
+  ctrl?: boolean;
+  shift?: boolean;
+  alt?: boolean;
+  label: string;
+  description: string;
+  action: () => void;
 }
 
-export function useInterval(callback: () => void, delay: number | null) {
-  const savedCallback = useRef(callback);
-  useEffect(() => { savedCallback.current = callback; });
-  useEffect(() => {
-    if (delay === null) return;
-    const id = setInterval(() => savedCallback.current(), delay);
-    return () => clearInterval(id);
-  }, [delay]);
-}
+const SHORTCUTS_KEY = 'rhinopeak-shortcuts-enabled';
 
-export function useSetState<S extends Record<string, unknown>>(initial: S): [S, (patch: Partial<S> | ((prev: S) => Partial<S>)) => void] {
-  const [state, setState] = useState<S>(initial);
-  const setPartial = useCallback((patch: Partial<S> | ((prev: S) => Partial<S>)) => {
-    setState((prev) => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }));
-  }, []);
-  return [state, setPartial];
-}
+export function useKeyboardShortcuts(shortcuts: Shortcut[]) {
+  const [enabled, setEnabled] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return localStorage.getItem(SHORTCUTS_KEY) !== 'false';
+  });
 
-export interface SortConfig<T> {
-  key: keyof T;
-  direction: 'asc' | 'desc';
-}
-
-export function useSort<T>(items: T[], defaultKey: keyof T, defaultDir: 'asc' | 'desc' = 'asc') {
-  const [sort, setSort] = useState<SortConfig<T>>({ key: defaultKey, direction: defaultDir });
-
-  const sorted = useMemo(() => {
-    const sortedItems = [...items];
-    sortedItems.sort((a, b) => {
-      const aVal = a[sort.key];
-      const bVal = b[sort.key];
-      let cmp = 0;
-      if (typeof aVal === 'number' && typeof bVal === 'number') cmp = aVal - bVal;
-      else if (typeof aVal === 'string' && typeof bVal === 'string') cmp = aVal.localeCompare(bVal);
-      else cmp = String(aVal).localeCompare(String(bVal));
-      return sort.direction === 'desc' ? -cmp : cmp;
+  const toggle = useCallback(() => {
+    setEnabled((prev) => {
+      const next = !prev;
+      localStorage.setItem(SHORTCUTS_KEY, String(next));
+      return next;
     });
-    return sortedItems;
-  }, [items, sort]);
-
-  const toggleSort = useCallback((key: keyof T) => {
-    setSort((prev) => ({
-      key,
-      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
-    }));
   }, []);
 
-  return { sorted, sort, toggleSort };
+  useEffect(() => {
+    if (!enabled) return;
+    const handler = (e: KeyboardEvent) => {
+      for (const s of shortcuts) {
+        const ctrl = s.ctrl ?? false;
+        const shift = s.shift ?? false;
+        const alt = s.alt ?? false;
+        if (
+          e.key.toLowerCase() === s.key.toLowerCase() &&
+          e.ctrlKey === ctrl &&
+          e.shiftKey === shift &&
+          e.altKey === alt &&
+          !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)
+        ) {
+          e.preventDefault();
+          s.action();
+          return;
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [enabled, shortcuts]);
+
+  return { enabled, toggle };
 }

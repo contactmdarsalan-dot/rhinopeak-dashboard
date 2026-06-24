@@ -1,13 +1,15 @@
 import { vi } from 'vitest';
 import { emptySettings, systemWorkspaceRoles } from '@/lib/domain';
 import type {
-  Sale, Customer, InventoryProduct, InventoryMovement, PlanType, PermissionKey
+  Sale, Customer, Supplier, InventoryProduct, InventoryMovement, PlanType, PermissionKey,
+  GDN, GRN
 } from '@/lib/domain';
 
 export interface MockStoreOverrides {
   plan?: PlanType;
   sales?: Sale[];
   customers?: Customer[];
+  suppliers?: Supplier[];
   inventory?: InventoryProduct[];
   inventoryMovements?: InventoryMovement[];
   hasPermission?: (permission: PermissionKey) => boolean;
@@ -58,7 +60,7 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
       { id: 'CUST-001', name: 'Test Customer', email: 'test@test.com', phone: '9800000001', address: '', notes: '', tags: [], totalSpent: 0, orders: 0, lastOrder: today, segment: 'Occasional' as const, birthday: '' },
       { id: 'CUST-002', name: 'Credit Customer', email: 'credit@test.com', phone: '9800000002', address: '', notes: '', tags: [], totalSpent: 0, orders: 0, lastOrder: today, segment: 'Occasional' as const, birthday: '' },
     ],
-    suppliers: [], creditLedger: [],
+    suppliers: overrides.suppliers ?? [] as Supplier[], creditLedger: [],
     inventory: overrides.inventory ?? [
       { id: 'P1', name: 'Milk', sku: '', category: 'Dairy', stock: 25, reorderLevel: 5, price: 120, costPrice: 95, supplier: '', status: 'In Stock' as const, unit: 'ltr' },
       { id: 'P2', name: 'Rice', sku: '', category: 'Grocery', stock: 2, reorderLevel: 10, price: 80, costPrice: 60, supplier: '', status: 'Low Stock' as const, unit: 'kg' },
@@ -104,6 +106,9 @@ export function createMockStore(overrides: MockStoreOverrides = {}) {
     addCustomerAddress: vi.fn(() => ({ id: 'new-addr' })), updateCustomerAddress: vi.fn(), deleteCustomerAddress: vi.fn(),
     addInvoiceNumberSeries: vi.fn(() => ({ id: 'new-ser' })), updateInvoiceNumberSeries: vi.fn(), deleteInvoiceNumberSeries: vi.fn(),
     convertCurrency: vi.fn((amount: number) => amount),
+    gdns: [] as GDN[], grns: [] as GRN[],
+    addGDN: vi.fn(() => true), deleteGDN: vi.fn(() => true),
+    addGRN: vi.fn(() => true), deleteGRN: vi.fn(() => true),
   };
 }
 

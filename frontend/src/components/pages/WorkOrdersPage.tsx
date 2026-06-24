@@ -12,10 +12,6 @@ import { useAppStore } from '@/lib/store';
 import { sp, br, fs, th } from '@/lib/layout';
 import type { WorkOrder, WorkOrderOperation, MaterialCheckItem, BOM, InventoryProduct } from '@/lib/domain';
 
-interface WorkOrderExt extends WorkOrder {
-  operations: WorkOrderOperation[];
-}
-
 const priorities = ['Low', 'Medium', 'High', 'Critical'] as const;
 const woStatuses = ['Draft', 'Released', 'In Progress', 'Completed', 'Closed', 'Cancelled'] as const;
 
@@ -29,7 +25,7 @@ const presetOps2: WorkOrderOperation[] = [
   { operationNo: 20, operationName: 'Fine Finish', workCenterId: 'WC-MIL02', workCenterName: 'CNC Milling #2', plannedSetupMin: 20, plannedRunMin: 60, status: 'Completed', operatorName: 'Hari G.', startedAt: '2026-01-10T10:00', completedAt: '2026-01-10T11:10' },
 ];
 
-const presets: WorkOrderExt[] = [
+const presets: WorkOrder[] = [
   { id: 'WO-A', orderNo: 'WO-2026-001', productId: 'P001', productName: 'Assembly A', bomId: 'BOM-001', bomVersion: '1.0', routingId: 'ROUTING-001', quantity: 500, quantityProduced: 320, quantityScrapped: 8, scheduledStart: '2026-01-15', scheduledEnd: '2026-01-20', actualStart: '2026-01-15', actualEnd: '', priority: 'High', status: 'In Progress', notes: 'Rush order for client A', operations: presetOps, workCenterId: 'WC-ASM01', workCenterName: 'Assembly Line #1', createdAt: '' },
   { id: 'WO-B', orderNo: 'WO-2026-002', productId: 'P002', productName: 'Sub-assembly B', bomId: 'BOM-002', bomVersion: '2.1', routingId: 'ROUTING-002', quantity: 200, quantityProduced: 200, quantityScrapped: 3, scheduledStart: '2026-01-10', scheduledEnd: '2026-01-14', actualStart: '2026-01-10', actualEnd: '2026-01-13', priority: 'Medium', status: 'Completed', notes: 'Standard production run', operations: presetOps2, workCenterId: 'WC-MIL01', workCenterName: 'CNC Milling #1', createdAt: '' },
   { id: 'WO-C', orderNo: 'WO-2026-003', productId: 'P003', productName: 'Engine Block', bomId: 'BOM-003', bomVersion: '1.0', routingId: 'ROUTING-003', quantity: 50, quantityProduced: 0, quantityScrapped: 0, scheduledStart: '2026-02-01', scheduledEnd: '2026-02-10', actualStart: '', actualEnd: '', priority: 'Low', status: 'Draft', notes: 'New product line', operations: [
@@ -54,7 +50,6 @@ const sampleInventory: InventoryProduct[] = [
   { id: 'C003', name: 'Rubber Gasket', sku: 'RG-001', category: 'Raw', stock: 30, reorderLevel: 100, price: 0, costPrice: 2, supplier: '', status: 'Low Stock' },
   { id: 'C004', name: 'Bolt M10', sku: 'BT-M10', category: 'Hardware', stock: 0, reorderLevel: 200, price: 0, costPrice: 0.8, supplier: '', status: 'Out of Stock' },
 ];
-
 
 function statusBadge(s: string) {
   const c = statusColor[s] || 'var(--text-muted)';
@@ -90,14 +85,17 @@ function calcGanttWidth(start: string, end: string, dayW: number): number {
   return days * dayW;
 }
 
-
 export function WorkOrdersPage() {
-  const { settings, hasPermission } = useAppStore();
+  const { settings, hasPermission, workOrders, addWorkOrder, updateWorkOrder, deleteWorkOrder } = useAppStore();
   const t = (k: string) => uiText(settings.language, k);
   const canManage = hasPermission('manufacturing.manage');
 
+  const [records, setRecords] = useState<WorkOrder[]>(() => {
+    const stored = useAppStore.getState().workOrders;
+    return stored.length > 0 ? stored : presets;
+  });
+
   const [tab, setTab] = useState<Tab>('list');
-  const [records, setRecords] = useState<WorkOrderExt[]>(presets);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
@@ -168,7 +166,6 @@ export function WorkOrdersPage() {
     return { start: minDate, end: maxDate };
   }, [ganttRecords]);
 
-
   const ganttDayCount = useMemo(() =>
     Math.max(1, Math.ceil((ganttRange.end.getTime() - ganttRange.start.getTime()) / (1000 * 60 * 60 * 24)))
   , [ganttRange]);
@@ -190,22 +187,26 @@ export function WorkOrdersPage() {
     return ganttWorkCenters.map(wc => ({ wcId: wc.id, wcName: wc.name, orders: ganttRecords.filter(r => r.workCenterId === wc.id) }));
   }, [ganttWorkCenters, ganttRecords]);
 
-  const openMaterialCheck = (wo: WorkOrderExt) => {
+  const openMaterialCheck = (wo: WorkOrder) => {
     setMatCheckItems(checkMaterialAvailability(wo.bomId, wo.quantity));
     setMatCheckTitle(wo.orderNo + ' - ' + wo.productName);
     setShowMatModal(true);
   };
 
-  const openOpsTracking = (wo: WorkOrderExt) => {
+  const openOpsTracking = (wo: WorkOrder) => {
     setOpsTrackingId(wo.id);
     setShowOpsModal(true);
   };
 
   const updateOpStatus = (woId: string, opNo: number, updates: Partial<WorkOrderOperation>) => {
-    setRecords(prev => prev.map(wo => {
-      if (wo.id !== woId) return wo;
-      return { ...wo, operations: (wo.operations || []).map(op => op.operationNo === opNo ? { ...op, ...updates } : op) };
-    }));
+    const wo = records.find(r => r.id === woId);
+    if (!wo) return;
+    const updated: WorkOrder = {
+      ...wo,
+      operations: (wo.operations || []).map(op => op.operationNo === opNo ? { ...op, ...updates } : op),
+    };
+    updateWorkOrder(woId, updated);
+    setRecords(prev => prev.map(r => r.id === woId ? updated : r));
   };
 
   const currentOpsWorkOrder = useMemo(() => {
@@ -223,7 +224,7 @@ export function WorkOrdersPage() {
     setFWcId(''); setFWcName('');
   };
 
-  const openModal = (wo?: WorkOrderExt) => {
+  const openModal = (wo?: WorkOrder) => {
     if (wo) {
       setEditingId(wo.id); setFONo(wo.orderNo); setFProdId(wo.productId);
       setFProdName(wo.productName); setFBomId(wo.bomId); setFBomVer(wo.bomVersion);
@@ -240,7 +241,7 @@ export function WorkOrdersPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const now = new Date().toISOString();
-    const record: WorkOrderExt = {
+    const record: WorkOrder = {
       id: editingId || 'WO-' + Date.now().toString(36),
       orderNo: fONo || 'WO-' + now.slice(0, 10),
       productId: fProdId, productName: fProdName,
@@ -254,12 +255,20 @@ export function WorkOrdersPage() {
       operations: editingId ? (records.find(r => r.id === editingId)?.operations || []) : [],
       createdAt: now, updatedAt: now,
     };
-    if (editingId) setRecords(prev => prev.map(r => r.id === editingId ? { ...r, ...record } : r));
-    else setRecords(prev => [record, ...prev]);
+    if (editingId) {
+      updateWorkOrder(editingId, record);
+      setRecords(prev => prev.map(r => r.id === editingId ? { ...r, ...record } : r));
+    } else {
+      addWorkOrder(record);
+      setRecords(prev => [record, ...prev]);
+    }
     setShowModal(false); reset();
   };
 
-  const handleDelete = (id: string) => setRecords(prev => prev.filter(r => r.id !== id));
+  const handleDelete = (id: string) => {
+    deleteWorkOrder(id);
+    setRecords(prev => prev.filter(r => r.id !== id));
+  };
 
   const opStatusIcon = (s: string) => {
     switch (s) {
@@ -269,7 +278,6 @@ export function WorkOrdersPage() {
       default: return <StopCircle size={13} color="var(--text-muted)" />;
     }
   };
-
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
@@ -303,7 +311,6 @@ export function WorkOrdersPage() {
           </button>
         ))}
       </div>
-
 
       {tab === 'list' && (
         <>
@@ -367,7 +374,6 @@ export function WorkOrdersPage() {
           </Panel>
         </>
       )}
-
 
       {tab === 'gantt' && (
         <Panel>
@@ -448,7 +454,6 @@ export function WorkOrdersPage() {
         </Panel>
       )}
 
-
       {showModal && (
         <Modal title={editingId ? t('Edit Work Order') : t('Add Work Order')} onClose={() => { setShowModal(false); reset(); }}>
           <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
@@ -478,7 +483,6 @@ export function WorkOrdersPage() {
           </form>
         </Modal>
       )}
-
 
       {showOpsModal && currentOpsWorkOrder && (
         <Modal title={'Operations - ' + currentOpsWorkOrder.orderNo} onClose={() => { setShowOpsModal(false); setOpsTrackingId(null); }}>
@@ -544,7 +548,6 @@ export function WorkOrdersPage() {
           </div>
         </Modal>
       )}
-
 
       {showMatModal && (
         <Modal title={'Material Availability - ' + matCheckTitle} onClose={() => { setShowMatModal(false); setMatCheckItems([]); }}>
