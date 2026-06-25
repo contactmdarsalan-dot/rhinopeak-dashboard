@@ -26,22 +26,23 @@ CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 FROM deps AS production
 
-# Install Chromium browser and system dependencies for server-side PDF generation
-# The browser is installed to /opt/ms-playwright (world-readable) so the
-# non-root appuser can launch it at runtime.
+# Install Chromium system dependencies for server-side PDF generation.
+# The ~175 MiB Chromium browser download is deferred to the entrypoint
+# script so the Docker build does not time out on Coolify.
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN python -m playwright install-deps chromium && \
-    python -m playwright install chromium && \
-    chmod -R a+rX /opt/ms-playwright && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 1001 appgroup \
     && useradd --system --uid 1001 --gid appgroup --home-dir /app appuser \
-    && mkdir -p /app/data \
-    && chown -R appuser:appgroup /app
+    && mkdir -p /app/data /opt/ms-playwright \
+    && chown -R appuser:appgroup /app /opt/ms-playwright
 
 COPY --chown=appuser:appgroup backend/ /app/
 
+# Entrypoint defers slow Chromium download to container startup
+COPY backend/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 ENV RHINOPEAK_HOST=0.0.0.0 \
     RHINOPEAK_PORT=8000
 
@@ -51,4 +52,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/api/health/ready || exit 1
 
 USER appuser
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["gunicorn", "--config", "gunicorn.conf.py"]
