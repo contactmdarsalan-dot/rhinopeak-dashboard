@@ -21,8 +21,9 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com",
-  `connect-src 'self' blob: ${apiOrigin} http://localhost:8000 http://127.0.0.1:8000`,
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://accounts.google.com",
+  "frame-src 'self' https://accounts.google.com",
+  `connect-src 'self' blob: ${apiOrigin} http://localhost:8000 http://127.0.0.1:8000 https://accounts.google.com`,
 ].join("; ");
 
 const securityHeaders = [

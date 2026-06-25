@@ -999,11 +999,16 @@ interface GoogleSignInButtonProps {
 
 function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [scriptFailed, setScriptFailed] = useState(false);
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
+  onSuccessRef.current = onSuccess;
+  onErrorRef.current = onError;
 
   useEffect(() => {
     let active = true;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-    // Check if script is already loaded, otherwise append it
     const existingScript = document.getElementById('google-gsi-script');
     if (!existingScript) {
       const script = document.createElement('script');
@@ -1011,6 +1016,15 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
       script.defer = true;
+      script.onload = () => {
+        if (active && window.google) initGoogle();
+      };
+      script.onerror = () => {
+        if (active) {
+          setScriptFailed(true);
+          onErrorRef.current('Google Sign-In script could not be loaded. It may be blocked by an ad blocker, browser extension, or Content Security Policy.');
+        }
+      };
       document.body.appendChild(script);
     }
 
@@ -1024,7 +1038,7 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
           client_id: clientId,
           callback: (response: { credential: string }) => {
             if (active && response.credential) {
-              onSuccess(response.credential);
+              onSuccessRef.current(response.credential);
             }
           },
         });
@@ -1040,9 +1054,15 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
         }
       } catch (err) {
         console.error('Google Auth Init Error:', err);
-        onError(err instanceof Error ? err.message : 'Google script failed to initialize');
+        setScriptFailed(true);
+        onErrorRef.current(err instanceof Error ? err.message : 'Google script failed to initialize');
       }
     };
+
+    if (window.google) {
+      initGoogle();
+      return;
+    }
 
     const interval = setInterval(() => {
       if (window.google) {
@@ -1051,11 +1071,28 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
       }
     }, 100);
 
+    timeoutId = setTimeout(() => {
+      clearInterval(interval);
+      if (!window.google && active) {
+        setScriptFailed(true);
+        onErrorRef.current('Google Sign-In did not load in time. Ensure accounts.google.com is accessible and not blocked.');
+      }
+    }, 15000);
+
     return () => {
       active = false;
+      if (timeoutId) clearTimeout(timeoutId);
       clearInterval(interval);
     };
-  }, [onSuccess, onError, text]);
+  }, [text]);
+
+  if (scriptFailed) {
+    return (
+      <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4 text-center text-sm text-[var(--text-muted)]">
+        Sign in with Google is unavailable. It may be blocked by an ad blocker or browser privacy settings.
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className="w-full min-h-[44px] flex justify-center mt-4" />;
 }
@@ -1247,22 +1284,22 @@ function LoginFlow() {
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? copy.login.working : mode === 'reset' ? <>{copy.login.resetSubmit} <ArrowRight size={16} /></> : <>{copy.login.submit} <ArrowRight size={16} /></>}
             </Button>
-
-            {mode === 'login' && (
-              <>
-                <div className="relative flex py-2 items-center">
-                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-                  <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
-                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-                </div>
-                <GoogleSignInButton
-                  text="signin_with"
-                  onSuccess={handleGoogleSuccess}
-                  onError={(err) => setError(err)}
-                />
-              </>
-            )}
           </form>
+
+          {mode === 'login' && (
+            <>
+              <div className="relative flex py-2 items-center">
+                <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+                <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
+                <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+              </div>
+              <GoogleSignInButton
+                text="signin_with"
+                onSuccess={handleGoogleSuccess}
+                onError={(err) => setError(err)}
+              />
+            </>
+          )}
 
           {(message || error) && (
             <div className={`mt-7 rounded-xl border p-4 text-sm ${error ? 'border-[var(--danger-bg)] bg-[var(--danger-bg)] text-[var(--danger-text)]' : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)]'}`}>
@@ -1362,78 +1399,82 @@ function RegisterFlow() {
           </div>
         </motion.div>
 
-        <motion.form
+        <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          onSubmit={submit}
-          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-[var(--shadow-soft)]"
+          className="flex flex-col gap-4"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.name}</label>
-              <div className="relative">
-                <UserRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input value={form.name} onChange={(event) => set('name', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.namePlaceholder} required />
+          <form
+            onSubmit={submit}
+            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-[var(--shadow-soft)]"
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.name}</label>
+                <div className="relative">
+                  <UserRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input value={form.name} onChange={(event) => set('name', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.namePlaceholder} required />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.email}</label>
+                <div className="relative">
+                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input type="email" value={form.email} onChange={(event) => set('email', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.emailPlaceholder} required />
+                </div>
               </div>
             </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.email}</label>
+
+            <div className="mt-4">
+              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessName}</label>
               <div className="relative">
-                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input type="email" value={form.email} onChange={(event) => set('email', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.emailPlaceholder} required />
+                <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input value={form.businessName} onChange={(event) => set('businessName', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.businessNamePlaceholder} required />
               </div>
             </div>
-          </div>
 
-          <div className="mt-4">
-            <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessName}</label>
-            <div className="relative">
-              <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input value={form.businessName} onChange={(event) => set('businessName', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.businessNamePlaceholder} required />
+            <div className="mt-4">
+              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.password}</label>
+              <div className="relative">
+                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input type="password" value={form.password} onChange={(event) => set('password', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.passwordPlaceholder} minLength={8} required />
+              </div>
             </div>
-          </div>
 
-          <div className="mt-4">
-            <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.password}</label>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input type="password" value={form.password} onChange={(event) => set('password', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.passwordPlaceholder} minLength={8} required />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="register-business-type" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessType}</label>
+                <select id="register-business-type" value={form.businessType} onChange={(event) => set('businessType', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
+                  {businessTypeValues.map((type, index) => <option key={type} value={type}>{copy.register.types[index]}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="register-plan" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.plan}</label>
+                <select id="register-plan" value={form.plan} onChange={(event) => set('plan', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
+                  <option value="free">{copy.register.free}</option>
+                  <option value="pro">{copy.register.proTrial}</option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="register-business-type" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessType}</label>
-              <select id="register-business-type" value={form.businessType} onChange={(event) => set('businessType', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
-                {businessTypeValues.map((type, index) => <option key={type} value={type}>{copy.register.types[index]}</option>)}
-              </select>
+            <div className="mt-6 rounded-xl bg-[var(--surface-muted)] p-4">
+              <p className="text-sm font-semibold">{copy.register.recommended}</p>
+              <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+                {copy.register.recommendedBody}
+              </p>
             </div>
-            <div>
-              <label htmlFor="register-plan" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.plan}</label>
-              <select id="register-plan" value={form.plan} onChange={(event) => set('plan', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
-                <option value="free">{copy.register.free}</option>
-                <option value="pro">{copy.register.proTrial}</option>
-              </select>
-            </div>
-          </div>
 
-          <div className="mt-6 rounded-xl bg-[var(--surface-muted)] p-4">
-            <p className="text-sm font-semibold">{copy.register.recommended}</p>
-            <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-              {copy.register.recommendedBody}
-            </p>
-          </div>
+            {error && (
+              <div className="mt-5 rounded-xl border border-[var(--danger-bg)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">
+                {error}
+              </div>
+            )}
 
-          {error && (
-            <div className="mt-5 rounded-xl border border-[var(--danger-bg)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">
-              {error}
-            </div>
-          )}
-
-          <Button type="submit" disabled={loading} size="lg" className="w-full mt-6">
-            {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
-          </Button>
+            <Button type="submit" disabled={loading} size="lg" className="w-full mt-6">
+              {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
+            </Button>
+          </form>
 
           <div className="relative flex py-2 items-center">
             <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
@@ -1446,10 +1487,10 @@ function RegisterFlow() {
             onError={(err) => setError(err)}
           />
 
-          <p className="mt-5 text-center text-xs leading-5 text-[var(--text-muted)]">
+          <p className="text-center text-xs leading-5 text-[var(--text-muted)]">
             {copy.register.footnote}
           </p>
-        </motion.form>
+        </motion.div>
       </section>
     </main>
   );
