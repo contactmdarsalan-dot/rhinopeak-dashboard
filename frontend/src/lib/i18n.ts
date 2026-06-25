@@ -117,19 +117,32 @@ export type TranslationKey =
   | 'guide.min2'
   | 'guide.min3'
   | 'guide.min5'
+  | 'guide.min4'
+  | 'guide.min10'
   | 'guide.sectionGettingStarted'
   | 'guide.sectionDailyOps'
-  | 'guide.sectionFinancial'
-  | 'guide.sectionAdvanced'
   | 'guide.allFeatures'
   | 'guide.allFeaturesCopy'
   | 'guide.readyTitle'
   | 'guide.readyCopy'
   | 'guide.openDashboard'
+  | 'guide.sectionSetup'
+  | 'guide.sectionDailyOps'
+  | 'guide.sectionPeople'
+  | 'guide.sectionFinance'
+  | 'guide.sectionBilling'
+  | 'guide.sectionSupplyChain'
+  | 'guide.sectionManufacturing'
+  | 'guide.sectionQuality'
+  | 'guide.sectionWorkforce'
+  | 'guide.sectionAI'
+  | 'guide.sectionReporting'
   | 'guide.statSales'
   | 'guide.statProducts'
   | 'guide.statExpenses'
   | 'guide.statRelations'
+  | 'guide.statPurchases'
+  | 'guide.statAccounting'
   | 'guide.welcome'
   | 'guide.profile'
   | 'guide.inventory'
@@ -142,6 +155,57 @@ export type TranslationKey =
   | 'guide.reports'
   | 'guide.accounting'
   | 'guide.team'
+  | 'guide.dashboard'
+  | 'guide.advancedAccounting'
+  | 'guide.bankReconciliation'
+  | 'guide.bankFeeds'
+  | 'guide.taxCompliance'
+  | 'guide.auditTrail'
+  | 'guide.payroll'
+  | 'guide.invoicing'
+  | 'guide.creditNotes'
+  | 'guide.debitNotes'
+  | 'guide.eInvoice'
+  | 'guide.invoiceTemplates'
+  | 'guide.stockTransfers'
+  | 'guide.wms'
+  | 'guide.procurement'
+  | 'guide.grns'
+  | 'guide.gdns'
+  | 'guide.manufacturing'
+  | 'guide.workCenters'
+  | 'guide.boms'
+  | 'guide.routings'
+  | 'guide.workOrders'
+  | 'guide.batchRecords'
+  | 'guide.mrp'
+  | 'guide.costCards'
+  | 'guide.costingEngine'
+  | 'guide.qc'
+  | 'guide.qms'
+  | 'guide.isoCompliance'
+  | 'guide.irdCompliance'
+  | 'guide.laborTracking'
+  | 'guide.costingAdvanced'
+  | 'guide.aiChat'
+  | 'guide.iot'
+  | 'guide.anomalyDetection'
+  | 'guide.analytics'
+  | 'guide.documents'
+  | 'guide.reminders'
+  | 'guide.billing'
+  | 'guide.customers'
+  | 'guide.suppliers'
+  | 'guide.purchaseReturns'
+  | 'guide.sectionManufacturingDetail'
+  | 'guide.sectionSupplyChainDetail'
+  | 'guide.sectionQualityDetail'
+  | 'guide.sectionWorkforceDetail'
+  | 'guide.sectionAIDetail'
+  | 'guide.sectionReportingDetail'
+  | 'guide.sectionFinanceDetail'
+  | 'guide.sectionBillingDetail'
+  | 'guide.sectionPeopleDetail'
   | 'guide.welcomeCopy'
   | 'guide.profileCopy'
   | 'guide.inventoryCopy'
@@ -154,6 +218,97 @@ export type TranslationKey =
   | 'guide.reportsCopy'
   | 'guide.accountingCopy'
   | 'guide.teamCopy'
+  | 'guide.dashboardCopy'
+  | 'guide.advancedAccountingCopy'
+  | 'guide.bankReconciliationCopy'
+  | 'guide.bankFeedsCopy'
+  | 'guide.taxComplianceCopy'
+  | 'guide.auditTrailCopy'
+  | 'guide.payrollCopy'
+  | 'guide.invoicingCopy'
+  | 'guide.creditNotesCopy'
+  | 'guide.debitNotesCopy'
+  | 'guide.eInvoiceCopy'
+  | 'guide.invoiceTemplatesCopy'
+  | 'guide.stockTransfersCopy'
+  | 'guide.wmsCopy'
+  | 'guide.procurementCopy'
+  | 'guide.grnsCopy'
+  | 'guide.gdnsCopy'
+  | 'guide.manufacturingCopy'
+  | 'guide.workCentersCopy'
+  | 'guide.bomsCopy'
+  | 'guide.routingsCopy'
+  | 'guide.workOrdersCopy'
+  | 'guide.batchRecordsCopy'
+  | 'guide.mrpCopy'
+  | 'guide.costCardsCopy'
+  | 'guide.costingEngineCopy'
+  | 'guide.qcCopy'
+  | 'guide.qmsCopy'
+  | 'guide.isoComplianceCopy'
+  | 'guide.irdComplianceCopy'
+  | 'guide.laborTrackingCopy'
+  | 'guide.costingAdvancedCopy'
+  | 'guide.aiChatCopy'
+  | 'guide.iotCopy'
+  | 'guide.anomalyDetectionCopy'
+  | 'guide.analyticsCopy'
+  | 'guide.documentsCopy'
+  | 'guide.remindersCopy'
+  | 'guide.billingCopy'
+  | 'guide.customersCopy'
+  | 'guide.suppliersCopy'
+  | 'guide.purchaseReturnsCopy'
+  | 'guide.detailInventory'
+  | 'guide.detailSales'
+  | 'guide.detailPurchases'
+  | 'guide.detailExpenses'
+  | 'guide.detailParties'
+  | 'guide.detailCashBank'
+  | 'guide.detailAccounting'
+  | 'guide.detailAdvancedAccounting'
+  | 'guide.detailBankReconciliation'
+  | 'guide.detailBankFeeds'
+  | 'guide.detailTaxCompliance'
+  | 'guide.detailAuditTrail'
+  | 'guide.detailPayroll'
+  | 'guide.detailInvoicing'
+  | 'guide.detailCreditDebitNotes'
+  | 'guide.detailEInvoice'
+  | 'guide.detailInvoiceTemplates'
+  | 'guide.detailStockTransfers'
+  | 'guide.detailWMS'
+  | 'guide.detailProcurement'
+  | 'guide.detailGRNGDN'
+  | 'guide.detailManufacturing'
+  | 'guide.detailWorkCenters'
+  | 'guide.detailBOMs'
+  | 'guide.detailRoutings'
+  | 'guide.detailWorkOrders'
+  | 'guide.detailBatchRecords'
+  | 'guide.detailMRP'
+  | 'guide.detailCostCards'
+  | 'guide.detailCostingEngine'
+  | 'guide.detailQMS'
+  | 'guide.detailQC'
+  | 'guide.detailISO'
+  | 'guide.detailIRD'
+  | 'guide.detailLaborTracking'
+  | 'guide.detailCostingAdvanced'
+  | 'guide.detailBillScanning'
+  | 'guide.detailAIChat'
+  | 'guide.detailIoT'
+  | 'guide.detailAnomalyDetection'
+  | 'guide.detailAnalytics'
+  | 'guide.detailReports'
+  | 'guide.detailDocuments'
+  | 'guide.detailReminders'
+  | 'guide.detailTeamRoles'
+  | 'guide.detailBilling'
+  | 'guide.detailCustomers'
+  | 'guide.detailSuppliers'
+  | 'guide.detailDashboard'
   | 'guide.welcomeDetail'
   | 'guide.welcomeLi1'
   | 'guide.welcomeLi2'
@@ -223,6 +378,13 @@ export type TranslationKey =
   | 'nav.creditNotes'
   | 'nav.debitNotes'
   | 'nav.invoiceTemplates'
+  | 'nav.orderToCash'
+  | 'nav.procureToPay'
+  | 'nav.loanManagement'
+  | 'nav.periodLocking'
+  | 'nav.oeeKpi'
+  | 'nav.standardCostCards'
+  | 'nav.ird-compliance'
   | 'nav.search';
 
 const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
@@ -285,6 +447,13 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.creditNotes': 'Credit Notes',
     'nav.debitNotes': 'Debit Notes',
     'nav.invoiceTemplates': 'Invoice Templates',
+    'nav.orderToCash': 'Order to Cash',
+    'nav.procureToPay': 'Procure to Pay',
+    'nav.loanManagement': 'Loan Management',
+    'nav.periodLocking': 'Period Locking',
+    'nav.oeeKpi': 'OEE / KPI',
+    'nav.standardCostCards': 'Standard Cost Cards',
+    'nav.ird-compliance': 'IRD Compliance',
     'nav.search': 'Search nav…',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -357,10 +526,29 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.min2': '~2 min',
     'guide.min3': '~3 min',
     'guide.min5': '~5 min',
+    'guide.min4': '~4 min',
+    'guide.min10': '~10 min',
     'guide.sectionGettingStarted': 'Getting Started',
-    'guide.sectionDailyOps': 'Daily Operations',
-    'guide.sectionFinancial': 'Financial Management',
-    'guide.sectionAdvanced': 'Advanced Features',
+    'guide.sectionSetup': '1. Setup & Overview',
+    'guide.sectionDailyOps': '2. Daily Operations',
+    'guide.sectionPeople': '3. People & Relationships',
+    'guide.sectionFinance': '4. Finance & Accounting',
+    'guide.sectionBilling': '5. Billing & Documents',
+    'guide.sectionSupplyChain': '6. Supply Chain & Warehouse',
+    'guide.sectionManufacturing': '7. Manufacturing & Production',
+    'guide.sectionQuality': '8. Quality & Compliance',
+    'guide.sectionWorkforce': '9. Workforce & Costing',
+    'guide.sectionAI': '10. AI & Automation',
+    'guide.sectionReporting': '11. Reports & Admin',
+    'guide.sectionManufacturingDetail': 'Production planning, BOMs, work orders, batch tracking, and MRP.',
+    'guide.sectionSupplyChainDetail': 'Multi-warehouse, procurement engine, and goods receipt/dispatch.',
+    'guide.sectionQualityDetail': 'QC inspections, NCR/CAPA, ISO/GMP, and IRD Nepal compliance.',
+    'guide.sectionWorkforceDetail': 'Labor clock-in/out and AVCO/FIFO costing methods.',
+    'guide.sectionAIDetail': 'Smart bill scanning, AI chat assistant, and IoT integration.',
+    'guide.sectionReportingDetail': 'Analytics, reports, documents, reminders, team, and billing.',
+    'guide.sectionFinanceDetail': 'Accounting, bank tools, tax compliance, payroll, and audit.',
+    'guide.sectionBillingDetail': 'Invoicing, e-invoice gateway, credit/debit notes, and templates.',
+    'guide.sectionPeopleDetail': 'Customers, suppliers, parties, and team role management.',
     'guide.allFeatures': 'All Features',
     'guide.allFeaturesCopy': 'Quick access to every module in the workspace.',
     'guide.readyTitle': 'Ready to Go?',
@@ -368,31 +556,117 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.openDashboard': 'Open Dashboard',
     'guide.statSales': 'Sales',
     'guide.statProducts': 'Products',
+    'guide.statPurchases': 'Purchases',
     'guide.statExpenses': 'Expenses',
     'guide.statRelations': 'Relations',
+    'guide.statAccounting': 'Journal Entries',
     'guide.welcome': 'Welcome & Overview',
+    'guide.dashboard': 'Dashboard Tour',
     'guide.profile': 'Business Profile',
     'guide.inventory': 'Inventory Setup',
     'guide.firstSale': 'First Sale',
     'guide.expenses': 'Track Expenses',
     'guide.purchases': 'Manage Purchases',
     'guide.parties': 'Parties & Contacts',
+    'guide.customers': 'Customer Management',
+    'guide.suppliers': 'Supplier Management',
+    'guide.purchaseReturns': 'Purchase Returns',
     'guide.cashBank': 'Cash & Bank',
-    'guide.scanning': 'Bill Scanning',
-    'guide.reports': 'Reports & Analytics',
     'guide.accounting': 'Accounting Basics',
+    'guide.advancedAccounting': 'Advanced Accounting',
+    'guide.bankReconciliation': 'Bank Reconciliation',
+    'guide.bankFeeds': 'Auto Bank Feeds',
+    'guide.taxCompliance': 'Tax Compliance',
+    'guide.auditTrail': 'Audit Trail',
+    'guide.payroll': 'Payroll Processing',
+    'guide.invoicing': 'Invoicing',
+    'guide.creditNotes': 'Credit Notes',
+    'guide.debitNotes': 'Debit Notes',
+    'guide.eInvoice': 'E-Invoice Gateway',
+    'guide.invoiceTemplates': 'Invoice Templates',
+    'guide.scanning': 'Bill Scanning',
+    'guide.stockTransfers': 'Stock Transfers',
+    'guide.wms': 'Warehouse (WMS)',
+    'guide.procurement': 'Procurement Engine',
+    'guide.grns': 'Goods Receipt (GRN)',
+    'guide.gdns': 'Goods Dispatch (GDN)',
+    'guide.manufacturing': 'Manufacturing',
+    'guide.workCenters': 'Work Centers',
+    'guide.boms': 'Bills of Materials',
+    'guide.routings': 'Routings',
+    'guide.workOrders': 'Work Orders',
+    'guide.batchRecords': 'Batch Records',
+    'guide.mrp': 'MRP Planning',
+    'guide.costCards': 'Cost Cards',
+    'guide.costingEngine': 'Costing Engine',
+    'guide.qc': 'Quality Control',
+    'guide.qms': 'Quality Management',
+    'guide.isoCompliance': 'ISO/GMP Compliance',
+    'guide.irdCompliance': 'IRD Nepal Compliance',
+    'guide.laborTracking': 'Labor Tracking',
+    'guide.costingAdvanced': 'AVCO/FIFO Costing',
+    'guide.aiChat': 'AI Chat Assistant',
+    'guide.iot': 'IoT & Machines',
+    'guide.anomalyDetection': 'Anomaly Detection',
+    'guide.reports': 'Reports',
+    'guide.analytics': 'Analytics & Charts',
+    'guide.documents': 'Documents',
+    'guide.reminders': 'Reminders',
+    'guide.billing': 'Billing & Plans',
     'guide.team': 'Team & Roles',
     'guide.welcomeCopy': 'Get familiar with the dashboard layout and key features.',
+    'guide.dashboardCopy': 'See your KPIs, revenue charts, alerts, and recent activity at a glance.',
     'guide.profileCopy': 'Set up your business name, currency, tax rate, and preferences.',
     'guide.inventoryCopy': 'Add products with categories, units, prices, and stock quantities.',
     'guide.firstSaleCopy': 'Record your first sale with customer, product, payment, and tax details.',
     'guide.expensesCopy': 'Log rent, salary, transport, and other business costs by category.',
     'guide.purchasesCopy': 'Record supplier bills, update stock, and track payable amounts.',
     'guide.partiesCopy': 'Manage customers, suppliers, credit, and payment history in one place.',
+    'guide.customersCopy': 'Segment customers, track lifetime value, and manage credit limits.',
+    'guide.suppliersCopy': 'Manage supplier profiles, PAN details, and payable balances.',
+    'guide.purchaseReturnsCopy': 'Handle purchase returns and damaged stock adjustments.',
     'guide.cashBankCopy': 'Track cash, bank, and wallet balances with money-in and money-out entries.',
-    'guide.scanningCopy': 'Use AI to scan paper bills and auto-extract data into expenses or purchases.',
-    'guide.reportsCopy': 'Generate profit summaries, export data, and schedule automated reports.',
     'guide.accountingCopy': 'View double-entry journal entries, VAT summaries, and the compliance checklist.',
+    'guide.advancedAccountingCopy': 'Trial balance, P&L, balance sheet, cash flow, and ratio analysis.',
+    'guide.bankReconciliationCopy': 'Match bank statements with your recorded transactions.',
+    'guide.bankFeedsCopy': 'Auto-import MT940 bank feeds and fuzzy-match transactions.',
+    'guide.taxComplianceCopy': 'Nepal VAT rules, TDS entries, PAN validation, and filing reports.',
+    'guide.auditTrailCopy': 'Full activity log of every create, edit, and delete action.',
+    'guide.payrollCopy': 'Process payroll with salary, deductions, and accounting entries.',
+    'guide.invoicingCopy': 'Design, generate, and send professional invoices to customers.',
+    'guide.creditNotesCopy': 'Issue credit notes for returned goods or billing corrections.',
+    'guide.debitNotesCopy': 'Issue debit notes for additional charges or corrections.',
+    'guide.eInvoiceCopy': 'Send e-invoices to government portals and track dispatch status.',
+    'guide.invoiceTemplatesCopy': 'Create custom invoice layouts with your branding.',
+    'guide.scanningCopy': 'Use AI to scan paper bills and auto-extract data into expenses or purchases.',
+    'guide.stockTransfersCopy': 'Transfer stock between godowns and locations.',
+    'guide.wmsCopy': 'Manage warehouses, zones, aisles, bins, and FIFO/FEFO allocation.',
+    'guide.procurementCopy': 'AI-driven reorder analysis with proposal and approval workflow.',
+    'guide.grnsCopy': 'Record goods received from suppliers with quality checks.',
+    'guide.gdnsCopy': 'Record goods dispatched to customers or production.',
+    'guide.manufacturingCopy': 'End-to-end production tracking from BOM to finished goods.',
+    'guide.workCentersCopy': 'Define work centers with capacity, efficiency, and cost rates.',
+    'guide.bomsCopy': 'Create bills of materials with cost roll-up and where-used analysis.',
+    'guide.routingsCopy': 'Define production routings with operation steps and timelines.',
+    'guide.workOrdersCopy': 'Create and track production work orders from release to completion.',
+    'guide.batchRecordsCopy': 'Record batch-level manufacturing with full genealogy trace.',
+    'guide.mrpCopy': 'Calculate material requirements and capacity planning automatically.',
+    'guide.costCardsCopy': 'Define standard cost cards for products with material, labor, and overhead.',
+    'guide.costingEngineCopy': 'Marginal, absorption, variance costing, and break-even analysis.',
+    'guide.qcCopy': 'QC ticket creation, inspection, pass/fail, and disposition.',
+    'guide.qmsCopy': 'NCR, CAPA, inspection plans, and quality dashboard.',
+    'guide.isoComplianceCopy': 'ISO/GMP document control, e-signatures, and audit checklists.',
+    'guide.irdComplianceCopy': 'Nepal IRD sales/purchase reports, Annex 5/6, and VAT returns.',
+    'guide.laborTrackingCopy': 'Clock in/out tracking, machine run logs, and labor cost analysis.',
+    'guide.costingAdvancedCopy': 'AVCO and FIFO cost layer management with automated valuation.',
+    'guide.aiChatCopy': 'Ask business questions and get instant AI-powered answers.',
+    'guide.iotCopy': 'Connect IoT sensors, monitor machines, and track production counters.',
+    'guide.anomalyDetectionCopy': 'AI-driven financial anomaly detection and alerts.',
+    'guide.reportsCopy': 'Generate profit summaries, export data, and schedule automated reports.',
+    'guide.analyticsCopy': 'Revenue trends, profit margins, LTV, and visual business charts.',
+    'guide.documentsCopy': 'Centralized storage for receipts, invoices, contracts, and attachments.',
+    'guide.remindersCopy': 'Set payment due-date alerts, follow-ups, and recurring reminders.',
+    'guide.billingCopy': 'Manage subscription plans, invoices, and payment methods.',
     'guide.teamCopy': 'Invite team members, assign roles, and control feature-level permissions.',
     'guide.welcomeDetail': 'Here is what you will find in your business dashboard:',
     'guide.welcomeLi1': 'KPI cards showing your sales, revenue, products, and stock alerts at a glance',
@@ -450,6 +724,55 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.teamLi2': 'Assign pre-built roles (Admin, Manager, Staff, Accountant, Viewer)',
     'guide.teamLi3': 'Create custom roles with exact feature-level permissions',
     'guide.teamLi4': 'View the activity log for security and access audit trail',
+    'guide.detailDashboard': 'Dashboard Overview',
+    'guide.detailInventory': 'Inventory Management',
+    'guide.detailSales': 'Sales Transactions',
+    'guide.detailPurchases': 'Purchase Management',
+    'guide.detailExpenses': 'Expense Tracking',
+    'guide.detailParties': 'Party Management',
+    'guide.detailCustomers': 'Customer Management',
+    'guide.detailSuppliers': 'Supplier Management',
+    'guide.detailCashBank': 'Cash & Bank',
+    'guide.detailAccounting': 'Accounting',
+    'guide.detailAdvancedAccounting': 'Advanced Accounting',
+    'guide.detailBankReconciliation': 'Bank Reconciliation',
+    'guide.detailBankFeeds': 'Bank Feeds',
+    'guide.detailTaxCompliance': 'Tax Compliance',
+    'guide.detailAuditTrail': 'Audit Trail',
+    'guide.detailPayroll': 'Payroll',
+    'guide.detailInvoicing': 'Invoicing',
+    'guide.detailCreditDebitNotes': 'Credit / Debit Notes',
+    'guide.detailEInvoice': 'E-Invoice',
+    'guide.detailInvoiceTemplates': 'Invoice Templates',
+    'guide.detailStockTransfers': 'Stock Transfers',
+    'guide.detailWMS': 'Warehouse (WMS)',
+    'guide.detailProcurement': 'Procurement',
+    'guide.detailGRNGDN': 'Goods Receipt / Dispatch',
+    'guide.detailManufacturing': 'Manufacturing',
+    'guide.detailWorkCenters': 'Work Centers',
+    'guide.detailBOMs': 'Bills of Materials',
+    'guide.detailRoutings': 'Routings',
+    'guide.detailWorkOrders': 'Work Orders',
+    'guide.detailBatchRecords': 'Batch Records',
+    'guide.detailMRP': 'MRP Planning',
+    'guide.detailCostCards': 'Cost Cards',
+    'guide.detailCostingEngine': 'Costing Engine',
+    'guide.detailQC': 'Quality Control',
+    'guide.detailQMS': 'Quality Management (QMS)',
+    'guide.detailISO': 'ISO / GMP Compliance',
+    'guide.detailIRD': 'IRD Nepal Compliance',
+    'guide.detailLaborTracking': 'Labor Tracking',
+    'guide.detailCostingAdvanced': 'AVCO / FIFO Costing',
+    'guide.detailBillScanning': 'Bill Scanning',
+    'guide.detailAIChat': 'AI Chat',
+    'guide.detailIoT': 'IoT & Machine Monitoring',
+    'guide.detailAnomalyDetection': 'Anomaly Detection',
+    'guide.detailAnalytics': 'Analytics',
+    'guide.detailReports': 'Reports',
+    'guide.detailDocuments': 'Documents',
+    'guide.detailReminders': 'Reminders',
+    'guide.detailTeamRoles': 'Team & Roles',
+    'guide.detailBilling': 'Billing',
   },
   ne: {
     'app.subtitle': 'व्यवसाय ड्यासबोर्ड',
@@ -510,6 +833,13 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.creditNotes': 'क्रेडिट नोट',
     'nav.debitNotes': 'डेबिट नोट',
     'nav.invoiceTemplates': 'इनभ्वाइस टेम्प्लेट',
+    'nav.orderToCash': 'अर्डर-देखि-भुक्तानी',
+    'nav.procureToPay': 'खरिद-देखि-भुक्तानी',
+    'nav.loanManagement': 'ऋण व्यवस्थापन',
+    'nav.periodLocking': 'अवधि लक',
+    'nav.oeeKpi': 'OEE / KPI',
+    'nav.standardCostCards': 'मानक लागत कार्ड',
+    'nav.ird-compliance': 'IRD अनुपालन',
     'nav.search': 'नेभ खोज्नुहोस्…',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',
@@ -582,10 +912,29 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.min2': '~२ मिनेट',
     'guide.min3': '~३ मिनेट',
     'guide.min5': '~५ मिनेट',
+    'guide.min4': '~४ मिनेट',
+    'guide.min10': '~१० मिनेट',
     'guide.sectionGettingStarted': 'सुरुवात',
-    'guide.sectionDailyOps': 'दैनिक सञ्चालन',
-    'guide.sectionFinancial': 'वित्तीय व्यवस्थापन',
-    'guide.sectionAdvanced': 'उन्नत सुविधाहरू',
+    'guide.sectionSetup': '१. सुरुवात र सारांश',
+    'guide.sectionDailyOps': '२. दैनिक सञ्चालन',
+    'guide.sectionPeople': '३. व्यक्ति र सम्बन्ध',
+    'guide.sectionFinance': '४. वित्त र लेखा',
+    'guide.sectionBilling': '५. बिलिङ र कागजात',
+    'guide.sectionSupplyChain': '६. आपूर्ति श्रृंखला र गोदाम',
+    'guide.sectionManufacturing': '७. उत्पादन र निर्माण',
+    'guide.sectionQuality': '८. गुणस्तर र अनुपालन',
+    'guide.sectionWorkforce': '९. कर्मचारी र लागत',
+    'guide.sectionAI': '१०. AI र स्वचालन',
+    'guide.sectionReporting': '११. रिपोर्ट र प्रशासन',
+    'guide.sectionManufacturingDetail': 'उत्पादन योजना, BOM, कार्य आदेश, ब्याच ट्र्याकिङ र MRP।',
+    'guide.sectionSupplyChainDetail': 'बहु-गोदाम, खरिद इन्जिन, र माल प्राप्ति/पठाइ।',
+    'guide.sectionQualityDetail': 'QC निरीक्षण, NCR/CAPA, ISO/GMP र IRD नेपाल अनुपालन।',
+    'guide.sectionWorkforceDetail': 'कर्मचारी समय ट्र्याकिङ र AVCO/FIFO लागत विधि।',
+    'guide.sectionAIDetail': 'स्मार्ट बिल स्क्यानिङ, AI च्याट सहायक र IoT एकीकरण।',
+    'guide.sectionReportingDetail': 'विश्लेषण, रिपोर्ट, कागजात, रिमाइन्डर, टोली र बिलिङ।',
+    'guide.sectionFinanceDetail': 'लेखा, बैंक उपकरण, कर अनुपालन, पेरोल र अडिट।',
+    'guide.sectionBillingDetail': 'इनभ्वाइसिङ, ई-इनभ्वाइस गेटवे, क्रेडिट/डेबिट नोट र टेम्प्लेट।',
+    'guide.sectionPeopleDetail': 'ग्राहक, आपूर्तिकर्ता, पार्टी र टोली भूमिका व्यवस्थापन।',
     'guide.allFeatures': 'सबै सुविधाहरू',
     'guide.allFeaturesCopy': 'कार्यक्षेत्रको हरेक मोड्युलमा द्रुत पहुँच।',
     'guide.readyTitle': 'जान तयार हुनुहुन्छ?',
@@ -593,31 +942,117 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.openDashboard': 'ड्यासबोर्ड खोल्नुहोस्',
     'guide.statSales': 'बिक्री',
     'guide.statProducts': 'उत्पादन',
+    'guide.statPurchases': 'खरिद',
     'guide.statExpenses': 'खर्च',
     'guide.statRelations': 'सम्बन्ध',
+    'guide.statAccounting': 'जर्नल प्रविष्टि',
     'guide.welcome': 'स्वागत र सारांश',
+    'guide.dashboard': 'ड्यासबोर्ड भ्रमण',
     'guide.profile': 'व्यवसाय प्रोफाइल',
     'guide.inventory': 'स्टक सेटअप',
     'guide.firstSale': 'पहिलो बिक्री',
     'guide.expenses': 'खर्च ट्र्याक गर्नुहोस्',
     'guide.purchases': 'खरिद व्यवस्थापन',
     'guide.parties': 'पार्टी र सम्पर्क',
+    'guide.customers': 'ग्राहक व्यवस्थापन',
+    'guide.suppliers': 'आपूर्तिकर्ता व्यवस्थापन',
+    'guide.purchaseReturns': 'खरिद फिर्ता',
     'guide.cashBank': 'नगद र बैंक',
-    'guide.scanning': 'बिल स्क्यानिङ',
-    'guide.reports': 'रिपोर्ट र विश्लेषण',
     'guide.accounting': 'लेखा आधारभूत',
+    'guide.advancedAccounting': 'उन्नत लेखा',
+    'guide.bankReconciliation': 'बैंक मिलान',
+    'guide.bankFeeds': 'स्वचालित बैंक फिड',
+    'guide.taxCompliance': 'कर अनुपालन',
+    'guide.auditTrail': 'अडिट ट्रेल',
+    'guide.payroll': 'पेरोल प्रशोधन',
+    'guide.invoicing': 'इनभ्वाइसिङ',
+    'guide.creditNotes': 'क्रेडिट नोट',
+    'guide.debitNotes': 'डेबिट नोट',
+    'guide.eInvoice': 'ई-इनभ्वाइस',
+    'guide.invoiceTemplates': 'इनभ्वाइस टेम्प्लेट',
+    'guide.scanning': 'बिल स्क्यानिङ',
+    'guide.stockTransfers': 'स्टक स्थानान्तरण',
+    'guide.wms': 'गोदाम व्यवस्थापन',
+    'guide.procurement': 'खरिद इन्जिन',
+    'guide.grns': 'माल प्राप्ति (GRN)',
+    'guide.gdns': 'माल पठाइ (GDN)',
+    'guide.manufacturing': 'उत्पादन',
+    'guide.workCenters': 'कार्य केन्द्र',
+    'guide.boms': 'सामग्री सूची',
+    'guide.routings': 'उत्पादन मार्ग',
+    'guide.workOrders': 'कार्य आदेश',
+    'guide.batchRecords': 'ब्याच रेकर्ड',
+    'guide.mrp': 'MRP योजना',
+    'guide.costCards': 'लागत कार्ड',
+    'guide.costingEngine': 'लागत इन्जिन',
+    'guide.qc': 'गुणस्तर नियन्त्रण',
+    'guide.qms': 'गुणस्तर व्यवस्थापन',
+    'guide.isoCompliance': 'ISO/GMP अनुपालन',
+    'guide.irdCompliance': 'IRD नेपाल अनुपालन',
+    'guide.laborTracking': 'कर्मचारी ट्र्याकिङ',
+    'guide.costingAdvanced': 'AVCO/FIFO लागत',
+    'guide.aiChat': 'AI च्याट सहायक',
+    'guide.iot': 'IoT र मेशिन',
+    'guide.anomalyDetection': 'विसंगति पत्ता लगाउने',
+    'guide.reports': 'रिपोर्ट',
+    'guide.analytics': 'विश्लेषण र चार्ट',
+    'guide.documents': 'कागजात',
+    'guide.reminders': 'रिमाइन्डर',
+    'guide.billing': 'बिलिङ र योजना',
     'guide.team': 'टोली र भूमिका',
     'guide.welcomeCopy': 'ड्यासबोर्ड लेआउट र मुख्य सुविधाहरूसँग परिचित हुनुहोस्।',
+    'guide.dashboardCopy': 'KPI, आम्दानी चार्ट, अलर्ट र हालको गतिविधि एक नजरमा हेर्नुहोस्।',
     'guide.profileCopy': 'व्यवसायको नाम, मुद्रा, कर दर र प्राथमिकताहरू सेट गर्नुहोस्।',
     'guide.inventoryCopy': 'वर्ग, इकाइ, मूल्य र स्टक मात्रासहित उत्पादन थप्नुहोस्।',
     'guide.firstSaleCopy': 'ग्राहक, उत्पादन, भुक्तानी र कर विवरणसहित पहिलो बिक्री रेकर्ड गर्नुहोस्।',
     'guide.expensesCopy': 'भाडा, तलब, यातायात र अन्य खर्च वर्गअनुसार राख्नुहोस्।',
     'guide.purchasesCopy': 'सप्लायर बिल रेकर्ड गर्नुहोस्, स्टक अपडेट गर्नुहोस् र तिर्नुपर्ने रकम ट्र्याक गर्नुहोस्।',
     'guide.partiesCopy': 'ग्राहक, सप्लायर, उधारो र भुक्तानी इतिहास एउटै ठाउँमा व्यवस्थापन गर्नुहोस्।',
+    'guide.customersCopy': 'ग्राहक खण्डीकरण, आजीवन मूल्य र उधारो सीमा व्यवस्थापन गर्नुहोस्।',
+    'guide.suppliersCopy': 'आपूर्तिकर्ता प्रोफाइल, PAN विवरण र तिर्नुपर्ने ब्यालेन्स व्यवस्थापन।',
+    'guide.purchaseReturnsCopy': 'खरिद फिर्ता र क्षतिग्रस्त स्टक समायोजन ह्यान्डल गर्नुहोस्।',
     'guide.cashBankCopy': 'नगद, बैंक र वालेट ब्यालेन्स पैसा आउने र जाने प्रविष्टिसहित ट्र्याक गर्नुहोस्।',
-    'guide.scanningCopy': 'कागजी बिल स्क्यान गर्न AI प्रयोग गर्नुहोस् र खर्च वा खरिदमा डाटा स्वतः निकाल्नुहोस्।',
-    'guide.reportsCopy': 'नाफा सारांश बनाउनुहोस्, डाटा निर्यात गर्नुहोस् र स्वचालित रिपोर्ट तालिका गर्नुहोस्।',
     'guide.accountingCopy': 'डबल-इन्ट्री जर्नल, VAT सारांश र अनुपालन सूची हेर्नुहोस्।',
+    'guide.advancedAccountingCopy': 'परीक्षण शेष, नाफा/नोक्सान, ब्यालेन्स शिट, नगद प्रवाह र अनुपात विश्लेषण।',
+    'guide.bankReconciliationCopy': 'बैंक विवरणलाई तपाईंको रेकर्ड गरिएका कारोबारसँग मिलाउनुहोस्।',
+    'guide.bankFeedsCopy': 'MT940 बैंक फिड स्वचालित रूपमा आयात गर्नुहोस् र मिलान गर्नुहोस्।',
+    'guide.taxComplianceCopy': 'नेपाल VAT नियम, TDS प्रविष्टि, PAN प्रमाणीकरण र फाइलिङ रिपोर्ट।',
+    'guide.auditTrailCopy': 'सबै सिर्जना, सम्पादन र मेटाउने कार्यको पूर्ण गतिविधि लग।',
+    'guide.payrollCopy': 'तलब, कटौती र लेखा प्रविष्टिसहित पेरोल प्रशोधन गर्नुहोस्।',
+    'guide.invoicingCopy': 'ग्राहकलाई व्यावसायिक इनभ्वाइस डिजाइन, बनाउनुहोस् र पठाउनुहोस्।',
+    'guide.creditNotesCopy': 'फिर्ता वा बिलिङ सुधारको लागि क्रेडिट नोट जारी गर्नुहोस्।',
+    'guide.debitNotesCopy': 'अतिरिक्त शुल्क वा सुधारको लागि डेबिट नोट जारी गर्नुहोस्।',
+    'guide.eInvoiceCopy': 'सरकारी पोर्टलमा ई-इनभ्वाइस पठाउनुहोस् र स्थिति ट्र्याक गर्नुहोस्।',
+    'guide.invoiceTemplatesCopy': 'आफ्नो ब्रान्डिङसहित अनुकूल इनभ्वाइस लेआउट बनाउनुहोस्।',
+    'guide.scanningCopy': 'कागजी बिल स्क्यान गर्न AI प्रयोग गर्नुहोस् र खर्च वा खरिदमा डाटा स्वतः निकाल्नुहोस्।',
+    'guide.stockTransfersCopy': 'गोदामहरू र स्थानहरू बीच स्टक स्थानान्तरण गर्नुहोस्।',
+    'guide.wmsCopy': 'गोदाम, क्षेत्र, गलियारा, बिन र FIFO/FEFO आवंटन व्यवस्थापन गर्नुहोस्।',
+    'guide.procurementCopy': 'AI-संचालित पुन: अर्डर विश्लेषण प्रस्ताव र अनुमोदन कार्यप्रवाहसहित।',
+    'guide.grnsCopy': 'गुणस्तर जाँचसहित आपूर्तिकर्ताबाट प्राप्त माल रेकर्ड गर्नुहोस्।',
+    'guide.gdnsCopy': 'ग्राहक वा उत्पादनमा पठाइएको माल रेकर्ड गर्नुहोस्।',
+    'guide.manufacturingCopy': 'BOM देखि तयार उत्पादनसम्म अन्त-देखि-अन्त उत्पादन ट्र्याकिङ।',
+    'guide.workCentersCopy': 'क्षमता, दक्षता र लागत दरसहित कार्य केन्द्र परिभाषित गर्नुहोस्।',
+    'guide.bomsCopy': 'लागत रोल-अप र where-used विश्लेषणसहित सामग्री सूची बनाउनुहोस्।',
+    'guide.routingsCopy': 'सञ्चालन चरण र समयसीमासहित उत्पादन मार्ग परिभाषित गर्नुहोस्।',
+    'guide.workOrdersCopy': 'जारी देखि पूरा सम्म उत्पादन कार्य आदेश सिर्जना र ट्र्याक गर्नुहोस्।',
+    'guide.batchRecordsCopy': 'पूर्ण वंशावली ट्रेससहित ब्याच-स्तर उत्पादन रेकर्ड गर्नुहोस्।',
+    'guide.mrpCopy': 'सामग्री आवश्यकता र क्षमता योजना स्वचालित रूपमा गणना गर्नुहोस्।',
+    'guide.costCardsCopy': 'सामग्री, श्रम र ओभरहेडसहित मानक लागत कार्ड परिभाषित गर्नुहोस्।',
+    'guide.costingEngineCopy': 'सीमान्त, अवशोषण, भिन्नता लागत र ब्रेक-इभन विश्लेषण।',
+    'guide.qcCopy': 'QC टिकट सिर्जना, निरीक्षण, पास/फेल र निपटान।',
+    'guide.qmsCopy': 'NCR, CAPA, निरीक्षण योजना र गुणस्तर ड्यासबोर्ड।',
+    'guide.isoComplianceCopy': 'ISO/GMP कागजात नियन्त्रण, ई-हस्ताक्षर र अडिट चेकलिस्ट।',
+    'guide.irdComplianceCopy': 'नेपाल IRD बिक्री/खरिद रिपोर्ट, Annex 5/6 र VAT रिटर्न।',
+    'guide.laborTrackingCopy': 'समय प्रवेश/बहिर्गमन, मेशिन रन लग र श्रम लागत विश्लेषण।',
+    'guide.costingAdvancedCopy': 'AVCO र FIFO लागत तह व्यवस्थापन स्वचालित मूल्यांकनसहित।',
+    'guide.aiChatCopy': 'व्यवसाय प्रश्न सोध्नुहोस् र तुरुन्त AI-संचालित उत्तर पाउनुहोस्।',
+    'guide.iotCopy': 'IoT सेन्सर जडान गर्नुहोस्, मेशिन निगरानी गर्नुहोस् र उत्पादन काउन्टर ट्र्याक गर्नुहोस्।',
+    'guide.anomalyDetectionCopy': 'AI-संचालित वित्तीय विसंगति पत्ता लगाउने र अलर्ट।',
+    'guide.reportsCopy': 'नाफा सारांश बनाउनुहोस्, डाटा निर्यात गर्नुहोस् र स्वचालित रिपोर्ट तालिका गर्नुहोस्।',
+    'guide.analyticsCopy': 'आम्दानी प्रवृत्ति, नाफा मार्जिन, LTV र व्यवसाय चार्ट।',
+    'guide.documentsCopy': 'रसिद, इनभ्वाइस, सम्झौता र संलग्नकहरूको केन्द्रीय भण्डारण।',
+    'guide.remindersCopy': 'भुक्तानी म्याद अलर्ट, फलो-अप र दोहोरिने रिमाइन्डर सेट गर्नुहोस्।',
+    'guide.billingCopy': 'सदस्यता योजना, इनभ्वाइस र भुक्तानी विधि व्यवस्थापन गर्नुहोस्।',
     'guide.teamCopy': 'टोली सदस्य आमन्त्रण गर्नुहोस्, भूमिका दिनुहोस् र सुविधा-स्तर अनुमति नियन्त्रण गर्नुहोस्।',
     'guide.welcomeDetail': 'तपाईंको व्यवसाय ड्यासबोर्डमा यी चीजहरू पाउनुहुनेछ:',
     'guide.welcomeLi1': 'एक नजरमा बिक्री, आम्दानी, उत्पादन र स्टक अलर्ट देखाउने KPI कार्ड',
@@ -675,6 +1110,55 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'guide.teamLi2': 'पूर्व-निर्मित भूमिका (Admin, Manager, Staff, Accountant, Viewer) दिनुहोस्',
     'guide.teamLi3': 'ठ्याक्कै सुविधा-स्तर अनुमतिसहित कस्टम भूमिका बनाउनुहोस्',
     'guide.teamLi4': 'सुरक्षा र पहुँच अडिटका लागि गतिविधि लग हेर्नुहोस्',
+    'guide.detailDashboard': 'ड्यासबोर्ड सारांश',
+    'guide.detailInventory': 'स्टक व्यवस्थापन',
+    'guide.detailSales': 'बिक्री कारोबार',
+    'guide.detailPurchases': 'खरिद व्यवस्थापन',
+    'guide.detailExpenses': 'खर्च ट्र्याकिङ',
+    'guide.detailParties': 'पार्टी व्यवस्थापन',
+    'guide.detailCustomers': 'ग्राहक व्यवस्थापन',
+    'guide.detailSuppliers': 'आपूर्तिकर्ता व्यवस्थापन',
+    'guide.detailCashBank': 'नगद र बैंक',
+    'guide.detailAccounting': 'लेखा',
+    'guide.detailAdvancedAccounting': 'उन्नत लेखा',
+    'guide.detailBankReconciliation': 'बैंक मिलान',
+    'guide.detailBankFeeds': 'बैंक फिड',
+    'guide.detailTaxCompliance': 'कर अनुपालन',
+    'guide.detailAuditTrail': 'अडिट ट्रेल',
+    'guide.detailPayroll': 'पेरोल',
+    'guide.detailInvoicing': 'इनभ्वाइसिङ',
+    'guide.detailCreditDebitNotes': 'क्रेडिट / डेबिट नोट',
+    'guide.detailEInvoice': 'ई-इनभ्वाइस',
+    'guide.detailInvoiceTemplates': 'इनभ्वाइस टेम्प्लेट',
+    'guide.detailStockTransfers': 'स्टक स्थानान्तरण',
+    'guide.detailWMS': 'गोदाम (WMS)',
+    'guide.detailProcurement': 'खरिद',
+    'guide.detailGRNGDN': 'माल प्राप्ति / पठाइ',
+    'guide.detailManufacturing': 'उत्पादन',
+    'guide.detailWorkCenters': 'कार्य केन्द्र',
+    'guide.detailBOMs': 'सामग्री सूची',
+    'guide.detailRoutings': 'मार्गनिर्देशन',
+    'guide.detailWorkOrders': 'कार्य आदेश',
+    'guide.detailBatchRecords': 'ब्याच रेकर्ड',
+    'guide.detailMRP': 'MRP योजना',
+    'guide.detailCostCards': 'लागत कार्ड',
+    'guide.detailCostingEngine': 'लागत इन्जिन',
+    'guide.detailQC': 'गुणस्तर नियन्त्रण',
+    'guide.detailQMS': 'गुणस्तर व्यवस्थापन (QMS)',
+    'guide.detailISO': 'ISO / GMP अनुपालन',
+    'guide.detailIRD': 'IRD नेपाल अनुपालन',
+    'guide.detailLaborTracking': 'श्रम ट्र्याकिङ',
+    'guide.detailCostingAdvanced': 'AVCO / FIFO लागत',
+    'guide.detailBillScanning': 'बिल स्क्यानिङ',
+    'guide.detailAIChat': 'AI च्याट',
+    'guide.detailIoT': 'IoT र मेसिन निगरानी',
+    'guide.detailAnomalyDetection': 'विसंगति पत्ता लगाउने',
+    'guide.detailAnalytics': 'विश्लेषण',
+    'guide.detailReports': 'रिपोर्ट',
+    'guide.detailDocuments': 'कागजात',
+    'guide.detailReminders': 'रिमाइन्डर',
+    'guide.detailTeamRoles': 'टोली र भूमिका',
+    'guide.detailBilling': 'बिलिङ',
   },
 };
 
