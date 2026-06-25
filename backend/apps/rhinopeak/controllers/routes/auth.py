@@ -62,11 +62,11 @@ def auth_google(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[s
 
 @post(["auth", "setup-profile"])
 def auth_setup_profile(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
-    from apps.rhinopeak.controllers.shared import bearer_token
+    from apps.rhinopeak.controllers.shared import bearer_or_cookie_token
     from apps.rhinopeak.services.mongo_service import authenticate_access_token
-    token = bearer_token(request, required=True)
+    token = bearer_or_cookie_token(request, required=True)
     user = authenticate_access_token(token)
-    return setup_business_profile(user, _validated_payload(SetupProfileRequest, body).model_dump())
+    return setup_business_profile(user, _validated_payload(SetupProfileRequest, body))
 
 
 @post(["auth", "refresh"])
@@ -115,7 +115,7 @@ def auth_google_redirect(request: HttpRequest, body: dict[str, Any], **kw: Any) 
     """Redirect to Google's OAuth consent screen. Used as fallback when GSI popup is blocked."""
     state = secrets.token_urlsafe(32)
     frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-    redirect_uri = f"{getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')}/api/auth/google/callback"
+    redirect_uri = f"{frontend_url}/api/auth/google/callback"
 
     google_url = build_google_oauth_redirect_url(state, redirect_uri)
 

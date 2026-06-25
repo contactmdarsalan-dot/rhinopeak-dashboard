@@ -1051,7 +1051,7 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
           setTimeout(() => {
             if (active) setRetryKey((k) => k + 1);
           }, GSI_RETRY_DELAY_MS);
-        } else if (active) {
+        } else {
           setGsiFailed(true);
         }
       }
