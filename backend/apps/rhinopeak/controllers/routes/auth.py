@@ -115,7 +115,7 @@ def auth_google_redirect(request: HttpRequest, body: dict[str, Any], **kw: Any) 
     """Redirect to Google's OAuth consent screen. Used as fallback when GSI popup is blocked."""
     state = secrets.token_urlsafe(32)
     frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-    redirect_uri = f"{frontend_url}/api/auth/google/callback"
+    redirect_uri = getattr(settings, "GOOGLE_OAUTH_REDIRECT_URI", "") or f"{frontend_url}/api/auth/google/callback"
 
     google_url = build_google_oauth_redirect_url(state, redirect_uri)
 
@@ -153,7 +153,7 @@ def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) 
         return HttpResponseRedirect(f"{frontend_url}/login?google_error=invalid_state")
 
     frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-    redirect_uri = f"{frontend_url}/api/auth/google/callback"
+    redirect_uri = getattr(settings, "GOOGLE_OAUTH_REDIRECT_URI", "") or f"{frontend_url}/api/auth/google/callback"
 
     try:
         token_info = exchange_google_auth_code(code, redirect_uri)

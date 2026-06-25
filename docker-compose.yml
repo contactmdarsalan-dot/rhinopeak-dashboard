@@ -72,6 +72,7 @@ services:
       # ── Google OAuth ──
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
       RHINOPEAK_FRONTEND_URL: ${RHINOPEAK_APP_URL:?set_RHINOPEAK_APP_URL}
     depends_on:
       mongodb:
@@ -128,6 +129,7 @@ services:
       # ── Google OAuth ──
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
     depends_on:
       mongodb:
         condition: service_healthy
