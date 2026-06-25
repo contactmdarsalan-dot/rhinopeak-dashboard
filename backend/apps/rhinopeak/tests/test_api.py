@@ -73,7 +73,7 @@ class RhinoPeakApiTestCase(SimpleTestCase):
         data: dict[str, Any] | None = None,
         token: str | None = None,
     ):
-        headers = {}
+        headers = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
         if token:
             headers["HTTP_AUTHORIZATION"] = f"Bearer {token}"
         url = f"/api{path}"

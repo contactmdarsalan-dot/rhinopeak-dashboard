@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { translate, uiText } from '@/lib/i18n';
 import { type ActivePage, useAppStore } from '@/lib/store';
+import { getIndustryModules } from '@/lib/industryModules';
 
 const primaryItems = [
   { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
@@ -134,22 +135,30 @@ function useScrollLock(locked: boolean) {
 }
 
 export function MobileBottomNav() {
-  const { canAccessPage, settings } = useAppStore();
+  const { canAccessPage, settings, businesses } = useAppStore();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useScrollLock(open);
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
 
+  const industryModules = useMemo(() => {
+    const industry = businesses?.[0]?.category;
+    return getIndustryModules(industry);
+  }, [businesses]);
+
+  const filterByIndustry = <T extends { id: string }>(items: readonly T[]): T[] =>
+    industryModules ? items.filter((item) => industryModules.includes(item.id as ActivePage)) : [...items];
+
   const visiblePrimary = useMemo(
-    () => primaryItems.filter((item) => canAccessPage(item.id as ActivePage)),
-    [canAccessPage]
+    () => filterByIndustry(primaryItems).filter((item) => canAccessPage(item.id as ActivePage)),
+    [canAccessPage, industryModules]
   );
   const visibleSecondary = useMemo(
     () => secondaryGroups.map((group) => ({
       ...group,
-      items: group.items.filter((item) => canAccessPage(item.id as ActivePage)),
+      items: filterByIndustry(group.items).filter((item) => canAccessPage(item.id as ActivePage)),
     })).filter((group) => group.items.length > 0),
-    [canAccessPage]
+    [canAccessPage, industryModules]
   );
   const allSecondaryItems = useMemo(
     () => visibleSecondary.flatMap((g) => g.items),

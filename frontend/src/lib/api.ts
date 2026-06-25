@@ -967,6 +967,18 @@ export async function patchSettingsInBackend(patch: Partial<BackendSettings>) {
   });
 }
 
+export async function updateBusinessProfileInBackend(data: {
+  businessName: string;
+  businessCategory: string;
+  phone?: string;
+  address?: string;
+}) {
+  return request<{ settings: BackendSettings; businesses: Business[] }>('/auth/setup-profile', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
 export async function patchBillingPlanInBackend(input: {
   plan: PlanType;
   billingCycle: 'monthly' | 'annual';

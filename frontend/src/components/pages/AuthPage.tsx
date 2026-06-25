@@ -1,12 +1,10 @@
 'use client';
 
-import { FormEvent, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { sp, br, fs } from '@/lib/layout';
-import { validateEmail } from '@/lib/utils';
 import {
   ArrowRight,
   BarChart3,
@@ -16,12 +14,8 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
-  Eye,
-  EyeOff,
   FileText,
   Languages,
-  Lock,
-  Mail,
   Package,
   QrCode,
   ScanLine,
@@ -29,12 +23,11 @@ import {
   Sparkles,
   Store,
   TrendingUp,
-  UserRound,
   UtensilsCrossed,
   Wrench,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { loginWithBackend, registerWithBackend, requestPasswordReset, resetPassword, loginWithGoogleInBackend } from '@/lib/api';
+import { loginWithGoogleInBackend } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 
@@ -52,7 +45,6 @@ declare global {
 }
 
 type PublicMode = 'landing' | 'login' | 'register';
-type AuthMode = 'login' | 'reset';
 
 const PRODUCT_IMAGE = '/rhinopeak-product-dashboard.svg';
 
@@ -400,7 +392,6 @@ const publicCopy = {
 type PublicCopy = (typeof publicCopy)[keyof typeof publicCopy];
 
 const productStats = [0, 1, 2] as const;
-const businessTypeValues = ['Retail', 'Restaurant', 'Hotel', 'Travel agency', 'Wholesale', 'Services'];
 
 function usePublicCopy() {
   const language = useAppStore((state) => state.settings.language);
@@ -1117,51 +1108,18 @@ function LoginFlow() {
   const router = useRouter();
   const copy = usePublicCopy();
   const { completeAuth, markBackendOffline } = useAppStore();
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [resetToken, setResetToken] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const emailError = validateEmail(email);
-    if (emailError) { setError(emailError); return; }
-    setLoading(true);
-    setMessage('');
-    setError('');
-    try {
-      if (mode === 'reset') {
-        await resetPassword(email, resetToken, password);
-        setMode('login');
-        setPassword('');
-        setResetToken('');
-        setMessage(copy.login.passwordUpdated);
-        return;
-      }
-      const response = await loginWithBackend(email, password);
-      completeAuth(response.user, response.session, response.bootstrap, `${copy.login.welcome}, ${response.user.name}.`);
-      router.push('/dashboard');
-    } catch (caught) {
-      const nextError = caught instanceof Error ? caught.message : 'Authentication request failed.';
-      if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
-      setError(nextError);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleGoogleSuccess = async (idToken: string) => {
     setLoading(true);
-    setMessage('');
     setError('');
     try {
       const response = await loginWithGoogleInBackend(idToken);
       completeAuth(response.user, response.session, response.bootstrap, `${copy.login.welcome}, ${response.user.name}.`);
-      router.push('/dashboard');
+      const profileComplete = response.bootstrap.businesses?.[0]?.category
+        && response.bootstrap.businesses[0].category !== 'General';
+      router.push(profileComplete ? '/dashboard' : '/setup');
     } catch (caught) {
       const nextError = caught instanceof Error ? caught.message : 'Google authentication failed.';
       if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
@@ -1171,155 +1129,34 @@ function LoginFlow() {
     }
   };
 
-
-  const sendResetToken = async () => {
-    const emailError = validateEmail(email);
-    if (emailError) { setError(emailError); return; }
-    setLoading(true);
-    setMessage('');
-    setError('');
-    try {
-      const response = await requestPasswordReset(email);
-      setMessage(response.resetToken ? `Reset code generated: ${response.resetToken}` : response.message);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not start password reset.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <main className="rhinopeak-connect-public grid min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] lg:grid-cols-[1.08fr_0.92fr]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
-      <section className="relative hidden overflow-hidden bg-[#071819] lg:block">
-        <Image
-          src={PRODUCT_IMAGE}
-          alt={copy.hero.alt}
-          fill
-          priority
-          unoptimized
-          sizes="50vw"
-          className="object-cover object-[62%_50%] opacity-82"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(12%_0.03_190/.36),oklch(12%_0.03_190/.92))]" />
-        <div className="absolute bottom-10 left-10 right-10 text-white">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[oklch(86%_0.09_160)]">{copy.login.sideKicker}</p>
-          <h1 className="mt-4 max-w-xl text-5xl font-semibold leading-tight">
-            {copy.login.sideTitle}
-          </h1>
+    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] flex items-center justify-center" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
+      <div className="w-full max-w-[420px] px-5 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <Brand compact copy={copy} />
+          <LanguageButton />
         </div>
-      </section>
 
-      <section className="flex min-h-screen items-center justify-center bg-[var(--surface-muted)] px-5 py-10 sm:px-8 lg:px-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="w-full max-w-[460px] rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-7 shadow-[var(--shadow-soft)] sm:p-8"
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-8 shadow-[var(--shadow-soft)] text-center"
         >
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <Brand copy={copy} />
-            <LanguageButton />
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">{copy.login.welcome}</p>
+          <h2 className="mt-2 text-3xl font-semibold">{copy.login.title}</h2>
+          <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{copy.login.body}</p>
+
+          <div className="mt-8">
+            <GoogleSignInButton
+              text="signin_with"
+              onSuccess={handleGoogleSuccess}
+              onError={(err) => setError(err)}
+            />
           </div>
 
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">{mode === 'reset' ? copy.login.resetKicker : copy.login.welcome}</p>
-            <h2 className="mt-2 text-3xl font-semibold">{mode === 'reset' ? copy.login.resetTitle : copy.login.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
-              {mode === 'reset' ? copy.login.resetBody : copy.login.body}
-            </p>
-          </div>
-
-          <form onSubmit={submit} className="mt-8 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.login.email}</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm"
-                  placeholder={copy.login.emailPlaceholder}
-                  autoComplete="email"
-                  required
-                />
-              </div>
-            </div>
-
-            {mode === 'reset' && (
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-sm font-medium text-[var(--text-secondary)]">{copy.login.resetCode}</label>
-                  <Button type="button" variant="link" size="sm" onClick={sendResetToken} disabled={loading || !email.trim()}>
-                    {copy.login.sendCode}
-                  </Button>
-                </div>
-                <input
-                  value={resetToken}
-                  onChange={(event) => setResetToken(event.target.value)}
-                  className="input-dark w-full rounded-xl px-4 py-3 text-sm"
-                  placeholder={copy.login.resetCodePlaceholder}
-                  required
-                />
-              </div>
-            )}
-
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-sm font-medium text-[var(--text-secondary)]">{mode === 'reset' ? copy.login.newPassword : copy.login.password}</label>
-                <Button type="button" variant="link" size="sm" onClick={() => setMode(mode === 'reset' ? 'login' : 'reset')}>
-                  {mode === 'reset' ? copy.login.backToLogin : copy.login.resetLink}
-                </Button>
-              </div>
-              <div className="relative">
-                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className="input-dark w-full rounded-xl py-3 pl-10 pr-11 text-sm"
-                  placeholder={mode === 'reset' ? copy.login.newPasswordPlaceholder : copy.login.passwordPlaceholder}
-                  autoComplete={mode === 'reset' ? 'new-password' : 'current-password'}
-                  minLength={8}
-                  required
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2"
-                  aria-label={showPassword ? copy.login.hidePassword : copy.login.showPassword}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </Button>
-              </div>
-            </div>
-
-            <Button type="submit" disabled={loading} size="lg" className="w-full">
-              {loading ? copy.login.working : mode === 'reset' ? <>{copy.login.resetSubmit} <ArrowRight size={16} /></> : <>{copy.login.submit} <ArrowRight size={16} /></>}
-            </Button>
-          </form>
-
-          {mode === 'login' && (
-            <>
-              <div className="relative flex py-2 items-center">
-                <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-                <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
-                <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-              </div>
-              <GoogleSignInButton
-                text="signin_with"
-                onSuccess={handleGoogleSuccess}
-                onError={(err) => setError(err)}
-              />
-            </>
-          )}
-
-          {(message || error) && (
-            <div className={`mt-7 rounded-xl border p-4 text-sm ${error ? 'border-[var(--danger-bg)] bg-[var(--danger-bg)] text-[var(--danger-text)]' : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)]'}`}>
-              {error || message}
-            </div>
+          {error && (
+            <div className="mt-5 rounded-xl border border-[var(--danger-bg)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">{error}</div>
           )}
 
           <p className="mt-8 text-center text-sm text-[var(--text-secondary)]">
@@ -1327,7 +1164,7 @@ function LoginFlow() {
             <Link href="/register" className="font-semibold text-[var(--accent)]">{copy.login.createAccount}</Link>
           </p>
         </motion.div>
-      </section>
+      </div>
     </main>
   );
 }
@@ -1338,43 +1175,16 @@ function RegisterFlow() {
   const { completeAuth, markBackendOffline } = useAppStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    businessName: '',
-    businessType: businessTypeValues[0],
-    plan: 'free',
-  });
-
-  const set = (key: keyof typeof form, value: string) => setForm((prev) => ({ ...prev, [key]: value }));
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const emailError = validateEmail(form.email);
-    if (emailError) { setError(emailError); return; }
-    setLoading(true);
-    setError('');
-    try {
-      const response = await registerWithBackend(form.name, form.email, form.password, form.businessName);
-      completeAuth(response.user, response.session, response.bootstrap, copy.register.successNotice);
-      router.push('/dashboard');
-    } catch (caught) {
-      const nextError = caught instanceof Error ? caught.message : 'Registration request failed.';
-      if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
-      setError(nextError);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleGoogleSuccess = async (idToken: string) => {
     setLoading(true);
     setError('');
     try {
-      const response = await loginWithGoogleInBackend(idToken, form.businessName || undefined);
+      const response = await loginWithGoogleInBackend(idToken);
       completeAuth(response.user, response.session, response.bootstrap, copy.register.successNotice);
-      router.push('/dashboard');
+      const profileComplete = response.bootstrap.businesses?.[0]?.category
+        && response.bootstrap.businesses[0].category !== 'General';
+      router.push(profileComplete ? '/dashboard' : '/setup');
     } catch (caught) {
       const nextError = caught instanceof Error ? caught.message : 'Google registration failed.';
       if (/fetch|network|failed/i.test(nextError)) markBackendOffline(nextError);
@@ -1384,129 +1194,44 @@ function RegisterFlow() {
     }
   };
 
-
   return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Brand compact copy={copy} />
-        <div className="flex items-center gap-3">
-          <LanguageButton />
-          <Link href="/login" className="text-sm font-semibold text-[var(--accent)]">{copy.register.login}</Link>
-        </div>
-      </header>
-
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:py-20">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.register.kicker}</p>
-          <h1 className="mt-4 text-5xl font-semibold leading-tight">
-            {copy.register.title}
-          </h1>
-          <p className="mt-5 max-w-xl leading-7 text-[var(--text-secondary)]">
-            {copy.register.body}
-          </p>
-          <div className="mt-9 space-y-4">
-            {copy.register.bullets.map((item) => (
-              <div key={item} className="flex items-center gap-3 text-sm font-medium">
-                <CheckCircle2 size={18} className="text-[var(--success-text)]" />
-                {item}
-              </div>
-            ))}
+    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] flex items-center justify-center" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
+      <div className="w-full max-w-[420px] px-5 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <Brand compact copy={copy} />
+          <div className="flex items-center gap-3">
+            <LanguageButton />
+            <Link href="/login" className="text-sm font-semibold text-[var(--accent)]">{copy.register.login}</Link>
           </div>
-        </motion.div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex flex-col gap-4"
+          transition={{ duration: 0.45 }}
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-8 shadow-[var(--shadow-soft)] text-center"
         >
-          <form
-            onSubmit={submit}
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-[var(--shadow-soft)]"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.name}</label>
-                <div className="relative">
-                  <UserRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input value={form.name} onChange={(event) => set('name', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.namePlaceholder} required />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.email}</label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input type="email" value={form.email} onChange={(event) => set('email', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.emailPlaceholder} required />
-                </div>
-              </div>
-            </div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.register.kicker}</p>
+          <h1 className="mt-3 text-3xl font-semibold">{copy.register.title}</h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{copy.register.body}</p>
 
-            <div className="mt-4">
-              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessName}</label>
-              <div className="relative">
-                <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input value={form.businessName} onChange={(event) => set('businessName', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.businessNamePlaceholder} required />
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.password}</label>
-              <div className="relative">
-                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input type="password" value={form.password} onChange={(event) => set('password', event.target.value)} className="input-dark w-full rounded-xl py-3 pl-10 pr-4 text-sm" placeholder={copy.register.passwordPlaceholder} minLength={8} required />
-              </div>
-            </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="register-business-type" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.businessType}</label>
-                <select id="register-business-type" value={form.businessType} onChange={(event) => set('businessType', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
-                  {businessTypeValues.map((type, index) => <option key={type} value={type}>{copy.register.types[index]}</option>)}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="register-plan" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">{copy.register.plan}</label>
-                <select id="register-plan" value={form.plan} onChange={(event) => set('plan', event.target.value)} className="input-dark w-full rounded-xl px-3 py-3 text-sm">
-                  <option value="free">{copy.register.free}</option>
-                  <option value="pro">{copy.register.proTrial}</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-xl bg-[var(--surface-muted)] p-4">
-              <p className="text-sm font-semibold">{copy.register.recommended}</p>
-              <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-                {copy.register.recommendedBody}
-              </p>
-            </div>
-
-            {error && (
-              <div className="mt-5 rounded-xl border border-[var(--danger-bg)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">
-                {error}
-              </div>
-            )}
-
-            <Button type="submit" disabled={loading} size="lg" className="w-full mt-6">
-              {loading ? copy.register.working : <>{copy.register.submit} <ArrowRight size={16} /></>}
-            </Button>
-          </form>
-
-          <div className="relative flex py-2 items-center">
-            <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-            <span className="flex-shrink mx-4 text-xs text-[var(--text-muted)] uppercase tracking-wider">or</span>
-            <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+          <div className="mt-8">
+            <GoogleSignInButton
+              text="signup_with"
+              onSuccess={handleGoogleSuccess}
+              onError={(err) => setError(err)}
+            />
           </div>
-          <GoogleSignInButton
-            text="signup_with"
-            onSuccess={handleGoogleSuccess}
-            onError={(err) => setError(err)}
-          />
 
-          <p className="text-center text-xs leading-5 text-[var(--text-muted)]">
-            {copy.register.footnote}
-          </p>
+          {error && (
+            <div className="mt-5 rounded-xl border border-[var(--danger-bg)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-text)]">
+              {error}
+            </div>
+          )}
+
+          <p className="mt-6 text-xs leading-5 text-[var(--text-muted)]">{copy.register.footnote}</p>
         </motion.div>
-      </section>
+      </div>
     </main>
   );
 }

@@ -11,6 +11,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMediaQuery } from '@/lib/hooks';
 import type { TranslationKey } from '@/lib/i18n';
+import { getIndustryModules } from '@/lib/industryModules';
+import type { ActivePage } from '@/lib/store';
 
 const pageTitleKey: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -89,43 +91,47 @@ const getPageTitle = (pathname: string, language: Parameters<typeof translate>[0
   return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : 'Dashboard';
 };
 
-function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: () => void; t: (key: Parameters<typeof translate>[1]) => string }) {
+const searchItems = (t: (key: Parameters<typeof translate>[1]) => string): Array<{ label: string; href: string; icon: React.ElementType; pageId: string }> => [
+  { label: t('nav.guide'), href: '/guide', icon: BookOpen, pageId: 'guide' },
+  { label: t('nav.dashboard'), href: '/dashboard', icon: LayoutDashboard, pageId: 'dashboard' },
+  { label: t('nav.quickAdd'), href: '/quick-add', icon: PlusCircle, pageId: 'quick-add' },
+  { label: t('nav.sales'), href: '/sales', icon: ShoppingCart, pageId: 'sales' },
+  { label: t('nav.purchases'), href: '/purchases', icon: ReceiptText, pageId: 'purchases' },
+  { label: t('nav.expenses'), href: '/expenses', icon: WalletCards, pageId: 'expenses' },
+  { label: t('nav.analytics'), href: '/analytics', icon: BarChart2, pageId: 'analytics' },
+  { label: t('nav.parties'), href: '/parties', icon: Building2, pageId: 'parties' },
+  { label: t('nav.customers'), href: '/customers', icon: Users, pageId: 'customers' },
+  { label: t('nav.inventory'), href: '/inventory', icon: Package, pageId: 'inventory' },
+  { label: t('nav.cashBank'), href: '/cash-bank', icon: CreditCard, pageId: 'cash-bank' },
+  { label: t('nav.accounting'), href: '/accounting', icon: Calculator, pageId: 'accounting' },
+  { label: t('nav.scanBill'), href: '/scan-bill', icon: ScanLine, pageId: 'scan-bill' },
+  { label: t('nav.reports'), href: '/reports', icon: FileText, pageId: 'reports' },
+  { label: t('nav.team'), href: '/team', icon: ShieldCheck, pageId: 'team' },
+  { label: t('nav.settings'), href: '/settings', icon: Settings, pageId: 'settings' },
+  { label: t('nav.documents'), href: '/documents', icon: Archive, pageId: 'documents' },
+  { label: t('nav.reminders'), href: '/reminders', icon: BellRing, pageId: 'reminders' },
+  { label: t('nav.invoicing'), href: '/invoicing', icon: FileText, pageId: 'invoicing' },
+  { label: t('nav.suppliers'), href: '/suppliers', icon: Truck, pageId: 'suppliers' },
+  { label: t('nav.purchaseReturns'), href: '/purchase-returns', icon: RotateCcw, pageId: 'purchase-returns' },
+  { label: t('nav.stockTransfers'), href: '/stock-transfers', icon: ArrowLeftRight, pageId: 'stock-transfers' },
+  { label: t('nav.creditNotes'), href: '/credit-notes', icon: NotebookTabs, pageId: 'credit-notes' },
+  { label: t('nav.debitNotes'), href: '/debit-notes', icon: FileType, pageId: 'debit-notes' },
+  { label: t('nav.invoiceTemplates'), href: '/invoice-templates', icon: Stamp, pageId: 'invoice-templates' },
+  { label: t('nav.payroll'), href: '/payroll', icon: DollarSign, pageId: 'payroll' },
+];
+
+function SearchResults({ query, onNavigate, t, allowedPages }: { query: string; onNavigate: () => void; t: (key: Parameters<typeof translate>[1]) => string; allowedPages: ActivePage[] | null }) {
   const router = useRouter();
 
   const results = useMemo(() => {
-    const items: Array<{ label: string; href: string; icon: React.ElementType; section: string }> = [
-      { label: t('nav.guide'), href: '/guide', icon: BookOpen, section: 'Getting Started' },
-      { label: t('nav.dashboard'), href: '/dashboard', icon: LayoutDashboard, section: 'Navigation' },
-      { label: t('nav.quickAdd'), href: '/quick-add', icon: PlusCircle, section: 'Navigation' },
-      { label: t('nav.sales'), href: '/sales', icon: ShoppingCart, section: 'Navigation' },
-      { label: t('nav.purchases'), href: '/purchases', icon: ReceiptText, section: 'Navigation' },
-      { label: t('nav.expenses'), href: '/expenses', icon: WalletCards, section: 'Navigation' },
-      { label: t('nav.analytics'), href: '/analytics', icon: BarChart2, section: 'Navigation' },
-      { label: t('nav.parties'), href: '/parties', icon: Building2, section: 'Navigation' },
-      { label: t('nav.customers'), href: '/customers', icon: Users, section: 'Navigation' },
-      { label: t('nav.inventory'), href: '/inventory', icon: Package, section: 'Navigation' },
-      { label: t('nav.cashBank'), href: '/cash-bank', icon: CreditCard, section: 'Navigation' },
-      { label: t('nav.accounting'), href: '/accounting', icon: Calculator, section: 'Navigation' },
-      { label: t('nav.scanBill'), href: '/scan-bill', icon: ScanLine, section: 'Navigation' },
-      { label: t('nav.reports'), href: '/reports', icon: FileText, section: 'Navigation' },
-      { label: t('nav.team'), href: '/team', icon: ShieldCheck, section: 'Navigation' },
-      { label: t('nav.settings'), href: '/settings', icon: Settings, section: 'Navigation' },
-      { label: t('nav.documents'), href: '/documents', icon: Archive, section: 'Navigation' },
-      { label: t('nav.reminders'), href: '/reminders', icon: BellRing, section: 'Navigation' },
-      { label: t('nav.invoicing'), href: '/invoicing', icon: FileText, section: 'Navigation' },
-      { label: t('nav.suppliers'), href: '/suppliers', icon: Truck, section: 'Navigation' },
-      { label: t('nav.purchaseReturns'), href: '/purchase-returns', icon: RotateCcw, section: 'Navigation' },
-      { label: t('nav.stockTransfers'), href: '/stock-transfers', icon: ArrowLeftRight, section: 'Navigation' },
-      { label: t('nav.creditNotes'), href: '/credit-notes', icon: NotebookTabs, section: 'Navigation' },
-      { label: t('nav.debitNotes'), href: '/debit-notes', icon: FileType, section: 'Navigation' },
-      { label: t('nav.invoiceTemplates'), href: '/invoice-templates', icon: Stamp, section: 'Navigation' },
-      { label: t('nav.payroll'), href: '/payroll', icon: DollarSign, section: 'Navigation' },
-    ];
+    const items = allowedPages
+      ? searchItems(t).filter((item) => allowedPages.includes(item.pageId as ActivePage))
+      : searchItems(t);
 
     return items
       .filter((item) => item.label.toLowerCase().includes(query))
       .slice(0, 8);
-  }, [query, t]);
+  }, [query, t, allowedPages]);
 
   if (!results.length) return null;
 
@@ -374,7 +380,12 @@ export function Topbar() {
               minWidth: 240,
             }}
           >
-            <SearchResults query={globalSearch.trim().toLowerCase()} onNavigate={() => setGlobalSearch('')} t={t} />
+            <SearchResults
+              query={globalSearch.trim().toLowerCase()}
+              onNavigate={() => setGlobalSearch('')}
+              t={t}
+              allowedPages={businesses?.[0]?.category ? getIndustryModules(businesses[0].category) : null}
+            />
           </div>
         )}
       </label>

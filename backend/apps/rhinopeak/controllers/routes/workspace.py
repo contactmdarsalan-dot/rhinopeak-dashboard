@@ -163,6 +163,7 @@ from apps.rhinopeak.services.mongo_service import (
     list_records_since,
     push_sync_operation,
     register_device_token,
+    setup_business_profile,
     update_billing_plan,
     update_cash_bank_account,
     update_customer,

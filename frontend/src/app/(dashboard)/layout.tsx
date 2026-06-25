@@ -36,6 +36,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
+  const businesses = useAppStore((s) => s.businesses);
+
   useEffect(() => {
     if (!hydrated) return;
     if (!isAuthenticated) {
@@ -43,12 +45,26 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated, router, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated || pathname === '/setup') return;
+    const profileComplete = businesses?.[0]?.category
+      && businesses[0].category !== 'General';
+    if (!profileComplete) {
+      router.push('/setup');
+    }
+  }, [hydrated, isAuthenticated, businesses, router, pathname]);
+
   const doBootstrap = useCallback((token: string) => {
     import('@/lib/api').then(({ getBootstrap }) => {
       getBootstrap(token)
         .then((response) => {
           hydrateFromBackend(response);
           markBackendOnline();
+          const profileComplete = response.businesses?.[0]?.category
+            && response.businesses[0].category !== 'General';
+          if (!profileComplete) {
+            router.push('/setup');
+          }
         })
         .catch((error: Error) => {
           const message = error.message || 'Backend API is not reachable.';

@@ -17,6 +17,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useMemo } from 'react';
+import { getIndustryModules } from '@/lib/industryModules';
 
 type NavCategory = { category: string; items: { id: string; href: string; labelKey: string; icon: React.ElementType }[] };
 
@@ -93,11 +94,16 @@ const NAV_GROUPS: NavCategory[] = [
 ];
 
 export function Sidebar() {
-  const { sidebarCollapsed, toggleSidebar, plan, canAccessPage, settings } = useAppStore();
+  const { sidebarCollapsed, toggleSidebar, plan, canAccessPage, settings, businesses } = useAppStore();
   const pathname = usePathname();
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+
+  const industryModules = useMemo(() => {
+    const industry = businesses?.[0]?.category;
+    return getIndustryModules(industry);
+  }, [businesses]);
 
   const toggleGroup = (category: string) => {
     setCollapsedGroups(prev => {
@@ -109,13 +115,20 @@ export function Sidebar() {
   };
 
   const filteredGroups = useMemo(() => {
-    if (!searchQuery.trim()) return NAV_GROUPS;
+    let groups = NAV_GROUPS;
+    if (industryModules) {
+      groups = groups.map(group => ({
+        ...group,
+        items: group.items.filter(item => industryModules.includes(item.id as ActivePage)),
+      })).filter(group => group.items.length > 0);
+    }
+    if (!searchQuery.trim()) return groups;
     const q = searchQuery.toLowerCase();
-    return NAV_GROUPS.map(group => ({
+    return groups.map(group => ({
       ...group,
       items: group.items.filter(item => t(item.labelKey as Parameters<typeof translate>[1]).toLowerCase().includes(q)),
     })).filter(group => group.items.length > 0);
-  }, [searchQuery, settings.language]);
+  }, [searchQuery, settings.language, industryModules]);
 
   return (
     <motion.aside

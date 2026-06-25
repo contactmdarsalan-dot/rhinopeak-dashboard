@@ -20,6 +20,7 @@ class JWTAuthentication(BaseAuthentication):
             (),
             {
                 "id": payload.get("sub", ""),
+                "pk": payload.get("sub", ""),
                 "email": payload.get("email", ""),
                 "workspace_id": payload.get("workspace_id", ""),
                 "is_authenticated": True,

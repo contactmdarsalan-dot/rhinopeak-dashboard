@@ -2869,6 +2869,44 @@ def _pdf_escape(value: str) -> str:
     return value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
+def setup_business_profile(user: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+    require_permission(user, "settings.manage")
+    now = iso_now()
+    business_name = str(data.get("businessName", "")).strip()
+    business_category = str(data.get("businessCategory", "")).strip()
+    phone = str(data.get("phone", "")).strip() if data.get("phone") else ""
+    address = str(data.get("address", "")).strip() if data.get("address") else ""
+
+    if not business_name:
+        raise AppError(400, "Business name is required.")
+    if not business_category:
+        raise AppError(400, "Business category is required.")
+
+    workspace_id = user["workspaceId"]
+    biz = collection("businesses").find_one({"workspaceId": workspace_id, "isPrimary": True})
+    if biz:
+        collection("businesses").update_one(
+            {"id": biz["id"]},
+            {"$set": {"name": business_name, "category": business_category, "phone": phone, "address": address, "updatedAt": now}},
+        )
+
+    collection("settings").update_one(
+        {"workspaceId": workspace_id},
+        {"$set": {"businessName": business_name, "updatedAt": now}},
+        upsert=True,
+    )
+    collection("workspaces").update_one(
+        {"id": workspace_id},
+        {"$set": {"name": business_name, "updatedAt": now}},
+    )
+
+    create_audit(workspace_id, user["name"], "Completed business profile", "Settings", f"Business profile set up as {business_name} ({business_category}).")
+
+    businesses = [business_payload(strip_mongo_id(row) or {}) for row in collection("businesses").find({"workspaceId": workspace_id}).sort("createdAt", 1)]
+    settings = settings_payload(strip_mongo_id(collection("settings").find_one({"workspaceId": workspace_id})))
+    return {"businesses": businesses, "settings": settings}
+
+
 def update_settings(user: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
     require_permission(user, "settings.manage")
     allowed = set(EMPTY_SETTINGS)

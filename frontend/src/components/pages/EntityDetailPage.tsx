@@ -716,13 +716,14 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         justify-content: space-between;
         align-items: flex-start;
         gap: ${compact ? '12px' : '24px'};
-        flex-wrap: ${compact ? 'wrap' : 'nowrap'};
+        flex-wrap: wrap;
       }
       .brand {
         display: flex;
         align-items: flex-start;
         gap: ${compact ? '10px' : '14px'};
         min-width: 0;
+        max-width: 60%;
       }
       .mark {
         width: ${compact ? '38px' : '50px'};
@@ -795,12 +796,13 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
       }
       .field {
         display: grid;
-        grid-template-columns: ${compact ? '1fr' : '94px 1fr'};
-        gap: ${compact ? '2px' : '10px'};
+        grid-template-columns: ${compact ? 'auto 1fr' : 'minmax(94px, auto) 1fr'};
+        gap: ${compact ? '6px' : '12px'};
         margin-bottom: 6px;
         color: var(--text-secondary);
         font-size: 12px;
         line-height: 1.35;
+        align-items: baseline;
       }
       .field-label { color: var(--text-secondary); font-weight: 800; }
       .field-value { color: var(--text-primary); font-weight: 700; overflow-wrap: anywhere; }
@@ -811,16 +813,21 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         overflow: hidden;
       }
       table { width: 100%; border-collapse: collapse; font-size: ${compact ? '11px' : '12px'}; }
+      colgroup col:first-child { width: ${compact ? '38%' : '44%'}; }
+      colgroup col:nth-child(2) { width: ${compact ? '15%' : '13%'}; }
+      colgroup col:nth-child(3) { width: ${compact ? '18%' : '18%'}; }
+      colgroup col:nth-child(4) { width: ${compact ? '29%' : '25%'}; }
       th {
         background: var(--bg-secondary);
         color: var(--text-secondary);
         text-align: left;
-        padding: ${compact ? '8px' : '11px'};
+        padding: ${compact ? '7px 6px' : '11px'};
         border-bottom: 1px solid var(--border);
         font-weight: 900;
       }
+      th:not(:first-child) { text-align: right; }
       td {
-        padding: ${compact ? '9px 8px' : '12px 11px'};
+        padding: ${compact ? '8px 6px' : '12px 11px'};
         border-top: 1px solid var(--border-subtle);
         color: var(--text-secondary);
       }
@@ -874,16 +881,16 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
       .signatures {
         display: ${compact ? 'none' : 'grid'};
         grid-template-columns: 1fr 1fr;
-        gap: 24px;
+        gap: 32px;
         margin-top: 34px;
         color: var(--text-secondary);
         font-size: 11px;
       }
       .signature {
         border-top: 1px solid var(--border);
-        padding-top: 8px;
+        padding-top: 10px;
       }
-      .signature:last-child { text-align: right; }
+      .signature:last-child { text-align: end; }
       @media (max-width: 720px) {
         .page { max-width: calc(100% - 18px); }
         .masthead { flex-wrap: wrap; }
@@ -921,7 +928,8 @@ function makeDocumentHtml(document: DetailDocument, template: 'a4' | 'thermal' |
         </section>
         <section class="items">
           <table>
-            <thead><tr><th>${escapeHtml(uiText(language, 'Description'))}</th><th class="right">${escapeHtml(uiText(language, 'Qty'))}</th><th class="right">${escapeHtml(uiText(language, 'Rate'))}</th><th class="right">${escapeHtml(uiText(language, 'Amount'))}</th></tr></thead>
+            <colgroup><col><col><col><col></colgroup>
+            <thead><tr><th>${escapeHtml(uiText(language, 'Description'))}</th><th>${escapeHtml(uiText(language, 'Qty'))}</th><th>${escapeHtml(uiText(language, 'Rate'))}</th><th>${escapeHtml(uiText(language, 'Amount'))}</th></tr></thead>
             <tbody>${lines}</tbody>
           </table>
         </section>

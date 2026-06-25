@@ -1,5 +1,18 @@
 export type PlanType = 'free' | 'pro';
 export type UserRole = string;
+
+export const BUSINESS_INDUSTRIES = [
+  'Manufacturing & Production',
+  'Retail & Wholesale',
+  'Dairy & Agriculture',
+  'Food & Beverage',
+  'Pharmaceuticals',
+  'Hospitality & Hotels',
+  'Trading & Distribution',
+  'SMEs & Startups',
+] as const;
+
+export type BusinessIndustry = (typeof BUSINESS_INDUSTRIES)[number];
 export type SaleStatus = 'Completed' | 'Pending' | 'Refunded';
 export type PaymentMethod = 'Cash' | 'Card' | 'eSewa' | 'FonePay' | 'Khalti' | 'Bank' | 'Credit';
 export type Currency = 'NPR' | 'USD' | 'EUR' | 'GBP' | 'INR' | 'AUD' | 'CAD' | 'BDT' | 'LKR' | 'AED';

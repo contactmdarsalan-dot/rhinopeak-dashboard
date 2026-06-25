@@ -14,6 +14,7 @@ from apps.rhinopeak.domain.validation import (
     PasswordResetRequest,
     RefreshRequest,
     RegisterRequest,
+    SetupProfileRequest,
 )
 from apps.rhinopeak.services.mongo_service import (
     accept_invite,
@@ -25,6 +26,7 @@ from apps.rhinopeak.services.mongo_service import (
     register_user,
     request_password_reset,
     reset_password,
+    setup_business_profile,
 )
 from urllib.parse import unquote
 from . import get, post
@@ -49,6 +51,15 @@ def auth_login(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[st
 @post(["auth", "google"])
 def auth_google(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
     return login_or_register_with_google(_validated_payload(GoogleLoginRequest, body))
+
+
+@post(["auth", "setup-profile"])
+def auth_setup_profile(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    from apps.rhinopeak.controllers.shared import bearer_token
+    from apps.rhinopeak.services.mongo_service import authenticate_access_token
+    token = bearer_token(request, required=True)
+    user = authenticate_access_token(token)
+    return setup_business_profile(user, _validated_payload(SetupProfileRequest, body).model_dump())
 
 
 @post(["auth", "refresh"])

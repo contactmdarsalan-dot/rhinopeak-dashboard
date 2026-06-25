@@ -128,6 +128,13 @@ class GoogleLoginRequest(BaseModel):
     businessName: str | None = Field(default=None, max_length=200)
 
 
+class SetupProfileRequest(BaseModel):
+    """Schema for business profile setup after Google registration."""
+    businessName: str = Field(..., min_length=1, max_length=200)
+    businessCategory: str = Field(..., min_length=1, max_length=200)
+    phone: str | None = Field(default=None, max_length=50)
+    address: str | None = Field(default=None, max_length=500)
+
 
 # ── Sale Schemas ────────────────────────────────────────────────────────────
 
