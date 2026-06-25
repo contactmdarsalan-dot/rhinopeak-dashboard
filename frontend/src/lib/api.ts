@@ -399,6 +399,7 @@ function persistedAccessToken() {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
+  headers.set('X-Requested-With', 'XMLHttpRequest');
 
   // Attach access token from store if available (covers cases where cookies
   // are blocked or SameSite restricts cross-origin cookie delivery)
@@ -434,6 +435,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 async function publicRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
+  headers.set('X-Requested-With', 'XMLHttpRequest');
 
   const response = await fetch(apiUrl(path), {
     ...options,

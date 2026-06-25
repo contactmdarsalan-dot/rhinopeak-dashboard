@@ -22,11 +22,25 @@ class CSRFMiddleware:
                 ip = request.META.get("REMOTE_ADDR", "")
                 path = request.get_full_path()
                 logger.warning(f"CSRF validation failed: {request.method} {path} from {ip}")
-                return JsonResponse(
+                response = JsonResponse(
                     {"error": "CSRF validation failed. Provide X-CSRF-Token, Authorization header, or X-Requested-With header."},
                     status=403,
                 )
+                self._add_cors_headers(response, request)
+                return response
         return self.get_response(request)
+
+    def _add_cors_headers(self, response: JsonResponse, request: HttpRequest) -> None:
+        origin = request.headers.get("Origin")
+        cors_origins: set[str] = getattr(settings, "CORS_ORIGINS", set())
+        if origin in cors_origins:
+            response["Access-Control-Allow-Origin"] = origin
+            response["Vary"] = "Origin"
+            response["Access-Control-Allow-Credentials"] = "true"
+        elif getattr(settings, "DEBUG", False) and not getattr(settings, "PRODUCTION", True):
+            if origin and ("localhost" in origin or "127.0.0.1" in origin):
+                response["Access-Control-Allow-Origin"] = origin
+                response["Vary"] = "Origin"
 
     def _is_valid(self, request: HttpRequest) -> bool:
         csrf_token = request.headers.get("X-CSRF-Token", "")
