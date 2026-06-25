@@ -43,8 +43,8 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize: (config: { client_id: string; callback: (response: { credential: string }) => void }) => void;
-          renderButton: (parent: HTMLElement, options: { theme?: string; size?: string; width?: number; text?: string; shape?: string }) => void;
+          initialize: (config: { client_id: string; callback: (response: { credential: string }) => void; ux_mode?: string }) => void;
+          renderButton: (parent: HTMLElement, options: { type?: string; theme?: string; size?: string; width?: number; text?: string; shape?: string }) => void;
         };
       };
     };
@@ -1000,42 +1000,29 @@ interface GoogleSignInButtonProps {
 function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptFailed, setScriptFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const onSuccessRef = useRef(onSuccess);
   const onErrorRef = useRef(onError);
-  onSuccessRef.current = onSuccess;
-  onErrorRef.current = onError;
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
+    onSuccessRef.current = onSuccess;
+    onErrorRef.current = onError;
+  }, [onSuccess, onError]);
+
+  useEffect(() => {
+    if (!clientId) return;
+
     let active = true;
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
-    const existingScript = document.getElementById('google-gsi-script');
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'google-gsi-script';
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = () => {
-        if (active && window.google) initGoogle();
-      };
-      script.onerror = () => {
-        if (active) {
-          setScriptFailed(true);
-          onErrorRef.current('Google Sign-In script could not be loaded. It may be blocked by an ad blocker, browser extension, or Content Security Policy.');
-        }
-      };
-      document.body.appendChild(script);
-    }
 
     const initGoogle = () => {
       if (!window.google) return;
 
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com';
-
       try {
         window.google.accounts.id.initialize({
           client_id: clientId,
+          ux_mode: 'popup',
           callback: (response: { credential: string }) => {
             if (active && response.credential) {
               onSuccessRef.current(response.credential);
@@ -1045,6 +1032,7 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
 
         if (containerRef.current) {
           window.google.accounts.id.renderButton(containerRef.current, {
+            type: 'standard',
             theme: 'outline',
             size: 'large',
             width: containerRef.current.clientWidth || 396,
@@ -1064,16 +1052,30 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
       return;
     }
 
-    const interval = setInterval(() => {
-      if (window.google) {
-        clearInterval(interval);
-        initGoogle();
-      }
-    }, 100);
+    const existingScript = document.getElementById('google-gsi-script');
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.id = 'google-gsi-script';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        if (active && window.google) {
+          if (timeoutId) clearTimeout(timeoutId);
+          initGoogle();
+        }
+      };
+      script.onerror = () => {
+        if (active) {
+          setScriptFailed(true);
+          onErrorRef.current('Google Sign-In script could not be loaded. It may be blocked by an ad blocker, browser extension, or Content Security Policy.');
+        }
+      };
+      document.body.appendChild(script);
+    }
 
     timeoutId = setTimeout(() => {
-      clearInterval(interval);
-      if (!window.google && active) {
+      if (active && !window.google) {
         setScriptFailed(true);
         onErrorRef.current('Google Sign-In did not load in time. Ensure accounts.google.com is accessible and not blocked.');
       }
@@ -1082,14 +1084,36 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
     return () => {
       active = false;
       if (timeoutId) clearTimeout(timeoutId);
-      clearInterval(interval);
     };
-  }, [text]);
+  }, [text, retryKey, clientId]);
+
+  const handleRetry = () => {
+    const existingScript = document.getElementById('google-gsi-script');
+    if (existingScript) existingScript.remove();
+    setScriptFailed(false);
+    setRetryKey((k) => k + 1);
+  };
 
   if (scriptFailed) {
     return (
+      <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4 text-center">
+        <p className="text-sm text-[var(--text-muted)]">
+          Sign in with Google is unavailable. It may be blocked by an ad blocker or browser privacy settings.
+        </p>
+        <button
+          onClick={handleRetry}
+          className="mt-3 text-xs font-semibold text-[var(--accent)] hover:underline"
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  if (!clientId) {
+    return (
       <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4 text-center text-sm text-[var(--text-muted)]">
-        Sign in with Google is unavailable. It may be blocked by an ad blocker or browser privacy settings.
+        Google Sign-In is not configured.
       </div>
     );
   }

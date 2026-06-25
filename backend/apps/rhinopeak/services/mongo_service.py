@@ -1514,29 +1514,23 @@ def login_user(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
-    id_token = require_text(data, "idToken", "Google ID token")
+    id_token_str = require_text(data, "idToken", "Google ID token")
     business_name = data.get("businessName")
 
-    import urllib.request
-    import urllib.parse
-    import json
     import secrets
+    from google.oauth2 import id_token as google_id_token
+    from google.auth.transport import requests
+
+    client_id = getattr(settings, "GOOGLE_CLIENT_ID", None)
+    if not client_id:
+        raise AppError(500, "Google Sign-In is not configured on the server.")
 
     try:
-        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(id_token)}"
-        req = urllib.request.Request(url, method="GET")
-        with urllib.request.urlopen(req, timeout=5) as response:
-            if response.status != 200:
-                raise AppError(400, "Google ID token verification failed.")
-            token_info = json.loads(response.read().decode("utf-8"))
-    except Exception as e:
-        if isinstance(e, AppError):
-            raise e
-        raise AppError(400, f"Error calling Google API: {str(e)}")
+        token_info = google_id_token.verify_oauth2_token(id_token_str, requests.Request(), client_id)
+    except ValueError as e:
+        raise AppError(400, f"Invalid Google ID token: {str(e)}")
 
-    client_id = getattr(settings, "GOOGLE_CLIENT_ID", "825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com")
-    aud = token_info.get("aud")
-    if aud != client_id:
+    if token_info.get("aud") != client_id:
         raise AppError(400, "Google ID token audience mismatch.")
 
     email_verified = token_info.get("email_verified")

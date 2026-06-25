@@ -229,5 +229,5 @@ LOGGING = {
 
 CSP_DEFAULT_SRC = os.environ.get("RHINOPEAK_CSP_DEFAULT_SRC", "'self' https: http: data:")
 
-GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com")
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
 
