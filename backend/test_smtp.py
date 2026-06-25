@@ -3,17 +3,24 @@ Quick SMTP test — verifies the Hostinger email configuration works.
 Run with:  python test_smtp.py
 """
 import os
+import re
 import sys
 import smtplib
 from email.mime.text import MIMEText
 
-EMAIL_HOST = os.environ.get('RHINOPEAK_EMAIL_HOST', 'smtp.hostinger.com')
-EMAIL_PORT = int(os.environ.get('RHINOPEAK_EMAIL_PORT', '465'))
-EMAIL_USE_SSL = os.environ.get('RHINOPEAK_EMAIL_USE_SSL', 'true').lower() == 'true'
-EMAIL_HOST_USER = os.environ.get('RHINOPEAK_EMAIL_HOST_USER', 'info@rhinopeak.academy')
-EMAIL_HOST_PASSWORD = os.environ.get('RHINOPEAK_EMAIL_HOST_PASSWORD', 'Rhino9862@MDop#!Academy')
-FROM_EMAIL = os.environ.get('RHINOPEAK_FROM_EMAIL', 'info@rhinopeak.academy')
+# Support both naming conventions: EMAIL_HOST (standard) and RHINOPEAK_EMAIL_HOST (legacy)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', os.environ.get('RHINOPEAK_EMAIL_HOST', 'smtp.hostinger.com'))
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', os.environ.get('RHINOPEAK_EMAIL_PORT', '465')))
+EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', os.environ.get('RHINOPEAK_EMAIL_USE_SSL', 'true')).lower() == 'true'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', os.environ.get('RHINOPEAK_EMAIL_HOST_USER', 'info@rhinopeak.academy'))
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', os.environ.get('RHINOPEAK_EMAIL_HOST_PASSWORD', 'Rhino9862@MDop#!Academy'))
 FROM_NAME = os.environ.get('RHINOPEAK_FROM_NAME', 'RhinoPeak Academy')
+
+# Resolve FROM_EMAIL: try DEFAULT_FROM_EMAIL first, extract email from "Name <email>" format
+_raw_from = os.environ.get('DEFAULT_FROM_EMAIL', '') or os.environ.get('RHINOPEAK_FROM_EMAIL', 'info@rhinopeak.academy')
+_email_match = re.search(r'<([^>]+)>', _raw_from)
+FROM_EMAIL = _email_match.group(1) if _email_match else _raw_from
+
 TO_EMAIL = os.environ.get('TEST_TO_EMAIL', FROM_EMAIL)
 
 def send_test_email() -> bool:

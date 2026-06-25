@@ -4,6 +4,7 @@ from email.mime.multipart import MIMEMultipart
 from html import escape
 import logging
 import os
+import re
 
 # ── Generic SMTP Configuration ─────────────────────────────────────────
 # Supports both SSL (port 465) and STARTTLS (port 587) connections.
@@ -19,13 +20,16 @@ import os
 #   RHINOPEAK_FROM_EMAIL=info@rhinopeak.academy
 #   RHINOPEAK_FROM_NAME=RhinoPeak Academy
 
-EMAIL_HOST = os.environ.get('RHINOPEAK_EMAIL_HOST', '')
-EMAIL_PORT = int(os.environ.get('RHINOPEAK_EMAIL_PORT', '587'))
-EMAIL_USE_SSL = os.environ.get('RHINOPEAK_EMAIL_USE_SSL', '') == 'true'
-EMAIL_USE_TLS = os.environ.get('RHINOPEAK_EMAIL_USE_TLS', '') == 'true'
-EMAIL_HOST_USER = os.environ.get('RHINOPEAK_EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('RHINOPEAK_EMAIL_HOST_PASSWORD', '')
-FROM_EMAIL = os.environ.get('RHINOPEAK_FROM_EMAIL', 'noreply@rhinopeak.com')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', os.environ.get('RHINOPEAK_EMAIL_HOST', ''))
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', os.environ.get('RHINOPEAK_EMAIL_PORT', '587')))
+EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', os.environ.get('RHINOPEAK_EMAIL_USE_SSL', '')).lower() == 'true'
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', os.environ.get('RHINOPEAK_EMAIL_USE_TLS', '')).lower() == 'true'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', os.environ.get('RHINOPEAK_EMAIL_HOST_USER', ''))
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', os.environ.get('RHINOPEAK_EMAIL_HOST_PASSWORD', ''))
+# Resolve FROM_EMAIL: try DEFAULT_FROM_EMAIL first, extract email from "Name <email>" format
+_raw_from = os.environ.get('DEFAULT_FROM_EMAIL', '') or os.environ.get('RHINOPEAK_FROM_EMAIL', 'noreply@rhinopeak.com')
+_email_match = re.search(r'<([^>]+)>', _raw_from)
+FROM_EMAIL = _email_match.group(1) if _email_match else _raw_from
 FROM_NAME = os.environ.get('RHINOPEAK_FROM_NAME', 'RhinoPeak Business')
 FRONTEND_URL = os.environ.get('RHINOPEAK_FRONTEND_URL', 'http://localhost:3000')
 

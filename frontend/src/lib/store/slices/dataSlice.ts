@@ -1266,7 +1266,6 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
           }
         : state.currentUser,
       sales: payload.sales,
-      parties: applyPartyBalances(payload.parties ?? state.parties, payload.partyLedger ?? state.partyLedger),
       partyLedger: payload.partyLedger ?? state.partyLedger,
       purchases: payload.purchases ?? state.purchases,
       expenses: payload.expenses ?? state.expenses,
@@ -1280,6 +1279,35 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       reminderLogs: payload.reminderLogs ?? state.reminderLogs,
       syncOperations: payload.syncOperations ?? state.syncOperations,
       customers: applyCreditBalances(payload.customers, payload.creditLedger ?? state.creditLedger),
+      parties: (() => {
+        const base = applyPartyBalances(payload.parties ?? state.parties, payload.partyLedger ?? state.partyLedger);
+        const existingPartyNames = new Set(base.map((p) => p.name.toLowerCase()));
+        const customerParties = (payload.customers ?? state.customers).filter(
+          (c) => !existingPartyNames.has(c.name.toLowerCase())
+        );
+        if (!customerParties.length) return base;
+        return applyPartyBalances(
+          [
+            ...base,
+            ...customerParties.map((c) => ({
+              id: makeId('PTY'),
+              name: c.name,
+              type: 'Customer' as const,
+              phone: c.phone,
+              email: c.email,
+              address: c.address,
+              pan: '',
+              openingBalance: 0,
+              creditLimit: c.creditLimit ?? 0,
+              dueDays: 0,
+              notes: c.notes,
+              balance: 0,
+              createdAt: c.createdAt || nowStamp(),
+            } satisfies Party)),
+          ],
+          payload.partyLedger ?? state.partyLedger
+        );
+      })(),
       suppliers: payload.suppliers
         ? (() => {
             const existingNames = new Set((payload.suppliers ?? state.suppliers).map((s) => s.name.toLowerCase()));
@@ -2581,9 +2609,25 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       segment: 'Occasional',
       birthday: '',
     };
+    const party: Party = {
+      id: makeId('PTY'),
+      name: customer.name,
+      type: 'Customer',
+      phone: customer.phone,
+      email: customer.email,
+      address: customer.address,
+      pan: '',
+      openingBalance: 0,
+      creditLimit: 0,
+      dueDays: 0,
+      notes: customer.notes,
+      balance: 0,
+      createdAt: nowStamp(),
+    };
 
     set((current) => ({
       customers: [customer, ...current.customers],
+      parties: applyPartyBalances([party, ...current.parties], current.partyLedger),
       auditLogs: addAudit(current, 'Created customer', 'Customers', `${customer.name} profile added.`, { entityType: 'Customer', entityId: customer.id }),
       lastNotice: `${customer.name} added to CRM.`,
     }));
@@ -2597,14 +2641,20 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage customers permission to edit customers.' });
       return;
     }
+    const customer = state.customers.find((c) => c.id === customerId);
+    const matchingParty = customer ? state.parties.find((p) => p.name.toLowerCase() === customer.name.toLowerCase() && p.type === 'Customer') : undefined;
     set((state) => ({
       customers: state.customers.map((customer) => (
         customer.id === customerId ? { ...customer, ...patch } : customer
       )),
+      parties: matchingParty && patch.name
+        ? state.parties.map((p) => p.id === matchingParty.id ? { ...p, name: patch.name!.trim(), updatedAt: nowStamp() } : p)
+        : state.parties,
       auditLogs: addAudit(state, 'Updated customer', 'Customers', `${customerId} profile edited.`, { entityType: 'Customer', entityId: customerId }),
       lastNotice: 'Customer updated.',
     }));
     void patchCustomerInBackend(customerId, patch).catch(() => undefined);
+    if (matchingParty && patch.name) void patchPartyInBackend(matchingParty.id, { name: patch.name.trim() }).catch(() => undefined);
   },
 
   deleteCustomer: (customerId) => {
@@ -2615,9 +2665,12 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     }
     const customer = state.customers.find((item) => item.id === customerId);
     if (!customer) return false;
+    const matchingParty = state.parties.find((p) => p.name.toLowerCase() === customer.name.toLowerCase() && p.type === 'Customer');
     set((current) => ({
       customers: current.customers.filter((item) => item.id !== customerId),
       creditLedger: current.creditLedger.filter((entry) => entry.customerId !== customerId),
+      parties: matchingParty ? current.parties.filter((p) => p.id !== matchingParty.id) : current.parties,
+      partyLedger: matchingParty ? current.partyLedger.filter((entry) => entry.partyId !== matchingParty.id) : current.partyLedger,
       auditLogs: addAudit(current, 'Deleted customer', 'Customers', `${customer.name} profile deleted.`, { entityType: 'Customer', entityId: customerId }),
       lastNotice: `${customer.name} deleted from CRM.`,
     }));

@@ -69,6 +69,8 @@ services:
       KHALTI_BASE_URL: ${KHALTI_BASE_URL:-https://a.khalti.com}
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-60}
+      # ── Google OAuth ──
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -121,6 +123,8 @@ services:
       KHALTI_PUBLIC_KEY: ${KHALTI_PUBLIC_KEY:-}
       KHALTI_SECRET_KEY: ${KHALTI_SECRET_KEY:-}
       KHALTI_BASE_URL: ${KHALTI_BASE_URL:-https://a.khalti.com}
+      # ── Google OAuth ──
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -134,6 +138,7 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}

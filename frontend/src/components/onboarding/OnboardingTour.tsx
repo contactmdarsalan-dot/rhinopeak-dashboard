@@ -20,7 +20,10 @@ function markOnboardingDone() {
 }
 
 function shouldAutoTrigger(sales: unknown[], inventory: unknown[], parties: unknown[]): boolean {
-  return sales.length === 0 && inventory.length === 0 && parties.length === 0;
+  // Only trigger when there is existing data — the OnboardingWizard (shown on
+  // DashboardPage for empty workspaces) handles the brand-new account flow.
+  // Having both overlays active simultaneously blocks all interactions.
+  return sales.length > 0 || inventory.length > 0 || parties.length > 0;
 }
 
 export function OnboardingTour() {
