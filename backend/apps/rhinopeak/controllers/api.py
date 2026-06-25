@@ -450,7 +450,7 @@ def with_cors(response: HttpResponse, request: HttpRequest) -> HttpResponse:
             response["Access-Control-Allow-Origin"] = origin
             response["Vary"] = "Origin"
     response["Access-Control-Allow-Methods"] = "GET,POST,PATCH,DELETE,OPTIONS"
-    response["Access-Control-Allow-Headers"] = "Content-Type,Authorization,X-Request-ID,X-Correlation-ID"
+    response["Access-Control-Allow-Headers"] = "Content-Type,Authorization,X-Request-ID,X-Correlation-ID,X-Requested-With"
     response["Access-Control-Expose-Headers"] = "X-Request-ID,X-Correlation-ID,X-Trace-ID,traceparent,X-API-Version"
     response["Access-Control-Max-Age"] = "86400"
 

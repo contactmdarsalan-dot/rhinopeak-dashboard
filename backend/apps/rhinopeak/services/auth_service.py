@@ -202,6 +202,7 @@ def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
     import secrets
     from google.oauth2 import id_token as google_id_token
     from google.auth.transport import requests
+    from google.auth.exceptions import GoogleAuthError
 
     client_id = getattr(settings, "GOOGLE_CLIENT_ID", None)
     if not client_id:
@@ -211,6 +212,8 @@ def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
         token_info = google_id_token.verify_oauth2_token(id_token_str, requests.Request(), client_id)
     except ValueError as e:
         raise AppError(400, f"Invalid Google ID token: {str(e)}")
+    except GoogleAuthError as e:
+        raise AppError(400, f"Google authentication failed: {str(e)}")
 
     if token_info.get("aud") != client_id:
         raise AppError(400, "Google ID token audience mismatch.")
