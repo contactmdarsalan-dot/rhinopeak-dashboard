@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useAppStore } from '@/lib/store';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const language = useAppStore((s) => s.settings.language);
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
+    setMounted(true);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', prefersDark);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.lang = language === 'ne' ? 'ne' : 'en';
+  }, [language, mounted]);
 
   return <>{children}</>;
 }

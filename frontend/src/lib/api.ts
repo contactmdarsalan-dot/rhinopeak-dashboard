@@ -1666,6 +1666,171 @@ export async function getReorderAnalysisInBackend() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// Immutable Ledger — Reversal & Correction
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function reverseJournalEntryInBackend(journalId: string, date?: string) {
+  return request<{ reversalEntry: Record<string, unknown> }>(`/accounting/journal-entries/${journalId}/reverse`, {
+    method: 'POST',
+    body: JSON.stringify({ date }),
+  });
+}
+
+export async function correctJournalEntryInBackend(journalId: string, lines: Array<{ accountId: string; debit?: number; credit?: number }>, memo?: string) {
+  return request<{ reversal: Record<string, unknown>; correctedEntry: Record<string, unknown> }>(`/accounting/journal-entries/${journalId}/correct`, {
+    method: 'POST',
+    body: JSON.stringify({ lines, memo }),
+  });
+}
+
+export async function getJournalAuditTrailInBackend(journalId: string) {
+  return request<{ original: Record<string, unknown>; reversals: Record<string, unknown>[]; corrections: Record<string, unknown>[] }>(
+    `/accounting/journal-entries/${journalId}/audit-trail`
+  );
+}
+
+// ── Control Account Validation ───────────────────────────────────────
+
+export async function validateControlAccountsInBackend() {
+  return request<{ valid: boolean; results: Record<string, unknown>; errors: string[] }>('/accounting/control-accounts/validate');
+}
+
+// ── Fiscal Period Management ─────────────────────────────────────────
+
+export async function listPeriodsInBackend(fiscalYear?: string) {
+  const qs = fiscalYear ? `?fiscalYear=${fiscalYear}` : '';
+  return request<{ periods: import('@/lib/domain').FiscalPeriod[] }>(`/accounting/periods${qs}`);
+}
+
+export async function lockPeriodInBackend(year: number, month: number) {
+  return request<{ period: import('@/lib/domain').FiscalPeriod }>(`/accounting/periods/${year}/${month}/lock`, {
+    method: 'POST', body: JSON.stringify({}),
+  });
+}
+
+export async function unlockPeriodInBackend(year: number, month: number) {
+  return request<{ period: import('@/lib/domain').FiscalPeriod }>(`/accounting/periods/${year}/${month}/unlock`, {
+    method: 'POST', body: JSON.stringify({}),
+  });
+}
+
+export async function closeFiscalPeriodInBackend(year: number, month: number) {
+  return request<{ period: import('@/lib/domain').FiscalPeriod; closingEntry: Record<string, unknown> }>(
+    `/accounting/periods/${year}/${month}/close`, { method: 'POST', body: JSON.stringify({}) }
+  );
+}
+
+export async function validateDateInBackend(date: string) {
+  return request<{ valid: boolean; period: import('@/lib/domain').FiscalPeriod }>('/accounting/validate-date', {
+    method: 'POST', body: JSON.stringify({ date }),
+  });
+}
+
+// ── Materialized Views / Reporting Engine ────────────────────────────
+
+export async function listMaterializedViewsInBackend() {
+  return request<{ views: Array<{ viewName: string; refreshedAt: string }> }>('/accounting/reporting/views');
+}
+
+export async function refreshMaterializedViewInBackend(viewName: string) {
+  return request<{ viewName: string; data: Record<string, unknown>; refreshedAt: string }>(
+    `/accounting/reporting/views/${viewName}/refresh`, { method: 'POST', body: JSON.stringify({}) }
+  );
+}
+
+export async function getMaterializedViewInBackend(viewName: string) {
+  return request<{ viewName: string; data: Record<string, unknown>; refreshedAt: string }>(
+    `/accounting/reporting/views/${viewName}`
+  );
+}
+
+export async function refreshAllViewsInBackend() {
+  return request<{ refreshedAt: string; views: Record<string, unknown> }>('/accounting/reporting/refresh-all', {
+    method: 'POST', body: JSON.stringify({}),
+  });
+}
+
+export async function getFinancialSnapshotInBackend() {
+  return request<{
+    trialBalance: Record<string, unknown>;
+    profitLoss: Record<string, unknown>;
+    balanceSheet: Record<string, unknown>;
+    cashFlow: Record<string, unknown>;
+    ratios: Record<string, unknown>;
+    snapshotAt: string;
+  }>('/accounting/reporting/snapshot');
+}
+
+// ── Journal Generator Service ────────────────────────────────────────
+
+export async function listJournalGeneratorsInBackend() {
+  return request<{ generators: Record<string, string> }>('/accounting/generators');
+}
+
+export async function generateJournalFromSourceInBackend(sourceType: string, sourceId: string) {
+  return request<{ journalEntry: Record<string, unknown> }>('/accounting/generate', {
+    method: 'POST',
+    body: JSON.stringify({ sourceType, sourceId }),
+  });
+}
+
+// ── Multi-Dimension: Branches ────────────────────────────────────────
+
+export async function listBranchesInBackend() {
+  return request<{ branches: import('@/lib/domain').Branch[] }>('/accounting/branches');
+}
+
+export async function createBranchInBackend(payload: { code: string; name: string; address?: string; phone?: string; email?: string; manager?: string }) {
+  return request<{ branch: import('@/lib/domain').Branch }>('/accounting/branches', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function getBranchInBackend(branchId: string) {
+  return request<{ branch: import('@/lib/domain').Branch }>(`/accounting/branches/${branchId}`);
+}
+
+export async function updateBranchInBackend(branchId: string, payload: Partial<import('@/lib/domain').Branch>) {
+  return request<{ branch: import('@/lib/domain').Branch }>(`/accounting/branches/${branchId}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteBranchInBackend(branchId: string) {
+  return request<{ ok: boolean }>(`/accounting/branches/${branchId}`, { method: 'DELETE' });
+}
+
+export async function postDimensionJournalInBackend(payload: {
+  date?: string; memo?: string; branchId?: string; costCenterId?: string; segment?: string;
+  lines: Array<{ accountId: string; debit?: number; credit?: number }>;
+}) {
+  return request<{ journalEntry: Record<string, unknown> }>('/accounting/dimension-journal', {
+    method: 'POST', body: JSON.stringify(payload),
+  });
+}
+
+export async function getDimensionTrialBalanceInBackend(dimension: string, dimensionId: string) {
+  return request<{ rows: Record<string, unknown>[]; totalDebit: number; totalCredit: number }>(
+    `/accounting/dimension/${dimension}/${dimensionId}/trial-balance`
+  );
+}
+
+// ── Annex 5/6 Compliance ─────────────────────────────────────────────
+
+export async function getAnnex5InBackend(fiscalYear?: string, month?: number) {
+  const search = new URLSearchParams();
+  if (fiscalYear) search.set('fiscalYear', fiscalYear);
+  if (month) search.set('month', String(month));
+  const qs = search.toString();
+  return request<Record<string, unknown>>(`/compliance/ird/annex-5${qs ? `?${qs}` : ''}`);
+}
+
+export async function getAnnex6InBackend(fiscalYear?: string) {
+  const qs = fiscalYear ? `?fiscalYear=${fiscalYear}` : '';
+  return request<Record<string, unknown>>(`/compliance/ird/annex-6${qs ? `?${qs}` : ''}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // Tally Prime - Bank Reconciliation API
 // ═══════════════════════════════════════════════════════════════════════
 

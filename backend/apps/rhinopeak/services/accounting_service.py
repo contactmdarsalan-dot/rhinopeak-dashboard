@@ -35,7 +35,7 @@ SYSTEM_ACCOUNTS = [
     {"code": "1250", "name": "Work In Progress", "slug": "current_assets", "accountId": "acct-wip"},
     {"code": "1300", "name": "Prepaid Expenses", "slug": "current_assets"},
     {"code": "1350", "name": "Allowance for Doubtful Accounts", "slug": "contra_asset", "accountId": "acct-allowance-doubtful"},
-    {"code": "1400", "name": "Fixed Assets", "slug": "fixed_assets"},
+    {"code": "1400", "name": "Fixed Assets", "slug": "fixed_assets", "accountId": "acct-fixed-assets"},
     {"code": "1410", "name": "Land", "slug": "fixed_assets"},
     {"code": "1420", "name": "Buildings", "slug": "fixed_assets"},
     {"code": "1430", "name": "Plant and Machinery", "slug": "fixed_assets"},
@@ -120,7 +120,7 @@ def seed_accounts(ws):
             continue
         g = ACCOUNT_GROUPS.get(s["slug"], {})
         doc = {
-            "workspaceId": ws, "accountId": s.get("accountId") or _make_id(), "code": s["code"],
+            "workspaceId": ws,     "accountId": s.get("accountId") or s["code"], "code": s["code"],
             "name": s["name"], "groupSlug": s["slug"],
             "groupName": g.get("name", ""), "nature": g.get("nature", "Asset"),
             "normalBalance": g.get("normal_balance", "D"),
@@ -222,6 +222,13 @@ def create_journal_entry(ws, user_id, user_name, payload):
     source_id = payload.get("sourceId", _make_id("JRN"))
     if not lines_raw:
         raise AppError(400, "At least one journal line required")
+    # Validate fiscal period is open (unless it's a reversal)
+    if source not in ("Reversal",):
+        try:
+            from apps.rhinopeak.services.period_lock_service import validate_date_in_open_period
+            validate_date_in_open_period(ws, date)
+        except ImportError:
+            pass
     acc = collection("accounts")
     lines = []
     total_dr = 0.0
@@ -243,12 +250,16 @@ def create_journal_entry(ws, user_id, user_name, payload):
             raise AppError(400, f"Line {idx+1}: Cannot have both debit and credit")
         total_dr += dr
         total_cr += cr
-        lines.append({
+        line_entry = {
             "accountId": aid, "accountCode": account.get("code", ""),
             "accountName": account.get("name", ""), "nature": account.get("nature", ""),
             "normalBalance": account.get("normalBalance", "D"),
             "debit": dr, "credit": cr,
-        })
+        }
+        for dim_key in ("branchId", "costCenterId", "segment"):
+            if dim_key in line:
+                line_entry[dim_key] = line[dim_key]
+        lines.append(line_entry)
     if abs(total_dr - total_cr) > 0.01:
         raise AppError(400, f"Entry not balanced: dr={total_dr:.2f} cr={total_cr:.2f}")
     jrn = collection("journal_entries")
@@ -263,6 +274,8 @@ def create_journal_entry(ws, user_id, user_name, payload):
         "autoReverse": auto_reverse,
         "autoReverseDate": auto_reverse_date,
         "reversedByEntry": None,
+        "isReversal": False,
+        "reversesJournalId": None,
         "createdBy": user_name, "createdByUserId": user_id,
         "createdAt": _now(), "updatedAt": _now(),
     }
@@ -300,6 +313,8 @@ def _post_auto_reversal(ws, user_id, user_name, original_entry):
         "approvedBy": None, "approvedAt": None, "rejectionReason": None,
         "autoReverse": False, "autoReverseDate": None,
         "reversedByEntry": None,
+        "isReversal": True,
+        "reversesJournalId": original_entry["journalId"],
         "createdBy": user_name, "createdByUserId": user_id,
         "createdAt": _now(), "updatedAt": _now(),
     }
@@ -396,10 +411,16 @@ def delete_journal_entry(ws, journal_id):
         raise AppError(404, "Not found")
     if e.get("locked"):
         raise AppError(400, "Locked entry cannot be deleted")
-    if e.get("source") in ("Sale", "Purchase", "Expense"):
-        raise AppError(400, "Auto-generated entries cannot be manually deleted")
+    if e.get("source") in ("Sale", "Purchase", "Expense", "Reversal", "Closing"):
+        raise AppError(400, f"Auto-generated '{e.get('source')}' entries cannot be manually deleted")
+    if e.get("approvalStatus") in ("Approved", "Posted", "Locked"):
+        raise AppError(400, "Approved/posted entries cannot be deleted — create a reversal instead")
     if e.get("approvalStatus") == "Pending":
         raise AppError(400, "Pending entry cannot be deleted — reject it first")
+    if e.get("reversedByEntry"):
+        raise AppError(400, "Entry has a reversal. Cannot delete the original.")
+    if e.get("isReversal"):
+        raise AppError(400, "Reversal entries cannot be deleted")
     jrn.delete_one({"journalId": journal_id})
     _recalc(ws)
     return {"ok": True}

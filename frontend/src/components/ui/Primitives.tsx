@@ -1,6 +1,6 @@
 'use client';
 import { Children, isValidElement, cloneElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import { AlertTriangle, Lock } from 'lucide-react';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -133,24 +133,30 @@ export function Field({
   label,
   hint,
   children,
+  required,
+  error,
 }: {
   label: string;
   hint?: string;
   children: ReactNode;
+  required?: boolean;
+  error?: string;
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {uiText(language, label)}
+        {required && <span className="ml-0.5 text-destructive">*</span>}
       </span>
       {children}
-      {hint && <span className="text-[11px] text-muted-foreground">{uiText(language, hint)}</span>}
+      {error && <span className="text-[11px] text-destructive">{error}</span>}
+      {hint && !error && <span className="text-[11px] text-muted-foreground">{uiText(language, hint)}</span>}
     </label>
   );
 }
 
-// ── controlStyle (kept for backward compat — new code should use Tailwind) ──
+// controlStyle (kept for backward compat — new code should use Tailwind)
 export const controlStyle: CSSProperties = {
   width: '100%',
   background: 'var(--bg-card)',
@@ -310,5 +316,48 @@ export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 
         }}
       />
     </div>
+  );
+}
+
+// ── ConfirmDialog ───────────────────────────────────────────────────────────
+export function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+  loading,
+  danger,
+}: {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading?: boolean;
+  danger?: boolean;
+}) {
+  const language = useAppStore((state) => state.settings.language);
+  return (
+    <Modal title={title} onClose={onCancel} width={400}>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start gap-3">
+          <div className={`rounded-full p-2 ${danger ? 'bg-destructive/10' : 'bg-warning/10'}`}>
+            <AlertTriangle size={20} className={danger ? 'text-destructive' : 'text-warning'} />
+          </div>
+          <p className="text-sm text-muted-foreground">{uiText(language, message)}</p>
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onCancel}>
+            {cancelLabel || uiText(language, 'Cancel')}
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} disabled={loading}>
+            {loading ? uiText(language, 'Processing...') : (confirmLabel || uiText(language, 'Confirm'))}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }

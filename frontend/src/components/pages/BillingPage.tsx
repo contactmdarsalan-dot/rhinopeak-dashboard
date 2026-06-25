@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Check, CreditCard, Download, Sparkles } from 'lucide-react';
 import { Badge, Button, Panel, PanelHeader, ProgressBar, StatTile } from '@/components/ui/Primitives';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { uiFormat, uiText } from '@/lib/i18n';
 import { planLimits } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
@@ -33,6 +34,7 @@ export function BillingPage() {
   const tx = (value: string) => uiText(settings.language, value);
 
   const [paymentLoading, setPaymentLoading] = useState<string | null>(null);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
 
   const handlePayment = async (gateway: string, cycle: string) => {
     if (!session?.accessToken) return;
@@ -68,14 +70,14 @@ export function BillingPage() {
       } else if ((payment?.gateway === 'khalti' || payment?.gateway === 'esewa') && payment?.payment_url) {
         window.location.href = payment.payment_url;
       } else if (payment?.error) {
-        alert(`Payment error: ${payment.error}`);
+        setAlertMessage(`Payment error: ${payment.error}`);
       } else {
         // Fallback: optimistic local upgrade so UI reflects change
         upgradePlan(gateway as 'Stripe' | 'eSewa' | 'Khalti', cycle as 'monthly' | 'annual');
       }
     } catch (err) {
       console.error('Payment initiation failed:', err);
-      alert('Payment service unavailable. Please try again.');
+      setAlertMessage('Payment service unavailable. Please try again.');
     } finally {
       setPaymentLoading(null);
     }

@@ -2640,6 +2640,340 @@ export interface WorkOrderCostSummary {
   overheadRate: number;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 3a: Payroll Module Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export type EmployeeStatus = 'Active' | 'Resigned' | 'Terminated' | 'On Leave';
+export type SalaryType = 'Monthly' | 'Weekly' | 'Daily' | 'Hourly';
+export type TaxRegime = 'With TDS' | 'Exempt' | 'Not Registered';
+export type PayrollStatus = 'Draft' | 'Approved' | 'Paid';
+
+export interface Employee {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  designation: string;
+  pan: string;
+  citizenshipNo: string;
+  phone: string;
+  email: string;
+  address: string;
+  bankName: string;
+  bankAccount: string;
+  joinedDate: string;
+  resignedDate?: string;
+  status: EmployeeStatus;
+  salaryType: SalaryType;
+  basicSalary: number;
+  allowances: number;
+  deductions: number;
+  tdsRate: number;
+  taxRegime: TaxRegime;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface SalaryStructure {
+  id: string;
+  employeeId: string;
+  effectiveFrom: string;
+  basicSalary: number;
+  houseRentAllowance: number;
+  medicalAllowance: number;
+  travelAllowance: number;
+  specialAllowance: number;
+  employerPf: number;
+  employerSsf: number;
+  employeePf: number;
+  employeeSsf: number;
+  taxRegime: TaxRegime;
+  tdsAmount: number;
+  grossSalary: number;
+  netPayable: number;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface PayrollEntry {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string;
+  department: string;
+  designation: string;
+  bankName: string;
+  bankAccount: string;
+  pan: string;
+  basicSalary: number;
+  allowances: number;
+  deductions: number;
+  tdsDeduction: number;
+  grossPay: number;
+  netPay: number;
+  workingDays: number;
+  absentDays: number;
+  overtimeHours: number;
+  overtimeAmount: number;
+  notes: string;
+}
+
+export interface PayrollRun {
+  id: string;
+  period: string;
+  periodStart: string;
+  periodEnd: string;
+  paymentDate: string;
+  status: PayrollStatus;
+  totalGrossPay: number;
+  totalDeductions: number;
+  totalTds: number;
+  totalNetPay: number;
+  employeeCount: number;
+  entries: PayrollEntry[];
+  approvedBy?: string;
+  approvedAt?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 3b: Loan Management Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export type LoanStatus = 'Active' | 'Closed' | 'Defaulted';
+
+export interface Loan {
+  id: string;
+  lender: string;
+  loanNo: string;
+  amount: number;
+  outstanding: number;
+  interestRate: number;
+  tenureMonths: number;
+  startDate: string;
+  endDate: string;
+  status: LoanStatus;
+  monthlyEMI: number;
+  totalInterest: number;
+  paidEMIs: number;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface LoanRepaymentSchedule {
+  id: string;
+  loanId: string;
+  installmentNo: number;
+  dueDate: string;
+  principal: number;
+  interest: number;
+  total: number;
+  paidDate?: string;
+  status: 'Pending' | 'Paid' | 'Overdue';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 3c: Period Locking Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export type PeriodStatus = 'Open' | 'Closed';
+
+export interface FiscalPeriod {
+  id: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+  status: PeriodStatus;
+  closedAt?: string;
+  closedBy?: string;
+  notes?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 4a / 4b: Process Cycle Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface QuoteItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unit: string;
+  rate: number;
+  amount: number;
+}
+
+export type QuoteStatus = 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Converted';
+
+export interface Quote {
+  id: string;
+  quoteNo: string;
+  customerName: string;
+  customerContact: string;
+  date: string;
+  validUntil: string;
+  items: QuoteItem[];
+  subtotal: number;
+  discountTotal: number;
+  taxTotal: number;
+  total: number;
+  status: QuoteStatus;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  convertedToSO?: string;
+}
+
+export type SalesOrderStatus = 'Draft' | 'Confirmed' | 'In Production' | 'Shipped' | 'Delivered' | 'Invoiced' | 'Cancelled';
+
+export interface SalesOrderItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unit: string;
+  rate: number;
+  amount: number;
+  deliveredQty: number;
+}
+
+export interface SalesOrderRecord {
+  id: string;
+  orderNo: string;
+  quoteId?: string;
+  customerName: string;
+  customerContact: string;
+  orderDate: string;
+  deliveryDate: string;
+  items: SalesOrderItem[];
+  subtotal: number;
+  discountTotal: number;
+  taxTotal: number;
+  total: number;
+  status: SalesOrderStatus;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  invoiceId?: string;
+}
+
+export type DeliveryNoteStatus = 'Draft' | 'Dispatched' | 'Delivered' | 'Partially Delivered';
+
+export interface DeliveryNoteItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unit: string;
+  batchNo?: string;
+  costPrice?: number;
+}
+
+export interface DeliveryNote {
+  id: string;
+  dnNo: string;
+  orderRef: string;
+  orderType: 'SalesOrder' | 'GDN';
+  customerName: string;
+  dispatchDate: string;
+  deliveryDate?: string;
+  items: DeliveryNoteItem[];
+  totalItems: number;
+  status: DeliveryNoteStatus;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type POStatus = 'Draft' | 'Pending Approval' | 'Approved' | 'Sent' | 'Partially Received' | 'Received' | 'Cancelled';
+
+export interface PurchaseOrderItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unit: string;
+  rate: number;
+  amount: number;
+  receivedQty: number;
+}
+
+export interface PurchaseOrderRecord {
+  id: string;
+  poNo: string;
+  supplierName: string;
+  supplierContact: string;
+  orderDate: string;
+  expectedDate: string;
+  items: PurchaseOrderItem[];
+  subtotal: number;
+  discountTotal: number;
+  taxTotal: number;
+  total: number;
+  status: POStatus;
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  grnIds?: string[];
+}
+
+export interface PurchaseRequisitionRecord {
+  id: string;
+  prNo: string;
+  requestedBy: string;
+  department: string;
+  date: string;
+  requiredDate: string;
+  items: { productId: string; productName: string; quantity: number; unit: string; estimatedCost: number; notes: string }[];
+  totalEstimated: number;
+  status: 'Draft' | 'Pending' | 'Approved' | 'Converted' | 'Rejected';
+  notes: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  convertedToPO?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Phase 5b: Multi-branch / Department / Cost Center
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface Branch {
+  id: string;
+  code: string;
+  name: string;
+  address: string;
+  phone: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface Department {
+  id: string;
+  code: string;
+  name: string;
+  branchId: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface CostCenterRecord {
+  id: string;
+  code: string;
+  name: string;
+  departmentId: string;
+  budgetAmount: number;
+  active: boolean;
+  createdAt: string;
+}
+
 export const emptySettings: AppSettings = {
   businessName: '',
   panVatNumber: '',

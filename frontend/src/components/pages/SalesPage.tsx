@@ -11,6 +11,7 @@ import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
 import { sp, br, grids, th, td, detailLink, responsiveStack } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 import { generateInvoiceHtml, downloadBlob, downloadPdf, formatCurrency as invoiceFormatCurrency, sharePdfOnWhatsApp } from '@/lib/invoiceEngine';
 
 function statusTone(status: SaleStatus) {
@@ -81,6 +82,8 @@ export function SalesPage() {
   const [manualUnitPrice, setManualUnitPrice] = useState(0);
   const [isTaxOverridden, setIsTaxOverridden] = useState(false);
   const pdfGenerating = useAppStore((s) => s.pdfGenerating);
+
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const [shareModalSale, setShareModalSale] = useState<Sale | null>(null);
   const [shareModalHtml, setShareModalHtml] = useState('');
@@ -183,8 +186,10 @@ export function SalesPage() {
     setSelected(next);
   }, [selected]);
 
-  const submitSale = useCallback((event?: FormEvent) => {
+  const submitSale = useCallback(async (event?: FormEvent) => {
     event?.preventDefault();
+    const confirmed = await confirm({ title: 'Create Sale?', message: 'Do you want to create this sale record?', confirmLabel: 'Create' });
+    if (!confirmed) return;
     const customer = customers.find((item) => item.id === customerId);
     const items = quickSaleMode
       ? [{ productId: '', quantity, discount, tax }]
@@ -316,6 +321,7 @@ export function SalesPage() {
   }, [customers, settings.defaultPriceLevelId, settings.currency]);
 
   return (
+    <>{confirmDialog}
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
       <div style={{ ...responsiveStack }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', flex: '1 1 auto' }}>
@@ -331,7 +337,20 @@ export function SalesPage() {
             <option value="All">{tx('All')}</option>
             {paymentMethods.map((item) => <option key={item} value={item}>{translatePaymentMethod(language, item)}</option>)}
           </select>
+          {(rawSearch || status !== 'All' || payment !== 'All') && (
+            <button
+              onClick={() => { setRawSearch(''); setStatus('All'); setPayment('All'); }}
+              style={{ ...controlStyle, minHeight: 36, padding: '8px 12px', cursor: 'pointer', color: 'var(--danger)', fontWeight: 600, fontSize: 13, border: '1px solid var(--border)', background: 'var(--bg-card)', borderRadius: 10, whiteSpace: 'nowrap' }}
+            >
+              {tx('Clear')}
+            </button>
+          )}
         </div>
+
+
+
+
+        
 
         <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', marginLeft: 'auto' }}>
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}>
@@ -401,7 +420,7 @@ export function SalesPage() {
                         <Link href={`/details/sales/${sale.id}`} style={detailLinkStyle}>
                           <Eye size={14} /> {tx('View')}
                         </Link>
-                        <Button variant="destructive" disabled={!canDeleteSales} onClick={() => softDeleteSale(sale.id)} title={canDeleteSales ? tx('Soft delete sale') : tx('Delete sales permission required')}>
+                        <Button variant="destructive" disabled={!canDeleteSales} onClick={async () => { const confirmed = await confirm({ title: 'Delete Sale?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }); if (!confirmed) return; softDeleteSale(sale.id); }} title={canDeleteSales ? tx('Soft delete sale') : tx('Delete sales permission required')}>
                           <Trash2 size={14} /> {tx('Delete')}
                         </Button>
                       </span>
@@ -418,7 +437,7 @@ export function SalesPage() {
             <PanelHeader title={tx('Sale Detail')} subtitle={selected.id} />
             <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <Field label={tx('Status')}>
-                <select value={selected.status} disabled={!canUpdateSales} onChange={(e) => updateSaleStatus(selected.id, e.target.value as SaleStatus)} style={controlStyle}>
+                <select value={selected.status} disabled={!canUpdateSales} onChange={async (e) => { const confirmed = await confirm({ title: 'Update Sale?', message: 'Do you want to save changes to this sale?', confirmLabel: 'Update' }); if (!confirmed) return; updateSaleStatus(selected.id, e.target.value as SaleStatus); }} style={controlStyle}>
                   {saleStatuses.map((item) => <option key={item} value={item}>{translateSaleStatus(language, item)}</option>)}
                 </select>
               </Field>
@@ -695,7 +714,7 @@ export function SalesPage() {
           </div>
         </Modal>
       )}
-    </div>
+    </div></>
   );
 }
 

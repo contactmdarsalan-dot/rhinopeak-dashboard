@@ -131,7 +131,30 @@ import {
   type TeamMember,
   type UserRole,
   type WorkspaceRole,
+  type Employee,
+  type SalaryStructure,
+  type PayrollRun,
+  type PayrollEntry,
+  type PayrollStatus,
+  type Loan,
+  type LoanRepaymentSchedule,
+  type FiscalPeriod,
+  type Quote,
+  type SalesOrderRecord,
+  type DeliveryNote,
+  type PurchaseOrderRecord,
+  type PurchaseRequisitionRecord,
+  type Branch,
+  type Department,
+  type CostCenterRecord,
+  type PeriodStatus,
+  type QuoteItem,
+  type QuoteStatus,
+  type SalesOrderStatus,
+  type POStatus,
 } from '@/lib/domain';
+import { validateJournalEntry } from '@/lib/accountingValidation';
+import { journalFromCreditExpense, journalFromFixedAsset, journalFromCreditNoteFull, journalFromDebitNoteFull, journalFromCapitalIntro, journalFromDrawings, journalFromInterestAccrual, journalFromGeneralAccrual, journalFromLoan, journalFromLoanRepayment, journalFromBadDebt } from '@/lib/accountingTransactions';
 import { daysBetween } from '@/lib/utils';
 import type { AppState } from '../index';
 import type { ActivePage } from './uiSlice';
@@ -327,6 +350,17 @@ const seedAccounts = [
   { id: 'acct-theft-loss', code: '5220', name: 'Theft Loss', type: 'Expense' as const, system: true, active: true },
   { id: 'acct-salary-expense', code: '5300', name: 'Salary Expense', type: 'Expense' as const, system: true, active: true },
   { id: 'acct-depreciation', code: '5400', name: 'Depreciation Expense', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-sales-return', code: '4500', name: 'Sales Returns', type: 'Income' as const, system: true, active: true },
+  { id: 'acct-purchase-return', code: '5500', name: 'Purchase Returns', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-interest-payable', code: '2400', name: 'Interest Payable', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-drawings', code: '3100', name: 'Drawings', type: 'Equity' as const, system: true, active: true },
+  { id: 'acct-interest-expense', code: '5410', name: 'Interest Expense', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-bad-debt', code: '5420', name: 'Bad Debt Expense', type: 'Expense' as const, system: true, active: true },
+  { id: 'acct-ecl-provision', code: '1150', name: 'ECL Provision', type: 'Asset' as const, system: true, active: true },
+  { id: 'acct-accrued-liability', code: '2500', name: 'Accrued Liabilities', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-loan-payable', code: '2600', name: 'Loan Payable', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-unearned-revenue', code: '2700', name: 'Unearned Revenue', type: 'Liability' as const, system: true, active: true },
+  { id: 'acct-capital-intro', code: '3010', name: 'Capital Introduction', type: 'Equity' as const, system: true, active: true },
 ];
 
 function inventoryCategoriesFrom(categories: string[], inventory: InventoryProduct[] = []) {
@@ -798,6 +832,20 @@ export interface DataSlice {
   featureFlags: FeatureFlag[];
   supportTickets: SupportTicket[];
   settings: AppSettings;
+  employees: Employee[];
+  payrollRuns: PayrollRun[];
+  salaryStructures: SalaryStructure[];
+  loans: Loan[];
+  loanSchedules: LoanRepaymentSchedule[];
+  fiscalPeriods: FiscalPeriod[];
+  quotes: Quote[];
+  salesOrders: SalesOrderRecord[];
+  deliveryNotes: DeliveryNote[];
+  purchaseOrders: PurchaseOrderRecord[];
+  purchaseRequisitions: PurchaseRequisitionRecord[];
+  branches: Branch[];
+  departments: Department[];
+  costCenterRecords: CostCenterRecord[];
   hasPermission: (permission: PermissionKey) => boolean;
   canAccessPage: (page: ActivePage) => boolean;
   isFeatureEnabled: (flagId: string) => boolean;
@@ -907,6 +955,60 @@ export interface DataSlice {
   generateSampleData: () => void;
   bulkDeleteSales: (saleIds: string[]) => boolean;
   bulkDeletePurchases: (purchaseIds: string[]) => boolean;
+  recordCreditExpense: (expenseId: string) => boolean;
+  recordFixedAssetPurchase: (assetName: string, amount: number, isCredit: boolean) => boolean;
+  recordFullCreditNote: (saleId: string, amount: number, reason: string) => boolean;
+  recordFullDebitNote: (purchaseId: string, amount: number, reason: string) => boolean;
+  recordCapitalIntroduction: (amount: number, source: string) => boolean;
+  recordOwnerDrawings: (amount: number, purpose: string) => boolean;
+  postInterestAccrual: (amount: number, note: string) => boolean;
+  postGeneralAccrual: (amount: number, expenseCategory: string, note: string) => boolean;
+  recordLoanReceived: (lender: string, amount: number, date: string) => boolean;
+  recordLoanPayment: (amount: number, principal: number, interest: number, date: string) => boolean;
+  recordBadDebt: (amount: number, debtorName: string) => boolean;
+  addLoan: (loan: Omit<Loan, 'id' | 'createdAt' | 'createdBy'>) => Loan;
+  updateLoan: (loanId: string, patch: Partial<Loan>) => void;
+  recordLoanPaymentSchedule: (loanId: string, installmentNo: number, amount: number, interest: number, principal: number) => boolean;
+  addFiscalPeriod: (period: Omit<FiscalPeriod, 'id'>) => FiscalPeriod;
+  closeFiscalPeriod: (periodId: string) => boolean;
+  openFiscalPeriod: (periodId: string) => boolean;
+  deleteFiscalPeriod: (periodId: string) => boolean;
+  addQuote: (quote: Omit<Quote, 'id' | 'createdAt' | 'createdBy'>) => Quote;
+  updateQuote: (quoteId: string, patch: Partial<Quote>) => void;
+  deleteQuote: (quoteId: string) => boolean;
+  convertQuoteToSO: (quoteId: string) => string | null;
+  addSalesOrder: (so: Omit<SalesOrderRecord, 'id' | 'createdAt' | 'createdBy'>) => SalesOrderRecord;
+  updateSalesOrder: (soId: string, patch: Partial<SalesOrderRecord>) => void;
+  deleteSalesOrder: (soId: string) => boolean;
+  convertSOToInvoice: (soId: string) => string | null;
+  addDeliveryNote: (dn: Omit<DeliveryNote, 'id' | 'createdAt' | 'createdBy'>) => DeliveryNote;
+  updateDeliveryNote: (dnId: string, patch: Partial<DeliveryNote>) => void;
+  deleteDeliveryNote: (dnId: string) => boolean;
+  addPurchaseOrder: (po: Omit<PurchaseOrderRecord, 'id' | 'createdAt' | 'createdBy'>) => PurchaseOrderRecord;
+  updatePurchaseOrder: (poId: string, patch: Partial<PurchaseOrderRecord>) => void;
+  deletePurchaseOrder: (poId: string) => boolean;
+  receivePurchaseOrder: (poId: string, receivedItems: { productId: string; receivedQty: number }[]) => boolean;
+  addPurchaseRequisition: (pr: Omit<PurchaseRequisitionRecord, 'id' | 'createdAt' | 'createdBy'>) => PurchaseRequisitionRecord;
+  updatePurchaseRequisition: (prId: string, patch: Partial<PurchaseRequisitionRecord>) => void;
+  deletePurchaseRequisition: (prId: string) => boolean;
+  convertPRToPO: (prId: string) => string | null;
+  addBranch: (branch: Omit<Branch, 'id' | 'createdAt'>) => Branch;
+  updateBranch: (branchId: string, patch: Partial<Branch>) => void;
+  deleteBranch: (branchId: string) => boolean;
+  addDepartment: (dept: Omit<Department, 'id' | 'createdAt'>) => Department;
+  updateDepartment: (deptId: string, patch: Partial<Department>) => void;
+  deleteDepartment: (deptId: string) => boolean;
+  addCostCenterRecord: (cc: Omit<CostCenterRecord, 'id' | 'createdAt'>) => CostCenterRecord;
+  updateCostCenterRecord: (ccId: string, patch: Partial<CostCenterRecord>) => void;
+  deleteCostCenterRecord: (ccId: string) => boolean;
+  addEmployee: (emp: Omit<Employee, 'id' | 'createdAt' | 'createdBy'>) => Employee;
+  updateEmployee: (employeeId: string, patch: Partial<Employee>) => void;
+  deleteEmployee: (employeeId: string) => boolean;
+  addSalaryStructure: (structure: Omit<SalaryStructure, 'id' | 'createdAt' | 'createdBy'>) => SalaryStructure;
+  createPayrollRun: (periodStart: string, periodEnd: string, paymentDate: string) => PayrollRun;
+  approvePayrollRun: (runId: string) => boolean;
+  markPayrollPaid: (runId: string) => boolean;
+  deletePayrollRun: (runId: string) => boolean;
 }
 
 export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, get) => ({
@@ -1114,6 +1216,20 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
   featureFlags: [],
   supportTickets: [],
   settings: emptySettings,
+  employees: [],
+  payrollRuns: [],
+  salaryStructures: [],
+  loans: [],
+  loanSchedules: [],
+  fiscalPeriods: [],
+  quotes: [],
+  salesOrders: [],
+  deliveryNotes: [],
+  purchaseOrders: [],
+  purchaseRequisitions: [],
+  branches: [],
+  departments: [],
+  costCenterRecords: [],
 
   hasPermission: (permission) => {
     const state = get();
@@ -3662,30 +3778,20 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
 
   recordCreditNote: (saleId, amount, reason) => {
     const state = get();
-    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
-      set({ lastNotice: 'You need Create sales permission to issue credit notes.' });
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create') && !roleCan(state.roleDefinitions, state.currentUser.role, 'sales.update')) {
+      set({ lastNotice: 'You need Sales create/manage permission to issue credit notes.' });
       return false;
     }
     const sale = state.sales.find((s) => s.id === saleId);
     if (!sale || amount <= 0) return false;
-    const cn: JournalEntry = {
-      id: makeId('JRN'),
-      date: today(),
-      source: 'Sale',
-      sourceId: saleId,
-      memo: `CREDIT NOTE: ${sale.invoiceNo ?? saleId} — ${reason} — ${amount}`,
-      locked: false,
-      createdBy: state.currentUser.name,
-      createdAt: nowStamp(),
-      lines: [
-        { accountId: sale.payment === 'Credit' ? 'acct-ar' : 'acct-cash', accountName: sale.payment === 'Credit' ? 'Accounts Receivable' : 'Cash / Bank', debit: 0, credit: amount },
-        { accountId: 'acct-sales', accountName: 'Sales Revenue', debit: amount, credit: 0 },
-        { accountId: 'acct-vat', accountName: 'VAT Payable', debit: 0, credit: 0 },
-      ],
-    };
+    const entries = journalFromCreditNoteFull(sale, amount, reason, state.currentUser.name, state.inventory);
+    if (entries.length === 0) {
+      set({ lastNotice: 'Could not create credit note entries.' });
+      return false;
+    }
     set((current) => ({
-      journalEntries: [cn, ...current.journalEntries],
-      auditLogs: addAudit(current, 'Issued credit note', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount} credited.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
+      journalEntries: [...entries, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Issued credit note with inventory return', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount} credited.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
       lastNotice: `Credit note issued for ${sale.invoiceNo ?? saleId}.`,
     }));
     return true;
@@ -3699,24 +3805,14 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     }
     const purchase = state.purchases.find((p) => p.id === purchaseId);
     if (!purchase || amount <= 0) return false;
-    const dn: JournalEntry = {
-      id: makeId('JRN'),
-      date: today(),
-      source: 'Purchase',
-      sourceId: purchaseId,
-      memo: `DEBIT NOTE: ${purchase.billNo ?? purchaseId} — ${reason} — ${amount}`,
-      locked: false,
-      createdBy: state.currentUser.name,
-      createdAt: nowStamp(),
-      lines: [
-        { accountId: purchase.payment === 'Credit' ? 'acct-ap' : 'acct-cash', accountName: purchase.payment === 'Credit' ? 'Accounts Payable' : 'Cash / Bank', debit: 0, credit: amount },
-        { accountId: 'acct-inventory', accountName: 'Inventory', debit: amount, credit: 0 },
-        { accountId: 'acct-vat', accountName: 'VAT Input', debit: 0, credit: 0 },
-      ],
-    };
+    const entries = journalFromDebitNoteFull(purchase, amount, reason, state.currentUser.name, state.inventory);
+    if (entries.length === 0) {
+      set({ lastNotice: 'Could not create debit note entries.' });
+      return false;
+    }
     set((current) => ({
-      journalEntries: [dn, ...current.journalEntries],
-      auditLogs: addAudit(current, 'Issued debit note', 'Purchases', `${purchase.billNo ?? purchaseId}: ${amount} debited.`, { amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchaseId }),
+      journalEntries: [...entries, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Issued debit note with inventory return', 'Purchases', `${purchase.billNo ?? purchaseId}: ${amount} debited.`, { amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchaseId }),
       lastNotice: `Debit note issued for ${purchase.billNo ?? purchaseId}.`,
     }));
     return true;
@@ -4137,4 +4233,724 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     });
     return true;
   },
+  recordCreditExpense: (expenseId: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'expenses.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const expense = state.expenses.find(e => e.id === expenseId);
+    if (!expense) {
+      set({ lastNotice: 'Expense not found' });
+      return false;
+    }
+    const vendor = state.parties.find(p => p.id === expense.vendor)?.name ?? 'Unknown';
+    const je = journalFromCreditExpense(expense, vendor, state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Credit expense journal recorded',
+    });
+    return true;
+  },
+
+  recordFixedAssetPurchase: (assetName: string, amount: number, isCredit: boolean) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'expenses.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromFixedAsset(assetName, amount, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system', isCredit);
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Fixed asset purchase recorded: ' + assetName,
+    });
+    return true;
+  },
+
+  recordFullCreditNote: (saleId: string, amount: number, reason: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const sale = state.sales.find(s => s.id === saleId);
+    if (!sale) {
+      set({ lastNotice: 'Sale not found' });
+      return false;
+    }
+    const entries = journalFromCreditNoteFull(sale, amount, reason, state.currentUser?.name ?? 'system', state.inventory);
+    if (entries.length === 0) {
+      set({ lastNotice: 'Could not create credit note entries' });
+      return false;
+    }
+    set({
+      journalEntries: [...state.journalEntries, ...entries],
+      lastNotice: 'Credit note recorded: ' + reason,
+    });
+    return true;
+  },
+
+  recordFullDebitNote: (purchaseId: string, amount: number, reason: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'purchases.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const purchase = state.purchases.find(p => p.id === purchaseId);
+    if (!purchase) {
+      set({ lastNotice: 'Purchase not found' });
+      return false;
+    }
+    const entries = journalFromDebitNoteFull(purchase, amount, reason, state.currentUser?.name ?? 'system', state.inventory);
+    if (entries.length === 0) {
+      set({ lastNotice: 'Could not create debit note entries' });
+      return false;
+    }
+    set({
+      journalEntries: [...state.journalEntries, ...entries],
+      lastNotice: 'Debit note recorded: ' + reason,
+    });
+    return true;
+  },
+
+  recordCapitalIntroduction: (amount: number, source: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromCapitalIntro(amount, source, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Capital introduction recorded: ' + source,
+    });
+    return true;
+  },
+
+  recordOwnerDrawings: (amount: number, purpose: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromDrawings(amount, purpose, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Owner drawings recorded: ' + purpose,
+    });
+    return true;
+  },
+
+  postInterestAccrual: (amount: number, note: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromInterestAccrual(amount, note, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Interest accrual posted: ' + note,
+    });
+    return true;
+  },
+
+  postGeneralAccrual: (amount: number, expenseCategory: string, note: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromGeneralAccrual(expenseCategory, amount, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'General accrual posted: ' + note,
+    });
+    return true;
+  },
+
+  recordLoanReceived: (lender: string, amount: number, date: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromLoan(lender, amount, date, state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Loan received: ' + lender + ' - ' + amount,
+    });
+    return true;
+  },
+
+  recordLoanPayment: (amount: number, principal: number, interest: number, date: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromLoanRepayment(amount, principal, interest, date, state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, ...je],
+      lastNotice: 'Loan payment recorded: principal ' + principal + ', interest ' + interest,
+    });
+    return true;
+  },
+
+  recordBadDebt: (amount: number, debtorName: string) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const je = journalFromBadDebt(amount, debtorName, new Date().toISOString().slice(0, 10), state.currentUser?.name ?? 'system');
+    set({
+      journalEntries: [...state.journalEntries, je],
+      lastNotice: 'Bad debt written off: ' + debtorName + ' - ' + amount,
+    });
+    return true;
+  },
+
+  addLoan: (loanData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const loan: Loan = { ...loanData, id: makeId('LN'), createdBy: user, createdAt: nowStamp() };
+    set({ loans: [loan, ...state.loans], lastNotice: 'Loan added: ' + loan.lender });
+    return loan;
+  },
+
+  updateLoan: (loanId, patch) => {
+    const state = get();
+    set({
+      loans: state.loans.map(l => l.id === loanId ? { ...l, ...patch, updatedAt: nowStamp() } : l),
+      lastNotice: 'Loan updated',
+    });
+  },
+
+  recordLoanPaymentSchedule: (loanId, installmentNo, amount, interest, principal) => {
+    const state = get();
+    const schedule: LoanRepaymentSchedule = {
+      id: makeId('LNSCH'),
+      loanId, installmentNo, dueDate: today(), principal, interest, total: amount, status: 'Paid', paidDate: today(),
+    };
+    const loan = state.loans.find(l => l.id === loanId);
+    if (!loan) { set({ lastNotice: 'Loan not found' }); return false; }
+    set({
+      loanSchedules: [...state.loanSchedules, schedule],
+      loans: state.loans.map(l =>
+        l.id === loanId ? { ...l, outstanding: Math.max(0, l.outstanding - principal), paidEMIs: l.paidEMIs + 1 } : l
+      ),
+      lastNotice: 'Loan payment recorded for ' + loan.lender,
+    });
+    return true;
+  },
+
+  addFiscalPeriod: (periodData) => {
+    const state = get();
+    const period: FiscalPeriod = { ...periodData, id: makeId('FP') };
+    set({ fiscalPeriods: [...state.fiscalPeriods, period], lastNotice: 'Period added: ' + period.label });
+    return period;
+  },
+
+  closeFiscalPeriod: (periodId) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    set({
+      fiscalPeriods: state.fiscalPeriods.map(p =>
+        p.id === periodId ? { ...p, status: 'Closed' as PeriodStatus, closedAt: nowStamp(), closedBy: user } : p
+      ),
+      lastNotice: 'Period closed',
+    });
+    return true;
+  },
+
+  openFiscalPeriod: (periodId) => {
+    const state = get();
+    set({
+      fiscalPeriods: state.fiscalPeriods.map(p =>
+        p.id === periodId ? { ...p, status: 'Open' as PeriodStatus, closedAt: undefined, closedBy: undefined } : p
+      ),
+      lastNotice: 'Period reopened',
+    });
+    return true;
+  },
+
+  deleteFiscalPeriod: (periodId) => {
+    const state = get();
+    set({ fiscalPeriods: state.fiscalPeriods.filter(p => p.id !== periodId), lastNotice: 'Period deleted' });
+    return true;
+  },
+
+  addQuote: (quoteData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const items = quoteData.items || [];
+    const subtotal = quoteData.subtotal ?? items.reduce((s: number, i: QuoteItem) => s + i.amount, 0);
+    const quote: Quote = {
+      ...quoteData, id: makeId('QT'), subtotal, createdBy: user, createdAt: nowStamp(),
+      status: quoteData.status || 'Draft',
+      quoteNo: quoteData.quoteNo || 'QT-' + Date.now().toString().slice(-6),
+    };
+    set({ quotes: [...state.quotes, quote], lastNotice: 'Quote created: ' + quote.quoteNo });
+    return quote;
+  },
+
+  updateQuote: (quoteId, patch) => {
+    const state = get();
+    set({
+      quotes: state.quotes.map(q => q.id === quoteId ? { ...q, ...patch, updatedAt: nowStamp() } : q),
+      lastNotice: 'Quote updated',
+    });
+  },
+
+  deleteQuote: (quoteId) => {
+    const state = get();
+    set({ quotes: state.quotes.filter(q => q.id !== quoteId), lastNotice: 'Quote deleted' });
+    return true;
+  },
+
+  convertQuoteToSO: (quoteId) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const quote = state.quotes.find(q => q.id === quoteId);
+    if (!quote) { set({ lastNotice: 'Quote not found' }); return null; }
+    const so: SalesOrderRecord = {
+      id: makeId('SO'), orderNo: 'SO-' + Date.now().toString().slice(-6), quoteId: quote.id,
+      customerName: quote.customerName, customerContact: quote.customerContact,
+      orderDate: today(), deliveryDate: '', status: 'Draft',
+      items: quote.items.map(i => ({ ...i, deliveredQty: 0 })),
+      subtotal: quote.subtotal, discountTotal: 0, taxTotal: 0, total: quote.total,
+      notes: 'Converted from Quote ' + quote.quoteNo, createdBy: user, createdAt: nowStamp(),
+    };
+    set({
+      salesOrders: [...state.salesOrders, so],
+      quotes: state.quotes.map(q => q.id === quoteId ? { ...q, status: 'Converted' as QuoteStatus, convertedToSO: so.id } : q),
+      lastNotice: 'Quote converted to Sales Order: ' + so.orderNo,
+    });
+    return so.id;
+  },
+
+  addSalesOrder: (soData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const so: SalesOrderRecord = {
+      ...soData, id: makeId('SO'), createdBy: user, createdAt: nowStamp(),
+      orderNo: soData.orderNo || 'SO-' + Date.now().toString().slice(-6),
+    };
+    set({ salesOrders: [...state.salesOrders, so], lastNotice: 'Sales Order created: ' + so.orderNo });
+    return so;
+  },
+
+  updateSalesOrder: (soId, patch) => {
+    const state = get();
+    set({
+      salesOrders: state.salesOrders.map(s => s.id === soId ? { ...s, ...patch, updatedAt: nowStamp() } : s),
+      lastNotice: 'Sales Order updated',
+    });
+  },
+
+  deleteSalesOrder: (soId) => {
+    const state = get();
+    set({ salesOrders: state.salesOrders.filter(s => s.id !== soId), lastNotice: 'Sales Order deleted' });
+    return true;
+  },
+
+  convertSOToInvoice: (soId) => {
+    const state = get();
+    const so = state.salesOrders.find(s => s.id === soId);
+    if (!so) { set({ lastNotice: 'Sales Order not found' }); return null; }
+    const invoiceNo = 'INV-' + Date.now().toString().slice(-6);
+    const sale = {
+      id: makeId('SALE'), customerId: so.customerName, customer: so.customerName,
+      customerContact: so.customerContact, products: '', items: so.items.map(i => ({
+        productId: i.productId, productName: i.productName, quantity: i.quantity,
+        unitPrice: i.rate, discount: 0, tax: 0,
+      })), amount: so.total, payment: 'Credit' as const, status: 'Pending' as const,
+      date: today(), createdBy: state.currentUser?.name ?? 'system', auditTrail: [],
+      invoiceNo, deletedAt: undefined,
+      businessId: undefined, currency: undefined, exchangeRate: undefined,
+      priceLevelId: undefined, priceLevelName: undefined, subtotal: so.subtotal,
+      discountTotal: 0, taxTotal: 0, taxableAmount: 0, vatAmount: 0,
+      invoiceType: 'Tax Invoice' as const, buyerPan: undefined,
+      billingAddressId: undefined, shippingAddressId: undefined, creditDueDate: undefined,
+      creditClearedAt: undefined, notes: 'From SO: ' + so.orderNo, createdAt: nowStamp(),
+      updatedAt: undefined,
+    };
+    set({
+      sales: [...state.sales, sale],
+      salesOrders: state.salesOrders.map(s => s.id === soId ? { ...s, status: 'Invoiced' as SalesOrderStatus, invoiceId: sale.id } : s),
+      lastNotice: 'Sales Order converted to Invoice: ' + invoiceNo,
+    });
+    return sale.id;
+  },
+
+  addDeliveryNote: (dnData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const dn: DeliveryNote = {
+      ...dnData, id: makeId('DN'), createdBy: user, createdAt: nowStamp(),
+      dnNo: dnData.dnNo || 'DN-' + Date.now().toString().slice(-6),
+    };
+    set({ deliveryNotes: [...state.deliveryNotes, dn], lastNotice: 'Delivery Note created: ' + dn.dnNo });
+    return dn;
+  },
+
+  updateDeliveryNote: (dnId, patch) => {
+    const state = get();
+    set({
+      deliveryNotes: state.deliveryNotes.map(d => d.id === dnId ? { ...d, ...patch, updatedAt: nowStamp() } : d),
+      lastNotice: 'Delivery Note updated',
+    });
+  },
+
+  deleteDeliveryNote: (dnId) => {
+    const state = get();
+    set({ deliveryNotes: state.deliveryNotes.filter(d => d.id !== dnId), lastNotice: 'Delivery Note deleted' });
+    return true;
+  },
+
+  addPurchaseOrder: (poData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const po: PurchaseOrderRecord = {
+      ...poData, id: makeId('PO'), createdBy: user, createdAt: nowStamp(),
+      poNo: poData.poNo || 'PO-' + Date.now().toString().slice(-6),
+    };
+    set({ purchaseOrders: [...state.purchaseOrders, po], lastNotice: 'PO created: ' + po.poNo });
+    return po;
+  },
+
+  updatePurchaseOrder: (poId, patch) => {
+    const state = get();
+    set({
+      purchaseOrders: state.purchaseOrders.map(p => p.id === poId ? { ...p, ...patch, updatedAt: nowStamp() } : p),
+      lastNotice: 'Purchase Order updated',
+    });
+  },
+
+  deletePurchaseOrder: (poId) => {
+    const state = get();
+    set({ purchaseOrders: state.purchaseOrders.filter(p => p.id !== poId), lastNotice: 'PO deleted' });
+    return true;
+  },
+
+  receivePurchaseOrder: (poId, receivedItems) => {
+    const state = get();
+    const po = state.purchaseOrders.find(p => p.id === poId);
+    if (!po) { set({ lastNotice: 'PO not found' }); return false; }
+    const updatedItems = po.items.map(item => {
+      const received = receivedItems.find(r => r.productId === item.productId);
+      return received ? { ...item, receivedQty: (item.receivedQty || 0) + received.receivedQty } : item;
+    });
+    const allReceived = updatedItems.every(i => i.receivedQty >= i.quantity);
+    const partiallyReceived = updatedItems.some(i => i.receivedQty > 0);
+    const status: POStatus = allReceived ? 'Received' : partiallyReceived ? 'Partially Received' : 'Sent';
+    set({
+      purchaseOrders: state.purchaseOrders.map(p => p.id === poId ? { ...p, items: updatedItems, status } : p),
+      lastNotice: 'PO updated: ' + po.poNo + ' (' + status + ')',
+    });
+    return true;
+  },
+
+  addPurchaseRequisition: (prData) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const pr: PurchaseRequisitionRecord = {
+      ...prData, id: makeId('PR'), createdBy: user, createdAt: nowStamp(),
+      prNo: prData.prNo || 'PR-' + Date.now().toString().slice(-6),
+    };
+    set({ purchaseRequisitions: [...state.purchaseRequisitions, pr], lastNotice: 'PR created: ' + pr.prNo });
+    return pr;
+  },
+
+  updatePurchaseRequisition: (prId, patch) => {
+    const state = get();
+    set({
+      purchaseRequisitions: state.purchaseRequisitions.map(p => p.id === prId ? { ...p, ...patch, updatedAt: nowStamp() } : p),
+      lastNotice: 'PR updated',
+    });
+  },
+
+  deletePurchaseRequisition: (prId) => {
+    const state = get();
+    set({ purchaseRequisitions: state.purchaseRequisitions.filter(p => p.id !== prId), lastNotice: 'PR deleted' });
+    return true;
+  },
+
+  convertPRToPO: (prId) => {
+    const state = get(); const user = state.currentUser?.name ?? 'system';
+    const pr = state.purchaseRequisitions.find(p => p.id === prId);
+    if (!pr) { set({ lastNotice: 'PR not found' }); return null; }
+    const po: PurchaseOrderRecord = {
+      id: makeId('PO'), poNo: 'PO-' + Date.now().toString().slice(-6), supplierName: '',
+      supplierContact: '', orderDate: today(), expectedDate: '',
+      items: pr.items.map(i => ({
+        productId: i.productId, productName: i.productName, quantity: i.quantity,
+        unit: i.unit, rate: i.estimatedCost, amount: i.quantity * i.estimatedCost, receivedQty: 0,
+      })),
+      subtotal: pr.totalEstimated, discountTotal: 0, taxTotal: 0, total: pr.totalEstimated,
+      status: 'Draft', notes: 'From PR: ' + pr.prNo, createdBy: user, createdAt: nowStamp(),
+    };
+    set({
+      purchaseOrders: [...state.purchaseOrders, po],
+      purchaseRequisitions: state.purchaseRequisitions.map(p =>
+        p.id === prId ? { ...p, status: 'Converted' as const, convertedToPO: po.id } : p
+      ),
+      lastNotice: 'PR converted to PO: ' + po.poNo,
+    });
+    return po.id;
+  },
+
+  addBranch: (branchData) => {
+    const state = get();
+    const branch: Branch = { ...branchData, id: makeId('BR'), createdAt: nowStamp() };
+    set({ branches: [...state.branches, branch], lastNotice: 'Branch added: ' + branch.name });
+    return branch;
+  },
+
+  updateBranch: (branchId, patch) => {
+    const state = get();
+    set({ branches: state.branches.map(b => b.id === branchId ? { ...b, ...patch } : b), lastNotice: 'Branch updated' });
+  },
+
+  deleteBranch: (branchId) => {
+    const state = get();
+    set({ branches: state.branches.filter(b => b.id !== branchId), lastNotice: 'Branch deleted' });
+    return true;
+  },
+
+  addDepartment: (deptData) => {
+    const state = get();
+    const dept: Department = { ...deptData, id: makeId('DEPT'), createdAt: nowStamp() };
+    set({ departments: [...state.departments, dept], lastNotice: 'Department added: ' + dept.name });
+    return dept;
+  },
+
+  updateDepartment: (deptId, patch) => {
+    const state = get();
+    set({ departments: state.departments.map(d => d.id === deptId ? { ...d, ...patch } : d), lastNotice: 'Department updated' });
+  },
+
+  deleteDepartment: (deptId) => {
+    const state = get();
+    set({ departments: state.departments.filter(d => d.id !== deptId), lastNotice: 'Department deleted' });
+    return true;
+  },
+
+  addCostCenterRecord: (ccData) => {
+    const state = get();
+    const cc: CostCenterRecord = { ...ccData, id: makeId('CC'), createdAt: nowStamp() };
+    set({ costCenterRecords: [...state.costCenterRecords, cc], lastNotice: 'Cost Center added: ' + cc.name });
+    return cc;
+  },
+
+  updateCostCenterRecord: (ccId, patch) => {
+    const state = get();
+    set({ costCenterRecords: state.costCenterRecords.map(c => c.id === ccId ? { ...c, ...patch } : c), lastNotice: 'Cost Center updated' });
+  },
+
+  deleteCostCenterRecord: (ccId) => {
+    const state = get();
+    set({ costCenterRecords: state.costCenterRecords.filter(c => c.id !== ccId), lastNotice: 'Cost Center deleted' });
+    return true;
+  },
+
+  addEmployee: (emp) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return null as any;
+    }
+    const employee: Employee = {
+      ...emp,
+      id: makeId('EMP'),
+      createdBy: state.currentUser?.name ?? 'system',
+      createdAt: nowStamp(),
+    };
+    set({
+      employees: [employee, ...state.employees],
+      lastNotice: 'Employee added: ' + employee.name,
+    });
+    return employee;
+  },
+
+  updateEmployee: (employeeId, patch) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return;
+    }
+    set({
+      employees: state.employees.map(e =>
+        e.id === employeeId ? { ...e, ...patch, updatedAt: nowStamp() } : e
+      ),
+      lastNotice: 'Employee updated',
+    });
+  },
+
+  deleteEmployee: (employeeId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    set({
+      employees: state.employees.filter(e => e.id !== employeeId),
+      lastNotice: 'Employee deleted',
+    });
+    return true;
+  },
+
+  addSalaryStructure: (structure) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
+      set({ lastNotice: 'Permission denied' });
+      return null as any;
+    }
+    const record: SalaryStructure = {
+      ...structure,
+      id: makeId('SALSTR'),
+      createdBy: state.currentUser?.name ?? 'system',
+      createdAt: nowStamp(),
+    };
+    set({
+      salaryStructures: [...state.salaryStructures, record],
+      lastNotice: 'Salary structure saved',
+    });
+    return record;
+  },
+
+  createPayrollRun: (periodStart, periodEnd, paymentDate) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return null as any;
+    }
+    const activeEmployees = state.employees.filter(e => e.status === 'Active' || e.status === 'On Leave');
+    if (activeEmployees.length === 0) {
+      set({ lastNotice: 'No active employees to run payroll' });
+      return null as any;
+    }
+    const entries: PayrollEntry[] = activeEmployees.map((e, i) => {
+      const grossPay = e.basicSalary + e.allowances;
+      const tdsAmount = e.taxRegime === 'With TDS' ? Math.round(grossPay * e.tdsRate / 100) : 0;
+      const netPay = Math.max(0, grossPay - e.deductions - tdsAmount);
+      return {
+        id: makeId('PE'),
+        employeeId: e.id,
+        employeeName: e.name,
+        employeeCode: e.code,
+        department: e.department,
+        designation: e.designation,
+        bankName: e.bankName,
+        bankAccount: e.bankAccount,
+        pan: e.pan,
+        basicSalary: e.basicSalary,
+        allowances: e.allowances,
+        deductions: e.deductions,
+        tdsDeduction: tdsAmount,
+        grossPay,
+        netPay,
+        workingDays: 26,
+        absentDays: 0,
+        overtimeHours: 0,
+        overtimeAmount: 0,
+        notes: '',
+      };
+    });
+    const totalGross = entries.reduce((s, e) => s + e.grossPay, 0);
+    const totalDed = entries.reduce((s, e) => s + e.deductions, 0);
+    const totalTds = entries.reduce((s, e) => s + e.tdsDeduction, 0);
+    const totalNet = entries.reduce((s, e) => s + e.netPay, 0);
+    const run: PayrollRun = {
+      id: makeId('PR'),
+      period: periodStart + ' to ' + periodEnd,
+      periodStart,
+      periodEnd,
+      paymentDate: paymentDate || periodEnd,
+      status: 'Draft',
+      totalGrossPay: totalGross,
+      totalDeductions: totalDed,
+      totalTds: totalTds,
+      totalNetPay: totalNet,
+      employeeCount: entries.length,
+      entries,
+      createdBy: state.currentUser?.name ?? 'system',
+      createdAt: nowStamp(),
+    };
+    set({
+      payrollRuns: [run, ...state.payrollRuns],
+      lastNotice: 'Payroll run created: ' + run.period,
+    });
+    return run;
+  },
+
+  approvePayrollRun: (runId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    set({
+      payrollRuns: state.payrollRuns.map(r =>
+        r.id === runId
+          ? { ...r, status: 'Approved' as PayrollStatus, approvedBy: state.currentUser?.name ?? 'system', approvedAt: nowStamp() }
+          : r
+      ),
+      lastNotice: 'Payroll run approved',
+    });
+    return true;
+  },
+
+  markPayrollPaid: (runId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    const run = state.payrollRuns.find(r => r.id === runId);
+    if (!run) { set({ lastNotice: 'Payroll run not found' }); return false; }
+    const salaryJE: JournalEntry = {
+      id: makeId('JRN'),
+      date: run.paymentDate,
+      source: 'Payment',
+      sourceId: run.id,
+      memo: 'Salary accrued: ' + run.period,
+      locked: false,
+      createdBy: state.currentUser?.name ?? 'system',
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-salary-expense', accountName: 'Salary Expense', debit: run.totalGrossPay, credit: 0 },
+        { accountId: 'acct-salary-payable', accountName: 'Salary Payable', debit: 0, credit: run.totalGrossPay },
+      ],
+    };
+    const paymentJE: JournalEntry = {
+      id: makeId('JRN'),
+      date: run.paymentDate,
+      source: 'Payment',
+      sourceId: run.id,
+      memo: 'Salary paid: ' + run.period,
+      locked: false,
+      createdBy: state.currentUser?.name ?? 'system',
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-salary-payable', accountName: 'Salary Payable', debit: run.totalNetPay, credit: 0 },
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: run.totalNetPay },
+      ],
+    };
+    set({
+      payrollRuns: state.payrollRuns.map(r =>
+        r.id === runId ? { ...r, status: 'Paid' as PayrollStatus } : r
+      ),
+      journalEntries: [...state.journalEntries, salaryJE, paymentJE],
+      lastNotice: 'Payroll marked as paid: ' + run.period,
+    });
+    return true;
+  },
+
+  deletePayrollRun: (runId) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'Permission denied' });
+      return false;
+    }
+    set({
+      payrollRuns: state.payrollRuns.filter(r => r.id !== runId),
+      lastNotice: 'Payroll run deleted',
+    });
+    return true;
+  },
+
 });

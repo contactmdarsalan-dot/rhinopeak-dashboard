@@ -8,7 +8,31 @@ from django.http import HttpRequest
 from apps.rhinopeak.controllers.shared import _cached_json, _invalidate_workspace_cache, _query_int, validated_payload as _validated_payload, bearer_token
 from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.validation import AccountCreateRequest, AccountUpdateRequest, JournalEntryCreateRequest
+from apps.rhinopeak.services.immutable_ledger_service import (
+    create_reversal_entry, correct_journal_entry, get_entry_audit_trail,
+    validate_control_accounts, atomic_journal_post,
+)
+from apps.rhinopeak.services.period_lock_service import (
+    validate_date_in_open_period, list_periods, lock_period,
+    unlock_period, close_period as close_fiscal_period, get_period_status,
+)
+from apps.rhinopeak.services.reporting_engine import (
+    refresh_materialized_view, get_materialized_view,
+    list_materialized_views, refresh_all_views, financial_snapshot,
+)
+from apps.rhinopeak.services.journal_generator_service import (
+    generate_journal_entry, list_registered_journalizers,
+)
+from apps.rhinopeak.services.multi_dimension_service import (
+    create_branch, list_branches, get_branch, update_branch, delete_branch,
+    post_dimension_journal, dimension_trial_balance,
+    dimension_profit_loss, dimension_balance_sheet,
+)
+from apps.rhinopeak.services.annex_compliance import (
+    generate_annex_5, generate_annex_6,
+)
 from apps.rhinopeak.services.accounting_service import (
+    _now,
     account_ledger,
     balance_sheet,
     close_period,
@@ -1614,5 +1638,185 @@ def mod_financial_statement_detail(request: HttpRequest, body: dict[str, Any], u
         account_id=str(request.GET.get("accountId", "")) or None,
         from_date=str(request.GET.get("fromDate", "")) or None,
         to_date=str(request.GET.get("toDate", "")) or None,
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# NEW: Immutable Ledger — Reversal Entries
+# ═══════════════════════════════════════════════════════════════════════
+
+@post(["accounting", "journal-entries", ":id", "reverse"])
+def accounting_journal_reverse(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"reversalEntry": create_reversal_entry(
+        user["workspaceId"], user["id"], user["name"], id,
+        reversal_date=str(body.get("date", "")) or None,
+    )}
+
+
+@post(["accounting", "journal-entries", ":id", "correct"])
+def accounting_journal_correct(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return correct_journal_entry(
+        user["workspaceId"], user["id"], user["name"], id,
+        corrected_lines=body.get("lines", []),
+        memo=str(body.get("memo", "")),
+    )
+
+
+@get(["accounting", "journal-entries", ":id", "audit-trail"])
+def accounting_journal_audit_trail(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return get_entry_audit_trail(user["workspaceId"], id)
+
+
+# ── Control Account Validation ───────────────────────────────────────
+
+@get(["accounting", "control-accounts", "validate"])
+def accounting_control_validate(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return validate_control_accounts(user["workspaceId"])
+
+
+# ── Atomic Journal Post (ACID) ───────────────────────────────────────
+
+@post(["accounting", "atomic-journal"])
+def accounting_atomic_journal(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return atomic_journal_post(
+        user["workspaceId"], user["id"], user["name"],
+        body.get("journal", {}),
+        sub_ledger_updates=body.get("subLedgerUpdates"),
+    )
+
+
+# ── Fiscal Period Locking ────────────────────────────────────────────
+
+@get(["accounting", "periods"])
+def accounting_periods_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"periods": list_periods(
+        user["workspaceId"],
+        fiscal_year=str(request.GET.get("fiscalYear", "")) or None,
+    )}
+
+
+@get(["accounting", "periods", ":year", ":month"])
+def accounting_periods_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], year: str, month: str, **kw: Any) -> dict[str, Any]:
+    return get_period_status(user["workspaceId"], int(year), int(month))
+
+
+@post(["accounting", "periods", ":year", ":month", "lock"])
+def accounting_periods_lock(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], year: str, month: str, **kw: Any) -> dict[str, Any]:
+    return {"period": lock_period(user["workspaceId"], int(year), int(month), user["name"])}
+
+
+@post(["accounting", "periods", ":year", ":month", "unlock"])
+def accounting_periods_unlock(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], year: str, month: str, **kw: Any) -> dict[str, Any]:
+    return {"period": unlock_period(user["workspaceId"], int(year), int(month))}
+
+
+@post(["accounting", "periods", ":year", ":month", "close"])
+def accounting_periods_close(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], year: str, month: str, **kw: Any) -> dict[str, Any]:
+    return close_fiscal_period(user["workspaceId"], int(year), int(month), user["name"])
+
+
+@post(["accounting", "validate-date"])
+def accounting_validate_date(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    date_str = str(body.get("date", _now()[:10]))
+    return {"valid": True, "period": validate_date_in_open_period(user["workspaceId"], date_str)}
+
+
+# ── Reporting Engine (Materialized Views) ────────────────────────────
+
+@get(["accounting", "reporting", "views"])
+def accounting_reporting_views(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"views": list_materialized_views(user["workspaceId"])}
+
+
+@post(["accounting", "reporting", "views", ":viewName", "refresh"])
+def accounting_reporting_view_refresh(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], viewName: str, **kw: Any) -> dict[str, Any]:
+    return refresh_materialized_view(user["workspaceId"], viewName)
+
+
+@get(["accounting", "reporting", "views", ":viewName"])
+def accounting_reporting_view_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], viewName: str, **kw: Any) -> dict[str, Any]:
+    return get_materialized_view(user["workspaceId"], viewName)
+
+
+@post(["accounting", "reporting", "refresh-all"])
+def accounting_reporting_refresh_all(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return refresh_all_views(user["workspaceId"])
+
+
+@get(["accounting", "reporting", "snapshot"])
+def accounting_reporting_snapshot(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return financial_snapshot(user["workspaceId"])
+
+
+# ── Journal Generator Service ────────────────────────────────────────
+
+@get(["accounting", "generators"])
+def accounting_generators_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"generators": list_registered_journalizers()}
+
+
+@post(["accounting", "generate"])
+def accounting_generate_journal(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return generate_journal_entry(
+        user["workspaceId"],
+        str(body.get("sourceType", "")),
+        str(body.get("sourceId", "")),
+        user["id"], user["name"],
+    )
+
+
+# ── Multi-Dimension: Branches ────────────────────────────────────────
+
+@get(["accounting", "branches"])
+def accounting_branches_list(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"branches": list_branches(user["workspaceId"])}
+
+
+@post(["accounting", "branches"])
+def accounting_branches_create(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"branch": create_branch(user["workspaceId"], body)}
+
+
+@get(["accounting", "branches", ":id"])
+def accounting_branches_get(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"branch": get_branch(user["workspaceId"], id)}
+
+
+@patch(["accounting", "branches", ":id"])
+def accounting_branches_patch(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return {"branch": update_branch(user["workspaceId"], id, body)}
+
+
+@delete(["accounting", "branches", ":id"])
+def accounting_branches_delete(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], id: str, **kw: Any) -> dict[str, Any]:
+    return delete_branch(user["workspaceId"], id)
+
+
+@post(["accounting", "dimension-journal"])
+def accounting_dimension_journal(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return {"journalEntry": post_dimension_journal(user["workspaceId"], user["id"], user["name"], body)}
+
+
+@get(["accounting", "dimension", ":dimension", ":id", "trial-balance"])
+def accounting_dimension_tb(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], dimension: str, id: str, **kw: Any) -> dict[str, Any]:
+    return dimension_trial_balance(user["workspaceId"], dimension, id)
+
+
+# ── Annex 5/6 Compliance (IRD Nepal) ─────────────────────────────────
+
+@get(["compliance", "ird", "annex-5"])
+def compliance_annex5(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return generate_annex_5(
+        user["workspaceId"],
+        fiscal_year=str(request.GET.get("fiscalYear", "2081/82")),
+        month=int(request.GET.get("month", 1)),
+    )
+
+
+@get(["compliance", "ird", "annex-6"])
+def compliance_annex6(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    return generate_annex_6(
+        user["workspaceId"],
+        fiscal_year=str(request.GET.get("fiscalYear", "2081/82")),
     )
 

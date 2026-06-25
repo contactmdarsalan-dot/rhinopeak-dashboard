@@ -4,9 +4,8 @@ QC Gatekeeping Service — Quarantine workflow, QC tickets, pass/fail dispositio
 from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
-from typing import Any
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.data.mongo import collection, strip_mongo_id
+from apps.rhinopeak.data.mongo import collection
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -142,10 +141,11 @@ def update_qc_ticket(ws, ticket_id, payload):
     _put(ws, "qc_tickets", ticket_id, updated)
     return {"qcTicket": updated}
 
-def close_qc_ticket(ws, ticket_id, disposition):
+def close_qc_ticket(ws, ticket_id, disposition, payload=None):
     existing = _get(ws, "qc_tickets", ticket_id)
     if not existing:
         raise AppError(404, "QC ticket not found.")
+    payload = payload or {}
     if disposition not in ("Passed", "Rejected", "Partial"):
         raise AppError(400, "Disposition must be Passed, Rejected, or Partial.")
     batch_id = existing.get("batchId", "")

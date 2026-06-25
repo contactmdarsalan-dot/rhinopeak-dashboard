@@ -11,6 +11,7 @@ import { defaultExpenseCategories, paymentMethods, useAppStore } from '@/lib/sto
 import { translatePaymentMethod, uiText } from '@/lib/i18n';
 import type { CashBankAccountType, DocumentAttachment, MoneyMovementType, PartyType, PurchaseStatus, ReminderLog } from '@/lib/domain';
 import { runAssistantCommandInBackend, type AssistantCommandResult } from '@/lib/api';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 
 type BrowserSpeechRecognition = {
   lang: string;
@@ -281,6 +282,7 @@ export function PartiesPage() {
   const [settleAmount, setSettleAmount] = useState('');
   const [isAddPartyOpen, setIsAddPartyOpen] = useState(false);
   const [isSettlePaymentOpen, setIsSettlePaymentOpen] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const tx = (value: string) => uiText(settings.language, value);
   const totals = useMemo(() => ({
     receivable: parties.filter((party) => party.type !== 'Supplier').reduce((sum, party) => sum + party.balance, 0),
@@ -289,7 +291,9 @@ export function PartiesPage() {
   const selectedParty = parties.find((party) => party.id === selected) ?? parties[0];
   const selectedLedger = selectedParty ? partyLedger.filter((entry) => entry.partyId === selectedParty.id) : [];
 
-  const submit = () => {
+  const submit = async () => {
+    const confirmed = await confirm({ title: 'Save?', message: 'Do you want to save this record?', confirmLabel: 'Save' });
+    if (!confirmed) return;
     const ok = addParty({
       ...form,
       type,
@@ -343,7 +347,7 @@ export function PartiesPage() {
                       <Link href={`/details/parties/${party.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
-                      <Button variant="danger" onClick={() => deleteParty(party.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
+                      <Button variant="danger" onClick={async () => { const confirmed = await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }); if (confirmed) deleteParty(party.id); }}><Trash2 size={14} /> {tx('Delete')}</Button>
                     </div>
                   </td>
                 </tr>
@@ -439,6 +443,7 @@ export function PartiesPage() {
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </PageFrame>
   );
 }
@@ -452,10 +457,13 @@ export function PurchasesPage() {
   const [paymentAmount, setPaymentAmount] = useState('');
   const [isAddPurchaseOpen, setIsAddPurchaseOpen] = useState(false);
   const [isPaySupplierOpen, setIsPaySupplierOpen] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const tx = (value: string) => uiText(settings.language, value);
   const payable = suppliers.reduce((sum, supplier) => sum + supplier.payableBalance, 0);
 
-  const submit = () => {
+  const submit = async () => {
+    const confirmed = await confirm({ title: 'Save?', message: 'Do you want to save this record?', confirmLabel: 'Save' });
+    if (!confirmed) return;
     const product = inventory.find((item) => item.id === productId);
     const supplier = suppliers.find((item) => item.id === supplierId);
     const ok = addPurchase({
@@ -527,7 +535,7 @@ export function PurchasesPage() {
                       <Link href={`/details/purchases/${purchase.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
-                      <Button variant="danger" onClick={() => deletePurchase(purchase.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
+                      <Button variant="danger" onClick={async () => { const confirmed = await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }); if (confirmed) deletePurchase(purchase.id); }}><Trash2 size={14} /> {tx('Delete')}</Button>
                     </div>
                   </td>
                 </tr>
@@ -608,12 +616,14 @@ export function PurchasesPage() {
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </PageFrame>
   );
 }
 
 export function ExpensesPage() {
   const { settings, expenses, expenseCategories, cashBankAccounts, addExpense, deleteExpense, addExpenseCategory, renameExpenseCategory, deleteExpenseCategory } = useAppStore();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const tx = (value: string) => uiText(settings.language, value);
   const categories = expenseCategories.length ? expenseCategories : defaultExpenseCategories;
   const [form, setForm] = useState({ category: categories[0], vendor: '', amount: '', taxAmount: '', paymentAccountId: cashBankAccounts[0]?.id ?? '', paymentMethod: 'Cash', recurring: false, note: '' });
@@ -622,7 +632,9 @@ export function ExpensesPage() {
   const [isManageCategoriesOpen, setIsManageCategoriesOpen] = useState(false);
   const byCategory = useMemo(() => categories.map((category) => ({ category, amount: expenses.filter((item) => item.category === category).reduce((sum, item) => sum + item.amount, 0) })).filter((item) => item.amount > 0), [categories, expenses]);
 
-  const submit = () => {
+  const submit = async () => {
+    const confirmed = await confirm({ title: 'Save?', message: 'Do you want to save this record?', confirmLabel: 'Save' });
+    if (!confirmed) return;
     const ok = addExpense({
       category: form.category,
       vendor: form.vendor,
@@ -684,7 +696,7 @@ export function ExpensesPage() {
                       <Link href={`/details/expenses/${expense.id}`} style={{ ...detailLink }}>
                         <Eye size={14} /> {tx('View')}
                       </Link>
-                      <Button variant="danger" onClick={() => deleteExpense(expense.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
+                      <Button variant="danger" onClick={async () => { const confirmed = await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }); if (confirmed) deleteExpense(expense.id); }}><Trash2 size={14} /> {tx('Delete')}</Button>
                     </div>
                   </td>
                 </tr>
@@ -760,6 +772,7 @@ export function ExpensesPage() {
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </PageFrame>
   );
 }
@@ -773,6 +786,7 @@ export function CashBankPage() {
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
   const [isManageAccountsOpen, setIsManageAccountsOpen] = useState(false);
   const [isRecordMovementOpen, setIsRecordMovementOpen] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const tx = (value: string) => uiText(settings.language, value);
   const selectedAccount = cashBankAccounts.find((account) => account.id === selectedAccountId);
   const activeAccounts = cashBankAccounts.filter((account) => account.active !== false);
@@ -797,14 +811,18 @@ export function CashBankPage() {
     setIsRecordMovementOpen(true);
   };
 
-  const submitAccount = () => {
+  const submitAccount = async () => {
+    const confirmed = await confirm({ title: 'Save?', message: 'Do you want to save this record?', confirmLabel: 'Save' });
+    if (!confirmed) return;
     if (addCashBankAccount({ ...accountForm, type: accountForm.type as CashBankAccountType, openingBalance: Number(accountForm.openingBalance) || 0 })) {
       setAccountForm({ name: '', type: 'Cash', institution: '', accountNumber: '', openingBalance: '' });
       setIsAddAccountOpen(false);
     }
   };
 
-  const submitMovement = () => {
+  const submitMovement = async () => {
+    const confirmed = await confirm({ title: 'Record Movement?', message: 'Do you want to record this movement?', confirmLabel: 'Record' });
+    if (!confirmed) return;
     const ok = recordMoneyMovement({
       accountId: movementForm.accountId,
       type: movementForm.type as MoneyMovementType,
@@ -963,7 +981,7 @@ export function CashBankPage() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: 8 }}>
               <Button variant="secondary" disabled={!selectedAccount} onClick={() => selectedAccount && updateCashBankAccount(selectedAccount.id, { name: renameAccount || selectedAccount.name })}>{tx('Rename')}</Button>
               <Button variant="secondary" disabled={!selectedAccount} onClick={() => selectedAccount && updateCashBankAccount(selectedAccount.id, { active: selectedAccount.active === false })}>{selectedAccount?.active === false ? tx('Activate') : tx('Pause')}</Button>
-              <Button variant="danger" disabled={!selectedAccount} onClick={() => { if (selectedAccount && deleteCashBankAccount(selectedAccount.id)) setIsManageAccountsOpen(false); }}><Trash2 size={14} /> {tx('Delete')}</Button>
+              <Button variant="danger" disabled={!selectedAccount} onClick={async () => { const confirmed = await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }); if (confirmed && selectedAccount && deleteCashBankAccount(selectedAccount.id)) setIsManageAccountsOpen(false); }}><Trash2 size={14} /> {tx('Delete')}</Button>
             </div>
           </div>
         </Modal>
@@ -988,6 +1006,7 @@ export function CashBankPage() {
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </PageFrame>
   );
 }

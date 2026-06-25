@@ -5,9 +5,8 @@ Warehouses -> Zones -> Aisles -> Bins, FIFO/FEFO allocation, bin transfers
 from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
-from typing import Any
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.data.mongo import collection, strip_mongo_id
+from apps.rhinopeak.data.mongo import collection
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -315,7 +314,6 @@ def allocate_fifo_fefo(ws, product_id, required_qty, method="fefo"):
     Allocate stock from batches using FIFO (oldest receipt) or FEFO (earliest expiry).
     Returns list of {batchId, batchNo, allocatedQty, unitCost}.
     """
-    import re
     product = collection("records").find_one({
         "workspaceId": ws, "kind": "inventory", "payload.id": product_id, "deletedAt": None,
     })
@@ -352,7 +350,7 @@ def allocate_fifo_fefo(ws, product_id, required_qty, method="fefo"):
 
 def check_expiring_batches(ws, days=30):
     """Find all inventory batches expiring within N days for FEFO enforcement."""
-    from datetime import datetime, timedelta
+    from datetime import timedelta
     warning_date = (datetime.utcnow() + timedelta(days=days)).strftime("%Y-%m-%d")
     expiring = []
     items = collection("records").find(

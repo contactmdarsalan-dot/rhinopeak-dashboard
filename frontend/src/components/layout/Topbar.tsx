@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, FileText, Languages, LayoutDashboard, LogOut, Package, PlusCircle, ReceiptText, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, User, Users, WalletCards, BellRing, X } from 'lucide-react';
+import { Archive, ArrowLeftRight, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, DollarSign, FileText, FileType, Languages, LayoutDashboard, LogOut, NotebookTabs, Package, PlusCircle, ReceiptText, RotateCcw, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, Stamp, Truck, User, Users, WalletCards, BellRing, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
@@ -10,31 +10,81 @@ import { useAppStore } from '@/lib/store';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMediaQuery } from '@/lib/hooks';
+import type { TranslationKey } from '@/lib/i18n';
 
-const pageTitleKey: Record<string, Parameters<typeof translate>[1]> = {
-  '/dashboard': 'nav.dashboard',
-  '/quick-add': 'nav.quickAdd',
-  '/sales': 'nav.sales',
-  '/purchases': 'nav.purchases',
-  '/expenses': 'nav.expenses',
-  '/analytics': 'nav.analytics',
-  '/parties': 'nav.parties',
-  '/customers': 'nav.customers',
-  '/inventory': 'nav.inventory',
-  '/cash-bank': 'nav.cashBank',
-  '/accounting': 'nav.accounting',
-  '/documents': 'nav.documents',
-  '/reminders': 'nav.reminders',
-  '/reports': 'nav.reports',
-  '/team': 'nav.team',
-  '/billing': 'nav.billing',
-  '/settings': 'nav.settings',
-  '/scan-bill': 'nav.scanBill',
+const pageTitleKey: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/quick-add': 'Quick Add',
+  '/sales': 'Sales',
+  '/purchases': 'Purchases',
+  '/expenses': 'Expenses',
+  '/analytics': 'Analytics',
+  '/parties': 'Parties',
+  '/customers': 'Customers',
+  '/inventory': 'Inventory',
+  '/cash-bank': 'Cash & Bank',
+  '/accounting': 'Accounting',
+  '/advanced-accounting': 'Advanced Accounting',
+  '/bank-reconciliation': 'Bank Reconciliation',
+  '/tax-compliance': 'Tax Compliance',
+  '/audit-trail': 'Audit Trail',
+  '/documents': 'Documents',
+  '/reminders': 'Reminders',
+  '/reports': 'Reports',
+  '/team': 'Team',
+  '/invoicing': 'Invoicing',
+  '/billing': 'Billing',
+  '/guide': 'Getting Started',
+  '/ai-chat': 'AI Chat',
+  '/scan-bill': 'Scan Bill',
+  '/wms': 'Warehouse (WMS)',
+  '/procurement': 'Procurement',
+  '/qc-advanced': 'Quality Control',
+  '/labor-tracking': 'Labor Tracking',
+  '/costing-advanced': 'Costing Engine',
+  '/e-invoice': 'E-Invoicing',
+  '/bank-feeds': 'Bank Feeds',
+  '/manufacturing': 'Manufacturing',
+  '/manufacturing/boms': 'BOMs',
+  '/manufacturing/routings': 'Routings',
+  '/manufacturing/work-orders': 'Work Orders',
+  '/manufacturing/work-centers': 'Work Centers',
+  '/manufacturing/batch-records': 'Batch Records',
+  '/manufacturing/mrp': 'MRP Planning',
+  '/manufacturing/oee-kpi': 'OEE/KPI',
+  '/manufacturing/iot-dashboard': 'IoT & Machines',
+  '/manufacturing/qms': 'Quality Management',
+  '/manufacturing/iso-compliance': 'ISO/GMP Compliance',
+  '/manufacturing/production-bi': 'Production BI',
+  '/manufacturing/ird-compliance': 'IRD Compliance',
+  '/manufacturing/procurement': 'Procurement',
+  '/manufacturing/approval-workflow': 'Approval Workflow',
+  '/manufacturing/costing-engine': 'Costing Engine',
+  '/manufacturing/grns': 'GRNs',
+  '/manufacturing/gdns': 'GDNs',
+  '/manufacturing/standard-cost-cards': 'Standard Cost Cards',
+  '/suppliers': 'Suppliers',
+  '/purchase-returns': 'Purchase Returns',
+  '/stock-transfers': 'Stock Transfers',
+  '/credit-notes': 'Credit Notes',
+  '/debit-notes': 'Debit Notes',
+  '/invoice-templates': 'Invoice Templates',
+  '/payroll': 'Payroll',
+  '/settings': 'Settings',
+  '/inventory/low-stock': 'Low Stock',
+  '/inventory/stock-movements': 'Stock Movements',
+  '/inventory/categories': 'Categories',
+  '/sales/estimates': 'Estimates',
+  '/sales/recurring': 'Recurring Sales',
+  '/sales/delivery-challans': 'Delivery Challans',
+  '/purchases/orders': 'Purchase Orders',
+  '/purchases/goods-receipts': 'Goods Receipts',
+  '/purchases/vendor-returns': 'Vendor Returns',
 };
 
 const getPageTitle = (pathname: string, language: Parameters<typeof translate>[0]) => {
   const key = pageTitleKey[pathname];
-  if (key) return translate(language, key);
+  if (key) return translate(language, key as TranslationKey);
   const segment = pathname.split('/')[1];
   return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : 'Dashboard';
 };
@@ -63,6 +113,13 @@ function SearchResults({ query, onNavigate, t }: { query: string; onNavigate: ()
       { label: t('nav.documents'), href: '/documents', icon: Archive, section: 'Navigation' },
       { label: t('nav.reminders'), href: '/reminders', icon: BellRing, section: 'Navigation' },
       { label: t('nav.invoicing'), href: '/invoicing', icon: FileText, section: 'Navigation' },
+      { label: t('nav.suppliers'), href: '/suppliers', icon: Truck, section: 'Navigation' },
+      { label: t('nav.purchaseReturns'), href: '/purchase-returns', icon: RotateCcw, section: 'Navigation' },
+      { label: t('nav.stockTransfers'), href: '/stock-transfers', icon: ArrowLeftRight, section: 'Navigation' },
+      { label: t('nav.creditNotes'), href: '/credit-notes', icon: NotebookTabs, section: 'Navigation' },
+      { label: t('nav.debitNotes'), href: '/debit-notes', icon: FileType, section: 'Navigation' },
+      { label: t('nav.invoiceTemplates'), href: '/invoice-templates', icon: Stamp, section: 'Navigation' },
+      { label: t('nav.payroll'), href: '/payroll', icon: DollarSign, section: 'Navigation' },
     ];
 
     return items
@@ -168,7 +225,7 @@ export function Topbar() {
       href += `/${part}`;
       const titleKey = pageTitleKey[href as keyof typeof pageTitleKey];
       resolved.push({
-        label: titleKey ? translate(settings.language, titleKey) : part.charAt(0).toUpperCase() + part.slice(1),
+        label: titleKey ? translate(settings.language, titleKey as TranslationKey) : part.charAt(0).toUpperCase() + part.slice(1),
         href,
       });
     }

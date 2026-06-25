@@ -5,9 +5,8 @@ safety stock calculation, and automated PurchaseOrder draft generation.
 from __future__ import annotations
 import uuid
 from datetime import datetime, timezone, timedelta
-from typing import Any
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.data.mongo import collection, strip_mongo_id
+from apps.rhinopeak.data.mongo import collection
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -103,7 +102,6 @@ def calculate_reorder(ws, product_id, days=90, service_level=0.95):
     Calculate predictive reorder parameters for a single product.
     Uses sales velocity, lead time demand, and safety stock.
     """
-    product = _get(ws, "inventory", product_id) if False else None
     product_doc = collection("records").find_one({
         "workspaceId": ws, "kind": "inventory",
         "payload.id": product_id, "deletedAt": None,

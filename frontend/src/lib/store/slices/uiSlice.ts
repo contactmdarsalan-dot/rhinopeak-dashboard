@@ -17,11 +17,14 @@ export type ActivePage =
   | 'scan-bill'
   | 'sales'
   | 'purchases'
+  | 'suppliers'
+  | 'purchase-returns'
   | 'expenses'
   | 'analytics'
   | 'parties'
   | 'customers'
   | 'inventory'
+  | 'stock-transfers'
   | 'cash-bank'
   | 'accounting'
   | 'advanced-accounting'
@@ -34,8 +37,25 @@ export type ActivePage =
   | 'team'
   | 'billing'
   | 'invoicing'
+  | 'credit-notes'
+  | 'debit-notes'
+  | 'invoice-templates'
+  | 'wms'
+  | 'procurement'
+  | 'qc-advanced'
+  | 'labor-tracking'
+  | 'costing-advanced'
+  | 'bank-feeds'
+  | 'e-invoice'
+  | 'manufacturing'
   | 'guide'
   | 'ai-chat'
+  | 'payroll'
+  | 'loan-management'
+  | 'period-locking'
+  | 'order-to-cash'
+  | 'procure-to-pay'
+  | 'org-structure'
   | 'settings';
 
 export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
@@ -44,11 +64,14 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   'scan-bill': 'expenses.view',
   sales: 'sales.view',
   purchases: 'purchases.view',
+  suppliers: 'parties.view',
+  'purchase-returns': 'purchases.view',
   expenses: 'expenses.view',
   analytics: 'analytics.view',
   parties: 'parties.view',
   customers: 'customers.view',
   inventory: 'inventory.view',
+  'stock-transfers': 'inventory.manage',
   'cash-bank': 'cashbank.view',
   accounting: 'accounting.view',
   'advanced-accounting': 'accounting.view',
@@ -60,9 +83,26 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   reports: 'reports.view',
   team: 'team.view',
   invoicing: 'sales.view',
+  'credit-notes': 'sales.view',
+  'debit-notes': 'purchases.view',
+  'invoice-templates': 'settings.manage',
   billing: 'billing.manage',
+  wms: 'inventory.manage',
+  procurement: 'inventory.manage',
+  'qc-advanced': 'inventory.manage',
+  'labor-tracking': 'inventory.manage',
+  'costing-advanced': 'inventory.manage',
+  'bank-feeds': 'inventory.manage',
+  'e-invoice': 'inventory.manage',
+  manufacturing: 'inventory.manage',
   guide: 'dashboard.view',
   'ai-chat': 'analytics.view',
+  'payroll': 'accounting.view',
+  'loan-management': 'accounting.view',
+  'period-locking': 'accounting.view',
+  'order-to-cash': 'sales.view',
+  'procure-to-pay': 'inventory.manage',
+  'org-structure': 'settings.manage',
   settings: 'settings.manage',
 };
 

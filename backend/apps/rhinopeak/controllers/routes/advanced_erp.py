@@ -171,7 +171,7 @@ def qc_tickets_patch(request: HttpRequest, body: dict[str, Any], user: dict[str,
 @post(["qc", "tickets", ":ticket_id", "close"])
 def qc_tickets_close(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], ticket_id: str, **kw):
     disposition = str(body.get("disposition", "Passed")).strip()
-    return close_qc_ticket(user["workspaceId"], ticket_id, disposition)
+    return close_qc_ticket(user["workspaceId"], ticket_id, disposition, payload=body)
 
 @get(["qc", "dashboard"])
 def qc_dashboard(request: HttpRequest, body: dict[str, Any], user: dict[str, Any], **kw):

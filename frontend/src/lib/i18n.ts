@@ -1,6 +1,6 @@
 import type { AppLanguage, CustomerSegment, PaymentMethod, SaleStatus, StockStatus } from '@/lib/domain';
 
-type TranslationKey =
+export type TranslationKey =
   | 'app.subtitle'
   | 'workspace.free'
   | 'workspace.pro'
@@ -45,6 +45,7 @@ type TranslationKey =
   | 'nav.costCards'
   | 'nav.grns'
   | 'nav.gdns'
+  | 'nav.payroll'
   | 'nav.collapse'
   | 'topbar.noWorkspace'
   | 'topbar.search'
@@ -215,7 +216,14 @@ type TranslationKey =
   | 'nav.qms'
   | 'nav.procurement'
   | 'nav.iso-compliance'
-  | 'nav.iot-dashboard';
+  | 'nav.iot-dashboard'
+  | 'nav.suppliers'
+  | 'nav.purchaseReturns'
+  | 'nav.stockTransfers'
+  | 'nav.creditNotes'
+  | 'nav.debitNotes'
+  | 'nav.invoiceTemplates'
+  | 'nav.search';
 
 const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
   en: {
@@ -262,6 +270,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.grns': 'Goods Received',
     'nav.gdns': 'Goods Dispatch',
     'nav.aiChat': 'AI Chat',
+    'nav.payroll': 'Payroll',
     'nav.collapse': 'Collapse',
     'nav.costing-engine': 'Costing Engine',
     'nav.mrp': 'MRP Planning',
@@ -270,6 +279,13 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.procurement': 'Procurement',
     'nav.iso-compliance': 'ISO/GMP Compliance',
     'nav.iot-dashboard': 'IoT & Machines',
+    'nav.suppliers': 'Suppliers',
+    'nav.purchaseReturns': 'Purchase Returns',
+    'nav.stockTransfers': 'Stock Transfers',
+    'nav.creditNotes': 'Credit Notes',
+    'nav.debitNotes': 'Debit Notes',
+    'nav.invoiceTemplates': 'Invoice Templates',
+    'nav.search': 'Search nav…',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
     'topbar.dbOnline': 'DB online',
@@ -479,6 +495,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.grns': 'सामान प्राप्ति',
     'nav.gdns': 'सामान पठाइ',
     'nav.aiChat': 'AI च्याट',
+    'nav.payroll': 'पेरोल',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'nav.costing-engine': 'लागत इन्जिन',
     'nav.mrp': 'MRP योजना',
@@ -487,6 +504,13 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.procurement': 'खरिद व्यवस्थापन',
     'nav.iso-compliance': 'ISO/GMP अनुपालन',
     'nav.iot-dashboard': 'IoT र मेशिनहरू',
+    'nav.suppliers': 'आपूर्तिकर्ताहरू',
+    'nav.purchaseReturns': 'खरिद फिर्ता',
+    'nav.stockTransfers': 'स्टक स्थानान्तरण',
+    'nav.creditNotes': 'क्रेडिट नोट',
+    'nav.debitNotes': 'डेबिट नोट',
+    'nav.invoiceTemplates': 'इनभ्वाइस टेम्प्लेट',
+    'nav.search': 'नेभ खोज्नुहोस्…',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',
     'topbar.dbOnline': 'DB अनलाइन',

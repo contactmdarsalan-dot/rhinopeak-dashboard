@@ -16,6 +16,7 @@ import { uiFormat, uiText } from '@/lib/i18n';
 import { getStockStatus, useAppStore } from '@/lib/store';
 import { sp, br, fs, grids, th, detailLink } from '@/lib/layout';
 import { downloadCsv, formatCurrency, validateEmail } from '@/lib/utils';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 
 const reasons: MovementReason[] = ['Stock In', 'Damage', 'Theft', 'Return', 'Correction'];
 const unitOptions = [
@@ -246,6 +247,8 @@ export function InventoryPage() {
     updateInventoryProduct,
     deleteInventoryProduct,
   } = useAppStore();
+
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const tx = (value: string) => uiText(settings.language, value);
   
@@ -553,7 +556,7 @@ export function InventoryPage() {
     setQaError('');
   };
 
-  const submitQuickAdd = () => {
+  const submitQuickAdd = async () => {
     if (!qaProductName.trim()) {
       setQaError('Please enter a product name.');
       return;
@@ -566,6 +569,7 @@ export function InventoryPage() {
       setQaError('Please enter a quantity greater than zero.');
       return;
     }
+    if (!await confirm({ title: 'Create?', message: 'Do you want to create this?', confirmLabel: 'Create' })) return;
     const payload = {
       name: qaProductName.trim(),
       sku: '',
@@ -701,7 +705,7 @@ export function InventoryPage() {
     setShowProductModal(true);
   };
 
-  const submitProduct = (event: FormEvent) => {
+  const submitProduct = async (event: FormEvent) => {
     event.preventDefault();
     const payload = {
       name: productName,
@@ -719,12 +723,14 @@ export function InventoryPage() {
       billSupplier,
     };
     if (editingProductId) {
+      if (!await confirm({ title: 'Update?', message: 'Do you want to save changes?', confirmLabel: 'Update' })) return;
       const { generateBill: _, billSupplier: __, ...productPatch } = payload;
       updateInventoryProduct(editingProductId, productPatch, generateBill, billSupplier || undefined);
       setShowProductModal(false);
       resetProductForm();
       return;
     }
+    if (!await confirm({ title: 'Create?', message: 'Do you want to create this?', confirmLabel: 'Create' })) return;
     const ok = addInventoryProduct(payload);
     if (ok) {
       setShowProductModal(false);
@@ -746,8 +752,9 @@ export function InventoryPage() {
     setMaxStock(preset.maxStock);
   };
 
-  const submitCategory = (event: FormEvent) => {
+  const submitCategory = async (event: FormEvent) => {
     event.preventDefault();
+    if (!await confirm({ title: 'Create?', message: 'Do you want to create this?', confirmLabel: 'Create' })) return;
     const ok = addInventoryCategory(newCategory);
     if (ok) setNewCategory('');
   };
@@ -787,7 +794,7 @@ export function InventoryPage() {
     setSupplierNotes(item.notes);
   };
 
-  const submitSupplier = (event: FormEvent) => {
+  const submitSupplier = async (event: FormEvent) => {
     event.preventDefault();
     const emailError = supplierEmail ? validateEmail(supplierEmail) : null;
     if (emailError) { setSupplierError(emailError); return; }
@@ -803,16 +810,19 @@ export function InventoryPage() {
       notes: supplierNotes,
     };
     if (editingSupplierId) {
+      if (!await confirm({ title: 'Update?', message: 'Do you want to save changes?', confirmLabel: 'Update' })) return;
       updateSupplier(editingSupplierId, payload);
       resetSupplierForm();
       return;
     }
+    if (!await confirm({ title: 'Create?', message: 'Do you want to create this?', confirmLabel: 'Create' })) return;
     const ok = addSupplier(payload);
     if (ok) resetSupplierForm();
   };
 
-  const submitMovement = (event: FormEvent) => {
+  const submitMovement = async (event: FormEvent) => {
     event.preventDefault();
+    if (!await confirm({ title: 'Record Movement?', message: 'Do you want to record this stock movement?', confirmLabel: 'Record' })) return;
     const signedDelta = ['Damage', 'Theft'].includes(movementReason)
       ? -Math.abs(movementDelta)
       : movementDelta;
@@ -982,6 +992,14 @@ export function InventoryPage() {
               style={{...controlStyle, minHeight: 38, padding: '6px 12px 6px 36px', color: 'var(--text-primary)'}} 
             />
           </div>
+          {(search || categoryFilter !== 'All' || statusFilter !== 'All') && (
+            <button
+              onClick={() => { setSearch(''); setCategoryFilter('All'); setStatusFilter('All'); }}
+              style={{...controlStyle, minHeight: 36, padding: '8px 12px', cursor: 'pointer', color: 'var(--danger)', fontWeight: 600, fontSize: 13, border: '1px solid var(--border)', background: 'var(--bg-card)', borderRadius: 10, whiteSpace: 'nowrap'}}
+            >
+              {tx('Clear')}
+            </button>
+          )}
         </div>
 
         {/* Sort & Actions & Add Button */}
@@ -1119,7 +1137,7 @@ export function InventoryPage() {
                       <td data-label={tx('Actions')} style={{ padding: '12px 16px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', gap: sp.sm, justifyContent: 'flex-end' }}>
                           <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); openProductModal(product); }} title={tx('Edit')}><Edit3 size={14} /></UIButton>
-                          <UIButton variant="ghost" size="icon-sm" onClick={(e) => { e.stopPropagation(); deleteInventoryProduct(product.id); if (selected?.id === product.id) setSelected(null); }} title={tx('Delete')} style={{ color: 'var(--danger)' }}><Trash2 size={14} /></UIButton>
+                          <UIButton variant="ghost" size="icon-sm" onClick={async (e) => { e.stopPropagation(); if (await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) { deleteInventoryProduct(product.id); if (selected?.id === product.id) setSelected(null); } }} title={tx('Delete')} style={{ color: 'var(--danger)' }}><Trash2 size={14} /></UIButton>
                         </div>
                       </td>
                     </tr>
@@ -1168,7 +1186,8 @@ export function InventoryPage() {
                 <Button variant="secondary" disabled={!canManageInventory} onClick={() => openProductModal(selected)}>
                   <Edit3 size={14} /> {tx('Edit')}
                 </Button>
-                <Button variant="danger" disabled={!canManageInventory} onClick={() => {
+                <Button variant="danger" disabled={!canManageInventory} onClick={async () => {
+                  if (!await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
                   const ok = deleteInventoryProduct(selected.id);
                   if (ok) setSelected(null);
                 }}>
@@ -1633,7 +1652,8 @@ export function InventoryPage() {
                             variant="danger"
                             disabled={isProtected || usedCount > 0}
                             title={isProtected ? tx('Starter categories stay available.') : usedCount ? tx('Move products first, then delete.') : tx('Delete category')}
-                            onClick={() => {
+                            onClick={async () => {
+                              if (!await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
                               const ok = deleteInventoryCategory(item);
                               if (ok && category.toLowerCase() === item.toLowerCase()) setCategory('General');
                             }}
@@ -1731,7 +1751,7 @@ export function InventoryPage() {
                         <td data-label={tx('Actions')} data-card-actions="true" style={{ padding: '11px 14px', textAlign: 'right' }}>
                           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                             <Button variant="secondary" onClick={() => editSupplier(item.id)}><Edit3 size={14} /> {tx('Edit')}</Button>
-                            <Button variant="danger" onClick={() => deleteSupplier(item.id)}><Trash2 size={14} /> {tx('Delete')}</Button>
+                            <Button variant="danger" onClick={async () => { if (await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) deleteSupplier(item.id); }}><Trash2 size={14} /> {tx('Delete')}</Button>
                           </div>
                         </td>
                       </tr>
@@ -2107,6 +2127,7 @@ export function InventoryPage() {
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

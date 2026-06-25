@@ -110,6 +110,7 @@ describe('InventoryPage product selection and detail panel', () => {
     await user.click(screen.getByText('Milk'));
     const deleteBtns = screen.getAllByRole('button', { name: /Delete/i });
     await user.click(deleteBtns[deleteBtns.length - 1]);
+    await user.click(screen.getAllByText('Delete').at(-1)!);
     expect(deleteFn).toHaveBeenCalledWith('P1');
   });
 });
@@ -150,6 +151,7 @@ describe('InventoryPage category management', () => {
     const addInput = screen.getByPlaceholderText(/Example: Dairy/i) as HTMLInputElement;
     await user.type(addInput, 'Snacks');
     await user.click(screen.getByRole('button', { name: /^Add$/i }));
+    await user.click(screen.getByText('Create'));
     expect(addCategoryFn).toHaveBeenCalledWith('Snacks');
   });
 });
@@ -169,6 +171,7 @@ describe('InventoryPage stock movement recording', () => {
     render(<InventoryPage />);
     await user.click(screen.getByRole('button', { name: /Stock Movement/i }));
     await user.click(screen.getByRole('button', { name: /Save Movement/i }));
+    await user.click(screen.getByText('Record'));
     expect(recordFn).toHaveBeenCalled();
   });
 });

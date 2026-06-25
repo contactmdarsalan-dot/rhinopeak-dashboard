@@ -8,6 +8,7 @@ import { useAppStore } from '@/lib/store';
 import { sp, br, fs, th } from '@/lib/layout';
 import type { ProcurementProposal } from '@/lib/domain';
 import { listProcurementProposalsInBackend, generateProcurementProposalsInBackend, approveProcurementProposalInBackend, rejectProcurementProposalInBackend, convertProposalToPoInBackend } from '@/lib/api';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 
 export function ProcurementPage() {
   const { settings, hasPermission } = useAppStore();
@@ -19,6 +20,7 @@ export function ProcurementPage() {
   const [proposals, setProposals] = useState<ProcurementProposal[]>([]);
   const [generating, setGenerating] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const pageSize = 10;
 
   const loadData = async () => {
@@ -37,6 +39,12 @@ export function ProcurementPage() {
   }, [proposals, search]);
 
   const handleGenerate = async () => {
+    const ok = await confirm({
+      title: 'Generate?',
+      message: 'Do you want to generate procurement proposals?',
+      confirmLabel: 'Generate',
+    });
+    if (!ok) return;
     setGenerating(true);
     try {
       const r = await generateProcurementProposalsInBackend(90, 0.95);
@@ -45,9 +53,34 @@ export function ProcurementPage() {
     setGenerating(false);
   };
 
-  const handleApprove = async (id: string) => { try { await approveProcurementProposalInBackend(id); loadData(); } catch {} };
-  const handleReject = async (id: string) => { try { await rejectProcurementProposalInBackend(id); loadData(); } catch {} };
-  const handleConvert = async (id: string) => { try { await convertProposalToPoInBackend(id); loadData(); } catch {} };
+  const handleApprove = async (id: string) => {
+    const ok = await confirm({
+      title: 'Approve?',
+      message: 'Do you want to approve this proposal?',
+      confirmLabel: 'Approve',
+    });
+    if (!ok) return;
+    try { await approveProcurementProposalInBackend(id); loadData(); } catch {}
+  };
+  const handleReject = async (id: string) => {
+    const ok = await confirm({
+      title: 'Reject?',
+      message: 'Do you want to reject this proposal?',
+      confirmLabel: 'Reject',
+      danger: true,
+    });
+    if (!ok) return;
+    try { await rejectProcurementProposalInBackend(id); loadData(); } catch {}
+  };
+  const handleConvert = async (id: string) => {
+    const ok = await confirm({
+      title: 'Convert to PO?',
+      message: 'Do you want to convert this to a purchase order?',
+      confirmLabel: 'Convert',
+    });
+    if (!ok) return;
+    try { await convertProposalToPoInBackend(id); loadData(); } catch {}
+  };
 
   const statusColors: Record<string, string> = {
     Draft: 'var(--warning)', Approved: 'var(--info)', Rejected: 'var(--danger)', Placed: 'var(--success)',
@@ -119,6 +152,7 @@ export function ProcurementPage() {
           </div>
         )}
       </div>
+      {confirmDialog}
     </div>
   );
 }

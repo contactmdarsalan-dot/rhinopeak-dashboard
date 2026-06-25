@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Building2, CreditCard, Download, Edit3, FileText, Loader2, Package, Printer, ReceiptText, ShoppingCart, Trash2, Users, WalletCards } from 'lucide-react';
 import { deleteBillScanInBackend } from '@/lib/api';
-import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Button, Field, Modal, Panel, PanelHeader, StatTile, controlStyle, ConfirmDialog } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 import { sp, br, fs } from '@/lib/layout';
 import type { CashBankAccountType, CustomerSegment, MoneyMovementType, PartyType, PaymentMethod, PurchaseStatus, SaleStatus } from '@/lib/domain';
@@ -151,15 +151,19 @@ export function EntityDetailPage() {
   const editor = buildEditorConfig(state, entity, id);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const deleteRecord = async () => {
     if (!detail || !editor?.onDelete || isDeleting) return;
-    const confirmed = window.confirm(tx('Delete this record? This action cannot be undone.'));
-    if (!confirmed) return;
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    setShowDeleteConfirm(false);
     setIsDeleting(true);
     try {
-      const ok = await editor.onDelete();
-      if (ok !== false) router.push(detail.backHref);
+      const ok = await editor?.onDelete?.();
+      if (ok !== false && detail) router.push(detail.backHref);
     } finally {
       setIsDeleting(false);
     }
@@ -183,6 +187,16 @@ export function EntityDetailPage() {
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          title={tx('Delete this record?')}
+          message={tx('This action cannot be undone.')}
+          onConfirm={confirmDelete}
+          onCancel={() => setShowDeleteConfirm(false)}
+          loading={isDeleting}
+          danger
+        />
+      )}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <Link href={detail.backHref} style={buttonLinkStyle}>
           <ArrowLeft size={15} /> {tx(detail.backLabel)}

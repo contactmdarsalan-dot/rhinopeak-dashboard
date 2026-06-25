@@ -3,23 +3,25 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProcurementPage } from '@/components/pages/ProcurementPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
-import type { Supplier } from '@/lib/domain';
+import type { ProcurementProposal } from '@/lib/domain';
 
-const mockSuppliers: Supplier[] = [
-  { id: 'SUP-001', name: 'Himal Dairy', phone: '9800000001', email: 'himal@test.com', address: 'Kathmandu', pan: '123456789', contactPerson: 'Ram', payableBalance: 50000, notes: '', createdAt: '2026-01-01' },
-  { id: 'SUP-002', name: 'Everest Grains', phone: '9800000002', email: 'everest@test.com', address: 'Lalitpur', pan: '987654321', contactPerson: 'Shyam', payableBalance: 75000, notes: '', createdAt: '2026-01-02' },
+const mockProposals: ProcurementProposal[] = [
+  { id: 'PP-001', productId: 'P1', productName: 'Milk', sku: 'SKU-MILK-001', suggestedQty: 100, forecastedConsumption: 90, leadTimeDemand: 60, currentStock: 20, reorderPoint: 50, safetyStock: 30, avgDailyDemand: 15, vendorId: 'V1', vendorName: 'Himal Dairy', confidence: 92, status: 'Draft', createdAt: '2026-06-01', updatedAt: '2026-06-01' },
+  { id: 'PP-002', productId: 'P2', productName: 'Rice', sku: 'SKU-RICE-001', suggestedQty: 200, forecastedConsumption: 180, leadTimeDemand: 100, currentStock: 10, reorderPoint: 80, safetyStock: 40, avgDailyDemand: 25, vendorId: 'V2', vendorName: 'Everest Grains', confidence: 88, status: 'Approved', createdAt: '2026-06-02', updatedAt: '2026-06-02' },
+  { id: 'PP-003', productId: 'P3', productName: 'Cooking Oil', sku: 'SKU-OIL-001', suggestedQty: 50, forecastedConsumption: 45, leadTimeDemand: 25, currentStock: 5, reorderPoint: 30, safetyStock: 15, avgDailyDemand: 8, vendorId: 'V3', vendorName: 'City Oil Supply', confidence: 75, status: 'Rejected', createdAt: '2026-06-03', updatedAt: '2026-06-03' },
+  { id: 'PP-004', productId: 'P4', productName: 'Sugar', sku: 'SKU-SUGAR-001', suggestedQty: 150, forecastedConsumption: 140, leadTimeDemand: 80, currentStock: 60, reorderPoint: 100, safetyStock: 50, avgDailyDemand: 20, vendorId: 'V4', vendorName: 'Sugar Mart', confidence: 95, status: 'Placed', createdAt: '2026-06-04', updatedAt: '2026-06-04' },
 ];
 
-const mockOrders = vi.hoisted(() => [
-  { orderId: 'PO-001', orderNo: 'PO-1001', supplierName: 'Himal Dairy', orderDate: '2026-06-01', expectedDate: '2026-06-15', items: [{ productId: 'P1', productName: 'Milk', quantity: 50, unit: 'ltr', rate: 95, amount: 4750 }], totalAmount: 4750, status: 'Delivered' as const, notes: '', createdAt: '2026-06-01' },
-  { orderId: 'PO-002', orderNo: 'PO-1002', supplierName: 'Everest Grains', orderDate: '2026-06-05', expectedDate: '2026-06-20', items: [{ productId: 'P2', productName: 'Rice', quantity: 100, unit: 'kg', rate: 60, amount: 6000 }], totalAmount: 6000, status: 'Pending' as const, notes: '', createdAt: '2026-06-05' },
-]);
-
 vi.mock('@/lib/api', () => ({
-  listPurchaseOrdersInBackend: vi.fn(() => Promise.resolve({ purchaseOrders: [...mockOrders] })),
-  createPurchaseOrderInBackend: vi.fn(() => Promise.resolve({ purchaseOrder: mockOrders[0] })),
-  updatePurchaseOrderInBackend: vi.fn(() => Promise.resolve({ purchaseOrder: mockOrders[0] })),
-  deletePurchaseOrderInBackend: vi.fn(() => Promise.resolve({})),
+  listProcurementProposalsInBackend: vi.fn((status?: string) => {
+    let filtered = [...mockProposals];
+    if (status) filtered = filtered.filter(p => p.status === status);
+    return Promise.resolve({ proposals: filtered });
+  }),
+  generateProcurementProposalsInBackend: vi.fn(() => Promise.resolve({ proposals: mockProposals })),
+  approveProcurementProposalInBackend: vi.fn(() => Promise.resolve({})),
+  rejectProcurementProposalInBackend: vi.fn(() => Promise.resolve({})),
+  convertProposalToPoInBackend: vi.fn(() => Promise.resolve({})),
 }));
 
 vi.mock('@/lib/store', () => ({
@@ -31,148 +33,120 @@ let mockStore: MockStore;
 beforeEach(() => {
   vi.clearAllMocks();
   mockStore = createMockStore();
-  mockStore.suppliers = mockSuppliers;
 });
 
-describe('ProcurementPage tab rendering', () => {
-  it('renders all three tab buttons', () => {
+describe('ProcurementPage rendering', () => {
+  it('renders title and Run AI Analysis button', () => {
     render(<ProcurementPage />);
-    expect(screen.getByText('Purchase Orders')).toBeTruthy();
-    expect(screen.getByText('Supplier Evaluation')).toBeTruthy();
-    expect(screen.getByText('Procurement Analytics')).toBeTruthy();
+    expect(screen.getByText('Predictive Procurement')).toBeTruthy();
+    expect(screen.getByText('Run AI Analysis')).toBeTruthy();
   });
 
-  it('renders page title and description', () => {
+  it('renders search input and status filter', () => {
     render(<ProcurementPage />);
-    expect(screen.getByText('Procurement')).toBeTruthy();
-    expect(screen.getByText(/Purchase orders, supplier management/i)).toBeTruthy();
-  });
-
-  it('renders Create Purchase Order and Refresh buttons in orders tab', () => {
-    render(<ProcurementPage />);
-    expect(screen.getByText('Create Purchase Order')).toBeTruthy();
-    expect(screen.getByText('Refresh')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Search proposals...')).toBeTruthy();
+    expect(screen.getByRole('combobox')).toBeTruthy();
   });
 });
 
-describe('ProcurementPage Orders tab', () => {
-  it('renders purchase orders from API', async () => {
+describe('ProcurementPage proposals', () => {
+  it('renders proposals from API', async () => {
     render(<ProcurementPage />);
-    expect(await screen.findByText('PO-1001')).toBeTruthy();
-    expect(screen.getByText('PO-1002')).toBeTruthy();
-    expect(screen.getByText('Himal Dairy')).toBeTruthy();
-    expect(screen.getByText('Everest Grains')).toBeTruthy();
+    expect(await screen.findByText('Milk')).toBeTruthy();
+    expect(screen.getByText('Rice')).toBeTruthy();
+    expect(screen.getByText('Cooking Oil')).toBeTruthy();
+    expect(screen.getByText('Sugar')).toBeTruthy();
   });
 
-  it('shows order amounts', async () => {
+  it('shows proposal details', async () => {
     render(<ProcurementPage />);
-    expect(await screen.findByText(/4,750/)).toBeTruthy();
-    expect(screen.getByText(/6,000/)).toBeTruthy();
+    expect(await screen.findByText(/100 units/)).toBeTruthy();
+    expect(screen.getByText(/Himal Dairy/)).toBeTruthy();
+    expect(screen.getByText(/92%/)).toBeTruthy();
   });
 
-  it('shows Delivered badge and Pending filter option', async () => {
+  it('shows status badges', async () => {
     render(<ProcurementPage />);
-    expect(await screen.findByText('Delivered')).toBeTruthy();
-    expect(screen.getAllByText('Pending').length).toBeGreaterThanOrEqual(1);
+    expect(await screen.findByText('Draft')).toBeTruthy();
+    expect(screen.getAllByText('Approved').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Rejected').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Placed').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('filters orders by status', async () => {
+  it('filters by search query', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    expect(await screen.findByText('PO-1001')).toBeTruthy();
-    const select = screen.getByRole('combobox');
-    await user.selectOptions(select, 'Pending');
-    expect(screen.queryByText('PO-1001')).toBeNull();
-    expect(screen.getByText('PO-1002')).toBeTruthy();
+    expect(await screen.findByText('Milk')).toBeTruthy();
+    const searchInput = screen.getByPlaceholderText('Search proposals...');
+    await user.type(searchInput, 'Rice');
+    expect(screen.getByText('Rice')).toBeTruthy();
+    expect(screen.queryByText('Milk')).toBeNull();
   });
 
-  it('shows empty state when no orders', async () => {
-    const { listPurchaseOrdersInBackend } = await import('@/lib/api');
-    vi.mocked(listPurchaseOrdersInBackend).mockResolvedValueOnce({ purchaseOrders: [] as typeof mockOrders });
-    render(<ProcurementPage />);
-    expect(await screen.findByText('No purchase orders yet')).toBeTruthy();
-  });
-
-  it('opens create purchase order modal', async () => {
+  it('filters by status', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    await user.click(screen.getByText('Create Purchase Order'));
-    expect(screen.getByPlaceholderText('Supplier name')).toBeTruthy();
-    expect(screen.getByText('Cancel')).toBeTruthy();
-    expect(screen.getByText('Create')).toBeTruthy();
+    expect(await screen.findByText('Draft')).toBeTruthy();
+    await user.selectOptions(screen.getByRole('combobox'), 'Approved');
+    expect(screen.queryAllByText('Draft').length).toBe(1);
   });
 
-  it('calls deletePurchaseOrderInBackend on delete icon click', async () => {
-    const user = userEvent.setup();
+  it('shows Approve/Reject buttons for Draft proposals', async () => {
     render(<ProcurementPage />);
-    expect(await screen.findByText('PO-1001')).toBeTruthy();
-    const deleteIcons = screen.getAllByRole('button').filter(b =>
-      b.innerHTML.includes('trash') || b.innerHTML.toLowerCase().includes('trash')
-    );
-    if (deleteIcons.length > 0) {
-      await user.click(deleteIcons[0]);
-      const { deletePurchaseOrderInBackend } = await import('@/lib/api');
-      expect(vi.mocked(deletePurchaseOrderInBackend)).toHaveBeenCalled();
-    }
+    expect(await screen.findByText('Approve')).toBeTruthy();
+    expect(screen.getByText('Reject')).toBeTruthy();
+  });
+
+  it('shows Convert to PO button for Approved proposals', async () => {
+    render(<ProcurementPage />);
+    expect(await screen.findByText('Convert to PO')).toBeTruthy();
+  });
+
+  it('shows empty state when no proposals', async () => {
+    const { listProcurementProposalsInBackend } = await import('@/lib/api');
+    vi.mocked(listProcurementProposalsInBackend).mockResolvedValueOnce({ proposals: [] as ProcurementProposal[] });
+    render(<ProcurementPage />);
+    expect(await screen.findByText(/No procurement proposals/)).toBeTruthy();
   });
 });
 
-describe('ProcurementPage Suppliers tab', () => {
-  it('renders supplier list with balances', async () => {
+describe('ProcurementPage actions', () => {
+  it('calls generate on Run AI Analysis click', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    await user.click(screen.getByText('Supplier Evaluation'));
-    expect(screen.getByText('Himal Dairy')).toBeTruthy();
-    expect(screen.getByText('Everest Grains')).toBeTruthy();
-    expect(screen.getByText(/50,000/)).toBeTruthy();
-    expect(screen.getByText(/75,000/)).toBeTruthy();
+    await user.click(screen.getByText('Run AI Analysis'));
+    await user.click(screen.getByText('Generate'));
+    const { generateProcurementProposalsInBackend } = await import('@/lib/api');
+    expect(vi.mocked(generateProcurementProposalsInBackend)).toHaveBeenCalled();
   });
 
-  it('shows contact person and phone', async () => {
+  it('calls approve on Approve button click', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    await user.click(screen.getByText('Supplier Evaluation'));
-    expect(screen.getByText('Ram')).toBeTruthy();
-    expect(screen.getByText('Shyam')).toBeTruthy();
-    expect(screen.getByText('9800000001')).toBeTruthy();
+    expect(await screen.findByText('Approve')).toBeTruthy();
+    await user.click(screen.getAllByText('Approve')[0]);
+    await user.click(screen.getAllByText('Approve').at(-1)!);
+    const { approveProcurementProposalInBackend } = await import('@/lib/api');
+    expect(vi.mocked(approveProcurementProposalInBackend)).toHaveBeenCalled();
   });
 
-  it('shows empty state when no suppliers', async () => {
-    mockStore = createMockStore();
-    mockStore.suppliers = [];
+  it('calls reject on Reject button click', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    await user.click(screen.getByText('Supplier Evaluation'));
-    expect(screen.getByText('No suppliers registered yet')).toBeTruthy();
-  });
-});
-
-describe('ProcurementPage Analytics tab', () => {
-  it('renders analytics stat tiles', async () => {
-    const user = userEvent.setup();
-    render(<ProcurementPage />);
-    await user.click(screen.getByText('Procurement Analytics'));
-    expect(screen.getByText('Total Orders')).toBeTruthy();
-    expect(screen.getByText('Supplier Count')).toBeTruthy();
-    expect(screen.getByText('Open Orders')).toBeTruthy();
-    expect(screen.getByText('Total Amount')).toBeTruthy();
+    expect(await screen.findByText('Reject')).toBeTruthy();
+    await user.click(screen.getAllByText('Reject')[0]);
+    await user.click(screen.getAllByText('Reject').at(-1)!);
+    const { rejectProcurementProposalInBackend } = await import('@/lib/api');
+    expect(vi.mocked(rejectProcurementProposalInBackend)).toHaveBeenCalled();
   });
 
-  it('shows correct metrics: 2 orders, 2 suppliers, 1 open', async () => {
+  it('calls convertToPo on Convert to PO button click', async () => {
     const user = userEvent.setup();
     render(<ProcurementPage />);
-    await user.click(screen.getByText('Procurement Analytics'));
-    await screen.findByText('Supplier Count');
-    expect(screen.getAllByText('2').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('1')).toBeTruthy();
-  });
-
-  it('shows supplier list in analytics tab', async () => {
-    const user = userEvent.setup();
-    render(<ProcurementPage />);
-    await user.click(screen.getByText('Procurement Analytics'));
-    expect(screen.getByText('Supplier List')).toBeTruthy();
-    expect(screen.getByText('Himal Dairy')).toBeTruthy();
-    expect(screen.getByText('Everest Grains')).toBeTruthy();
+    expect(await screen.findByText('Convert to PO')).toBeTruthy();
+    await user.click(screen.getByText('Convert to PO'));
+    await user.click(screen.getByText('Convert'));
+    const { convertProposalToPoInBackend } = await import('@/lib/api');
+    expect(vi.mocked(convertProposalToPoInBackend)).toHaveBeenCalled();
   });
 });

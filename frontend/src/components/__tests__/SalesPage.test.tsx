@@ -129,6 +129,7 @@ describe('SalesPage modal', () => {
     const form = screen.getByText('Confirm Sale').closest('form');
     if (!form) throw new Error('Form not found');
     fireEvent.submit(form);
+    await user.click(screen.getByText('Create'));
     expect(addFn).toHaveBeenCalled();
   });
 });
@@ -141,6 +142,7 @@ describe('SalesPage delete', () => {
     render(<SalesPage />);
     const deleteButtons = screen.getAllByText('Delete');
     await user.click(deleteButtons[0]);
+    await user.click(screen.getAllByText('Delete').at(-1)!);
     expect(deleteFn).toHaveBeenCalled();
   });
 });

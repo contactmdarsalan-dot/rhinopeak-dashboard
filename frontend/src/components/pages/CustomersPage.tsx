@@ -9,6 +9,7 @@ import { type Currency, type Customer, type CustomerSegment } from '@/lib/domain
 import { translateCustomerSegment, translatePaymentMethod, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency, validateEmail } from '@/lib/utils';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 
 const segments: Array<'All' | CustomerSegment> = ['All', 'VIP', 'Regular', 'Occasional', 'At-Risk'];
 
@@ -38,6 +39,7 @@ function segmentTone(segment: CustomerSegment) {
 export function CustomersPage() {
   const { customers, sales, creditLedger, plan, addCustomer, updateCustomer, deleteCustomer, recordCreditPayment, hasPermission, settings, setActivePage, priceLevels, addCustomerAddress, updateCustomerAddress, deleteCustomerAddress } = useAppStore();
   const tx = (value: string) => uiText(settings.language, value);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [search, setSearch] = useState('');
   const [segment, setSegment] = useState<'All' | CustomerSegment>('All');
   const [selected, setSelected] = useState<Customer | null>(null);
@@ -131,8 +133,10 @@ export function CustomersPage() {
     setShowCreditModal(true);
   };
 
-  const submitCreditPayment = (event: FormEvent) => {
+  const submitCreditPayment = async (event: FormEvent) => {
     event.preventDefault();
+    const confirmed = await confirm({ title: 'Record Payment?', message: 'Do you want to record this payment?', confirmLabel: 'Record' });
+    if (!confirmed) return;
     const ok = recordCreditPayment(creditCustomerId, creditAmount, creditPaymentMethod, creditNote);
     if (ok) {
       setShowCreditModal(false);
@@ -142,11 +146,18 @@ export function CustomersPage() {
     }
   };
 
-  const submitCustomer = (event: FormEvent) => {
+  const submitCustomer = async (event: FormEvent) => {
     event.preventDefault();
     const emailError = email ? validateEmail(email) : null;
     if (emailError) { setCustomerError(emailError); return; }
     setCustomerError('');
+    if (editingCustomerId) {
+      const confirmed = await confirm({ title: 'Update?', message: 'Do you want to save changes?', confirmLabel: 'Update' });
+      if (!confirmed) return;
+    } else {
+      const confirmed = await confirm({ title: 'Create?', message: 'Do you want to create this record?', confirmLabel: 'Create' });
+      if (!confirmed) return;
+    }
     const payload = {
       name,
       email,
@@ -330,7 +341,9 @@ export function CustomersPage() {
                 <Button variant="secondary" disabled={!canManageCustomers} onClick={() => openCustomerModal(selected)}>
                   <Edit3 size={14} /> {tx('Edit')}
                 </Button>
-                <Button variant="destructive" disabled={!canManageCustomers} onClick={() => {
+                <Button variant="destructive" disabled={!canManageCustomers} onClick={async () => {
+                  const confirmed = await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true });
+                  if (!confirmed) return;
                   const ok = deleteCustomer(selected.id);
                   if (ok) setSelected(null);
                 }}>
@@ -532,6 +545,7 @@ export function CustomersPage() {
           </form>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

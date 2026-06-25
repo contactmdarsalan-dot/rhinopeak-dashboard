@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Building2, PackageCheck, TrendingUp, Users, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,21 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
   const isLast = step === STEPS.length - 1;
   const isFirst = step === 0;
 
+  // Close on Escape key
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  // Focus trap
+  const wizardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    wizardRef.current?.focus();
+  }, [step]);
+
   const handleAction = () => {
     if (step === 1) {
       onClose();
@@ -71,6 +86,10 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Onboarding wizard"
       style={{
         position: 'fixed',
         inset: 0,
@@ -84,7 +103,10 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
       }}
     >
       <motion.div
+        ref={wizardRef}
+        tabIndex={-1}
         key={step}
+        onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, scale: 0.94, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: -10 }}

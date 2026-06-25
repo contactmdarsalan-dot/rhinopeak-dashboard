@@ -13,6 +13,7 @@ import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency } from '@/lib/utils';
+import { useConfirmDialog } from '@/lib/useConfirmDialog';
 import {
   type AccountGroup,
   type AccountingValidationResponse,
@@ -101,10 +102,10 @@ function OverviewTab() {
 
   // Period-end closing state
   const [closeDate, setCloseDate] = useState(todayStr());
-  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [closeLoading, setCloseLoading] = useState(false);
   const [closeError, setCloseError] = useState('');
   const [closeSuccess, setCloseSuccess] = useState('');
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   // Equation validation state
   const [eqValid, setEqValid] = useState<AccountingValidationResponse | null>(null);
@@ -132,13 +133,19 @@ function OverviewTab() {
   }, []);
 
   const handleClosePeriod = async () => {
+    const ok = await confirm({
+      title: 'Close Period?',
+      message: 'This will lock the period. Continue?',
+      confirmLabel: 'Close',
+      danger: true,
+    });
+    if (!ok) return;
     setCloseLoading(true);
     setCloseError('');
     setCloseSuccess('');
     try {
       await closePeriodInBackend(closeDate);
       setCloseSuccess(tx('Period closed successfully!'));
-      setShowCloseConfirm(false);
     } catch (e: unknown) {
       setCloseError(e instanceof Error ? e.message : tx('Failed to close period'));
     } finally {
@@ -313,7 +320,7 @@ function OverviewTab() {
             </div>
             <UIButton
               variant="default"
-              onClick={() => setShowCloseConfirm(true)}
+              onClick={handleClosePeriod}
               disabled={closeLoading}
               style={{ background: 'var(--warning)', color: 'var(--text-primary)', border: 'none' }}
             >
@@ -337,73 +344,7 @@ function OverviewTab() {
         </div>
       </Panel>
 
-      {/* Confirmation Dialog */}
-      <AnimatePresence>
-        {showCloseConfirm && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              position: 'fixed', inset: 0, zIndex: 1000,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'color-mix(in srgb, var(--text-primary) 50%, transparent)', backdropFilter: 'blur(4px)',
-              padding: sp.xl,
-            }}
-            onClick={() => setShowCloseConfirm(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, y: 10 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 10 }}
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                background: 'var(--bg-card)', borderRadius: br["3xl"],
-                padding: sp["3xl"], maxWidth: 460, width: '100%',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-                display: 'flex', flexDirection: 'column', gap: sp.xl,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'color-mix(in srgb, var(--warning) 15%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Lock size={22} style={{ color: 'var(--warning)' }} />
-                </div>
-                <div>
-                  <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>{tx('Close Period')}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: fs.lg }}>{tx('This will create a period-end closing journal entry.')}</p>
-                </div>
-              </div>
-
-              <div style={{ padding: '12px 14px', borderRadius: br.lg, background: 'color-mix(in srgb, var(--warning) 8%, transparent)', fontSize: fs.lg, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                <p style={{ fontWeight: 700, color: 'var(--warning)', marginBottom: 4 }}>{tx('What will happen:')}</p>
-                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: sp.sm }}>
-                  <li>{tx('All income accounts will be debited to zero')}</li>
-                  <li>{tx('All expense accounts will be credited to zero')}</li>
-                  <li>{tx('Net profit/loss transfers to Retained Earnings')}</li>
-                </ul>
-              </div>
-
-              <div style={{ display: 'flex', gap: sp.md + 2, justifyContent: 'flex-end' }}>
-                <UIButton variant="ghost" onClick={() => setShowCloseConfirm(false)}>
-                  {tx('Cancel')}
-                </UIButton>
-                <UIButton
-                  variant="default"
-                  onClick={handleClosePeriod}
-                  disabled={closeLoading}
-style={{ background: 'var(--warning)', color: 'var(--text-primary)', border: 'none' }}
-                  >
-                    {closeLoading ? (
-                      <><Loader2 size={15} className="animate-spin" /> {tx('Closing...')}</>
-                    ) : (
-                      <><Lock size={15} /> {tx('Confirm Close Period')}</>
-                    )}
-                </UIButton>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {confirmDialog}
     </div>
   );
 }
@@ -646,6 +587,7 @@ function JournalTab() {
 
   const [accounts, setAccounts] = useState<Record<string, unknown>[]>([]);
   const tx = useCallback((v: string) => uiText(language, v), [language]);
+  const { confirm: confirmJournal, dialog: confirmJournalDialog } = useConfirmDialog();
 
   const fetchEntries = useCallback(async (page = 1) => {
     setLoading(true);
@@ -687,6 +629,12 @@ function JournalTab() {
 
   const handleCreateEntry = async () => {
     if (!entryMemo.trim() || !isBalanced) return;
+    const ok = await confirmJournal({
+      title: 'Post Entry?',
+      message: 'Do you want to post this journal entry?',
+      confirmLabel: 'Post',
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       await createJournalEntryInBackend({
@@ -903,6 +851,7 @@ function JournalTab() {
           </div>
         )}
       </Panel>
+      {confirmJournalDialog}
     </div>
   );
 }

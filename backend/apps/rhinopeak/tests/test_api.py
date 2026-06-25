@@ -1,5 +1,19 @@
 from __future__ import annotations
 
+import os
+import sys
+from pathlib import Path
+from dotenv import load_dotenv
+
+_backend_dir = str(Path(__file__).resolve().parent.parent.parent.parent)
+if _backend_dir not in sys.path:
+    sys.path.insert(0, _backend_dir)
+_env_path = Path(_backend_dir) / ".env"
+load_dotenv(_env_path)
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rhinopeak_backend.settings")
+import django
+django.setup()
+
 import json
 import uuid
 from typing import Any
@@ -45,7 +59,9 @@ class RhinoPeakApiTestCase(SimpleTestCase):
             "description": "Enable mobile bootstrap and token-based API access.",
             "enabled": True,
             "rollout": 100,
-            "risk": "Medium"
+            "risk": "Medium",
+            "createdAt": "2025-01-01T00:00:00Z",
+            "updatedAt": "2025-01-01T00:00:00Z",
         })
         self.client = Client()
         self.suffix = uuid.uuid4().hex[:10]

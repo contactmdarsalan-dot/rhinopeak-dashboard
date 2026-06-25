@@ -77,10 +77,42 @@ if not DEBUG:
         raise RuntimeError(f"Missing production environment variables: {', '.join(sorted(set(missing)))}")
 
 INSTALLED_APPS = [
+    "rest_framework",
     "apps.rhinopeak.apps.RhinoPeakConfig",
 ]
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'apps.rhinopeak.domain.auth_backend.JWTAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 50,
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+        'rest_framework.parsers.FormParser',
+        'rest_framework.parsers.MultiPartParser',
+    ],
+    'EXCEPTION_HANDLER': 'apps.rhinopeak.domain.exceptions.custom_exception_handler',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/hour',
+        'user': '1000/hour',
+    },
+}
+
 MIDDLEWARE: list[str] = [
+    "apps.rhinopeak.domain.csrf_middleware.CSRFMiddleware",
+    "apps.rhinopeak.domain.security_headers_middleware.SecurityHeadersMiddleware",
+    "apps.rhinopeak.domain.rate_limit_middleware.RateLimitMiddleware",
     "apps.rhinopeak.domain.request_logging_middleware.RequestLoggingMiddleware",
 ]
 ROOT_URLCONF = "rhinopeak_backend.urls"
@@ -194,6 +226,8 @@ LOGGING = {
         },
     },
 }
+
+CSP_DEFAULT_SRC = os.environ.get("RHINOPEAK_CSP_DEFAULT_SRC", "'self' https: http: data:")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "825451624807-665osi5mmq5g99gn5m2ei6rjbmcc21v6.apps.googleusercontent.com")
 

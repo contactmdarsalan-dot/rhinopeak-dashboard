@@ -82,7 +82,7 @@ def predictive_procurement_task(self, workspace_id: str) -> dict:
     """Run predictive procurement analysis for all products in a workspace."""
     logger.info(f"Running predictive procurement for workspace: {workspace_id}")
     try:
-        from apps.rhinopeak.services.procurement_engine_service import analyze_reorder
+        from apps.rhinopeak.services.procurement_engine_service import calculate_reorder
         proposals_generated = 0
         items = collection("records").find(
             {"workspaceId": workspace_id, "kind": "inventory", "payload.deletedAt": {"$exists": False}},
@@ -90,7 +90,7 @@ def predictive_procurement_task(self, workspace_id: str) -> dict:
         )
         for item in items:
             try:
-                result = analyze_reorder(workspace_id, item["payload"].get("productId"))
+                result = calculate_reorder(workspace_id, item["payload"].get("productId"))
                 if result and result.get("suggestedQty", 0) > 0:
                     proposals_generated += 1
             except Exception:
@@ -108,14 +108,14 @@ def sync_bank_feeds_task(self, workspace_id: str) -> dict:
     """Sync all active bank feed connections for a workspace."""
     logger.info(f"Syncing bank feeds for workspace: {workspace_id}")
     try:
-        from apps.rhinopeak.services.bank_feed_service import auto_reconcile
+        from apps.rhinopeak.services.bank_feed_service import auto_reconcile_with_fuzzy
         synced = 0
         connections = collection("records").find(
             {"workspaceId": workspace_id, "kind": "bank_feed_connections", "payload.deletedAt": {"$exists": False}},
         )
         for conn in connections:
             try:
-                auto_reconcile(workspace_id, conn["id"])
+                auto_reconcile_with_fuzzy(workspace_id, conn["id"])
                 synced += 1
             except Exception:
                 continue

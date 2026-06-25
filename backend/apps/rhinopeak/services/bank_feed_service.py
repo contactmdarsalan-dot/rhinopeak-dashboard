@@ -6,9 +6,8 @@ from __future__ import annotations
 import uuid
 import re
 from datetime import datetime, timezone
-from typing import Any
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.data.mongo import collection, strip_mongo_id
+from apps.rhinopeak.data.mongo import collection
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
