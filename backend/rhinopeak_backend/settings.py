@@ -230,4 +230,6 @@ LOGGING = {
 CSP_DEFAULT_SRC = os.environ.get("RHINOPEAK_CSP_DEFAULT_SRC", "'self' https: http: data:")
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+FRONTEND_URL = os.environ.get("RHINOPEAK_FRONTEND_URL", "http://localhost:3000")
 

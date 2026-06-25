@@ -71,6 +71,8 @@ services:
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-60}
       # ── Google OAuth ──
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RHINOPEAK_FRONTEND_URL: ${RHINOPEAK_APP_URL:?set_RHINOPEAK_APP_URL}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -125,6 +127,7 @@ services:
       KHALTI_BASE_URL: ${KHALTI_BASE_URL:-https://a.khalti.com}
       # ── Google OAuth ──
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       mongodb:
         condition: service_healthy

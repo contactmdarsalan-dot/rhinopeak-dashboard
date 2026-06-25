@@ -988,10 +988,15 @@ interface GoogleSignInButtonProps {
   text?: 'signin_with' | 'signup_with';
 }
 
+const GSI_MAX_RETRIES = 2;
+const GSI_RETRY_DELAY_MS = 3000;
+const GSI_LOAD_TIMEOUT_MS = 15000;
+
 function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scriptFailed, setScriptFailed] = useState(false);
+  const [gsiFailed, setGsiFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const retryCountRef = useRef(0);
   const onSuccessRef = useRef(onSuccess);
   const onErrorRef = useRef(onError);
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -1008,7 +1013,7 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
     const initGoogle = () => {
-      if (!window.google) return;
+      if (!window.google) return false;
 
       try {
         window.google.accounts.id.initialize({
@@ -1031,15 +1036,26 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
             shape: 'rectangular',
           });
         }
+        return true;
       } catch (err) {
         console.error('Google Auth Init Error:', err);
-        setScriptFailed(true);
+        return false;
       }
     };
 
     if (window.google) {
-      initGoogle();
-      return;
+      const ok = initGoogle();
+      if (!ok && active) {
+        if (retryCountRef.current < GSI_MAX_RETRIES) {
+          retryCountRef.current++;
+          setTimeout(() => {
+            if (active) setRetryKey((k) => k + 1);
+          }, GSI_RETRY_DELAY_MS);
+        } else if (active) {
+          setGsiFailed(true);
+        }
+      }
+      return () => { active = false; };
     }
 
     const staleScript = document.getElementById('google-gsi-script');
@@ -1049,19 +1065,55 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
     script.id = 'google-gsi-script';
     script.src = 'https://accounts.google.com/gsi/client';
     script.onload = () => {
-      if (active && window.google) {
-        if (timeoutId) clearTimeout(timeoutId);
-        initGoogle();
+      if (!active) return;
+      if (timeoutId) clearTimeout(timeoutId);
+      if (window.google) {
+        const ok = initGoogle();
+        if (!ok) {
+          if (retryCountRef.current < GSI_MAX_RETRIES) {
+            retryCountRef.current++;
+            setTimeout(() => {
+              if (active) setRetryKey((k) => k + 1);
+            }, GSI_RETRY_DELAY_MS);
+          } else {
+            setGsiFailed(true);
+          }
+        }
+      } else {
+        if (retryCountRef.current < GSI_MAX_RETRIES) {
+          retryCountRef.current++;
+          setTimeout(() => {
+            if (active) setRetryKey((k) => k + 1);
+          }, GSI_RETRY_DELAY_MS);
+        } else {
+          setGsiFailed(true);
+        }
       }
     };
     script.onerror = () => {
-      if (active) setScriptFailed(true);
+      if (!active) return;
+      if (retryCountRef.current < GSI_MAX_RETRIES) {
+        retryCountRef.current++;
+        setTimeout(() => {
+          if (active) setRetryKey((k) => k + 1);
+        }, GSI_RETRY_DELAY_MS);
+      } else {
+        setGsiFailed(true);
+      }
     };
     document.body.appendChild(script);
 
     timeoutId = setTimeout(() => {
-      if (active && !window.google) setScriptFailed(true);
-    }, 30000);
+      if (!active) return;
+      if (!window.google) {
+        if (retryCountRef.current < GSI_MAX_RETRIES) {
+          retryCountRef.current++;
+          setRetryKey((k) => k + 1);
+        } else {
+          setGsiFailed(true);
+        }
+      }
+    }, GSI_LOAD_TIMEOUT_MS);
 
     return () => {
       active = false;
@@ -1070,9 +1122,10 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
   }, [text, retryKey, clientId]);
 
   const handleRetry = () => {
+    retryCountRef.current = 0;
     const existingScript = document.getElementById('google-gsi-script');
     if (existingScript) existingScript.remove();
-    setScriptFailed(false);
+    setGsiFailed(false);
     setRetryKey((k) => k + 1);
   };
 
@@ -1084,17 +1137,33 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
     );
   }
 
-  if (scriptFailed) {
+  if (gsiFailed) {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || '/api';
+    const redirectUrl = `${apiBase}/auth/google/redirect`;
+    const isRelative = redirectUrl.startsWith('/');
+
     return (
       <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4 text-center">
-        <p className="text-sm text-[var(--text-muted)]">
-          Sign in with Google is unavailable. It may be blocked by an ad blocker or browser privacy settings.
+        <p className="text-xs text-[var(--text-muted)] mb-3">
+          Google popup sign-in is unavailable. You can sign in using a secure redirect instead.
         </p>
+        <a
+          href={isRelative ? redirectUrl : redirectUrl}
+          className="inline-flex items-center justify-center gap-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+        >
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          {text === 'signup_with' ? 'Sign up with Google' : 'Sign in with Google'}
+        </a>
         <button
           onClick={handleRetry}
-          className="mt-3 text-xs font-semibold text-[var(--accent)] hover:underline"
+          className="mt-2 text-xs text-[var(--text-muted)] hover:underline"
         >
-          Try Again
+          Try popup again
         </button>
       </div>
     );

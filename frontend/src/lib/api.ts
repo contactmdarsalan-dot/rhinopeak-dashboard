@@ -500,6 +500,11 @@ export async function getBootstrap(accessToken?: string) {
   return validateBootstrap(response.bootstrap);
 }
 
+export async function getSessionFromCookie() {
+  const response = await request<unknown>('/auth/session');
+  return validateAuthResponse(response);
+}
+
 export async function loginWithBackend(email: string, password: string) {
   const response = await request<unknown>('/auth/login', {
     method: 'POST',

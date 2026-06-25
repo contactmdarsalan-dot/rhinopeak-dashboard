@@ -1,9 +1,12 @@
 ﻿from __future__ import annotations
 
+import secrets
+import logging
 from typing import Any
 
 from django.conf import settings
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.utils.http import urlencode
 
 from apps.rhinopeak.controllers.shared import validated_payload as _validated_payload, check_rate_limit as _check_rate_limit
 from apps.rhinopeak.domain.validation import (
@@ -18,9 +21,11 @@ from apps.rhinopeak.domain.validation import (
 )
 from apps.rhinopeak.services.mongo_service import (
     accept_invite,
+    build_google_oauth_redirect_url,
+    exchange_google_auth_code,
     get_invite,
-    login_user,
     login_or_register_with_google,
+    login_user,
     logout,
     refresh_session,
     register_user,
@@ -30,6 +35,8 @@ from apps.rhinopeak.services.mongo_service import (
 )
 from urllib.parse import unquote
 from . import get, post
+
+logger = logging.getLogger(__name__)
 
 
 @post(["auth", "register"])
@@ -97,3 +104,131 @@ def invites_get(request: HttpRequest, body: dict[str, Any], token: str, **kw: An
 @post(["invites", "accept"])
 def invites_accept(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
     return accept_invite(body)
+
+
+# ---------------------------------------------------------------------------
+# Google OAuth redirect-based fallback (works without GSI script)
+# ---------------------------------------------------------------------------
+
+@get(["auth", "google", "redirect"])
+def auth_google_redirect(request: HttpRequest, body: dict[str, Any], **kw: Any) -> HttpResponse:
+    """Redirect to Google's OAuth consent screen. Used as fallback when GSI popup is blocked."""
+    state = secrets.token_urlsafe(32)
+    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+    redirect_uri = f"{getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')}/api/auth/google/callback"
+
+    google_url = build_google_oauth_redirect_url(state, redirect_uri)
+
+    response = HttpResponseRedirect(google_url)
+    response.set_cookie(
+        "google_oauth_state",
+        state,
+        max_age=300,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax",
+        path="/",
+    )
+    return response
+
+
+@get(["auth", "google", "callback"])
+def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) -> HttpResponse:
+    """Handle Google OAuth callback, exchange code for tokens, and redirect to frontend."""
+    code = request.GET.get("code", "")
+    state = request.GET.get("state", "")
+    error = request.GET.get("error", "")
+
+    if error:
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+        return HttpResponseRedirect(f"{frontend_url}/login?google_error={error}")
+
+    if not code:
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+        return HttpResponseRedirect(f"{frontend_url}/login?google_error=missing_code")
+
+    stored_state = request.COOKIES.get("google_oauth_state", "")
+    if not state or state != stored_state:
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+        return HttpResponseRedirect(f"{frontend_url}/login?google_error=invalid_state")
+
+    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+    redirect_uri = f"{frontend_url}/api/auth/google/callback"
+
+    try:
+        token_info = exchange_google_auth_code(code, redirect_uri)
+
+        from apps.rhinopeak.controllers.cookie_auth import set_auth_cookies
+        from apps.rhinopeak.services.mongo_service import (
+            create_session,
+            create_workspace_with_owner,
+            hydrate_user,
+        )
+        from apps.rhinopeak.data.mongo import collection
+        from apps.rhinopeak.services.common import normalize_email
+        from apps.rhinopeak.domain.security import hash_password
+        from apps.rhinopeak.data.repositories import create_audit
+
+        import secrets as _secrets
+
+        email = token_info.get("email")
+        name = token_info.get("name", "Google User")
+        email_verified = token_info.get("email_verified")
+
+        if email_verified not in (True, "true") or not email:
+            return HttpResponseRedirect(f"{frontend_url}/login?google_error=unverified_email")
+
+        email_normalized = normalize_email(email)
+        user_doc = collection("users").find_one({"emailNormalized": email_normalized})
+
+        if user_doc is not None:
+            user = hydrate_user(user_doc) or user_doc
+            if user.get("status") != "Active":
+                return HttpResponseRedirect(f"{frontend_url}/login?google_error=inactive_account")
+            from apps.rhinopeak.services.normalization_service import iso_now as _iso_now
+            login_at = _iso_now()
+            collection("users").update_one({"id": user["id"]}, {"$set": {"lastActive": login_at, "lastLoginAt": login_at, "updatedAt": login_at}})
+            create_audit(user["workspaceId"], user["name"], "Logged in", "Auth", f"{user['email']} signed in via Google.")
+            user = hydrate_user(collection("users").find_one({"id": user["id"]})) or user
+        else:
+            business_name = f"{name}'s Workspace"
+            salt = _secrets.token_hex(16)
+            digest = hash_password(_secrets.token_urlsafe(32))[1]
+            from pymongo.errors import DuplicateKeyError
+            try:
+                user = create_workspace_with_owner(name, email, salt, digest, business_name)
+            except DuplicateKeyError:
+                return HttpResponseRedirect(f"{frontend_url}/login?google_error=account_exists_conflict")
+            create_audit(user["workspaceId"], user["name"], "Registered", "Auth", f"{user['email']} registered via Google.")
+
+        session = create_session(user)
+        response = HttpResponseRedirect(f"{frontend_url}/auth/complete")
+        set_auth_cookies(response, session)
+
+        response.delete_cookie("google_oauth_state", path="/")
+        return response
+
+    except Exception as exc:
+        logger.exception("Google OAuth callback failed")
+        return HttpResponseRedirect(f"{frontend_url}/login?google_error=auth_failed")
+
+
+@get(["auth", "session"])
+def auth_session(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    """Return current user + bootstrap data based on HttpOnly cookie. Used after redirect-based OAuth."""
+    from apps.rhinopeak.controllers.shared import bearer_or_cookie_token
+    from apps.rhinopeak.services.mongo_service import authenticate_access_token, bootstrap_payload, create_session
+
+    token = bearer_or_cookie_token(request, required=True)
+    user = authenticate_access_token(token)
+    session = create_session(user)
+    return {
+        "user": {
+            "id": user["id"],
+            "name": user.get("name", ""),
+            "email": user.get("email", ""),
+            "role": user.get("role", "Owner"),
+        },
+        "session": session,
+        "bootstrap": bootstrap_payload(user),
+    }

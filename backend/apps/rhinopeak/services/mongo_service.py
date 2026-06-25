@@ -1572,6 +1572,73 @@ def login_or_register_with_google(data: dict[str, Any]) -> dict[str, Any]:
     return auth_response(user, create_session(user))
 
 
+# ---------------------------------------------------------------------------
+# Google OAuth redirect-based fallback (bypasses GSI script dependency)
+# ---------------------------------------------------------------------------
+
+def build_google_oauth_redirect_url(state: str, redirect_uri: str) -> str:
+    """Build the Google OAuth 2.0 authorization URL for redirect flow."""
+    from urllib.parse import urlencode
+
+    client_id = getattr(settings, "GOOGLE_CLIENT_ID", "")
+    if not client_id:
+        raise AppError(500, "Google Sign-In is not configured on the server.")
+
+    params = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "access_type": "offline",
+        "prompt": "consent",
+    }
+    return f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
+
+
+def exchange_google_auth_code(code: str, redirect_uri: str) -> dict[str, Any]:
+    """Exchange an authorization code for Google tokens and return the ID token payload."""
+    import json as _json
+    from urllib.parse import urlencode
+    from urllib.request import Request, urlopen
+
+    client_id = getattr(settings, "GOOGLE_CLIENT_ID", "")
+    client_secret = getattr(settings, "GOOGLE_CLIENT_SECRET", "")
+    if not client_id or not client_secret:
+        raise AppError(500, "Google OAuth is not configured on the server (missing client ID or secret).")
+
+    token_data = urlencode({
+        "code": code,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+    }).encode("utf-8")
+
+    req = Request("https://oauth2.googleapis.com/token", data=token_data, method="POST")
+    req.add_header("Content-Type", "application/x-www-form-urlencoded")
+
+    try:
+        with urlopen(req, timeout=15) as resp:
+            payload = _json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        raise AppError(400, f"Failed to exchange Google authorization code: {exc}") from exc
+
+    id_token_str = payload.get("id_token")
+    if not id_token_str:
+        raise AppError(400, "Google did not return an ID token.")
+
+    from google.oauth2 import id_token as google_id_token
+    from google.auth.transport import requests as google_requests
+
+    try:
+        token_info = google_id_token.verify_oauth2_token(id_token_str, google_requests.Request(), client_id)
+    except ValueError as exc:
+        raise AppError(400, f"Invalid Google ID token: {exc}") from exc
+
+    return token_info
+
+
 
 def refresh_session(data: dict[str, Any]) -> dict[str, Any]:
     refresh_token = require_text(data, "refreshToken", "Refresh token")
