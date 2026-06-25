@@ -3,22 +3,25 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowRight, Building2, MapPin, Phone, Store } from 'lucide-react';
+import { ArrowRight, Building2, Factory, Hotel, MapPin, Phone, Pill, Rocket, ShoppingBag, Store, Truck, UtensilsCrossed, Wheat } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { updateBusinessProfileInBackend } from '@/lib/api';
 import { BUSINESS_INDUSTRIES } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 
-const industryIcons: Record<string, string> = {
-  'Manufacturing & Production': '🏭',
-  'Retail & Wholesale': '🏪',
-  'Dairy & Agriculture': '🧀',
-  'Food & Beverage': '🍽️',
-  'Pharmaceuticals': '💊',
-  'Hospitality & Hotels': '🏨',
-  'Trading & Distribution': '🚚',
-  'SMEs & Startups': '🚀',
-};
+function IndustryIcon({ industry }: { industry: string }) {
+  switch (industry) {
+    case 'Manufacturing & Production': return <Factory size={20} />;
+    case 'Retail & Wholesale': return <ShoppingBag size={20} />;
+    case 'Dairy & Agriculture': return <Wheat size={20} />;
+    case 'Food & Beverage': return <UtensilsCrossed size={20} />;
+    case 'Pharmaceuticals': return <Pill size={20} />;
+    case 'Hospitality & Hotels': return <Hotel size={20} />;
+    case 'Trading & Distribution': return <Truck size={20} />;
+    case 'SMEs & Startups': return <Rocket size={20} />;
+    default: return null;
+  }
+}
 
 export function BusinessSetupPage() {
   const router = useRouter();
@@ -101,7 +104,7 @@ export function BusinessSetupPage() {
                         : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-raised)]'
                     }`}
                   >
-                    <span className="text-lg">{industryIcons[industry] || '📋'}</span>
+                    <span className="text-[var(--text-muted)]"><IndustryIcon industry={industry} /></span>
                     <span className="font-medium">{industry}</span>
                   </button>
                 ))}

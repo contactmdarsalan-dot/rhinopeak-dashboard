@@ -2,6 +2,18 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Factory, Hotel, Pill, Rocket, ShoppingBag, Truck, UtensilsCrossed, Wheat } from 'lucide-react';
+
+const iconMap: Record<string, React.ReactNode> = {
+  'Manufacturing & Production': <Factory size={24} />,
+  'Retail & Wholesale': <ShoppingBag size={24} />,
+  'Dairy & Agriculture': <Wheat size={24} />,
+  'Food & Beverage': <UtensilsCrossed size={24} />,
+  'Pharmaceuticals': <Pill size={24} />,
+  'Hospitality & Hotels': <Hotel size={24} />,
+  'Trading & Distribution': <Truck size={24} />,
+  'SMEs & Startups': <Rocket size={24} />,
+};
 
 const industries = [
   {
@@ -117,11 +129,7 @@ export function IndustriesSection() {
             className="group bg-white rounded-[1.5rem] p-6 border border-gray-100/80 shadow-[0_4px_20px_rgba(11,70,53,0.02)] hover:shadow-[0_16px_40px_rgba(11,70,53,0.06)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
           >
             <div className="w-12 h-12 rounded-xl bg-brand-green-100 text-brand-green-600 flex items-center justify-center mb-4 group-hover:bg-brand-green-500 group-hover:text-white transition-all duration-300">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="8" width="4" height="12" rx="1" />
-                <rect x="10" y="4" width="4" height="16" rx="1" />
-                <rect x="18" y="10" width="4" height="10" rx="1" />
-              </svg>
+              {iconMap[industry.title] || null}
             </div>
             <h3 className="text-lg font-semibold text-gray-950 mb-3">
               {industry.title}
