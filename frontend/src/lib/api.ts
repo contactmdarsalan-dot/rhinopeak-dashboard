@@ -976,8 +976,10 @@ export async function patchSettingsInBackend(patch: Partial<BackendSettings>) {
 export async function updateBusinessProfileInBackend(data: {
   businessName: string;
   businessCategory: string;
-  phone?: string;
-  address?: string;
+  panVatNumber: string;
+  phone: string;
+  address: string;
+  logo?: string;
 }) {
   return request<{ settings: BackendSettings; businesses: Business[] }>('/auth/setup-profile', {
     method: 'POST',

@@ -17,8 +17,12 @@ export default function SetupPage() {
 
   if (!isAuthenticated) return null;
 
-  const profileComplete = businesses?.[0]?.category
-    && businesses[0].category !== 'General';
+  const biz = businesses?.[0];
+  const profileComplete = biz?.category
+    && biz.category !== 'General'
+    && biz?.taxId
+    && biz?.phone
+    && biz?.address;
 
   if (profileComplete) {
     router.push('/dashboard');

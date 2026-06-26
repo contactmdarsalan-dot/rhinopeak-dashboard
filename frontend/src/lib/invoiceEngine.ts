@@ -162,16 +162,25 @@ function renderHeader(sale: Sale, template: InvoiceTemplate, settings: AppSettin
   const sellerName = business?.name || settings.businessName || 'Business Name';
   const sellerAddress = business?.address || '';
   const sellerPan = settings.panVatNumber || business?.taxId || '';
+  const sellerPhone = business?.phone || '';
+  const sellerLogo = business?.logoUrl || '';
   const isQuotation = template.format === 'Quotation';
   const isProforma = template.format === 'Proforma';
   const isSalesOrder = template.format === 'Sales Order';
   const docType = isQuotation ? 'Quotation' : isProforma ? 'Proforma Invoice' : isSalesOrder ? 'Sales Order' : (sale.invoiceType ?? 'Tax Invoice');
+  const showLogo = template.showLogo && sellerLogo;
+
+  const logoHtml = showLogo
+    ? `<img src="${esc(sellerLogo)}" alt="${esc(sellerName)}" style="max-width: 80px; max-height: 80px; object-fit: contain; margin-bottom: 8px;" />`
+    : '';
 
   return `
     <div class="header">
       <div class="header-left">
+        ${logoHtml}
         <h2>${esc(sellerName)}</h2>
         ${sellerAddress ? `<p>${esc(sellerAddress)}</p>` : ''}
+        ${sellerPhone ? `<p style="font-size: 11px; color: #4b5563;">Phone: ${esc(sellerPhone)}</p>` : ''}
         <p style="font-size: 12px; color: #111827; margin-top: 4px;"><strong>PAN/VAT No: ${esc(sellerPan || 'Not added')}</strong></p>
       </div>
       <div class="header-right">

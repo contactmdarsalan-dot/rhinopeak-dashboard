@@ -132,8 +132,10 @@ class SetupProfileRequest(BaseModel):
     """Schema for business profile setup after Google registration."""
     businessName: str = Field(..., min_length=1, max_length=200)
     businessCategory: str = Field(..., min_length=1, max_length=200)
-    phone: str | None = Field(default=None, max_length=50)
-    address: str | None = Field(default=None, max_length=500)
+    panVatNumber: str = Field(..., min_length=1, max_length=50)
+    phone: str = Field(..., min_length=1, max_length=50)
+    address: str = Field(..., min_length=1, max_length=500)
+    logo: str | None = Field(default=None, max_length=500000)
 
 
 # ── Sale Schemas ────────────────────────────────────────────────────────────

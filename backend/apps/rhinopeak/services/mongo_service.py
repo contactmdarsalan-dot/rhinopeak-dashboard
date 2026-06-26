@@ -607,6 +607,7 @@ def business_payload(business: dict[str, Any]) -> dict[str, Any]:
         "phone": business.get("phone", ""),
         "email": business.get("email", ""),
         "taxId": business.get("taxId", ""),
+        "logoUrl": business.get("logoUrl", ""),
         "currency": business.get("currency", "NPR"),
         "isPrimary": bool(business.get("isPrimary", False)),
         "createdAt": business.get("createdAt", ""),
@@ -2941,25 +2942,49 @@ def setup_business_profile(user: dict[str, Any], data: dict[str, Any]) -> dict[s
     now = iso_now()
     business_name = str(data.get("businessName", "")).strip()
     business_category = str(data.get("businessCategory", "")).strip()
-    phone = str(data.get("phone", "")).strip() if data.get("phone") else ""
-    address = str(data.get("address", "")).strip() if data.get("address") else ""
+    pan_vat_number = str(data.get("panVatNumber", "")).strip()
+    phone = str(data.get("phone", "")).strip()
+    address = str(data.get("address", "")).strip()
+    logo_base64 = str(data.get("logo", "")).strip() if data.get("logo") else ""
 
     if not business_name:
         raise AppError(400, "Business name is required.")
     if not business_category:
         raise AppError(400, "Business category is required.")
+    if not pan_vat_number:
+        raise AppError(400, "PAN / VAT number is required.")
+    if not phone:
+        raise AppError(400, "Phone number is required.")
+    if not address:
+        raise AppError(400, "Address is required.")
 
     workspace_id = user["workspaceId"]
     biz = collection("businesses").find_one({"workspaceId": workspace_id, "isPrimary": True})
+
+    # Build update fields for business
+    biz_update = {
+        "name": business_name,
+        "category": business_category,
+        "phone": phone,
+        "address": address,
+        "taxId": pan_vat_number,
+        "updatedAt": now,
+    }
+    if logo_base64:
+        biz_update["logoUrl"] = logo_base64
+    elif biz and biz.get("logoUrl"):
+        biz_update["logoUrl"] = biz["logoUrl"]
+
     if biz:
         collection("businesses").update_one(
             {"id": biz["id"]},
-            {"$set": {"name": business_name, "category": business_category, "phone": phone, "address": address, "updatedAt": now}},
+            {"$set": biz_update},
         )
 
+    # Store panVatNumber in workspace settings
     collection("settings").update_one(
         {"workspaceId": workspace_id},
-        {"$set": {"businessName": business_name, "updatedAt": now}},
+        {"$set": {"businessName": business_name, "panVatNumber": pan_vat_number, "updatedAt": now}},
         upsert=True,
     )
     collection("workspaces").update_one(

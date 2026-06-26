@@ -100,6 +100,7 @@ export interface Business {
   phone?: string;
   email?: string;
   taxId?: string;
+  logoUrl?: string;
   currency?: 'NPR' | 'USD' | 'EUR';
   isPrimary?: boolean;
   createdAt?: string;
