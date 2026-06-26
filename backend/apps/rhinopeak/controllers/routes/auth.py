@@ -241,7 +241,14 @@ def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) 
     except Exception as exc:
         logger.exception("Google OAuth callback failed")
         from urllib.parse import quote
-        err_msg = str(exc)
+        err_msg = f"[{type(exc).__name__}] {exc}"
+        if hasattr(exc, "read"):
+            try:
+                err_body = exc.read()
+                if isinstance(err_body, bytes):
+                    err_msg += f" - {err_body.decode('utf-8')}"
+            except Exception:
+                pass
         return HttpResponseRedirect(f"{frontend_url}/login?google_error=auth_failed&details={quote(err_msg)}")
 
 
