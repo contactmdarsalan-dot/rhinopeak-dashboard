@@ -109,14 +109,45 @@ def invites_accept(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dic
 # ---------------------------------------------------------------------------
 # Google OAuth redirect-based fallback (works without GSI script)
 # ---------------------------------------------------------------------------
+# IMPORTANT: The redirect_uri used here must EXACTLY match one of the Authorized
+# Redirect URIs in your Google Cloud Console > APIs & Services > Credentials
+# > OAuth 2.0 Client IDs. The default is computed from FRONTEND_URL.
+# To override, set the GOOGLE_OAUTH_REDIRECT_URI env var.
+
+
+def _get_google_redirect_uri() -> str:
+    """
+    Return the configured OAuth redirect URI.
+    Falls back to FRONTEND_URL + /api/auth/google/callback.
+    In production, set GOOGLE_OAUTH_REDIRECT_URI for an explicit value.
+    """
+    explicit = getattr(settings, "GOOGLE_OAUTH_REDIRECT_URI", "")
+    if explicit:
+        return explicit
+    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+    # Strip trailing slash if present
+    frontend_url = frontend_url.rstrip("/")
+    computed = f"{frontend_url}/api/auth/google/callback"
+    logger.warning(
+        "GOOGLE_OAUTH_REDIRECT_URI env var not set. Using fallback computed from FRONTEND_URL: %s. "
+        "This computed URL MUST match an Authorized Redirect URI in Google Cloud Console, "
+        "otherwise Google will return Error 400: redirect_uri_mismatch",
+        computed,
+    )
+    return computed
+
+
+def _get_frontend_url() -> str:
+    return getattr(settings, "FRONTEND_URL", "http://localhost:3000").rstrip("/")
+
 
 @get(["auth", "google", "redirect"])
 def auth_google_redirect(request: HttpRequest, body: dict[str, Any], **kw: Any) -> HttpResponse:
     """Redirect to Google's OAuth consent screen. Used as fallback when GSI popup is blocked."""
     state = secrets.token_urlsafe(32)
-    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-    redirect_uri = getattr(settings, "GOOGLE_OAUTH_REDIRECT_URI", "") or f"{frontend_url}/api/auth/google/callback"
+    redirect_uri = _get_google_redirect_uri()
 
+    logger.info("Initiating Google OAuth redirect. redirect_uri=%s", redirect_uri)
     google_url = build_google_oauth_redirect_url(state, redirect_uri)
 
     response = HttpResponseRedirect(google_url)
@@ -138,22 +169,21 @@ def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) 
     code = request.GET.get("code", "")
     state = request.GET.get("state", "")
     error = request.GET.get("error", "")
+    frontend_url = _get_frontend_url()
 
     if error:
-        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
+        logger.warning("Google OAuth returned error: %s", error)
         return HttpResponseRedirect(f"{frontend_url}/login?google_error={error}")
 
     if not code:
-        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
         return HttpResponseRedirect(f"{frontend_url}/login?google_error=missing_code")
 
     stored_state = request.COOKIES.get("google_oauth_state", "")
     if not state or state != stored_state:
-        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
         return HttpResponseRedirect(f"{frontend_url}/login?google_error=invalid_state")
 
-    frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-    redirect_uri = getattr(settings, "GOOGLE_OAUTH_REDIRECT_URI", "") or f"{frontend_url}/api/auth/google/callback"
+    redirect_uri = _get_google_redirect_uri()
+    logger.info("Google OAuth callback: exchanging code. redirect_uri=%s", redirect_uri)
 
     try:
         token_info = exchange_google_auth_code(code, redirect_uri)

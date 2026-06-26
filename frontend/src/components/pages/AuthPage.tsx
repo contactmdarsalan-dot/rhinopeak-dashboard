@@ -1,31 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowRight,
-  BarChart3,
-  Building2,
-  Camera,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  ClipboardList,
-  FileText,
-  Languages,
-  Package,
-  QrCode,
-  ScanLine,
-  ShieldCheck,
-  Sparkles,
-  Store,
-  TrendingUp,
-  UtensilsCrossed,
-  Wrench,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { loginWithGoogleInBackend } from '@/lib/api';
 import { languageName } from '@/lib/i18n';
@@ -44,9 +22,7 @@ declare global {
   }
 }
 
-type PublicMode = 'landing' | 'login' | 'register';
-
-const PRODUCT_IMAGE = '/rhinopeak-product-dashboard.svg';
+type PublicMode = 'login' | 'register';
 
 const publicCopy = {
   en: {
@@ -391,8 +367,6 @@ const publicCopy = {
 
 type PublicCopy = (typeof publicCopy)[keyof typeof publicCopy];
 
-const productStats = [0, 1, 2] as const;
-
 function usePublicCopy() {
   const language = useAppStore((state) => state.settings.language);
   return publicCopy[language] ?? publicCopy.en;
@@ -462,546 +436,27 @@ function PublicHeader({ copy, isAuthenticated }: { copy: PublicCopy; isAuthentic
   );
 }
 
-function LandingFlow() {
-  const copy = usePublicCopy();
-  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
-  const [activeTab, setActiveTab] = useState<'ocr' | 'inventory' | 'crm' | 'roles'>('ocr');
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
-
-  const tabImages = {
-    ocr: '/scan_bill_mockup.png',
-    inventory: '/inventory_mockup.png',
-    crm: '/crm_mockup.png',
-    roles: '/dashboard_mockup.png',
-  };
-
-  const bentoIcons = [
-    ScanLine,
-    QrCode,
-    ShieldCheck,
-    FileText,
-    TrendingUp,
-    Languages,
-  ];
-
-  return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
-      <PublicHeader copy={copy} isAuthenticated={isAuthenticated} />
-
-      {/* Hero Section */}        {/* Announcement Bar */}
-        <div className="flex justify-center pt-28 lg:pt-32">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.48_0.15_170/.2)] bg-[oklch(0.48_0.15_170/.06)] px-4 py-1.5 text-xs font-medium text-[var(--accent)]">
-            <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">NEW</span>
-            AI Bill Scanner now in beta &mdash; scan receipts with RhinokAI
-            <ArrowRight size={12} className="inline-block" />
-          </div>
-        </div>
-
-        <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20">
-        <div className="absolute top-0 left-1/2 -z-10 h-[500px] w-[90%] -translate-x-1/2 rounded-full bg-gradient-to-b from-[oklch(0.48_0.15_170/.15)] to-transparent blur-[120px]" />
-        <div className="absolute top-[20%] left-[20%] -z-10 h-[250px] w-[250px] rounded-full bg-[oklch(0.50_0.12_175/.08)] blur-[80px]" />
-
-        <div className="mx-auto max-w-7xl px-5 text-center lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center"
-          >
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[oklch(0.48_0.15_170/.2)] bg-[oklch(0.48_0.15_170/.08)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-              <Sparkles size={12} /> {copy.hero.kicker}
-            </p>
-            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl bg-gradient-to-r from-[var(--accent)] via-[var(--text-primary)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
-              {copy.hero.title}
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg text-[var(--text-secondary)] sm:text-xl leading-relaxed">
-              {copy.hero.lead}
-            </p>
-            <p className="mt-3 max-w-xl text-sm text-[var(--text-muted)] leading-relaxed">
-              {copy.hero.body}
-            </p>
-
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row justify-center w-full max-w-xs sm:max-w-none">
-              {isAuthenticated ? (
-                <Link href="/dashboard">
-                  <Button size="lg">{copy.hero.dashboard} <ArrowRight size={16} /></Button>
-                </Link>
-              ) : (
-                <>
-                  <Link href="/register">
-                    <Button size="lg">{copy.hero.primary} <ArrowRight size={16} /></Button>
-                  </Link>
-                  <Link href="/login">
-                    <Button variant="outline" size="lg">{copy.hero.secondary}</Button>
-                  </Link>
-                </>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Floating UI Mockup Dashboard */}
-          <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ y: -6 }}
-            className="relative mt-16 lg:mt-20"
-            style={{ animation: 'float 6s ease-in-out infinite' }}
-          >
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.48_0.15_170/.1)] via-transparent to-transparent blur-[60px]" />
-            <div className="accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl transition duration-500 hover:scale-[1.01] hover:border-[oklch(0.48_0.15_170/.4)]">
-              <div className="relative overflow-hidden rounded-xl aspect-[16/10] w-full">
-                <Image
-                  src="/dashboard_mockup.png"
-                  alt="RhinoKhata Dashboard Mockup"
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-w-7xl) 100vw, 1200px"
-                />
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Sectors Trust Bar */}
-      <section className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-10 px-5 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] mb-6">
-            Designed for Nepali Businesses across sectors
-          </p>
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5 text-center text-sm font-semibold text-[var(--text-secondary)]">
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
-              <Store size={18} /> Retail Stores
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
-              <UtensilsCrossed size={18} /> Restaurants & Cafes
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
-              <Package size={18} /> Wholesale Dist.
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default">
-              <Wrench size={18} /> Service Providers
-            </div>
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] py-3 px-4 transition duration-200 hover:scale-[1.04] hover:border-[var(--accent)] hover:bg-[oklch(0.48_0.15_170/.04)] hover:text-[var(--accent)] cursor-default col-span-2 sm:col-span-1">
-              <Building2 size={18} /> Hotels & Stays
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works - 3 Simple Steps */}
-      <section className="px-5 py-24 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">How it works</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">Get started in three simple steps</h2>
-          </div>
-          <div className="grid gap-8 md:grid-cols-3 max-w-5xl mx-auto">
-            {[
-              { num: '01', icon: <ClipboardList size={32} />, title: 'Create your workspace', body: 'Set up your business profile in seconds. Add your business name, type, and invite your team members.' },
-              { num: '02', icon: <Camera size={32} />, title: 'Record everything', body: 'Add sales, scan receipts with AI, track inventory, and log customer data from one clean interface.' },
-              { num: '03', icon: <BarChart3 size={32} />, title: 'Grow with insights', body: 'Get real-time reports, low-stock alerts, profit margin analytics, and AI-powered business recommendations.' },
-            ].map((step) => (
-              <motion.div
-                key={step.num}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-8 text-center hover:border-[oklch(0.48_0.15_170/.3)] transition duration-300"
-              >
-                <span className="absolute -top-3 left-6 rounded-full bg-[var(--accent)] px-3 py-0.5 text-xs font-bold text-white">{step.num}</span>
-                <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[var(--accent-glow)] text-[var(--accent)]">{step.icon}</div>
-                <h3 className="text-lg font-bold mb-3">{step.title}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{step.body}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Feature Showcase with mockup swaps */}
-      <section id="workflow" className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]" style={{ scrollMarginTop: '80px' }}>
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.features.kicker}</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.features.title}</h2>
-          </div>
-
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            {/* Left Column: Tab Selectors and detailed info */}
-            <div className="flex flex-col gap-4">
-              {(Object.keys(copy.features.tabs) as Array<keyof typeof copy.features.tabs>).map((key) => {
-                const tab = copy.features.tabs[key];
-                const isActive = activeTab === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setActiveTab(key)}
-                    className={`text-left rounded-2xl border p-6 transition duration-200 ${
-                      isActive
-                        ? 'border-[var(--accent)] bg-[var(--surface-raised)] shadow-[var(--shadow-soft)]'
-                        : 'border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-card-hover)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold">{tab.label}</h3>
-                      <span
-                        className={`h-2 w-2 rounded-full transition duration-300 ${
-                          isActive ? 'bg-[var(--accent)] scale-125' : 'bg-transparent'
-                        }`}
-                      />
-                    </div>
-                    {isActive && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        transition={{ duration: 0.3 }}
-                        className="mt-3 overflow-hidden"
-                      >
-                        <h4 className="text-sm font-bold text-[var(--accent)] mb-1">{tab.title}</h4>
-                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{tab.desc}</p>
-                      </motion.div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Column: Swapping Image Mockups */}
-            <div className="relative accent-glow rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2 shadow-2xl aspect-[16/10] overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 1.04 }}
-                  transition={{ duration: 0.35, ease: 'easeInOut' }}
-                  className="absolute inset-2 overflow-hidden rounded-xl"
-                >
-                  <Image
-                    src={tabImages[activeTab]}
-                    alt={copy.features.tabs[activeTab].title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-w-7xl) 100vw, 650px"
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Bento Grid Features Section */}
-      <section className="px-5 py-24 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.bento.kicker}</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.bento.title}</h2>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.bento.items.map((item, index) => {
-              const Icon = bentoIcons[index % bentoIcons.length];
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="glass card-hover group rounded-2xl border border-[var(--border)] bg-[var(--bg-glass)] p-6 flex flex-col justify-between hover:border-[oklch(0.48_0.15_170/.3)] hover:scale-[1.02]"
-                >
-                  <div>
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[oklch(0.48_0.15_170/.1)] text-[var(--accent)] mb-6 transition group-hover:scale-110">
-                      <Icon size={22} />
-                    </div>
-                    <h3 className="text-lg font-bold mb-2 text-[var(--text-primary)] group-hover:text-[var(--accent)] transition duration-200">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Live Workspace simulated preview (old SaaS block styled modernly) */}
-      <section id="platform" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-24 lg:px-8" style={{ scrollMarginTop: '80px' }}>
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-            className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] shadow-[var(--shadow-soft)]"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-              <div>
-                <p className="text-sm font-semibold">{copy.platform.previewTitle}</p>
-                <p className="text-xs text-[var(--text-muted)]">{copy.platform.previewDate}</p>
-              </div>
-              <span className="rounded-full bg-[var(--success-bg)] px-3 py-1 text-xs font-semibold text-[var(--success-text)]">{copy.platform.online}</span>
-            </div>
-            <div className="grid gap-px bg-[var(--border-subtle)] sm:grid-cols-3">
-              {productStats.map((index) => (
-                <div key={copy.platform.stats[index][1]} className="bg-[var(--surface-raised)] p-5">
-                  <p className="text-2xl font-semibold">{copy.platform.stats[index][0]}</p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">{copy.platform.stats[index][1]}</p>
-                </div>
-              ))}
-            </div>
-            <div className="p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">{copy.platform.queueTitle}</h3>
-                <BarChart3 size={18} className="text-[var(--accent)]" />
-              </div>
-              <div className="mt-5 space-y-3">
-                {copy.platform.queue.map(([item, detail], index) => (
-                  <div key={item} className="flex items-center justify-between rounded-lg bg-[var(--surface-muted)] px-4 py-3">
-                    <div>
-                      <p className="text-sm font-medium">{item}</p>
-                      <p className="text-xs text-[var(--text-muted)]">{detail}</p>
-                    </div>
-                    <CheckCircle2 size={16} className={index === 1 ? 'text-[var(--warning-text)]' : 'text-[var(--success-text)]'} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.platform.kicker}</p>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
-              {copy.platform.title}
-            </h2>
-            <p className="mt-5 leading-7 text-[var(--text-secondary)]">
-              {copy.platform.body}
-            </p>
-            <div className="mt-8 space-y-4">
-              {copy.platform.checks.map((item) => (
-                <div key={item} className="flex items-center gap-3 text-sm font-medium">
-                  <CheckCircle2 size={17} className="text-[var(--success-text)]" />
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials section */}
-      <section className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)]">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.testimonials.kicker}</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-5xl tracking-tight">{copy.testimonials.title}</h2>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {copy.testimonials.items.map((item, ti) => (
-              <motion.div
-                key={item.author}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.4, delay: ti * 0.1 }}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 shadow-sm flex flex-col justify-between hover:border-[var(--accent)] hover:shadow-md transition duration-200"
-              >
-                <div>
-                  <div className="flex gap-0.5 mb-4">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <svg key={star} className="w-4 h-4 text-[var(--warning)] fill-[var(--warning)]" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-sm text-[var(--text-secondary)] italic leading-relaxed">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
-                  <p className="text-sm font-bold">{item.author}</p>
-                  <p className="text-xs text-[var(--text-muted)]">{item.role}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Secondary CTA */}
-      <section className="px-5 py-20 lg:px-8 bg-[var(--surface-page)]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto max-w-4xl text-center"
-        >
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[oklch(0.48_0.15_170/.1)] text-[var(--accent)] mb-8">
-            <Sparkles size={28} />
-          </div>
-          <h2 className="text-3xl font-extrabold sm:text-5xl tracking-tight mb-4">
-            Ready to transform your business operations?
-          </h2>
-          <p className="text-lg text-[var(--text-secondary)] max-w-2xl mx-auto mb-8">
-            Join hundreds of Nepali businesses already using RhinoKhata to manage sales, inventory, and team roles from one dashboard.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-8 py-3.5 text-sm font-bold text-white transition duration-200 hover:bg-[var(--accent-strong)] hover:scale-[1.02] shadow-lg shadow-[oklch(0.48_0.15_170/.25)]">
-              {isAuthenticated ? copy.hero.dashboard : 'Start free today'} <ArrowRight size={16} />
-            </Link>
-            <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-8 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:bg-[var(--bg-card-hover)] hover:scale-[1.02]">
-              {copy.hero.secondary}
-            </Link>
-          </div>
-          <p className="mt-6 text-sm text-[var(--text-muted)]">
-            No credit card required &middot; Free tier includes 100 sales entries per month
-          </p>
-        </motion.div>
-      </section>
-
-      {/* Pricing Section */}
-      <section id="pricing" className="px-5 py-24 lg:px-8" style={{ scrollMarginTop: '80px' }}>
-        <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{copy.pricing.kicker}</p>
-            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">{copy.pricing.title}</h2>
-          </div>
-        </motion.div>
-        <div className="grid gap-8 lg:grid-cols-2 max-w-4xl mx-auto">
-            {copy.pricing.plans.map(([name, price, detail, features]) => {
-              const isPro = name.includes('Pro') || name.includes('प्रो');
-              return (
-                <div
-                  key={name}
-                  className={`rounded-2xl border p-8 flex flex-col justify-between shadow-[var(--shadow-soft)] transition duration-300 hover:scale-[1.01] ${
-                    isPro
-                      ? 'border-[var(--accent)] bg-[oklch(0.48_0.15_170/.03)] relative'
-                      : 'border-[var(--border-subtle)] bg-[var(--surface-raised)]'
-                  }`}
-                >
-                  {isPro && (
-                    <span className="absolute -top-3.5 right-6 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent-contrast)]">
-                      Popular
-                    </span>
-                  )}
-                  <div>
-                    <h3 className="text-xl font-bold">{name}</h3>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)]">{detail}</p>
-                    <p className="mt-5 text-4xl font-extrabold text-[var(--text-primary)]">
-                      {price}
-                      <span className="text-sm font-semibold text-[var(--text-muted)]">/month</span>
-                    </p>
-                    <div className="mt-8 space-y-4">
-                      {features.map((feature) => (
-                        <div key={feature} className="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
-                          <CheckCircle2 size={16} className="text-[var(--success-text)] flex-shrink-0" />
-                          {feature}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl bg-[var(--text-primary)] p-8 text-[var(--surface-page)] sm:flex-row sm:items-center max-w-4xl mx-auto shadow-xl">
-            <div>
-              <h2 className="text-2xl font-bold">{copy.pricing.finalTitle}</h2>
-              <p className="mt-2 text-sm text-[oklch(92%_0.01_230/.72)]">{copy.pricing.finalBody}</p>
-            </div>
-            <Link href={isAuthenticated ? '/dashboard' : '/register'} className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-warm)] px-6 py-3.5 text-sm font-bold text-[var(--text-primary)] transition duration-200 hover:brightness-95 hover:scale-[1.02]">
-              {isAuthenticated ? copy.hero.dashboard : copy.pricing.finalCta} <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion section */}
-      <section className="px-5 py-24 lg:px-8 bg-[var(--surface-muted)] border-t border-[var(--border-subtle)]">
-        <div className="mx-auto max-w-3xl">
-          <div className="text-center mb-16">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--accent)]">{copy.faq.kicker}</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl tracking-tight">{copy.faq.title}</h2>
-          </div>
-
-          <div className="space-y-4">
-            {copy.faq.items.map((item, index) => {
-              const isOpen = activeFaq === index;
-              return (
-                <div
-                  key={item.q}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] overflow-hidden transition"
-                >
-                  <button
-                    onClick={() => setActiveFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between p-6 text-left"
-                  >
-                    <span className="text-base font-bold pr-4">{item.q}</span>
-                    {isOpen ? (
-                      <ChevronUp size={18} className="text-[var(--accent)] flex-shrink-0" />
-                    ) : (
-                      <ChevronDown size={18} className="text-[var(--text-muted)] flex-shrink-0" />
-                    )}
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[var(--border-subtle)] p-6 bg-[oklch(0.48_0.15_170/.01)]">
-                      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.a}</p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-12 px-5 lg:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-6">
-          <Brand compact copy={copy} />
-          <p className="text-xs text-[var(--text-muted)] text-center sm:text-right">
-            &copy; {new Date().getFullYear()} {copy.brand}. All rights reserved. Designed for local enterprise.
-          </p>
-        </div>
-      </footer>
-    </main>
-  );
-}
-
 
 interface GoogleSignInButtonProps {
   onSuccess: (idToken: string) => void;
-  onError: (error: string) => void;
   text?: 'signin_with' | 'signup_with';
 }
 
-function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: GoogleSignInButtonProps) {
+function GoogleSignInButton({ onSuccess, text = 'signin_with' }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [gsiState, setGsiState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [gsiReady, setGsiReady] = useState(false);
   const onSuccessRef = useRef(onSuccess);
-  const onErrorRef = useRef(onError);
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const apiBase = process.env.NEXT_PUBLIC_API_URL || '/api';
   const redirectUrl = `${apiBase}/auth/google/redirect`;
 
+  const buttonLabel = text === 'signup_with' ? 'Sign up with Google' : 'Sign in with Google';
+
   useEffect(() => {
     onSuccessRef.current = onSuccess;
-    onErrorRef.current = onError;
-  }, [onSuccess, onError]);
+  }, [onSuccess]);
 
+  // Optional: Enhance with GSI popup when script loads
   useEffect(() => {
     if (!clientId) return;
     let active = true;
@@ -1032,28 +487,17 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
     };
 
     if (initGsi()) {
-      setGsiState('ready');
+      setGsiReady(true);
       return () => { active = false; };
     }
 
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
-    script.onload = () => { if (active && initGsi()) setGsiState('ready'); };
-    script.onerror = () => { if (active) setGsiState('failed'); };
+    script.onload = () => { if (active && initGsi()) setGsiReady(true); };
     document.body.appendChild(script);
 
-    const timeout = setTimeout(() => {
-      if (active && !window.google) setGsiState('failed');
-    }, 10000);
-
-    return () => { active = false; clearTimeout(timeout); };
+    return () => { active = false; };
   }, [text, clientId]);
-
-  const handleRetry = () => {
-    const existing = document.getElementById('google-gsi-script');
-    if (existing) existing.remove();
-    setGsiState('loading');
-  };
 
   if (!clientId) {
     return (
@@ -1065,28 +509,30 @@ function GoogleSignInButton({ onSuccess, onError, text = 'signin_with' }: Google
 
   return (
     <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4 text-center">
-      {/* Redirect-based button — renders instantly, no script dependency */}
+      {/* Primary: Redirect-based button — renders instantly, no script dependency */}
       <a
         href={redirectUrl}
-        className={`inline-flex items-center justify-center gap-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors ${gsiState === 'ready' ? 'hidden' : ''}`}
+        className="inline-flex items-center justify-center gap-2 w-full rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-3 text-sm font-medium text-[#1f2937] hover:bg-gray-50 transition-colors shadow-sm"
       >
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
+        <svg className="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24" fill="none">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
-        {text === 'signup_with' ? 'Sign up with Google' : 'Sign in with Google'}
+        {buttonLabel}
       </a>
 
-      {/* GSI popup container — replaces redirect button once loaded */}
-      <div ref={containerRef} className={gsiState === 'ready' ? 'w-full flex justify-center' : 'hidden'} />
-
-      {/* Retry link — shown only when GSI fails to load */}
-      {gsiState === 'failed' && (
-        <button onClick={handleRetry} className="mt-2 text-xs text-[var(--text-muted)] hover:underline">
-          Try popup sign-in
-        </button>
+      {/* GSI popup enhancement — shown below redirect link when loaded */}
+      {gsiReady && (
+        <div className="mt-2">
+          <div className="relative flex items-center gap-2 mb-2">
+            <span className="flex-1 h-px bg-[var(--border-subtle)]" />
+            <span className="text-xs text-[var(--text-muted)]">or use popup</span>
+            <span className="flex-1 h-px bg-[var(--border-subtle)]" />
+          </div>
+          <div ref={containerRef} className="w-full flex justify-center" />
+        </div>
       )}
     </div>
   );
@@ -1140,7 +586,6 @@ function LoginFlow() {
             <GoogleSignInButton
               text="signin_with"
               onSuccess={handleGoogleSuccess}
-              onError={(err) => setError(err)}
             />
           </div>
 
@@ -1208,7 +653,6 @@ function RegisterFlow() {
             <GoogleSignInButton
               text="signup_with"
               onSuccess={handleGoogleSuccess}
-              onError={(err) => setError(err)}
             />
           </div>
 
@@ -1226,7 +670,6 @@ function RegisterFlow() {
 }
 
 export function AuthPage({ initialMode = 'login' }: { initialMode?: PublicMode }) {
-  if (initialMode === 'landing') return <LandingFlow />;
   if (initialMode === 'register') return <RegisterFlow />;
   return <LoginFlow />;
 }
