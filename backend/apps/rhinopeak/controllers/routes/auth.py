@@ -193,11 +193,11 @@ def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) 
             create_session,
             create_workspace_with_owner,
             hydrate_user,
+            create_audit,
         )
         from apps.rhinopeak.data.mongo import collection
         from apps.rhinopeak.services.common import normalize_email
         from apps.rhinopeak.domain.security import hash_password
-        from apps.rhinopeak.data.repositories import create_audit
 
         import secrets as _secrets
 
