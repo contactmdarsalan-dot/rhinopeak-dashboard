@@ -7,6 +7,11 @@ from django.http import HttpRequest
 from . import get
 
 
+@get(["health"])
+def health_index(request: HttpRequest, **kw: Any) -> dict[str, Any]:
+    return {"status": "alive", "database": "ok"}
+
+
 @get(["health", "live"])
 def health_live(request: HttpRequest, **kw: Any) -> dict[str, Any]:
     return {"status": "alive"}
