@@ -546,6 +546,30 @@ function LoginFlow() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const googleError = params.get('google_error');
+      if (googleError) {
+        const details = params.get('details');
+        const detailMsg = details ? `: ${details}` : '';
+        if (googleError === 'auth_failed') {
+          setError(`Google authentication failed${detailMsg}. Please try again.`);
+        } else if (googleError === 'invalid_state') {
+          setError('Google authentication state mismatch. Please try again.');
+        } else if (googleError === 'unverified_email') {
+          setError('Your Google account email is not verified.');
+        } else if (googleError === 'inactive_account') {
+          setError('Your account is inactive.');
+        } else if (googleError === 'account_exists_conflict') {
+          setError('An account with this email already exists.');
+        } else {
+          setError(`Google authentication error: ${googleError}${detailMsg}`);
+        }
+      }
+    }
+  }, []);
+
   const handleGoogleSuccess = async (idToken: string) => {
     setLoading(true);
     setError('');

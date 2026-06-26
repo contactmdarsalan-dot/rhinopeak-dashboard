@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import secrets
 import logging
@@ -240,7 +240,9 @@ def auth_google_callback(request: HttpRequest, body: dict[str, Any], **kw: Any) 
 
     except Exception as exc:
         logger.exception("Google OAuth callback failed")
-        return HttpResponseRedirect(f"{frontend_url}/login?google_error=auth_failed")
+        from urllib.parse import quote
+        err_msg = str(exc)
+        return HttpResponseRedirect(f"{frontend_url}/login?google_error=auth_failed&details={quote(err_msg)}")
 
 
 @get(["auth", "session"])
