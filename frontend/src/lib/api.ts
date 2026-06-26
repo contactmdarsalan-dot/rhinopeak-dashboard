@@ -455,6 +455,7 @@ async function publicRequest<T>(path: string, options: RequestInit = {}): Promis
 async function platformRequest<T>(path: string, accessToken?: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
+  headers.set('X-Requested-With', 'XMLHttpRequest');
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
