@@ -1,6 +1,10 @@
 'use client';
 import { FormEvent, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  useQuery,
+  useIsMutating,
+} from '@tanstack/react-query';
+import {
   AlertTriangle,
   Banknote,
   Building2,
@@ -56,6 +60,11 @@ import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPr
 import { Badge, Button, ConfirmDialog, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
 import { downloadCsv, formatCurrency, formatNumber, validateEmail } from '@/lib/utils';
 import { PlatformPlansManager } from '@/components/pages/PlatformPlansManager';
+import {
+  usePlatformBootstrapQuery,
+  useUpdateBootstrapCache,
+  platformKeys,
+} from '@/lib/hooks/usePlatformQueries';
 
 type PortalSection = 'overview' | 'tenants' | 'billing' | 'plans' | 'admins' | 'support' | 'features' | 'security' | 'settings';
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
@@ -235,13 +244,6 @@ function EmptyState({ icon: Icon, title, detail }: { icon: LucideIcon; title: st
 
 export function PlatformAdminPortalPage() {
   const [activePage, setActivePage] = useState<PortalSection>('overview');
-  const [bootstrap, setBootstrap] = useState<PlatformBootstrap | null>(null);
-  const [session, setSession] = useState<PlatformSession | null>(null);
-  const [ownerExists, setOwnerExists] = useState(true);
-  const [setupTokenRequired, setSetupTokenRequired] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showCreateTenant, setShowCreateTenant] = useState(false);
@@ -294,48 +296,38 @@ export function PlatformAdminPortalPage() {
   const [ticketStatus, setTicketStatus] = useState<'All' | SupportTicket['status']>('All');
   const [ticketPriorityFilter, setTicketPriorityFilter] = useState<'All' | SupportPriority>('All');
 
-  // Register the session-clear callback so platformRequest() can signal
-  // session expiry and return the UI to the login form automatically.
+  // ── React Query: auth state and bootstrap ──────────────────────────────
+  // Session is restored from sessionStorage synchronously (no effect needed).
+  const [session, setSession] = useState<PlatformSession | null>(() => readPlatformSession());
+
   useEffect(() => {
     registerPlatformSessionClear(() => {
       if (typeof window !== 'undefined') {
         window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
       }
       setSession(null);
-      setBootstrap(null);
     });
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      setIsLoading(true);
-      setError('');
-      try {
-        const state = await getPlatformAuthState();
-        if (!active) return;
-        setOwnerExists(state.ownerExists);
-        setSetupTokenRequired(state.setupTokenRequired);
-        const stored = readPlatformSession();
-        if (stored?.accessToken) {
-          const nextBootstrap = await getPlatformBootstrap(stored.accessToken);
-          if (!active) return;
-          setSession(stored);
-          setBootstrap(nextBootstrap);
-        }
-      } catch (requestError) {
-        if (!active) return;
-        if (typeof window !== 'undefined') window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
-        setError(requestError instanceof Error ? requestError.message : 'Could not reach platform API.');
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const authStateQuery = useQuery({
+    queryKey: ['platform', 'auth-state'],
+    queryFn: getPlatformAuthState,
+    staleTime: Infinity,
+    retry: 1,
+  });
+
+  const ownerExists = authStateQuery.data?.ownerExists ?? true;
+  const setupTokenRequired = authStateQuery.data?.setupTokenRequired ?? false;
+
+  const bootstrapQuery = usePlatformBootstrapQuery(session?.accessToken);
+  const bootstrap = bootstrapQuery.data ?? null;
+  const isMutating = useIsMutating();
+  const isLoading = authStateQuery.isLoading || (!!session?.accessToken && bootstrapQuery.isLoading);
+  const isRefreshing = bootstrapQuery.isFetching;
+  const updateCache = useUpdateBootstrapCache();
+
+  // Combined submitting state (React Query mutations + PlansManager)
+  const isSubmitting = isMutating > 0;
 
   const isPlatformOwner = bootstrap?.admin?.role === 'Platform Owner';
   const canManageTenants = bootstrap?.admin?.role === 'Platform Owner' || bootstrap?.admin?.role === 'Super Admin';
@@ -402,33 +394,27 @@ export function PlatformAdminPortalPage() {
 
   const completePlatformAuth = (nextSession: PlatformSession, nextBootstrap: PlatformBootstrap) => {
     setSession(nextSession);
-    setBootstrap(nextBootstrap);
-    setOwnerExists(true);
+    updateCache(nextSession.accessToken, nextBootstrap);
     if (typeof window !== 'undefined') window.sessionStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(nextSession));
     setMessage(`Welcome, ${nextBootstrap.admin?.name ?? 'platform admin'}.`);
     setError('');
   };
 
-  const refreshBootstrap = useCallback(async (successMessage = 'Latest platform data loaded.') => {
-    if (!session?.accessToken) return;
-    setIsRefreshing(true);
-    setError('');
-    try {
-      const nextBootstrap = await getPlatformBootstrap(session.accessToken);
-      setBootstrap(nextBootstrap);
-      setMessage(successMessage);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Could not refresh platform data.');
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [session]);
+  const refreshBootstrap = useCallback((successMessage = 'Latest platform data loaded.') => {
+    void bootstrapQuery.refetch().then((result) => {
+      if (result.data) {
+        setMessage(successMessage);
+      }
+    });
+  }, [bootstrapQuery]);
 
-    const submitAccess = async (event: FormEvent) => {
+  const [loginSubmitting, setLoginSubmitting] = useState(false);
+
+  const submitAccess = async (event: FormEvent) => {
     event.preventDefault();
     const emailError = validateEmail(email);
-    if (emailError) { setError(emailError); setIsSubmitting(false); return; }
-    setIsSubmitting(true);
+    if (emailError) { setError(emailError); return; }
+    setLoginSubmitting(true);
     setMessage('');
     setError('');
     try {
@@ -441,7 +427,7 @@ export function PlatformAdminPortalPage() {
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Platform access failed.');
     } finally {
-      setIsSubmitting(false);
+      setLoginSubmitting(false);
     }
   };
 
@@ -450,7 +436,6 @@ export function PlatformAdminPortalPage() {
     if (!session?.accessToken) return;
     const emailError = validateEmail(tenantOwnerEmail);
     if (emailError) { setError(emailError); return; }
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await createPlatformOrganization(session.accessToken, {
@@ -463,7 +448,7 @@ export function PlatformAdminPortalPage() {
         plan: tenantPlanForm,
         status: tenantStatusForm,
       });
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setShowCreateTenant(false);
       setTenantBusinessName('');
       setTenantOwnerName('');
@@ -476,8 +461,6 @@ export function PlatformAdminPortalPage() {
       setMessage(`${response.organization?.name ?? 'Tenant'} created.`);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not create tenant.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -486,7 +469,6 @@ export function PlatformAdminPortalPage() {
     if (!session?.accessToken) return;
     const emailError = validateEmail(adminEmail);
     if (emailError) { setError(emailError); return; }
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await createPlatformAdmin(session.accessToken, {
@@ -495,7 +477,7 @@ export function PlatformAdminPortalPage() {
         password: adminPassword,
         role: adminRole,
       });
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setShowCreateAdmin(false);
       setAdminName('');
       setAdminEmail('');
@@ -504,15 +486,12 @@ export function PlatformAdminPortalPage() {
       setMessage(`${response.admin.email} added as ${response.admin.role}.`);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not create platform admin.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const submitNewFeatureFlag = async (event: FormEvent) => {
     event.preventDefault();
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await createPlatformFeatureFlag(session.accessToken, {
@@ -522,7 +501,7 @@ export function PlatformAdminPortalPage() {
         enabled: flagEnabled,
         risk: flagRisk,
       });
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setShowCreateFlag(false);
       setFlagName('');
       setFlagDescription('');
@@ -532,15 +511,12 @@ export function PlatformAdminPortalPage() {
       setMessage(`${response.featureFlag.name} created.`);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not create feature flag.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const submitNewTicket = async (event: FormEvent) => {
     event.preventDefault();
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await createPlatformSupportTicket(session.accessToken, {
@@ -550,46 +526,39 @@ export function PlatformAdminPortalPage() {
         assignedTo: bootstrap?.admin?.email,
         channel: 'Portal',
       });
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setShowCreateTicket(false);
       setTicketSubject('');
       setTicketPriority('Medium');
       setMessage('Support ticket created.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not create support ticket.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const updateOrganization = async (orgId: string, patch: { plan?: PlanType; status?: PlatformOrgStatus }) => {
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await patchPlatformOrganization(session.accessToken, orgId, patch);
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setMessage('Tenant organization updated.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Organization update failed.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const removeOrganization = async (orgId: string, orgName: string) => {
     if (!session?.accessToken) return;
+    const token = session.accessToken;
     const run = async () => {
-      setIsSubmitting(true);
       setError('');
       try {
-        const response = await deletePlatformOrganization(session!.accessToken, orgId);
-        setBootstrap(response.bootstrap);
+        const response = await deletePlatformOrganization(token, orgId);
+        updateCache(token, response.bootstrap);
         setMessage(`${orgName} deleted from active tenant operations.`);
       } catch (requestError) {
         setError(requestError instanceof Error ? requestError.message : 'Tenant delete failed.');
-      } finally {
-        setIsSubmitting(false);
       }
     };
     setConfirmDelete({
@@ -602,35 +571,30 @@ export function PlatformAdminPortalPage() {
 
   const updateAdmin = async (adminId: string, patch: Partial<PlatformAdminUser> & { password?: string }) => {
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await patchPlatformAdmin(session.accessToken, adminId, patch);
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       if (patch.password) {
         setAdminPasswordEdits((current) => ({ ...current, [adminId]: '' }));
       }
       setMessage('Platform admin updated.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Admin update failed.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const removeAdmin = (admin: PlatformAdminUser) => {
     if (!session?.accessToken) return;
+    const token = session.accessToken;
     const run = async () => {
-      setIsSubmitting(true);
       setError('');
       try {
-        const response = await deletePlatformAdmin(session!.accessToken, admin.id);
-        setBootstrap(response.bootstrap);
+        const response = await deletePlatformAdmin(token, admin.id);
+        updateCache(token, response.bootstrap);
         setMessage(`${admin.email} deleted.`);
       } catch (requestError) {
         setError(requestError instanceof Error ? requestError.message : 'Admin delete failed.');
-      } finally {
-        setIsSubmitting(false);
       }
     };
     setConfirmDelete({
@@ -643,32 +607,27 @@ export function PlatformAdminPortalPage() {
 
   const updateFeatureFlag = async (flagId: string, patch: Partial<FeatureFlag>) => {
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await patchPlatformFeatureFlag(session.accessToken, flagId, patch);
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setMessage('Feature flag updated.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Feature flag update failed.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const removeFeatureFlag = (flag: FeatureFlag) => {
     if (!session?.accessToken) return;
+    const token = session.accessToken;
     const run = async () => {
-      setIsSubmitting(true);
       setError('');
       try {
-        const response = await deletePlatformFeatureFlag(session!.accessToken, flag.id);
-        setBootstrap(response.bootstrap);
+        const response = await deletePlatformFeatureFlag(token, flag.id);
+        updateCache(token, response.bootstrap);
         setMessage(`${flag.name} deleted.`);
       } catch (requestError) {
         setError(requestError instanceof Error ? requestError.message : 'Feature flag delete failed.');
-      } finally {
-        setIsSubmitting(false);
       }
     };
     setConfirmDelete({
@@ -681,32 +640,27 @@ export function PlatformAdminPortalPage() {
 
   const updateTicket = async (ticketId: string, patch: Partial<SupportTicket>) => {
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await patchPlatformSupportTicket(session.accessToken, ticketId, patch);
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setMessage('Support ticket updated.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Ticket update failed.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const removeTicket = (ticket: SupportTicket) => {
     if (!session?.accessToken) return;
+    const token = session.accessToken;
     const run = async () => {
-      setIsSubmitting(true);
       setError('');
       try {
-        const response = await deletePlatformSupportTicket(session!.accessToken, ticket.id);
-        setBootstrap(response.bootstrap);
+        const response = await deletePlatformSupportTicket(token, ticket.id);
+        updateCache(token, response.bootstrap);
         setMessage('Support ticket deleted.');
       } catch (requestError) {
         setError(requestError instanceof Error ? requestError.message : 'Ticket delete failed.');
-      } finally {
-        setIsSubmitting(false);
       }
     };
     setConfirmDelete({
@@ -719,16 +673,13 @@ export function PlatformAdminPortalPage() {
 
   const revokeSession = async (sessionId: string) => {
     if (!session?.accessToken) return;
-    setIsSubmitting(true);
     setError('');
     try {
       const response = await revokePlatformSession(session.accessToken, sessionId);
-      setBootstrap(response.bootstrap);
+      updateCache(session.accessToken, response.bootstrap);
       setMessage('Platform session revoked.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Session revoke failed.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -736,7 +687,6 @@ export function PlatformAdminPortalPage() {
     const token = session?.accessToken;
     if (typeof window !== 'undefined') window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
     setSession(null);
-    setBootstrap(null);
     setMessage('Platform session ended.');
     if (token) await logoutPlatformAdmin(token).catch(() => undefined);
   };
@@ -802,9 +752,9 @@ export function PlatformAdminPortalPage() {
                   <Field label="Password">
                     <input type="password" minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} style={controlStyle} required />
                   </Field>
-                  <Button type="submit" disabled={isSubmitting}>
+                  <Button type="submit" disabled={loginSubmitting}>
                     <KeyRound size={14} />
-                    {isSubmitting ? 'Working...' : 'Open owner console'}
+                    {loginSubmitting ? 'Working...' : 'Open owner console'}
                   </Button>
                   {(message || error) && (
                     <p style={{ color: error ? 'var(--danger)' : 'var(--success)', fontSize: 12, lineHeight: 1.5 }}>
@@ -1513,12 +1463,6 @@ export function PlatformAdminPortalPage() {
     plans: (
       <PlatformPlansManager
         accessToken={session?.accessToken ?? ''}
-        isSubmitting={isSubmitting}
-        setSubmitting={setIsSubmitting}
-        message={message}
-        setMessage={setMessage}
-        error={error}
-        setError={setError}
       />
     ),
     admins: renderAdmins(),

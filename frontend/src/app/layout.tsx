@@ -6,6 +6,7 @@ import { ProactiveTokenRefresh } from '@/components/providers/ProactiveTokenRefr
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryClientProvider } from '@/components/providers/QueryClientProvider';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -73,7 +74,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PwaRegister />
         <ProactiveTokenRefresh />
         <TooltipProvider>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <QueryClientProvider>{children}</QueryClientProvider>
+          </ThemeProvider>
         </TooltipProvider>
       </body>
     </html>

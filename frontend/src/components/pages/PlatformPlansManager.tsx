@@ -1,5 +1,5 @@
 'use client';
-import { FormEvent, useCallback, useEffect, useState, useMemo } from 'react';
+import { FormEvent, useState, useMemo } from 'react';
 import {
   Banknote,
   CheckCircle2,
@@ -15,14 +15,14 @@ import {
   createPlatformPlanFeature,
   deletePlatformPlan,
   deletePlatformPlanFeature,
-  getPlanFeatures,
-  getPlans,
   patchPlatformPlan,
   patchPlatformPlanFeature,
 } from '@/lib/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { usePlansQuery, usePlanFeaturesQuery, platformKeys } from '@/lib/hooks/usePlatformQueries';
 import type { Plan, PlanFeature } from '@/lib/domain';
 import { Badge, Button, Field, Modal, controlStyle } from '@/components/ui/Primitives';
-import { defaultPlans, defaultPlanFeatures, makeId, nowStamp } from '@/lib/defaultPlans';
+import { defaultPlans, defaultPlanFeatures } from '@/lib/defaultPlans';
 
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 type ManageTab = 'plans' | 'features';
@@ -71,27 +71,21 @@ const formCol: React.CSSProperties = {
 
 interface PlatformPlansManagerProps {
   accessToken: string;
-  isSubmitting: boolean;
-  setSubmitting: (v: boolean) => void;
-  message: string;
-  setMessage: (v: string) => void;
-  error: string;
-  setError: (v: string) => void;
 }
 
-export function PlatformPlansManager({
-  accessToken,
-  isSubmitting,
-  setSubmitting,
-  message,
-  setMessage,
-  error,
-  setError,
-}: PlatformPlansManagerProps) {
+export function PlatformPlansManager({ accessToken }: PlatformPlansManagerProps) {
   const [tab, setTab] = useState<ManageTab>('plans');
-  const [plans, setPlans] = useState<Plan[]>(defaultPlans);
-  const [features, setFeatures] = useState<PlanFeature[]>(defaultPlanFeatures);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  const plansQuery = usePlansQuery();
+  const featuresQuery = usePlanFeaturesQuery();
+
+  const plans = plansQuery.data ?? defaultPlans;
+  const features = featuresQuery.data ?? defaultPlanFeatures;
+  const loading = plansQuery.isLoading || featuresQuery.isLoading;
+
+  const [localMessage, setLocalMessage] = useState('');
+  const [localError, setLocalError] = useState('');
 
   const [showCreatePlan, setShowCreatePlan] = useState(false);
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
@@ -108,22 +102,90 @@ export function PlatformPlansManager({
   const [showDeletePlan, setShowDeletePlan] = useState<Plan | null>(null);
   const [showDeleteFeature, setShowDeleteFeature] = useState<PlanFeature | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [plansRes, featuresRes] = await Promise.all([
-        getPlans().catch(() => null),
-        getPlanFeatures().catch(() => null),
-      ]);
-      if (plansRes?.plans) setPlans(plansRes.plans);
-      if (featuresRes?.features) setFeatures(featuresRes.features);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const invalidatePlans = () => {
+    queryClient.invalidateQueries({ queryKey: platformKeys.plans });
+  };
+  const invalidateFeatures = () => {
+    queryClient.invalidateQueries({ queryKey: platformKeys.features });
+  };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { void loadData(); }, [loadData]);
+  // ── Mutations ──────────────────────────────────────────────────────────
+
+  const savePlanMutation = useMutation({
+    mutationFn: async () => {
+      const payload = { ...planForm, slug: planForm.slug || planForm.name.toLowerCase().replace(/\s+/g, '-') };
+      if (editingPlan) {
+        const res = await patchPlatformPlan(accessToken, editingPlan.id, payload);
+        return res.plan;
+      }
+      const res = await createPlatformPlan(accessToken, payload);
+      return res.plan;
+    },
+    onSuccess: () => {
+      invalidatePlans();
+      setShowCreatePlan(false);
+      resetPlanForm();
+      setLocalMessage(editingPlan ? 'Plan updated.' : 'Plan created.');
+      setLocalError('');
+    },
+    onError: () => {
+      setLocalError('Failed to save plan. Backend may be unavailable.');
+    },
+  });
+
+  const saveFeatureMutation = useMutation({
+    mutationFn: async () => {
+      if (editingFeature) {
+        const res = await patchPlatformPlanFeature(accessToken, editingFeature.id, featureForm);
+        return res.feature;
+      }
+      const res = await createPlatformPlanFeature(accessToken, featureForm);
+      return res.feature;
+    },
+    onSuccess: () => {
+      invalidateFeatures();
+      setShowCreateFeature(false);
+      resetFeatureForm();
+      setLocalMessage(editingFeature ? 'Feature updated.' : 'Feature created.');
+      setLocalError('');
+    },
+    onError: () => {
+      setLocalError('Failed to save feature. Backend may be unavailable.');
+    },
+  });
+
+  const deletePlanMutation = useMutation({
+    mutationFn: async (plan: Plan) => {
+      await deletePlatformPlan(accessToken, plan.id);
+    },
+    onSuccess: () => {
+      invalidatePlans();
+      setShowDeletePlan(null);
+      setLocalMessage('Plan deleted.');
+      setLocalError('');
+    },
+    onError: () => {
+      setLocalError('Failed to delete plan.');
+    },
+  });
+
+  const deleteFeatureMutation = useMutation({
+    mutationFn: async (feature: PlanFeature) => {
+      await deletePlatformPlanFeature(accessToken, feature.id);
+    },
+    onSuccess: () => {
+      invalidateFeatures();
+      setShowDeleteFeature(null);
+      setLocalMessage('Feature deleted.');
+      setLocalError('');
+    },
+    onError: () => {
+      setLocalError('Failed to delete feature.');
+    },
+  });
+
+  const isMutating = savePlanMutation.isPending || deletePlanMutation.isPending ||
+    saveFeatureMutation.isPending || deleteFeatureMutation.isPending;
 
   const resetPlanForm = () => {
     setPlanForm({
@@ -167,87 +229,6 @@ export function PlatformPlansManager({
     }));
   };
 
-  const savePlan = async (event: FormEvent) => {
-    event.preventDefault();
-    setSubmitting(true);
-    setError('');
-    setMessage('');
-    try {
-      const payload = { ...planForm, slug: planForm.slug || planForm.name.toLowerCase().replace(/\s+/g, '-') };
-      if (editingPlan) {
-        const res = await patchPlatformPlan(accessToken, editingPlan.id, payload);
-        setPlans((prev) => prev.map((p) => (p.id === editingPlan.id ? { ...p, ...res.plan } : p)));
-        setMessage('Plan updated.');
-      } else {
-        const res = await createPlatformPlan(accessToken, payload);
-        setPlans((prev) => [...prev, res.plan]);
-        setMessage('Plan created.');
-      }
-      setShowCreatePlan(false);
-      resetPlanForm();
-    } catch {
-      setError('Failed to save plan. Backend may be unavailable.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const saveFeature = async (event: FormEvent) => {
-    event.preventDefault();
-    setSubmitting(true);
-    setError('');
-    setMessage('');
-    try {
-      if (editingFeature) {
-        const res = await patchPlatformPlanFeature(accessToken, editingFeature.id, featureForm);
-        setFeatures((prev) => prev.map((f) => (f.id === editingFeature.id ? { ...f, ...res.feature } : f)));
-        setMessage('Feature updated.');
-      } else {
-        const res = await createPlatformPlanFeature(accessToken, featureForm);
-        setFeatures((prev) => [...prev, res.feature]);
-        setMessage('Feature created.');
-      }
-      setShowCreateFeature(false);
-      resetFeatureForm();
-    } catch {
-      setError('Failed to save feature. Backend may be unavailable.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const confirmDeletePlan = async () => {
-    if (!showDeletePlan) return;
-    setSubmitting(true);
-    setError('');
-    setMessage('');
-    try {
-      await deletePlatformPlan(accessToken, showDeletePlan.id);
-      setPlans((prev) => prev.filter((p) => p.id !== showDeletePlan.id));
-      setMessage('Plan deleted.');
-    } catch {
-      setError('Failed to delete plan.');
-    } finally {
-      setSubmitting(false);
-      setShowDeletePlan(null);
-    }
-  };
-
-  const confirmDeleteFeature = async () => {
-    if (!showDeleteFeature) return;
-    setSubmitting(true);
-    setError('');
-    setMessage('');
-    try {
-      await deletePlatformPlanFeature(accessToken, showDeleteFeature.id);
-      setFeatures((prev) => prev.filter((f) => f.id !== showDeleteFeature.id));
-      setMessage('Feature deleted.');
-    } finally {
-      setSubmitting(false);
-      setShowDeleteFeature(null);
-    }
-  };
-
   const groupedFeatures = useMemo(() => {
     const grouped: Record<string, PlanFeature[]> = {};
     for (const cat of featureCategories) {
@@ -256,6 +237,11 @@ export function PlatformPlansManager({
     }
     return grouped;
   }, [features]);
+
+  const refreshData = () => {
+    invalidatePlans();
+    invalidateFeatures();
+  };
 
   if (loading) {
     return <div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading plans and features…</div>;
@@ -272,6 +258,19 @@ export function PlatformPlansManager({
         </Button>
       </div>
 
+      {(localMessage || localError) && (
+        <div
+          style={{
+            marginBottom: 16, padding: '8px 12px', borderRadius: 8, fontSize: 13,
+            border: `1px solid ${localError ? 'color-mix(in srgb, var(--danger) 26%, transparent)' : 'color-mix(in srgb, var(--success) 25%, transparent)'}`,
+            background: localError ? 'color-mix(in srgb, var(--danger) 10%, transparent)' : 'color-mix(in srgb, var(--success) 10%, transparent)',
+            color: localError ? 'var(--danger)' : 'var(--success)',
+          }}
+        >
+          {localError || localMessage}
+        </div>
+      )}
+
       {tab === 'plans' && (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -283,7 +282,7 @@ export function PlatformPlansManager({
               <Button onClick={() => { resetPlanForm(); setShowCreatePlan(true); }}>
                 <Plus size={14} /> Create plan
               </Button>
-              <Button variant="secondary" onClick={loadData} disabled={isSubmitting}>
+              <Button variant="secondary" onClick={refreshData} disabled={isMutating}>
                 <RefreshCcw size={14} /> Refresh
               </Button>
             </div>
@@ -329,10 +328,10 @@ export function PlatformPlansManager({
                     <td data-label="Order"><span className="platform-muted">{plan.sortOrder}</span></td>
                     <td data-label="Actions">
                       <div className="platform-toolbar" style={{ flexWrap: 'wrap' }}>
-                        <Button variant="secondary" disabled={isSubmitting} onClick={() => handleEditPlan(plan)}>
+                        <Button variant="secondary" disabled={isMutating} onClick={() => handleEditPlan(plan)}>
                           <Pencil size={14} /> Edit
                         </Button>
-                        <Button variant="danger" disabled={isSubmitting} onClick={() => setShowDeletePlan(plan)}>
+                        <Button variant="danger" disabled={isMutating} onClick={() => setShowDeletePlan(plan)}>
                           <Trash2 size={14} />
                         </Button>
                       </div>
@@ -356,7 +355,7 @@ export function PlatformPlansManager({
               <Button onClick={() => { resetFeatureForm(); setShowCreateFeature(true); }}>
                 <Plus size={14} /> Create feature
               </Button>
-              <Button variant="secondary" onClick={loadData} disabled={isSubmitting}>
+              <Button variant="secondary" onClick={refreshData} disabled={isMutating}>
                 <RefreshCcw size={14} /> Refresh
               </Button>
             </div>
@@ -386,10 +385,10 @@ export function PlatformPlansManager({
                       </td>
                       <td data-label="Actions">
                         <div className="platform-toolbar">
-                          <Button variant="secondary" disabled={isSubmitting} onClick={() => handleEditFeature(feature)}>
+                          <Button variant="secondary" disabled={isMutating} onClick={() => handleEditFeature(feature)}>
                             <Pencil size={14} /> Edit
                           </Button>
-                          <Button variant="danger" disabled={isSubmitting} onClick={() => setShowDeleteFeature(feature)}>
+                          <Button variant="danger" disabled={isMutating} onClick={() => setShowDeleteFeature(feature)}>
                             <Trash2 size={14} />
                           </Button>
                         </div>
@@ -406,7 +405,7 @@ export function PlatformPlansManager({
       {/* Create / Edit Plan Modal */}
       {showCreatePlan && (
         <Modal title={editingPlan ? 'Edit Plan' : 'Create Plan'} onClose={() => { setShowCreatePlan(false); resetPlanForm(); }}>
-          <form onSubmit={(event) => void savePlan(event)} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
+          <form onSubmit={(event) => { event.preventDefault(); savePlanMutation.mutate(); }} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
             <div style={formRow}>
               <div style={formCol}>
                 <Field label="Plan name">
@@ -515,7 +514,7 @@ export function PlatformPlansManager({
 
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
               <Button variant="secondary" type="button" onClick={() => { setShowCreatePlan(false); resetPlanForm(); }}>Cancel</Button>
-              <Button type="submit" disabled={isSubmitting || !planForm.name}>
+              <Button type="submit" disabled={savePlanMutation.isPending || !planForm.name}>
                 {editingPlan ? 'Update Plan' : 'Create Plan'}
               </Button>
             </div>
@@ -526,7 +525,7 @@ export function PlatformPlansManager({
       {/* Create / Edit Feature Modal */}
       {showCreateFeature && (
         <Modal title={editingFeature ? 'Edit Feature' : 'Create Feature'} onClose={() => { setShowCreateFeature(false); resetFeatureForm(); }}>
-          <form onSubmit={(event) => void saveFeature(event)} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
+          <form onSubmit={(event) => { event.preventDefault(); saveFeatureMutation.mutate(); }} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 8 }}>
             <Field label="Feature name">
               <input value={featureForm.name} onChange={(e) => setFeatureForm((f) => ({ ...f, name: e.target.value }))} required style={controlStyle} placeholder="e.g. Real-time analytics" />
             </Field>
@@ -542,7 +541,7 @@ export function PlatformPlansManager({
             </Field>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
               <Button variant="secondary" type="button" onClick={() => { setShowCreateFeature(false); resetFeatureForm(); }}>Cancel</Button>
-              <Button type="submit" disabled={isSubmitting || !featureForm.name}>
+              <Button type="submit" disabled={saveFeatureMutation.isPending || !featureForm.name}>
                 {editingFeature ? 'Update Feature' : 'Create Feature'}
               </Button>
             </div>
@@ -563,7 +562,7 @@ export function PlatformPlansManager({
           </p>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <Button variant="secondary" onClick={() => setShowDeletePlan(null)}>Cancel</Button>
-            <Button variant="danger" onClick={() => void confirmDeletePlan()} disabled={isSubmitting}>Delete</Button>
+            <Button variant="danger" onClick={() => deletePlanMutation.mutate(showDeletePlan)} disabled={deletePlanMutation.isPending}>Delete</Button>
           </div>
         </Modal>
       )}
@@ -576,7 +575,7 @@ export function PlatformPlansManager({
           </p>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <Button variant="secondary" onClick={() => setShowDeleteFeature(null)}>Cancel</Button>
-            <Button variant="danger" onClick={() => void confirmDeleteFeature()} disabled={isSubmitting}>Delete</Button>
+            <Button variant="danger" onClick={() => deleteFeatureMutation.mutate(showDeleteFeature)} disabled={deleteFeatureMutation.isPending}>Delete</Button>
           </div>
         </Modal>
       )}
