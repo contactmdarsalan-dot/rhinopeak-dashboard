@@ -40,6 +40,7 @@ import {
   permissionsForRole,
   roleCan,
 } from './slices/dataSlice';
+import { registerStoreGetState, registerStoreSetState } from '@/lib/api';
 
 export type AppState = UiSlice & AuthSlice & DataSlice;
 
@@ -54,10 +55,8 @@ export const useAppStore = create<AppState>()(
       // Register the in-memory getState/setState so api.ts can read the live
       // session token without depending on (potentially-deferred) localStorage
       // writes, and can update the session after a token refresh.
-      import('@/lib/api').then(({ registerStoreGetState, registerStoreSetState }) => {
-        registerStoreGetState(() => useAppStore.getState());
-        registerStoreSetState((partial) => useAppStore.setState(partial));
-      });
+      registerStoreGetState(() => useAppStore.getState());
+      registerStoreSetState((partial) => useAppStore.setState(partial));
       return store;
     },
     {

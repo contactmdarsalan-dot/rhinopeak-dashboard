@@ -12,6 +12,7 @@ from apps.rhinopeak.domain.errors import AppError
 from apps.rhinopeak.domain.security import (
     decode_jwt_access_token,
     generate_jwt_access_token,
+    get_jwt_error_detail,
     hash_password,
     hash_token,
     make_id,
@@ -53,7 +54,8 @@ def authenticate_access_token(access_token: str | None) -> UserAccount:
 
     payload = decode_jwt_access_token(access_token)
     if not payload or "sub" not in payload:
-        raise AppError(401, "Invalid or expired session.")
+        detail = get_jwt_error_detail(access_token) or "Invalid or expired session."
+        raise AppError(401, detail)
 
     user_id = payload["sub"]
     user = (

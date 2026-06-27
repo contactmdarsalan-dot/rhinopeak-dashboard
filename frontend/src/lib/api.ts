@@ -328,8 +328,12 @@ async function _tryRefreshToken(): Promise<boolean> {
 
 async function _doRefresh(): Promise<boolean> {
   try {
-    const refreshToken = _storeGetState?.()?.session?.refreshToken;
-    if (!refreshToken) return false;
+    const state = _storeGetState?.();
+    const refreshToken = state?.session?.refreshToken;
+    if (!refreshToken) {
+      console.warn('[api] _doRefresh: no refreshToken available' + (state ? '' : ' (_storeGetState not registered)'));
+      return false;
+    }
 
     const res = await fetch(apiUrl('/auth/refresh'), {
       method: 'POST',
@@ -338,13 +342,17 @@ async function _doRefresh(): Promise<boolean> {
       body: JSON.stringify({ refreshToken }),
     });
     const payload = await res.json().catch(() => ({}));
-    if (!res.ok) return false;
+    if (!res.ok) {
+      console.warn(`[api] _doRefresh: refresh endpoint returned ${res.status}`, payload);
+      return false;
+    }
 
     const authResponse = validateAuthResponse(payload);
     _storeSetState?.({ session: authResponse.session });
 
     return true;
-  } catch {
+  } catch (err) {
+    console.warn('[api] _doRefresh: unexpected error', err);
     return false;
   }
 }

@@ -153,9 +153,31 @@ def decode_jwt_access_token(token: str) -> dict | None:
     try:
         verification_key, algorithm = _get_verification_key()
         return jwt.decode(token, verification_key, algorithms=[algorithm])
-    except jwt.InvalidTokenError as e:
-        logger.debug(f"JWT decode failed: {e}")
+    except jwt.ExpiredSignatureError as e:
+        logger.warning("JWT decode failed: token expired")
         return None
+    except jwt.InvalidTokenError as e:
+        logger.warning(f"JWT decode failed: {e}")
+        return None
+
+
+def get_jwt_error_detail(token: str) -> str | None:
+    """Return a human-readable error detail string if the token is invalid,
+    or None if the token is valid.
+
+    Unlike decode_jwt_access_token (which only returns None), this function
+    distinguishes between expired vs. invalid-signature failures.
+    """
+    try:
+        verification_key, algorithm = _get_verification_key()
+        jwt.decode(token, verification_key, algorithms=[algorithm])
+        return None
+    except jwt.ExpiredSignatureError:
+        return "Access token has expired."
+    except jwt.InvalidSignatureError:
+        return "Access token signature is invalid (SECRET_KEY may have changed)."
+    except jwt.InvalidTokenError as e:
+        return f"Access token is invalid: {e}"
 
 
 def generate_platform_jwt(admin_id: str, role: str, expires_at: datetime) -> str:

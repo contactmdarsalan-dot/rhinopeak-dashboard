@@ -417,6 +417,7 @@ async function generatePdfOnServer(htmlContent: string, filename: string): Promi
   let response = await fetch(`${API_BASE_URL}/pdf/generate`, {
     method: 'POST',
     headers,
+    credentials: 'include',
     body: JSON.stringify({ html: htmlContent, filename }),
   });
 
@@ -431,6 +432,7 @@ async function generatePdfOnServer(htmlContent: string, filename: string): Promi
       response = await fetch(`${API_BASE_URL}/pdf/generate`, {
         method: 'POST',
         headers,
+        credentials: 'include',
         body: JSON.stringify({ html: htmlContent, filename }),
       });
     }

@@ -1427,7 +1427,7 @@ def create_workspace_with_owner(owner_name: str, owner_email: str, password_salt
     return hydrate_user(user) or user
 
 
-from apps.rhinopeak.domain.security import generate_jwt_access_token, decode_jwt_access_token
+from apps.rhinopeak.domain.security import generate_jwt_access_token, decode_jwt_access_token, get_jwt_error_detail
 
 def create_session(user: dict[str, Any]) -> dict[str, str]:
     import datetime as dt_module
@@ -1461,7 +1461,8 @@ def authenticate_access_token(access_token: str | None) -> dict[str, Any]:
 
     payload = decode_jwt_access_token(access_token)
     if not payload or "sub" not in payload:
-        raise AppError(401, "Invalid or expired session.")
+        detail = get_jwt_error_detail(access_token) or "Invalid or expired session."
+        raise AppError(401, detail)
 
     user_id = payload["sub"]
 
