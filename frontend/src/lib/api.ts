@@ -361,7 +361,7 @@ async function _doRefresh(): Promise<boolean> {
 // Platform sessions have NO refreshToken, so a 401 means the session expired.
 // On 401 we clear the stored session and signal the platform portal component
 // to return to the login form. The promise lock prevents redundant clears.
-const PLATFORM_STORAGE_KEY = 'rhinopeak-platform-session-v1';
+export const PLATFORM_STORAGE_KEY = 'rhinopeak-platform-session-v1';
 
 let _platformRefreshPromise: Promise<boolean> | null = null;
 let _platformSessionClear: (() => void) | null = null;

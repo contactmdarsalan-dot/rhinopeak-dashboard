@@ -44,6 +44,7 @@ import {
   patchPlatformFeatureFlag,
   patchPlatformOrganization,
   patchPlatformSupportTicket,
+  PLATFORM_STORAGE_KEY,
   registerPlatformSessionClear,
   revokePlatformSession,
   type PlatformAdminUser,
@@ -52,11 +53,9 @@ import {
   type PlatformSession,
 } from '@/lib/api';
 import { type FeatureFlag, type PlatformOrgStatus, type PlanType, type SupportPriority, type SupportTicket } from '@/lib/domain';
-import { Badge, Button, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
+import { Badge, Button, ConfirmDialog, Field, Modal, ProgressBar, controlStyle } from '@/components/ui/Primitives';
 import { downloadCsv, formatCurrency, formatNumber, validateEmail } from '@/lib/utils';
 import { PlatformPlansManager } from '@/components/pages/PlatformPlansManager';
-
-const STORAGE_KEY = 'rhinopeak-platform-session-v1';
 
 type PortalSection = 'overview' | 'tenants' | 'billing' | 'plans' | 'admins' | 'support' | 'features' | 'security' | 'settings';
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
@@ -134,7 +133,7 @@ function readableDate(value?: string) {
 function readPlatformSession() {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(PLATFORM_STORAGE_KEY);
     return raw ? JSON.parse(raw) as PlatformSession : null;
   } catch {
     return null;
@@ -250,6 +249,14 @@ export function PlatformAdminPortalPage() {
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showCreateFlag, setShowCreateFlag] = useState(false);
 
+  // Confirm dialog state (replaces window.confirm())
+  const [confirmDelete, setConfirmDelete] = useState<{
+    title: string;
+    message: string;
+    onConfirm: () => void;
+    danger?: boolean;
+  } | null>(null);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [email, setEmail] = useState('');
@@ -292,7 +299,7 @@ export function PlatformAdminPortalPage() {
   useEffect(() => {
     registerPlatformSessionClear(() => {
       if (typeof window !== 'undefined') {
-        window.sessionStorage.removeItem(STORAGE_KEY);
+        window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
       }
       setSession(null);
       setBootstrap(null);
@@ -318,7 +325,7 @@ export function PlatformAdminPortalPage() {
         }
       } catch (requestError) {
         if (!active) return;
-        if (typeof window !== 'undefined') window.sessionStorage.removeItem(STORAGE_KEY);
+        if (typeof window !== 'undefined') window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
         setError(requestError instanceof Error ? requestError.message : 'Could not reach platform API.');
       } finally {
         if (active) setIsLoading(false);
@@ -397,7 +404,7 @@ export function PlatformAdminPortalPage() {
     setSession(nextSession);
     setBootstrap(nextBootstrap);
     setOwnerExists(true);
-    if (typeof window !== 'undefined') window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
+    if (typeof window !== 'undefined') window.sessionStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(nextSession));
     setMessage(`Welcome, ${nextBootstrap.admin?.name ?? 'platform admin'}.`);
     setError('');
   };
@@ -572,18 +579,25 @@ export function PlatformAdminPortalPage() {
 
   const removeOrganization = async (orgId: string, orgName: string) => {
     if (!session?.accessToken) return;
-    if (!window.confirm(`Delete ${orgName}? This will expire the subscription, hide the tenant from active operations, and revoke tenant sessions.`)) return;
-    setIsSubmitting(true);
-    setError('');
-    try {
-      const response = await deletePlatformOrganization(session.accessToken, orgId);
-      setBootstrap(response.bootstrap);
-      setMessage(`${orgName} deleted from active tenant operations.`);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Tenant delete failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const run = async () => {
+      setIsSubmitting(true);
+      setError('');
+      try {
+        const response = await deletePlatformOrganization(session!.accessToken, orgId);
+        setBootstrap(response.bootstrap);
+        setMessage(`${orgName} deleted from active tenant operations.`);
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : 'Tenant delete failed.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+    setConfirmDelete({
+      title: 'Delete Tenant',
+      message: `Delete ${orgName}? This will expire the subscription, hide the tenant from active operations, and revoke tenant sessions.`,
+      onConfirm: run,
+      danger: true,
+    });
   };
 
   const updateAdmin = async (adminId: string, patch: Partial<PlatformAdminUser> & { password?: string }) => {
@@ -604,20 +618,27 @@ export function PlatformAdminPortalPage() {
     }
   };
 
-  const removeAdmin = async (admin: PlatformAdminUser) => {
+  const removeAdmin = (admin: PlatformAdminUser) => {
     if (!session?.accessToken) return;
-    if (!window.confirm(`Delete platform admin ${admin.email}? Their active sessions will be revoked.`)) return;
-    setIsSubmitting(true);
-    setError('');
-    try {
-      const response = await deletePlatformAdmin(session.accessToken, admin.id);
-      setBootstrap(response.bootstrap);
-      setMessage(`${admin.email} deleted.`);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Admin delete failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const run = async () => {
+      setIsSubmitting(true);
+      setError('');
+      try {
+        const response = await deletePlatformAdmin(session!.accessToken, admin.id);
+        setBootstrap(response.bootstrap);
+        setMessage(`${admin.email} deleted.`);
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : 'Admin delete failed.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+    setConfirmDelete({
+      title: 'Delete Admin',
+      message: `Delete platform admin ${admin.email}? Their active sessions will be revoked.`,
+      onConfirm: run,
+      danger: true,
+    });
   };
 
   const updateFeatureFlag = async (flagId: string, patch: Partial<FeatureFlag>) => {
@@ -635,20 +656,27 @@ export function PlatformAdminPortalPage() {
     }
   };
 
-  const removeFeatureFlag = async (flag: FeatureFlag) => {
+  const removeFeatureFlag = (flag: FeatureFlag) => {
     if (!session?.accessToken) return;
-    if (!window.confirm(`Delete feature flag "${flag.name}"? Default flags can only be disabled.`)) return;
-    setIsSubmitting(true);
-    setError('');
-    try {
-      const response = await deletePlatformFeatureFlag(session.accessToken, flag.id);
-      setBootstrap(response.bootstrap);
-      setMessage(`${flag.name} deleted.`);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Feature flag delete failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const run = async () => {
+      setIsSubmitting(true);
+      setError('');
+      try {
+        const response = await deletePlatformFeatureFlag(session!.accessToken, flag.id);
+        setBootstrap(response.bootstrap);
+        setMessage(`${flag.name} deleted.`);
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : 'Feature flag delete failed.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+    setConfirmDelete({
+      title: 'Delete Feature Flag',
+      message: `Delete feature flag "${flag.name}"? Default flags can only be disabled.`,
+      onConfirm: run,
+      danger: true,
+    });
   };
 
   const updateTicket = async (ticketId: string, patch: Partial<SupportTicket>) => {
@@ -666,20 +694,27 @@ export function PlatformAdminPortalPage() {
     }
   };
 
-  const removeTicket = async (ticket: SupportTicket) => {
+  const removeTicket = (ticket: SupportTicket) => {
     if (!session?.accessToken) return;
-    if (!window.confirm(`Delete support ticket "${ticket.subject}"?`)) return;
-    setIsSubmitting(true);
-    setError('');
-    try {
-      const response = await deletePlatformSupportTicket(session.accessToken, ticket.id);
-      setBootstrap(response.bootstrap);
-      setMessage('Support ticket deleted.');
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Ticket delete failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const run = async () => {
+      setIsSubmitting(true);
+      setError('');
+      try {
+        const response = await deletePlatformSupportTicket(session!.accessToken, ticket.id);
+        setBootstrap(response.bootstrap);
+        setMessage('Support ticket deleted.');
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : 'Ticket delete failed.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+    setConfirmDelete({
+      title: 'Delete Ticket',
+      message: `Delete support ticket "${ticket.subject}"?`,
+      onConfirm: run,
+      danger: true,
+    });
   };
 
   const revokeSession = async (sessionId: string) => {
@@ -699,7 +734,7 @@ export function PlatformAdminPortalPage() {
 
   const signOut = async () => {
     const token = session?.accessToken;
-    if (typeof window !== 'undefined') window.sessionStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') window.sessionStorage.removeItem(PLATFORM_STORAGE_KEY);
     setSession(null);
     setBootstrap(null);
     setMessage('Platform session ended.');
@@ -1697,6 +1732,16 @@ export function PlatformAdminPortalPage() {
             </div>
           </form>
         </Modal>
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title={confirmDelete.title}
+          message={confirmDelete.message}
+          onConfirm={confirmDelete.onConfirm}
+          onCancel={() => setConfirmDelete(null)}
+          danger={confirmDelete.danger}
+        />
       )}
     </main>
   );
