@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Loader2,
 } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { updateBusinessProfileInBackend } from '@/lib/api';
 import { BUSINESS_INDUSTRIES } from '@/lib/domain';
@@ -534,10 +535,13 @@ export function BusinessSetupPage() {
                       ) : logoDataUrl ? (
                         <div className="flex flex-col items-center gap-3">
                           <div className="relative">
-                            <img
+                            <Image
                               src={logoDataUrl}
                               alt="Business Logo Preview"
+                              width={200}
+                              height={200}
                               className="max-h-32 max-w-full rounded-lg object-contain"
+                              unoptimized
                             />
                             <button
                               type="button"
@@ -569,7 +573,7 @@ export function BusinessSetupPage() {
                     <h4 className="text-sm font-medium text-[var(--text-secondary)] mb-2">Invoice Preview</h4>
                     <div className="flex items-center gap-4 p-3 rounded-lg bg-white border border-[var(--border-subtle)]">
                       {logoDataUrl ? (
-                        <img src={logoDataUrl} alt="Logo" className="w-10 h-10 rounded object-contain" />
+                        <Image src={logoDataUrl} alt="Logo" width={40} height={40} className="w-10 h-10 rounded object-contain" unoptimized />
                       ) : (
                         <div className="w-10 h-10 rounded bg-[var(--surface-muted)] flex items-center justify-center">
                           <ImageIcon size={16} className="text-[var(--text-muted)]" />

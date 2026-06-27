@@ -113,7 +113,7 @@ export function EInvoicePage() {
           {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading forex data...</div>}
           {!loading && !forexSummary && (
             <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-              No forex data available. Click "Calculate Forex" to generate.
+              No forex data available. Click &quot;Calculate Forex&quot; to generate.
             </div>
           )}
           {forexSummary && (

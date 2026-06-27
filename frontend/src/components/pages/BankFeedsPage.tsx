@@ -87,7 +87,7 @@ export function BankFeedsPage() {
           {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading connections...</div>}
           {!loading && connections.length === 0 && (
             <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-              No bank feed connections. Click "New Connection" to add one.
+              No bank feed connections. Click &quot;New Connection&quot; to add one.
             </div>
           )}
           {connections.map(c => (
