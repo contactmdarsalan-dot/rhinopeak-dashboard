@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAppStore } from '@/lib/store';
+import { useAuthSession } from '@/lib/hooks/useAuthSession';
 import { Button } from '@/components/ui/button';
 
 const NAV_LINKS = [
@@ -23,7 +23,7 @@ export function Navbar() {
     setMounted(true);
   }, []);
 
-  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const { isAuthenticated } = useAuthSession();
   const showDashboard = mounted && isAuthenticated;
 
   const toggleMenu = useCallback(() => {

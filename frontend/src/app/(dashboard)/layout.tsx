@@ -9,6 +9,7 @@ import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 import { sp, br } from '@/lib/layout';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
+import { useAuthSession } from '@/lib/hooks/useAuthSession';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { NoticeBanner } from '@/components/ui/Notification';
@@ -16,8 +17,8 @@ import { CommandPalette } from '@/components/layout/CommandPalette';
 import { QuickPreview } from '@/components/layout/QuickPreview';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const session = useAppStore((s) => s.session);
+  const { isAuthenticated, session } = useAuthSession();
+
   const lastNotice = useAppStore((s) => s.lastNotice);
   const backendStatus = useAppStore((s) => s.backendStatus);
   const settings = useAppStore((s) => s.settings);
