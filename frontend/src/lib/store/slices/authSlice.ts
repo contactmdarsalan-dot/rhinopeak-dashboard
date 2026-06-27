@@ -1,6 +1,8 @@
 import { StateCreator } from 'zustand';
 import {
   logoutFromBackend,
+  startProactiveTokenRefresh,
+  stopProactiveTokenRefresh,
   type BackendBootstrap,
 } from '@/lib/api';
 import type { UserRole } from '@/lib/domain';
@@ -49,9 +51,13 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
       backendStatus: 'online',
       backendMessage: '',
     });
+    // Start proactive token refresh to prevent session expiry during idle periods
+    startProactiveTokenRefresh();
   },
 
   logout: () => {
+    // Stop proactive token refresh before clearing the session
+    stopProactiveTokenRefresh();
     // Fire-and-forget backend request — local cleanup is synchronous
     logoutFromBackend().catch(() => {
       // Backend may be unreachable; local logout is already complete
@@ -68,6 +74,8 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
   },
 
   deleteAccount: () => {
+    // Stop proactive token refresh since we're clearing the session
+    stopProactiveTokenRefresh();
     set({
       isAuthenticated: false,
       session: null,

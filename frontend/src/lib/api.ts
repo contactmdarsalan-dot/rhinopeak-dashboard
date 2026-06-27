@@ -547,6 +547,110 @@ export async function refreshAccessToken(): Promise<boolean> {
   return _tryRefreshToken();
 }
 
+// ── Proactive token refresh ──
+// Refreshes the access token before it expires to prevent 401 errors
+// during idle periods. Uses setTimeout and page visibility events.
+
+let _proactiveTimerId: ReturnType<typeof setTimeout> | null = null;
+let _proactiveVisibilityHandler: (() => void) | null = null;
+
+const PROACTIVE_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 min before expiry
+const VISIBILITY_REFRESH_BUFFER_MS = 10 * 60 * 1000; // 10 min before expiry (more aggressive on return)
+
+const PROACTIVE_REFRESH_MIN_BACKOFF_MS = 30 * 1000; // 30s min backoff on tight retry
+
+function _scheduleProactiveRefresh(refreshSucceeded?: boolean): void {
+  // If the last refresh attempt failed (e.g. network error, refresh token expired),
+  // stop proactive retries. The visibility-change handler will still trigger
+  // if the user returns to the tab, and actual API calls will prompt a refresh.
+  if (refreshSucceeded === false) {
+    _proactiveTimerId = null;
+    return;
+  }
+
+  // Clear existing timer
+  if (_proactiveTimerId !== null) {
+    clearTimeout(_proactiveTimerId);
+    _proactiveTimerId = null;
+  }
+
+  const state = _storeGetState?.();
+  const expiresAt = state?.session?.expiresAt;
+  if (!expiresAt) return;
+
+  const expiresAtMs = new Date(expiresAt).getTime();
+  const nowMs = Date.now();
+  const remainingMs = expiresAtMs - nowMs;
+
+  // If we're within the buffer window, refresh now
+  if (remainingMs <= PROACTIVE_REFRESH_BUFFER_MS) {
+    _tryRefreshToken().then((ok) => {
+      // Pass false so a failed refresh stops proactive retries
+      _scheduleProactiveRefresh(ok);
+    });
+    return;
+  }
+
+  // Schedule refresh at (expiry - buffer), with minimum backoff
+  const delayMs = Math.max(remainingMs - PROACTIVE_REFRESH_BUFFER_MS, PROACTIVE_REFRESH_MIN_BACKOFF_MS);
+  _proactiveTimerId = setTimeout(() => {
+    _tryRefreshToken().then((ok) => {
+      _scheduleProactiveRefresh(ok);
+    });
+  }, delayMs);
+}
+
+function _handleVisibilityChange(): void {
+  if (document.visibilityState !== 'visible') return;
+
+  const state = _storeGetState?.();
+  const expiresAt = state?.session?.expiresAt;
+  if (!expiresAt) return;
+
+  const expiresAtMs = new Date(expiresAt).getTime();
+  const remainingMs = expiresAtMs - Date.now();
+
+  // If within the visibility buffer, refresh (more aggressive after idle)
+  if (remainingMs <= VISIBILITY_REFRESH_BUFFER_MS) {
+    _tryRefreshToken().then((ok) => {
+      _scheduleProactiveRefresh(ok);
+    });
+  }
+}
+
+/**
+ * Start proactive token refresh. Will silently refresh the access token
+ * before it expires, and on page visibility changes (user returning from idle).
+ * Safe to call multiple times — clears any previous timer.
+ */
+export function startProactiveTokenRefresh(): void {
+  // Clean up any previous instance
+  stopProactiveTokenRefresh();
+
+  _scheduleProactiveRefresh();
+
+  // Listen for page visibility changes (user returns after idle period)
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', _handleVisibilityChange);
+    _proactiveVisibilityHandler = _handleVisibilityChange;
+  }
+}
+
+/**
+ * Stop proactive token refresh. Clears timer and removes event listeners.
+ * Call this on logout or when the session is cleared.
+ */
+export function stopProactiveTokenRefresh(): void {
+  if (_proactiveTimerId !== null) {
+    clearTimeout(_proactiveTimerId);
+    _proactiveTimerId = null;
+  }
+  if (_proactiveVisibilityHandler && typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', _proactiveVisibilityHandler);
+    _proactiveVisibilityHandler = null;
+  }
+}
+
 export async function getBackendHealth() {
   return request<{ ok: boolean; database: string; counts: Record<string, number> }>('/health');
 }
