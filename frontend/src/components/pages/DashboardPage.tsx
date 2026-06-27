@@ -11,7 +11,7 @@ import { OnboardingWizard } from '@/components/ui/OnboardingWizard';
 import { Badge, Panel, PanelHeader, ProgressBar, StatTile } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { uiFormat, uiText } from '@/lib/i18n';
-import { planLimits } from '@/lib/domain';
+import { planLimits, planLabels, isPaidPlan } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 import { sp, br, grids } from '@/lib/layout';
 import { formatCurrency, formatPercent } from '@/lib/utils';
@@ -125,7 +125,8 @@ export function DashboardPage() {
   const activeMonthSales = useMemo(() => activeSales.filter((s) => s.date.startsWith(new Date().toISOString().slice(0, 7))).length, [activeSales]);
   const lowStock = useMemo(() => inventory.filter((p) => p.status !== 'In Stock'), [inventory]);
 
-  const usage = activeMonthSales && planLimits.salesEntries ? Math.round((activeMonthSales / planLimits.salesEntries) * 100) : 0;
+  const limit = planLimits[plan]?.salesEntries;
+  const usage = limit && limit > 0 ? Math.round((activeMonthSales / limit) * 100) : 0;
 
   const dismissOnboarding = useCallback(() => {
     setShowOnboarding(false);
@@ -161,7 +162,7 @@ export function DashboardPage() {
       <div style={{ display: 'grid', gridTemplateColumns: grids.content, gap: sp.xl }}>
         <RevenueChart data={revenueData} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
-          <StatTile label={tx('Year-to-date revenue')} value={formatCurrency(metrics.ytdRevenue)} detail={plan === 'pro' ? tx('Included in Pro KPI set') : tx('Preview from current data')} tone="accent" />
+          <StatTile label={tx('Year-to-date revenue')} value={formatCurrency(metrics.ytdRevenue)} detail={isPaidPlan(plan) ? tx('Included in Pro KPI set') : tx('Preview from current data')} tone="accent" />
           <StatTile label={tx('Average order value')} value={formatCurrency(metrics.averageOrderValue)} detail={tx('Completed sales only')} tone="success" />
           <StatTile label={tx('Stock alerts')} value={lowStock.length} detail={tx('Products below threshold')} tone={lowStock.length ? 'danger' : 'success'} />
         </div>
@@ -211,7 +212,7 @@ export function DashboardPage() {
             <div>
               <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 14 }}>{tx('Free plan usage')}</p>
               <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-                {uiFormat(settings.language, '{count} of {limit} monthly sales entries used. Pro removes usage limits and unlocks reports, team roles, and comparison tools.', { count: activeMonthSales, limit: planLimits.salesEntries })}
+                {uiFormat(settings.language, '{count} of {limit} monthly sales entries used. Pro removes usage limits and unlocks reports, team roles, and comparison tools.', { count: activeMonthSales, limit: planLimits[plan].salesEntries })}
               </p>
             </div>
             <Button variant="default" onClick={goToBilling}>{tx('Upgrade to Pro')}</Button>
@@ -236,7 +237,7 @@ export function DashboardPage() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx('Plan')}</span>
-              <Badge tone={plan === 'pro' ? 'success' : 'warning'}>{plan === 'pro' ? tx('Pro') : tx('Free')}</Badge>
+              <Badge tone={isPaidPlan(plan) ? 'success' : 'warning'}>{planLabels[plan] || tx('Free')}</Badge>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{tx('Low stock items')}</span>

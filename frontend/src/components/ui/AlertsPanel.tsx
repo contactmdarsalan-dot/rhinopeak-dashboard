@@ -40,11 +40,11 @@ export function AlertsPanel() {
 
     const month = new Date().toISOString().slice(0, 7);
     const usage = sales.filter((sale) => !sale.deletedAt && sale.date.startsWith(month)).length;
-    const planAlert = plan === 'free' && usage >= planLimits.salesEntries * 0.8
+    const planAlert = plan === 'free' && usage >= planLimits[plan].salesEntries * 0.8
       ? [{
           id: 'plan-usage',
           severity: 'info' as const,
-          message: uiFormat(settings.language, 'Free plan usage: {usage}/{limit} sales entries this month. Upgrade before data entry is blocked.', { usage, limit: planLimits.salesEntries }),
+          message: uiFormat(settings.language, 'Free plan usage: {usage}/{limit} sales entries this month. Upgrade before data entry is blocked.', { usage, limit: planLimits[plan].salesEntries }),
         }]
       : [];
 

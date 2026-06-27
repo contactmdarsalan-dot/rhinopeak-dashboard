@@ -115,26 +115,43 @@ describe('System Workspace Roles', () => {
 
 describe('Plan Limits', () => {
   it('free plan has 100 sales entries limit', () => {
-    expect(planLimits.salesEntries).toBe(100);
+    expect(planLimits.free.salesEntries).toBe(100);
   });
 
   it('free plan has 50 customer profiles limit', () => {
-    expect(planLimits.customerProfiles).toBe(50);
+    expect(planLimits.free.customerProfiles).toBe(50);
   });
 
   it('free plan has 20 products limit', () => {
-    expect(planLimits.products).toBe(20);
+    expect(planLimits.free.products).toBe(20);
   });
 
   it('free plan has 1 team seat', () => {
-    expect(planLimits.teamSeats).toBe(1);
+    expect(planLimits.free.teamSeats).toBe(1);
   });
 
-  it('all limits are positive numbers', () => {
-    expect(planLimits.salesEntries).toBeGreaterThan(0);
-    expect(planLimits.customerProfiles).toBeGreaterThan(0);
-    expect(planLimits.products).toBeGreaterThan(0);
-    expect(planLimits.teamSeats).toBeGreaterThan(0);
+  it('all limits for free plan are positive numbers', () => {
+    expect(planLimits.free.salesEntries).toBeGreaterThan(0);
+    expect(planLimits.free.customerProfiles).toBeGreaterThan(0);
+    expect(planLimits.free.products).toBeGreaterThan(0);
+    expect(planLimits.free.teamSeats).toBeGreaterThan(0);
+  });
+
+  it('starter plan has 500 sales entries limit', () => {
+    expect(planLimits.starter.salesEntries).toBe(500);
+  });
+
+  it('professional plan has unlimited (-1) entries', () => {
+    expect(planLimits.professional.salesEntries).toBe(-1);
+  });
+
+  it('enterprise plan has unlimited (-1) entries', () => {
+    expect(planLimits.enterprise.salesEntries).toBe(-1);
+  });
+
+  it('pro (backward compat) matches professional limits', () => {
+    expect(planLimits.pro.salesEntries).toBe(planLimits.professional.salesEntries);
+    expect(planLimits.pro.teamSeats).toBe(planLimits.professional.teamSeats);
   });
 });
 

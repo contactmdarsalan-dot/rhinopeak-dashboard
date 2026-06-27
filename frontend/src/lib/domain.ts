@@ -1,4 +1,51 @@
-export type PlanType = 'free' | 'pro';
+export type PlanType = 'free' | 'starter' | 'professional' | 'enterprise' | 'pro';
+
+/** Map deprecated 'pro' to 'professional' for backward compatibility */
+export function resolvePlan(plan: PlanType): PlanType {
+  if (plan === 'pro') return 'professional';
+  return plan;
+}
+
+/** Map of plan slugs to their feature limits */
+export type PlanLimits = {
+  salesEntries: number;
+  customerProfiles: number;
+  products: number;
+  teamSeats: number;
+  branches: number;
+  monthlySales: number;
+};
+
+/** Nepal GST/VAT rate */
+export const VAT_RATE = 0.13;
+export const VAT_RATE_LABEL = '13%';
+
+/**
+ * Dynamic plan limits keyed by plan slug.
+ * 'free' and 'starter' have hard limits; 'professional' and 'enterprise' use -1 for unlimited.
+ * Includes 'pro' as an alias for 'professional' for backward compatibility.
+ */
+export const planLimits: Record<PlanType, PlanLimits> = {
+  free: { salesEntries: 100, customerProfiles: 50, products: 20, teamSeats: 1, branches: 1, monthlySales: 100 },
+  starter: { salesEntries: 500, customerProfiles: 200, products: 100, teamSeats: 3, branches: 1, monthlySales: 500 },
+  professional: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: 10, branches: 3, monthlySales: -1 },
+  enterprise: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: -1, branches: -1, monthlySales: -1 },
+  pro: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: 10, branches: 3, monthlySales: -1 },
+};
+
+/** Human-readable plan labels used throughout the UI */
+export const planLabels: Record<PlanType, string> = {
+  free: 'Free',
+  starter: 'Starter',
+  professional: 'Professional',
+  enterprise: 'Enterprise',
+  pro: 'Pro',
+};
+
+/** Whether a plan is a paid (non-free) tier */
+export function isPaidPlan(plan: PlanType): boolean {
+  return plan === 'starter' || plan === 'professional' || plan === 'enterprise' || plan === 'pro';
+}
 export type UserRole = string;
 
 export const BUSINESS_INDUSTRIES = [
@@ -913,12 +960,7 @@ export interface AppSettings {
   scheduledReports: boolean;
 }
 
-export const planLimits = {
-  salesEntries: 100,
-  customerProfiles: 50,
-  products: 20,
-  teamSeats: 1,
-};
+
 
 export interface PlanFeature {
   id: string;

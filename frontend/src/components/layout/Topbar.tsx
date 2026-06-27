@@ -4,7 +4,7 @@ import { Archive, ArrowLeftRight, BarChart2, Bell, BookOpen, Building2, Calculat
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
-import { planLimits } from '@/lib/domain';
+import { planLimits, planLabels, isPaidPlan } from '@/lib/domain';
 import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { usePathname, useRouter } from 'next/navigation';
@@ -207,13 +207,13 @@ export function Topbar() {
           threshold: product.reorderLevel,
         }),
       }));
-    const planUsage = plan === 'free' && usage >= planLimits.salesEntries * 0.8
+    const planUsage = plan === 'free' && usage >= planLimits[plan].salesEntries * 0.8
       ? [{
           id: 'usage',
           severity: 'info',
           message: uiFormat(settings.language, '{count} of {limit} monthly sales entries used. Pro removes usage limits and unlocks reports, team roles, and comparison tools.', {
             count: usage,
-            limit: planLimits.salesEntries,
+            limit: planLimits[plan].salesEntries,
           }),
         }]
       : [];
@@ -391,7 +391,7 @@ export function Topbar() {
       </label>
 
       <span className="topbar-plan-badge">
-        <Badge tone={plan === 'pro' ? 'success' : 'warning'}>{plan === 'pro' ? tx('Pro') : tx('Free')}</Badge>
+        <Badge tone={isPaidPlan(plan) ? 'success' : 'warning'}>{planLabels[plan] || tx('Free')}</Badge>
       </span>
       <span
         className="topbar-db-badge"
