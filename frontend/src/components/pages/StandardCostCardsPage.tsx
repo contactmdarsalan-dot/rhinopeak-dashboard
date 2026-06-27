@@ -320,7 +320,7 @@ export function StandardCostCardsPage() {
               <span style={{ position: 'absolute', left: sp.lg, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}><Search size={15} /></span>
               <input value={ppvSearch} onChange={e => { setPpvSearch(e.target.value); setPpvPage(1); }} placeholder={t('Search PPV by product or PO...')} style={{ ...controlStyle, paddingLeft: 36 }} />
             </div>
-            <select value={ppvFilter} onChange={e => { setPpvFilter(e.target.value as any); setPpvPage(1); }} style={{ ...controlStyle, maxWidth: 180 }}>
+            <select value={ppvFilter} onChange={e => { setPpvFilter(e.target.value as 'All' | 'Favorable' | 'Unfavorable'); setPpvPage(1); }} style={{ ...controlStyle, maxWidth: 180 }}>
               <option value="All">{t('All Variances')}</option>
               <option value="Favorable">{t('Favorable Only')}</option>
               <option value="Unfavorable">{t('Unfavorable Only')}</option>

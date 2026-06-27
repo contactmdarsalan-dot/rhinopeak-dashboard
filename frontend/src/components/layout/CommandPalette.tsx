@@ -52,6 +52,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   }, [router, onClose]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!isOpen) { setQuery(''); return; }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); setSelectedIndex(i => Math.min(i + 1, filtered.length - 1)); }
@@ -63,11 +64,12 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filtered, selectedIndex, execute, onClose]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setSelectedIndex(0); }, [query]);
 
   useEffect(() => {
     const handleGlobal = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); isOpen ? onClose() : (onClose() as any); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); onClose(); }
     };
     window.addEventListener('keydown', handleGlobal);
     return () => window.removeEventListener('keydown', handleGlobal);

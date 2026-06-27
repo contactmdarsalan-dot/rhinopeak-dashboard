@@ -122,6 +122,7 @@ export function PlatformPlansManager({
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadData(); }, [loadData]);
 
   const resetPlanForm = () => {

@@ -4,7 +4,10 @@
  * missing double-entry scenario from the 34-point accounting blueprint.
  */
 
-import type { JournalEntry, Sale, Purchase, Expense } from './domain';
+import type { JournalEntry, Sale, Purchase, Expense, SaleLineItem, PurchaseLineItem } from './domain';
+
+interface InventoryItem { id: string; costPrice: number; }
+interface ReturnItem { productId: string; qty: number; costPrice: number; }
 
 let _idCounter = Date.now();
 function makeId(prefix: string) {
@@ -92,7 +95,7 @@ export function journalFromCreditNoteFull(
   returnAmount: number,
   reason: string,
   createdBy: string,
-  inventory: any,
+  inventory: InventoryItem[],
 ): JournalEntry[] {
   const entries: JournalEntry[] = [];
   entries.push({
@@ -110,12 +113,12 @@ export function journalFromCreditNoteFull(
     ],
   });
   const ratio = sale.amount > 0 ? returnAmount / sale.amount : 0;
-  const returnItems = ((sale as any).items || []).map((item: any) => ({
+  const returnItems: ReturnItem[] = (sale.items ?? []).map((item: SaleLineItem): ReturnItem => ({
     productId: item.productId,
-    qty: Math.round((item.qty || 0) * ratio * 100) / 100,
-    costPrice: (inventory || []).find((p: any) => p.id === item.productId)?.costPrice || 0,
-  })).filter((item: any) => item.qty > 0);
-  const totalCOGS = returnItems.reduce(function(sum: number, item: any) { return sum + item.qty * item.costPrice; }, 0);
+    qty: Math.round((item.quantity || 0) * ratio * 100) / 100,
+    costPrice: (inventory ?? []).find((p: InventoryItem) => p.id === item.productId)?.costPrice || 0,
+  })).filter((item: ReturnItem) => item.qty > 0);
+  const totalCOGS = returnItems.reduce(function(sum: number, item: ReturnItem) { return sum + item.qty * item.costPrice; }, 0);
   if (totalCOGS > 0) {
     entries.push({
       id: makeId('JRN'),
@@ -146,7 +149,7 @@ export function journalFromDebitNoteFull(
   returnAmount: number,
   reason: string,
   createdBy: string,
-  inventory: any,
+  inventory: InventoryItem[],
 ): JournalEntry[] {
   const entries: JournalEntry[] = [];
   entries.push({
@@ -164,12 +167,12 @@ export function journalFromDebitNoteFull(
     ],
   });
   const ratio = purchase.amount > 0 ? returnAmount / purchase.amount : 0;
-  const returnItems = ((purchase as any).items || []).map((item: any) => ({
+  const returnItems: ReturnItem[] = (purchase.items ?? []).map((item: PurchaseLineItem): ReturnItem => ({
     productId: item.productId,
-    qty: Math.round((item.qty || 0) * ratio * 100) / 100,
-    costPrice: (inventory || []).find((p: any) => p.id === item.productId)?.costPrice || 0,
-  })).filter((item: any) => item.qty > 0);
-  const totalCOGS = returnItems.reduce(function(sum: number, item: any) { return sum + item.qty * item.costPrice; }, 0);
+    qty: Math.round((item.quantity || 0) * ratio * 100) / 100,
+    costPrice: (inventory ?? []).find((p: InventoryItem) => p.id === item.productId)?.costPrice || 0,
+  })).filter((item: ReturnItem) => item.qty > 0);
+  const totalCOGS = returnItems.reduce(function(sum: number, item: ReturnItem) { return sum + item.qty * item.costPrice; }, 0);
   if (totalCOGS > 0) {
     entries.push({
       id: makeId('JRN'),

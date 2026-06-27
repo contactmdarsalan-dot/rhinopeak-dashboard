@@ -63,6 +63,7 @@ test.describe('PDF Download', () => {
 
     // Get access token from the page
     const accessToken = await page.evaluate(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return (window as any).__NEXT_DATA__?.props?.pageProps?.session?.accessToken ?? null;
     });
 

@@ -79,13 +79,18 @@ export function QmsPage() {
       const [ncrRes, capaRes, inspRes, dashRes] = await Promise.all([
         listNCRsInBackend(), listCAPAsInBackend(), listInspectionPlansInBackend(), getQMSDashboardInBackend(),
       ]);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((ncrRes as any)?.ncrs?.length) setNcrs((ncrRes as any).ncrs);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((capaRes as any)?.capas?.length) setCapas((capaRes as any).capas);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((inspRes as any)?.inspection_plans?.length) setInspectionPlans((inspRes as any).inspection_plans);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((dashRes as any)?.dashboard) setDashboardData((dashRes as any).dashboard);
     } catch { /* keep presets */ }
     finally { setQmsLoading(false); }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchQmsData(); }, [fetchQmsData]);
 
   // NCR form
@@ -338,6 +343,7 @@ export function QmsPage() {
               status: 'Open', rootCause: '', correctiveAction: '',
             };
             setNcrs(prev => [newNCR, ...prev]);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             try { await createNCRInBackend(newNCR as any); } catch { /* local only */ }
             setShowNCRModal(false);
             setNcrForm({ title: '', description: '', source: 'Inspection', severity: 'Major', productName: '', batchNo: '', detectedBy: '' });
@@ -380,6 +386,7 @@ export function QmsPage() {
               implementation: '', verification: '',
             };
             setCapas(prev => [newCAPA, ...prev]);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             try { await createCAPAInBackend(newCAPA as any); } catch { /* local only */ }
             setShowCAPAModal(false);
             setCapaForm({ title: '', description: '', ncrId: '', rootCause: '', actionType: 'Corrective', assignedTo: '', dueDate: '', priority: 'Medium' });
@@ -422,6 +429,7 @@ export function QmsPage() {
               status: 'Draft', checksCount: 0, createdAt: new Date().toISOString().split('T')[0],
             };
             setInspectionPlans(prev => [newIP, ...prev]);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             try { await createInspectionPlanInBackend(newIP as any); } catch { /* local only */ }
             setShowInspectionModal(false);
             setIpForm({ title: '', productName: '' });

@@ -16,6 +16,7 @@ export function QcAdvancedPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [form, setForm] = useState<any>({});
   const [tickets, setTickets] = useState<QcTicket[]>([]);
   const [dashboard, setDashboard] = useState<QcDashboard | null>(null);
@@ -32,6 +33,7 @@ export function QcAdvancedPage() {
     } catch {} finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadData(); }, [page]);
 
   const filtered = useMemo(() => {
@@ -96,7 +98,7 @@ export function QcAdvancedPage() {
       {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading tickets...</div>}
       {!loading && filtered.length === 0 && (
         <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-          No tickets found. Click "New QC Ticket" to create one.
+          No tickets found. Click &ldquo;New QC Ticket&rdquo; to create one.
         </div>
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>

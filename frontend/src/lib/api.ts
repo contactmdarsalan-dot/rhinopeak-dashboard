@@ -400,10 +400,6 @@ async function _doPlatformRefresh(): Promise<boolean> {
   }
 }
 
-function persistedAccessToken() {
-  return null;
-}
-
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');

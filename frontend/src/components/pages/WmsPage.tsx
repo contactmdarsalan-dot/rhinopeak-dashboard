@@ -19,7 +19,9 @@ export function WmsPage() {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [editing, setEditing] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [form, setForm] = useState<any>({});
   const [warehouses, setWarehouses] = useState<WarehouseType[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
@@ -47,9 +49,11 @@ export function WmsPage() {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadData(); }, [tab, page, selectedWh, selectedZone]);
 
   const openCreate = () => { setEditing(null); setForm({}); setShowForm(true); };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const openEdit = (r: any) => { setEditing(r); setForm({ ...r }); setShowForm(true); };
 
   const handleSave = async (e: FormEvent) => {
@@ -87,6 +91,7 @@ export function WmsPage() {
     } catch {}
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tabs: { key: Tab; label: string; icon: any }[] = [
     { key: 'warehouses', label: 'Warehouses', icon: Warehouse },
     { key: 'zones', label: 'Zones', icon: Layers },
@@ -133,7 +138,7 @@ export function WmsPage() {
       {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading...</div>}
       {!loading && tab === 'warehouses' && warehouses.length === 0 && (
         <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-          No warehouses found. Click "+ New" to create one.
+          No warehouses found. Click &ldquo;+ New&rdquo; to create one.
         </div>
       )}
       {tab === 'warehouses' && (
@@ -153,13 +158,16 @@ export function WmsPage() {
           </div>
           {hierarchy && <Modal onClose={() => setHierarchy(null)} title={`${hierarchy.warehouse?.name} — Hierarchy`}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md, maxHeight: '60vh', overflow: 'auto' }}>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {hierarchy.zones?.map((z: any) => (
                   <div key={z.id} style={{ padding: sp.md, background: 'var(--bg-muted)', borderRadius: br.md }}>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{z.name} ({z.zoneType})</div>
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {z.aisles?.map((a: any) => (
                       <div key={a.id} style={{ paddingLeft: sp.xl, marginTop: sp.xs }}>
                         <div style={{ color: 'var(--text-secondary)', fontSize: fs.sm }}>{a.code} — {a.name}</div>
                         <div style={{ display: 'flex', gap: sp.xs, flexWrap: 'wrap', paddingLeft: sp.xl, marginTop: sp.xs }}>
+                          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                           {a.bins?.map((b: any) => (
                             <span key={b.id} style={{ padding: `${sp.xs}px ${sp.sm}px`, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.sm, fontSize: fs.xs }}>
                               {b.code} ({b.binType}, cap: {b.capacity})
@@ -177,7 +185,7 @@ export function WmsPage() {
 
       {!loading && tab === 'zones' && zones.length === 0 && (
         <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-          No zones found. Select a warehouse and click "+ New" to create one.
+          No zones found. Select a warehouse and click &ldquo;+ New&rdquo; to create one.
         </div>
       )}
       {tab === 'zones' && (

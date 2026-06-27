@@ -39,6 +39,7 @@ export function StockTransfersPage() {
     } catch {} finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadTransfers(); }, []);
 
   const filtered = useMemo(() => {

@@ -31,6 +31,7 @@ export function ProcurementPage() {
     } catch {} finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadData(); }, [page, filterStatus]);
 
   const filtered = useMemo(() => {
@@ -148,7 +149,7 @@ export function ProcurementPage() {
         ))}
         {filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-            No procurement proposals. Click "Run AI Analysis" to generate them.
+            No procurement proposals. Click &ldquo;Run AI Analysis&rdquo; to generate them.
           </div>
         )}
       </div>

@@ -128,14 +128,15 @@ export function ProductionBiPage() {
           return { ...card, value: map[card.label] ?? card.value };
         }));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to fetch BI data:', err);
-      setBiError(err?.message ?? 'Failed to load production BI data');
+      setBiError(err instanceof Error ? err.message : 'Failed to load production BI data');
     } finally {
       setBiLoading(false);
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchBiData(dateFrom, dateTo); }, [fetchBiData, dateFrom, dateTo]);
 
   const oeeTone = (val: number): 'success' | 'accent' | 'warning' | 'danger' =>
@@ -219,7 +220,7 @@ export function ProductionBiPage() {
               <div style={{ display: 'flex', gap: sp['3xl'], alignItems: 'flex-end', marginBottom: sp.xl }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: sp.md }}>
                   <span style={{ fontSize: fs.sm, fontWeight: 600, color: 'var(--text-muted)' }}>{t('Metric')}:</span>
-                  <select value={chartMetric} onChange={e => setChartMetric(e.target.value as any)} style={{ ...controlStyle, width: 160 }}>
+                  <select value={chartMetric} onChange={e => setChartMetric(e.target.value as 'produced' | 'oee')} style={{ ...controlStyle, width: 160 }}>
                     <option value="produced">{t('Total Produced')}</option>
                     <option value="oee">OEE %</option>
                   </select>

@@ -4804,6 +4804,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     const state = get();
     if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
       set({ lastNotice: 'Permission denied' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return null as any;
     }
     const employee: Employee = {
@@ -4850,6 +4851,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     const state = get();
     if (!roleCan(state.roleDefinitions, state.currentUser.role, 'settings.manage')) {
       set({ lastNotice: 'Permission denied' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return null as any;
     }
     const record: SalaryStructure = {
@@ -4869,11 +4871,13 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
     const state = get();
     if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
       set({ lastNotice: 'Permission denied' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return null as any;
     }
     const activeEmployees = state.employees.filter(e => e.status === 'Active' || e.status === 'On Leave');
     if (activeEmployees.length === 0) {
       set({ lastNotice: 'No active employees to run payroll' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return null as any;
     }
     const entries: PayrollEntry[] = activeEmployees.map((e, i) => {

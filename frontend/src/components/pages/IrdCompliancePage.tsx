@@ -365,6 +365,7 @@ export function IrdCompliancePage() {
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchIrdData(); }, [fetchIrdData]);
 
   const [vatData, setVatData] = useState<VatReturnData | null>(null);

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -146,19 +146,22 @@ export function MobileBottomNav() {
     return getIndustryModules(industry);
   }, [businesses]);
 
-  const filterByIndustry = <T extends { id: string }>(items: readonly T[]): T[] =>
-    industryModules ? items.filter((item) => industryModules.includes(item.id as ActivePage)) : [...items];
+  const filterByIndustry = useCallback(
+    <T extends { id: string }>(items: readonly T[]): T[] =>
+      industryModules ? items.filter((item) => industryModules.includes(item.id as ActivePage)) : [...items],
+    [industryModules]
+  );
 
   const visiblePrimary = useMemo(
     () => filterByIndustry(primaryItems).filter((item) => canAccessPage(item.id as ActivePage)),
-    [canAccessPage, industryModules]
+    [canAccessPage, filterByIndustry]
   );
   const visibleSecondary = useMemo(
     () => secondaryGroups.map((group) => ({
       ...group,
       items: filterByIndustry(group.items).filter((item) => canAccessPage(item.id as ActivePage)),
     })).filter((group) => group.items.length > 0),
-    [canAccessPage, industryModules]
+    [canAccessPage, filterByIndustry]
   );
   const allSecondaryItems = useMemo(
     () => visibleSecondary.flatMap((g) => g.items),

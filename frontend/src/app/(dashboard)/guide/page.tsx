@@ -9,9 +9,9 @@ import {
   ScrollText, TrendingUp, DollarSign, Percent, FileSpreadsheet, Archive,
   BellRing, FileText, Settings, Truck, RotateCcw as RotateIcon,
   Warehouse, ClipboardCheck, Clock, BarChart3, Globe, Link2,
-  NotebookTabs, FileType, Stamp, Factory, Cpu, Home, Lock,
+  NotebookTabs, FileType, Stamp, Factory, Cpu, Lock,
 } from 'lucide-react';
-import { Badge, Button, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
+import { Button, Panel, PanelHeader, StatTile } from '@/components/ui/Primitives';
 import { sp, br, fs, grids } from '@/lib/layout';
 import { translate, TranslationKey } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -392,7 +392,7 @@ function GuidePageContent() {
     purchases: purchases.length,
     parties: parties.length + customers.length,
   }), [sales, expenses, inventory, purchases, parties, customers]);
-  const hasData = liveStats.sales > 0 || liveStats.products > 0 || liveStats.expenses > 0 || liveStats.purchases > 0 || liveStats.parties > 0;
+  void liveStats;
 
   return (
     <>
@@ -1334,9 +1334,9 @@ function renderStepDetail(
         <div style={{ display: 'grid', gap: sp.md }}>
           <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: fs['2xl'] }}>{tx(detailKey as Parameters<typeof translate>[1]) || 'Learn how this module works to streamline your business operations.'}</p>
           <ul style={{ paddingLeft: 20, display: 'grid', gap: sp.sm, color: 'var(--text-secondary)' }}>
-            <li>Click "Open Module" to access this feature</li>
+            <li>Click &ldquo;Open Module&rdquo; to access this feature</li>
             <li>Explore the interface and available actions</li>
-            <li>Mark as done when you're familiar with it</li>
+            <li>Mark as done when you&rsquo;re familiar with it</li>
           </ul>
         </div>
       );

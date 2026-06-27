@@ -250,7 +250,8 @@ export function BusinessSetupPage() {
         address: address.trim(),
         logo: skipLogo ? undefined : logoDataUrl || undefined,
       });
-      useAppStore.setState({ businesses: result.businesses, settings: result.settings as any });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      useAppStore.setState({ businesses: result.businesses as any, settings: result.settings as any });
       router.push('/dashboard');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Failed to save business profile.');
@@ -636,7 +637,7 @@ export function BusinessSetupPage() {
           {/* ── Summary of what you need ───────────────────────────── */}
           <div className="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-soft)]">
             <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">
-              You'll need
+              You&rsquo;ll need
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-50 px-3 py-1.5 text-xs font-medium text-brand-green-800">

@@ -126,8 +126,6 @@ const BS_DATA: Record<number, readonly number[]> = {
 // ─── Reference Epoch ──────────────────────────────────────────────────
 // BS 2000-01-01 (Baisakh 1) = AD 1943-04-14
 const REF_BS_YEAR = 2000;
-const REF_BS_MONTH = 1;
-const REF_BS_DAY = 1;
 const REF_AD = new Date(1943, 3, 14); // month is 0-indexed
 
 // ─── Internal Helpers ─────────────────────────────────────────────────

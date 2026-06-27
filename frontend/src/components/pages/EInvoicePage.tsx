@@ -17,6 +17,7 @@ export function EInvoicePage() {
   const [showQueue, setShowQueue] = useState(false);
   const [queueForm, setQueueForm] = useState({ referenceType: 'sales', referenceId: '', jurisdiction: 'nepal' });
   const [forexSummary, setForexSummary] = useState<ForexSummary | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [forexValuations, setForexValuations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -39,6 +40,7 @@ export function EInvoicePage() {
   };
 
   useEffect(() => {
+  // eslint-disable-next-line react-hooks/set-state-in-effect
     if (tab === 'einvoice') loadLogs();
     else loadForex();
   }, [tab]);

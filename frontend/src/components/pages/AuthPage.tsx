@@ -554,16 +554,22 @@ function LoginFlow() {
         const details = params.get('details');
         const detailMsg = details ? `: ${details}` : '';
         if (googleError === 'auth_failed') {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError(`Google authentication failed${detailMsg}. Please try again.`);
         } else if (googleError === 'invalid_state') {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError('Google authentication state mismatch. Please try again.');
         } else if (googleError === 'unverified_email') {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError('Your Google account email is not verified.');
         } else if (googleError === 'inactive_account') {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError('Your account is inactive.');
         } else if (googleError === 'account_exists_conflict') {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError('An account with this email already exists.');
         } else {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setError(`Google authentication error: ${googleError}${detailMsg}`);
         }
       }

@@ -1,13 +1,19 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { X, ShoppingCart, Users, Package, DollarSign } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { sp, br, fs } from '@/lib/layout';
 import { getAvcoStatusInBackend } from '@/lib/api';
 
+interface AvcoStatus {
+  currentStock: number;
+  movingAverageCost: number;
+  totalValue: number;
+}
+
 export function QuickPreview() {
   const [productId, setProductId] = useState('');
-  const [preview, setPreview] = useState<any>(null);
+  const [preview, setPreview] = useState<AvcoStatus | null>(null);
   const [loading, setLoading] = useState(false);
 
   const loadPreview = async (id: string) => {
@@ -25,8 +31,8 @@ export function QuickPreview() {
       const { type, id } = e.detail || {};
       if (type === 'product') { setProductId(id); loadPreview(id); }
     };
-    window.addEventListener('quick-preview' as any, handler as any);
-    return () => window.removeEventListener('quick-preview' as any, handler as any);
+    window.addEventListener('quick-preview', handler as EventListener);
+    return () => window.removeEventListener('quick-preview', handler as EventListener);
   }, []);
 
   if (!productId) return null;
