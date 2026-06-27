@@ -1,14 +1,12 @@
 'use client';
 
 import { type Address, type AppSettings, type Business, type Currency, type Customer, type InvoiceTemplate, type Sale } from '@/lib/domain';
-import { refreshAccessToken } from '@/lib/api';
+import { requestBlob } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   NPR: 'Rs.', USD: '$', EUR: '€', GBP: '£', INR: '₹', AUD: 'A$', CAD: 'C$', BDT: '৳', LKR: '₨', AED: 'د.إ',
 };
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api';
 
 function cs(amount: number, currency?: string): string {
   const sym = currency ? (CURRENCY_SYMBOLS[currency] ?? currency) : 'Rs.';
@@ -406,48 +404,20 @@ export function downloadBlob(filename: string, type: string, content: BlobPart) 
 // The backend endpoint accepts HTML and returns a PDF blob.
 
 async function generatePdfOnServer(htmlContent: string, filename: string): Promise<Blob> {
-  const session = useAppStore.getState().session;
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (session?.accessToken) {
-    headers['Authorization'] = `Bearer ${session.accessToken}`;
-  }
-
-  let response = await fetch(`${API_BASE_URL}/pdf/generate`, {
-    method: 'POST',
-    headers,
-    credentials: 'include',
-    body: JSON.stringify({ html: htmlContent, filename }),
-  });
-
-  // Token expired — refresh and retry once (mirrors request() logic in api.ts)
-  if (response.status === 401) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed) {
-      const newSession = useAppStore.getState().session;
-      if (newSession?.accessToken) {
-        headers['Authorization'] = `Bearer ${newSession.accessToken}`;
-      }
-      response = await fetch(`${API_BASE_URL}/pdf/generate`, {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify({ html: htmlContent, filename }),
-      });
+  try {
+    return await requestBlob('/pdf/generate', {
+      method: 'POST',
+      body: JSON.stringify({ html: htmlContent, filename }),
+    });
+  } catch (err) {
+    // Add context to the error for better UX
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    // If it's a session/expiry issue, give a more actionable message
+    if (message.includes('expired') || message.includes('token') || message.includes('401')) {
+      throw new Error(`Your session has expired. Please refresh the page and try again. (${message})`);
     }
+    throw err;
   }
-
-  if (!response.ok) {
-    let errorMsg = `PDF generation failed (HTTP ${response.status})`;
-    try {
-      const errorData = await response.json();
-      if (errorData?.error) errorMsg = errorData.error;
-    } catch { /* ignore parse errors */ }
-    throw new Error(errorMsg);
-  }
-
-  return response.blob();
 }
 
 export async function downloadPdf(filename: string, htmlContent: string) {

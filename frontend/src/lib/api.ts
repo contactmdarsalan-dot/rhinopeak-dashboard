@@ -485,6 +485,59 @@ async function platformRequest<T>(path: string, accessToken?: string, options: R
 
   return payload as T;
 }
+/**
+ * Make an API request and return the response as a Blob.
+ * Uses the same promise-locked token refresh as request().
+ * On 401, refreshes the token and retries once.
+ * Throws on non-OK responses with the error message from the backend.
+ */
+export async function requestBlob<T = Blob>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set("Content-Type", "application/json");
+  headers.set("X-Requested-With", "XMLHttpRequest");
+
+  const token = _storeGetState?.()?.session?.accessToken;
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  let response = await fetch(apiUrl(path), {
+    ...options,
+    cache: "no-store",
+    credentials: "include",
+    headers,
+  });
+
+  // Token expired — refresh and retry once (same pattern as request())
+  if (response.status === 401) {
+    const refreshed = await _tryRefreshToken();
+    if (refreshed) {
+      const newToken = _storeGetState?.()?.session?.accessToken;
+      if (newToken) {
+        headers.set("Authorization", `Bearer ${newToken}`);
+      }
+      response = await fetch(apiUrl(path), {
+        ...options,
+        cache: "no-store",
+        credentials: "include",
+        headers,
+      });
+    }
+  }
+
+  if (!response.ok) {
+    let errorMsg = `API request failed with status ${response.status}`;
+    try {
+      const errorData = await response.clone().json().catch(() => ({}));
+      if (errorData?.error) errorMsg = errorData.error;
+    } catch { /* ignore parse errors */ }
+    throw new Error(errorMsg);
+  }
+
+  return response.blob() as Promise<T>;
+}
+
+
 
 /**
  * Attempt to refresh the user's session token.
