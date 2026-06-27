@@ -8,12 +8,21 @@ const BUFFER_MS = 5 * 60 * 1000; // Refresh 5 min before expiry
 const VISIBILITY_BUFFER_MS = 10 * 60 * 1000; // More aggressive on return from idle
 const MIN_BACKOFF_MS = 30 * 1000; // At least 30s between retries
 
+// Module-level ref count so the hook is idempotent when mounted by
+// multiple components (e.g. ProactiveTokenRefresh in layout + useAuthSession).
+// Only the first mount runs the timer/visibility lifecycle; the last unmount
+// cleans up.
+let _hookInstanceCount = 0;
+
 /**
  * React hook that silently refreshes the access token before it expires.
  * - Schedules a setTimeout at (expiry - 5 min)
  * - On page visibility change, refreshes if within 10 min of expiry
  * - Stops retrying after a failed refresh (recovery via visibility or API calls)
  * - Cleans up timers and listeners on unmount or when session is cleared
+ *
+ * The hook is idempotent: mounting it in multiple components simultaneously
+ * only runs one lifecycle cycle.
  */
 export function useProactiveTokenRefresh(): void {
   const session = useAppStore((s) => s.session);
@@ -82,9 +91,21 @@ export function useProactiveTokenRefresh(): void {
   }, []); // stable — scheduleRef.current never needs to be a dependency
 
   useEffect(() => {
+    _hookInstanceCount++;
+    const isPrimary = _hookInstanceCount === 1;
+
+    // Non-primary instances don't run the lifecycle — the first instance
+    // handles the timer and visibility listener for all.
+    if (!isPrimary) {
+      return () => {
+        _hookInstanceCount--;
+      };
+    }
+
     // No session or expired session — clean up
     if (!session?.expiresAt) {
       cleanup();
+      _hookInstanceCount--;
       return;
     }
 
@@ -98,6 +119,7 @@ export function useProactiveTokenRefresh(): void {
     }
 
     return () => {
+      _hookInstanceCount--;
       cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
