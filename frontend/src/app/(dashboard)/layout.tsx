@@ -49,8 +49,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated || !isAuthenticated || pathname === '/setup') return;
-    const profileComplete = businesses?.[0]?.category
-      && businesses[0].category !== 'General';
+    const biz = businesses?.[0];
+    const profileComplete = !!(biz?.category && biz.category !== 'General' && biz?.taxId && biz?.phone && biz?.address);
     if (!profileComplete) {
       router.push('/setup');
     }
@@ -62,8 +62,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         .then((response) => {
           hydrateFromBackend(response);
           markBackendOnline();
-          const profileComplete = response.businesses?.[0]?.category
-            && response.businesses[0].category !== 'General';
+          const biz = response.businesses?.[0];
+          const profileComplete = !!(biz?.category && biz.category !== 'General' && biz?.taxId && biz?.phone && biz?.address);
           if (!profileComplete) {
             router.push('/setup');
           }
