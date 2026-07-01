@@ -6,7 +6,8 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
-from apps.rhinopeak.data.repositories import bootstrap_payload, create_audit
+from apps.rhinopeak.data.mongo import collection
+from apps.rhinopeak.data.repositories import bootstrap_payload, create_audit, iso_now
 from apps.rhinopeak.domain.constants import EMPTY_SETTINGS, SYSTEM_ROLES
 from apps.rhinopeak.domain.security import make_id
 from apps.rhinopeak.models import Business, UserAccount, Workspace, WorkspaceRole, WorkspaceSettings
@@ -87,6 +88,63 @@ def create_workspace_with_owner(
         created_at=now,
     )
     create_audit(workspace, owner_name, "Created workspace", "Auth", f"{business_name} workspace was created.")
+
+    # Mirror to MongoDB so the super admin panel (which reads from Mongo) sees this workspace
+    now_iso = iso_now()
+    workspace_id = workspace.id
+    owner_id = user.id
+    collection("workspaces").insert_one({
+        "id": workspace_id,
+        "name": business_name,
+        "category": "General",
+        "address": "",
+        "country": "NP",
+        "timezone": "Asia/Kathmandu",
+        "locale": "en-NP",
+        "plan": "free",
+        "billingCycle": "monthly",
+        "status": "Trial",
+        "subscriptionStatus": "trial",
+        "trialEndsAt": (timezone.localdate() + timedelta(days=14)).isoformat(),
+        "planStartedAt": now_iso,
+        "ownerUserId": owner_id,
+        "createdAt": now_iso,
+        "updatedAt": now_iso,
+    })
+    collection("businesses").insert_one({
+        "id": make_id("biz"),
+        "workspaceId": workspace_id,
+        "name": business_name,
+        "category": "General",
+        "address": "",
+        "phone": "",
+        "email": owner_email,
+        "taxId": "",
+        "currency": "NPR",
+        "isPrimary": True,
+        "createdAt": now_iso,
+        "updatedAt": now_iso,
+    })
+    collection("users").insert_one({
+        "id": owner_id,
+        "workspaceId": workspace_id,
+        "name": owner_name,
+        "email": owner_email,
+        "emailNormalized": owner_email.lower(),
+        "role": "Owner",
+        "status": "Active",
+        "lastActive": now_iso,
+        "phone": "",
+        "avatarUrl": "",
+        "locale": "en-NP",
+        "isEmailVerified": True,
+        "invitedBy": "self-registration",
+        "lastLoginAt": now_iso,
+        "passwordSalt": password_salt,
+        "passwordHash": password_hash,
+        "createdAt": now_iso,
+        "updatedAt": now_iso,
+    })
     return user
 
 
