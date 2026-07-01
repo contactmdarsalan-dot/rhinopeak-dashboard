@@ -582,8 +582,8 @@ function LoginFlow() {
     try {
       const response = await loginWithGoogleInBackend(idToken);
       completeAuth(response.user, response.session, response.bootstrap, `${copy.login.welcome}, ${response.user.name}.`);
-      const profileComplete = response.bootstrap.businesses?.[0]?.category
-        && response.bootstrap.businesses[0].category !== 'General';
+      const biz = response.bootstrap.businesses?.[0];
+      const profileComplete = !!(biz?.category && biz.category !== 'General' && biz?.taxId && biz?.phone && biz?.address);
       router.push(profileComplete ? '/dashboard' : '/setup');
     } catch (caught) {
       const nextError = caught instanceof Error ? caught.message : 'Google authentication failed.';
@@ -646,8 +646,8 @@ function RegisterFlow() {
     try {
       const response = await loginWithGoogleInBackend(idToken);
       completeAuth(response.user, response.session, response.bootstrap, copy.register.successNotice);
-      const profileComplete = response.bootstrap.businesses?.[0]?.category
-        && response.bootstrap.businesses[0].category !== 'General';
+      const biz = response.bootstrap.businesses?.[0];
+      const profileComplete = !!(biz?.category && biz.category !== 'General' && biz?.taxId && biz?.phone && biz?.address);
       router.push(profileComplete ? '/dashboard' : '/setup');
     } catch (caught) {
       const nextError = caught instanceof Error ? caught.message : 'Google registration failed.';

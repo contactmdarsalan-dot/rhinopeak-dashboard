@@ -18,9 +18,8 @@ export default function AuthCompletePage() {
         const response = await getSessionFromCookie();
         if (cancelled) return;
 
-        const profileComplete =
-          response.bootstrap.businesses?.[0]?.category &&
-          response.bootstrap.businesses[0].category !== 'General';
+        const biz = response.bootstrap.businesses?.[0];
+        const profileComplete = !!(biz?.category && biz.category !== 'General' && biz?.taxId && biz?.phone && biz?.address);
 
         completeAuth(
           response.user,

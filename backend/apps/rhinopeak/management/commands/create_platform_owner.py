@@ -2,11 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
 
-from apps.rhinopeak.models import PlatformAdmin
+from apps.rhinopeak.data.mongo import collection
 from apps.rhinopeak.domain.security import hash_password, make_id
-from apps.rhinopeak.services.common import normalize_email
+from apps.rhinopeak.services.common import normalize_email, iso_now
 
 
 class Command(BaseCommand):
@@ -25,29 +24,37 @@ class Command(BaseCommand):
         if len(password) < 10:
             raise CommandError("Password must be at least 10 characters long.")
 
-        if PlatformAdmin.objects.filter(role="Platform Owner").exists():
+        admins_collection = collection("platform_admins")
+
+        if admins_collection.count_documents({"role": "Platform Owner"}) > 0:
             raise CommandError("Platform owner already exists. Only one owner can be created.")
 
-        if PlatformAdmin.objects.filter(email_normalized=email).exists():
+        if admins_collection.count_documents({"emailNormalized": email}) > 0:
             raise CommandError(f"A platform admin with email {email} already exists.")
 
         self.stdout.write(f"Creating platform owner for {email}...")
 
         salt, digest = hash_password(password)
-        now = timezone.now()
+        now = iso_now()
 
-        admin = PlatformAdmin.objects.create(
-            id=make_id("padm"),
-            name=name,
-            email=email,
-            email_normalized=email,
-            role="Platform Owner",
-            status="Active",
-            last_active=now.isoformat(timespec="seconds"),
-            password_salt=salt,
-            password_hash=digest,
-            created_by="system_cli",
-            created_at=now,
-        )
+        admin_doc = {
+            "id": make_id("padm"),
+            "name": name,
+            "email": email,
+            "emailNormalized": email,
+            "role": "Platform Owner",
+            "status": "Active",
+            "lastActive": now,
+            "phone": "",
+            "permissions": ["platform.owner"],
+            "lastLoginAt": now,
+            "passwordSalt": salt,
+            "passwordHash": digest,
+            "createdBy": "system_cli",
+            "createdAt": now,
+            "updatedAt": now,
+        }
 
-        self.stdout.write(self.style.SUCCESS(f"Successfully created Platform Owner: {admin.name} ({admin.email})"))
+        admins_collection.insert_one(admin_doc)
+
+        self.stdout.write(self.style.SUCCESS(f"Successfully created Platform Owner: {name} ({email})"))
