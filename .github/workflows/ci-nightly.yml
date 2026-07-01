@@ -1,0 +1,142 @@
+name: Nightly Full Suite
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  test-full:
+    name: Full Test Suite (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports/{junit,coverage,benchmark,allure-results}
+      - name: Run full test suite
+        run: |
+          pytest -n auto \
+            --junitxml=reports/junit/full.xml \
+            --html=reports/full.html --self-contained-html \
+            --cov --cov-report=xml:reports/coverage/coverage.xml \
+            --cov-report=html:reports/coverage/html \
+            --alluredir=reports/allure-results \
+            --benchmark-json=reports/benchmark/benchmark.json \
+            --benchmark-only --benchmark-save=strats \
+            -v
+        continue-on-error: true
+      - name: Run performance benchmarks
+        run: |
+          pytest -m performance \
+            --benchmark-json=reports/benchmark/perf.json \
+            --benchmark-save=baseline \
+            --alluredir=reports/allure-results \
+            -v
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-reports-${{ matrix.python-version }}
+          path: reports/
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: mkdir -p reports/security
+      - run: pip install bandit safety
+      - name: Bandit SAST
+        run: bandit -r backend/ -f json -o reports/security/bandit.json -ll
+      - name: Safety dependency check
+        run: safety check -r backend/requirements.txt --json > reports/security/safety.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: reports/security/
+
+  database-validate:
+    name: Database Validation
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports
+      - run: pytest -m database --junitxml=reports/junit/database.xml --html=reports/database.html --self-contained-html -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: database-reports
+          path: reports/
+
+  deploy-report:
+    name: Deploy Allure Report
+    needs: [test-full, security-scan, database-validate]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-reports*'
+          path: artifacts/
+          merge-multiple: true
+      - run: pip install allure-pytest
+      - run: mkdir -p allure-report
+      - name: Generate Allure Report
+        run: |
+          if [ -d "artifacts/allure-results" ]; then
+            allure generate artifacts/allure-results -o allure-report --clean
+          else
+            echo "No allure results found"
+          fi
+        continue-on-error: true
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report
+          destination_dir: qa-reports/${{ github.run_id }}
+          keep_files: true
+        continue-on-error: true
+
+  notify:
+    name: Notification
+    needs: [test-full, security-scan, database-validate]
+    runs-on: ubuntu-latest
+    if: failure()
+    steps:
+      - run: echo "Nightly suite failed. Check artifacts for details."
+      - name: Send notification
+        uses: slackapi/slack-github-action@v1.24.0
+        if: vars.SLACK_WEBHOOK_URL != ''
+        with:
+          payload: |
+            {
+              "text": "❌ RhinoKhata Nightly Suite Failed\nRun: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

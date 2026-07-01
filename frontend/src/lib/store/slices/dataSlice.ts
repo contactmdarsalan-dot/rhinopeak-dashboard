@@ -73,6 +73,7 @@ import {
 import {
   emptySettings,
   planLimits,
+  isPaidPlan,
   systemWorkspaceRoles,
   type AppLanguage,
   type AppSettings as DomainAppSettings,
@@ -386,7 +387,7 @@ export function getStockStatus(stock: number, reorderLevel: number): StockStatus
 }
 
 export function canUseProFeature(plan: PlanType): boolean {
-  return plan === 'pro';
+  return isPaidPlan(plan);
 }
 
 export function permissionsForRole(roleDefinitions: WorkspaceRole[], roleName: UserRole): PermissionKey[] {
@@ -1362,7 +1363,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage settings permission to add businesses.' });
       return false;
     }
-    if (state.plan !== 'pro') {
+    if (!isPaidPlan(state.plan)) {
       set({ lastNotice: 'Multi-business accounts are available on Pro.' });
       return false;
     }
@@ -1389,7 +1390,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Create sales permission to record sales.' });
       return false;
     }
-    if (state.plan === 'free' && activeMonthSalesCount(state.sales) >= planLimits.salesEntries) {
+    if (!isPaidPlan(state.plan) && activeMonthSalesCount(state.sales) >= planLimits[state.plan].salesEntries) {
       set({ lastNotice: 'Free plan limit reached: 100 sales entries this month. Upgrade to Pro for unlimited sales.' });
       return false;
     }
@@ -1440,7 +1441,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       ? state.customers.find((customer) => customer.id === input.customerId)
       : state.customers.find((customer) => customer.name.toLowerCase() === input.customerName.trim().toLowerCase());
 
-    if (!existingCustomer && state.plan === 'free' && state.customers.length >= planLimits.customerProfiles) {
+    if (!existingCustomer && !isPaidPlan(state.plan) && state.customers.length >= planLimits[state.plan].customerProfiles) {
       set({ lastNotice: 'Free plan limit reached: 50 customer profiles. Upgrade to Pro for unlimited CRM.' });
       return false;
     }
@@ -2590,7 +2591,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage customers permission to add customers.' });
       return false;
     }
-    if (state.plan === 'free' && state.customers.length >= planLimits.customerProfiles) {
+    if (!isPaidPlan(state.plan) && state.customers.length >= planLimits[state.plan].customerProfiles) {
       set({ lastNotice: 'Free plan limit reached: 50 customer profiles. Upgrade to Pro for unlimited CRM.' });
       return false;
     }
@@ -2905,7 +2906,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Manage inventory permission to add products.' });
       return false;
     }
-    if (state.plan === 'free' && state.inventory.length >= planLimits.products) {
+    if (!isPaidPlan(state.plan) && state.inventory.length >= planLimits[state.plan].products) {
       set({ lastNotice: 'Free plan limit reached: 20 inventory products. Upgrade to Pro for unlimited products.' });
       return false;
     }
@@ -3429,7 +3430,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       set({ lastNotice: 'You need Generate reports permission to create reports.' });
       return false;
     }
-    if (state.plan !== 'pro') {
+    if (!isPaidPlan(state.plan)) {
       set({ lastNotice: 'PDF reports and scheduled exports are Pro features.' });
       return false;
     }
@@ -3557,7 +3558,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
       return false;
     }
     const activeSeats = state.teamMembers.filter((member) => member.status === 'Active' || member.status === 'Invited').length;
-    if (state.plan !== 'pro' && activeSeats >= planLimits.teamSeats) {
+    if (!isPaidPlan(state.plan) && activeSeats >= planLimits[state.plan].teamSeats) {
       set({ lastNotice: 'Team access is available on Pro. Free plan includes one owner seat.' });
       return false;
     }

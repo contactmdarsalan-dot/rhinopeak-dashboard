@@ -1,0 +1,81 @@
+name: PR Checks
+on:
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install ruff
+      - run: ruff check backend/
+      - run: ruff format --check backend/
+
+  typecheck:
+    name: Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r backend/requirements.txt mypy
+      - run: mypy backend/ --ignore-missing-imports || true
+
+  test-smoke:
+    name: Smoke Tests
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports
+      - run: pytest -m smoke -n auto --junitxml=reports/smoke.xml --html=reports/smoke.html --self-contained-html --cov --cov-report=xml:reports/coverage.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-reports
+          path: reports/
+      - run: echo "SMOKE_PASS=true" >> $GITHUB_ENV
+
+  test-auth:
+    name: Auth Tests
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports
+      - run: pytest -m "smoke or auth or parties or sales or inventory" -n auto --junitxml=reports/core.xml --html=reports/core.html --self-contained-html --cov --cov-report=xml:reports/coverage.xml --cov-append
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-reports
+          path: reports/

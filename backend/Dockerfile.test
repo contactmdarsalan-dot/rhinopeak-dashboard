@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DJANGO_SETTINGS_MODULE=rhinopeak_backend.settings_test \
+    MONGO_URI=mongodb://mongodb:27017
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt backend/requirements-test.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-test.txt
+
+COPY backend/ .
+
+RUN mkdir -p reports
+
+CMD ["pytest", "-n", "auto", "--junitxml=reports/junit/full.xml", "--html=reports/full.html", "--self-contained-html", "--cov", "--cov-report=xml:reports/coverage.xml", "-v"]

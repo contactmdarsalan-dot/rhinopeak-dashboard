@@ -1821,3 +1821,11 @@ def compliance_annex6(request: HttpRequest, body: dict[str, Any], user: dict[str
         fiscal_year=str(request.GET.get("fiscalYear", "2081/82")),
     )
 
+
+# ── Schema Audit ──────────────────────────────────────────────────────────────
+
+@get(["schema", "audit"])
+def schema_audit_handler(request: HttpRequest, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    from apps.rhinopeak.services.mongo_service import schema_audit
+    return schema_audit()
+

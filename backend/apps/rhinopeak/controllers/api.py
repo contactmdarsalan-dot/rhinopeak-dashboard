@@ -255,7 +255,10 @@ def api_entry(request: HttpRequest, route: str = "") -> HttpResponse:
                 platform_admin = None
                 # Will be handled inside route handlers via platform_admin kwarg
         if segments and segments[0] in ("health", "metrics", "version", "schema"):
-            result = dispatch_segments(request, body, None, None, segments)
+            if segments == ["metrics"]:
+                result = _metrics_response()
+            else:
+                result = dispatch_segments(request, body, None, None, segments)
         elif segments[:1] == ["platform"]:
             segs = segments[1:] if segments[0] == "platform" else segments
             # Platform routes that skip auth

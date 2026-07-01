@@ -1,12 +1,33 @@
 import logging
 
-from rest_framework import filters, viewsets
-from rest_framework.exceptions import PermissionDenied
+from rest_framework import filters, status, viewsets
+from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from apps.rhinopeak.domain.security import make_id
 from apps.rhinopeak.models.auth import UserAccount
 from apps.rhinopeak.models.records import WorkspaceRecord
+from apps.rhinopeak.services.feature_flag_service import (
+    check_workspace_billing_automation,
+    is_platform_feature_enabled_for_workspace,
+)
+
+
+class PaymentRequired(APIException):
+    status_code = 402
+    default_detail = "Payment required."
+
+
+def _check_billing(workspace_id: str) -> None:
+    if not is_platform_feature_enabled_for_workspace("pf-billing-automation", workspace_id):
+        return
+    check_workspace_billing_automation(workspace_id)
+    from apps.rhinopeak.data.mongo import collection
+    workspace = collection("workspaces").find_one({"id": workspace_id})
+    status_val = workspace.get("status", "Trial") if workspace else "Trial"
+    if status_val in {"Expired", "Suspended"}:
+        raise PaymentRequired(f"Your workspace status is {status_val}. Payment required.")
 from apps.rhinopeak.serializers import (
     CustomerSerializer,
     ExpenseSerializer,
@@ -69,6 +90,13 @@ class WorkspaceRecordViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    def create(self, request, *args, **kwargs):
+        _check_billing(_workspace_id(self.request))
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
     def perform_create(self, serializer):
         serializer.save(
             workspace_id=_workspace_id(self.request),
@@ -76,9 +104,11 @@ class WorkspaceRecordViewSet(viewsets.ModelViewSet):
         )
 
     def perform_update(self, serializer):
+        _check_billing(_workspace_id(self.request))
         serializer.save()
 
     def perform_destroy(self, instance):
+        _check_billing(_workspace_id(self.request))
         instance.deleted_at = instance.created_at.isoformat()
         instance.save(update_fields=["deleted_at"])
 

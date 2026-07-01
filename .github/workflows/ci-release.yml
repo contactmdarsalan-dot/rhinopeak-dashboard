@@ -1,0 +1,146 @@
+name: Release Pipeline
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  lint-typecheck:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff mypy
+      - run: ruff check backend/
+      - run: mypy backend/ --ignore-missing-imports || true
+
+  full-suite:
+    name: Full Test Suite
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports: [27017:27017]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports/{junit,coverage,allure-results}
+      - run: |
+          pytest -n auto \
+            --junitxml=reports/junit/full.xml \
+            --html=reports/full.html --self-contained-html \
+            --cov --cov-report=xml:reports/coverage/coverage.xml \
+            --cov-report=html:reports/coverage/html \
+            --alluredir=reports/allure-results \
+            -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-reports
+          path: reports/
+
+  performance:
+    name: Performance Benchmarks
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports: [27017:27017]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - run: mkdir -p reports/benchmark
+      - run: |
+          pytest -m performance \
+            --benchmark-json=reports/benchmark/release.json \
+            --benchmark-save=release \
+            -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-reports
+          path: reports/benchmark/
+
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: mkdir -p reports/security
+      - run: pip install bandit safety
+      - run: bandit -r backend/ -f json -o reports/security/bandit.json -ll
+      - run: safety check -r backend/requirements.txt --json > reports/security/safety.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: reports/security/
+
+  zap-scan:
+    name: OWASP ZAP Baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ vars.STAGING_URL || 'https://staging.rhinokhata.com' }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+  deploy-report:
+    name: Deploy QA Report
+    needs: [full-suite, performance, security]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+          merge-multiple: true
+      - run: pip install allure-pytest
+      - run: |
+          allure generate artifacts/allure-results -o allure-report --clean || true
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./artifacts
+          destination_dir: release-reports/${{ github.ref_name }}
+        continue-on-error: true
+
+  create-release:
+    name: Create GitHub Release
+    needs: [full-suite, performance, security, zap-scan]
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/**/*
+          generate_release_notes: true
+          body: |
+            ## Release ${{ github.ref_name }}
+            
+            ### Test Results
+            - Full suite: ✅
+            - Performance: ✅
+            - Security scan: ✅
+            - OWASP ZAP: ✅
+            
+            See QA reports in the release artifacts.

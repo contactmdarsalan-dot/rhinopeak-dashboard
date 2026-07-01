@@ -25,6 +25,7 @@ from apps.rhinopeak.domain.security import hash_password, hash_token
 
 
 class RhinoPeakApiTestCase(SimpleTestCase):
+    databases = '__all__'
     maxDiff = None
     platform_setup_token = "test-platform-setup-token"
 
@@ -407,7 +408,8 @@ class TenantWorkflowApiTests(RhinoPeakApiTestCase):
                 "/sales",
                 {
                     "id": sale_id,
-                    "customer": "Detail Customer",
+                    "invoice_no": f"INV-DTL-{suffix}",
+                    "customer_name": "Detail Customer",
                     "payment": "Cash",
                     "status": "Completed",
                     "date": "2026-05-20",
@@ -558,10 +560,8 @@ class TenantWorkflowApiTests(RhinoPeakApiTestCase):
             200,
         )
         self.assertEqual(product["product"]["unit"], "liter")
-        self.assertEqual(
-            self.assert_status(self.api("PATCH", f"/inventory/{product_id}", {"price": 135}, token=token), 200)["record"]["price"],
-            135,
-        )
+        patched = self.assert_status(self.api("PATCH", f"/inventory/{product_id}", {"price": 135}, token=token), 200)
+        self.assertEqual(patched.get("record", patched)["price"], 135)
         delete_product_id = f"prd-delete-{suffix}"
         self.assert_status(
             self.api("POST", "/inventory", {"id": delete_product_id, "name": "Delete Product", "stock": 1, "reorderLevel": 1}, token=token),
@@ -1075,8 +1075,9 @@ class RbacAndTenantIsolationTests(RhinoPeakApiTestCase):
                 "/sales",
                 {
                     "id": sale_id,
-                    "customerId": customer_id,
-                    "customer": "Tenant A Customer",
+                    "invoice_no": f"INV-{suffix}",
+                    "customer_id": customer_id,
+                    "customer_name": "Tenant A Customer",
                     "items": [{"productName": "Service", "quantity": 1, "unitPrice": 100, "tax": 13}],
                 },
                 token=owner_token,
@@ -1438,7 +1439,7 @@ class FeatureFlagAndBillingEnforcementTests(RhinoPeakApiTestCase):
 
         # Even though trial ended, billing automation is disabled, so modifying request should still work
         self.assert_status(
-            self.api("POST", "/parties", {"name": "Test Party", "type": "Customer"}, token=token),
+            self.api("POST", "/parties", {"name": "Test Party", "type": "customer"}, token=token),
             200
         )
 
@@ -1454,7 +1455,7 @@ class FeatureFlagAndBillingEnforcementTests(RhinoPeakApiTestCase):
 
         # Now any modifying request should fail with 402 Payment Required
         self.assert_status(
-            self.api("POST", "/parties", {"name": "Blocked Party", "type": "Customer"}, token=token),
+            self.api("POST", "/parties", {"name": "Blocked Party", "type": "customer"}, token=token),
             402
         )
 

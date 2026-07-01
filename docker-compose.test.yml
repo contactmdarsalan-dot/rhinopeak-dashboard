@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend-tests:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.test
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - DJANGO_SETTINGS_MODULE=rhinopeak_backend.settings_test
+      - PLATFORM_SETUP_TOKEN=ci-setup-token
+      - RHINOPEAK_ENCRYPTION_KEY=ci-test-encryption-key-not-for-production
+    volumes:
+      - ./reports:/app/reports
+    command: >
+      sh -c "pytest -n auto
+        --junitxml=reports/junit/full.xml
+        --html=reports/full.html
+        --self-contained-html
+        --cov
+        --cov-report=xml:reports/coverage.xml
+        --cov-report=html:reports/coverage/html
+        -v"
+
+  lint:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      sh -c "pip install ruff && ruff check backend/ && ruff format --check backend/"

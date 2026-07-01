@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.rhinopeak.models.auth import UserAccount
@@ -118,6 +119,8 @@ class WorkspaceRecordSerializer(serializers.Serializer):
                 payload[key] = value
         validated_data["kind"] = self.RECORD_KIND
         validated_data["payload"] = payload
+        validated_data.setdefault("created_at", timezone.now())
+        validated_data.setdefault("updated_at", timezone.now())
         return WorkspaceRecord.objects.create(**validated_data)
 
     def update(self, instance, validated_data):

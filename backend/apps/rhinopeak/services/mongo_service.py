@@ -1435,7 +1435,7 @@ def create_session(user: dict[str, Any]) -> dict[str, str]:
     expires_datetime = now + timedelta(minutes=settings.SESSION_TTL_MINUTES)
     expires_at = expires_datetime.isoformat(timespec="seconds").replace("+00:00", "Z")
 
-    access_token = generate_jwt_access_token({"sub": user["id"]}, expires_datetime)
+    access_token = generate_jwt_access_token({"sub": user["id"], "workspace_id": user.get("workspaceId", "")}, expires_datetime)
     refresh_token = new_token("rp_refresh")
     refresh_expires_at = future_iso(days=settings.REFRESH_TTL_DAYS)
 

@@ -15,8 +15,9 @@ def update_billing_plan(user: UserAccount, payload: dict[str, Any]) -> dict[str,
     require_permission(user, "billing.manage")
     plan = str(payload.get("plan", "free"))
     billing_cycle = str(payload.get("billingCycle", "monthly"))
-    if plan not in {"free", "pro"}:
-        raise AppError(400, "Plan must be free or pro.")
+    VALID_PLANS = {"free", "starter", "professional", "enterprise"}
+    if plan not in VALID_PLANS:
+        raise AppError(400, f"Plan must be one of: {', '.join(sorted(VALID_PLANS))}.")
     if billing_cycle not in {"monthly", "annual"}:
         raise AppError(400, "Billing cycle must be monthly or annual.")
     user.workspace.plan = plan

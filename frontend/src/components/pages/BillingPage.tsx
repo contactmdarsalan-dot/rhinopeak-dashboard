@@ -4,7 +4,8 @@ import { Check, CreditCard, Download, Sparkles } from 'lucide-react';
 import { Badge, Button, Panel, PanelHeader, ProgressBar, StatTile } from '@/components/ui/Primitives';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { uiFormat, uiText } from '@/lib/i18n';
-import { planLimits } from '@/lib/domain';
+import { planLimits, VAT_RATE, VAT_RATE_LABEL, isPaidPlan, planLabels } from '@/lib/domain';
+import { priceWithVat, formatNepaliPrice } from '@/lib/defaultPlans';
 import { useAppStore } from '@/lib/store';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { initiatePaymentInBackend } from '@/lib/api';
@@ -100,10 +101,10 @@ export function BillingPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-        <StatTile label="Current plan" value={plan === 'pro' ? tx('Pro') : tx('Free')} tone={plan === 'pro' ? 'success' : 'warning'} detail={plan === 'pro' ? uiFormat(settings.language, '{cycle} billing', { cycle: tx(billingCycle) }) : uiFormat(settings.language, 'Trial preview ends {date}', { date: trialEndsAt })} />
-        <StatTile label="Sales usage" value={`${salesUsage}/${plan === 'pro' ? tx('unlimited') : planLimits.salesEntries}`} tone={salesUsage > 80 && plan === 'free' ? 'warning' : 'accent'} />
-        <StatTile label="Customer profiles" value={`${customerUsage}/${plan === 'pro' ? tx('unlimited') : planLimits.customerProfiles}`} />
-        <StatTile label="Products" value={`${productUsage}/${plan === 'pro' ? tx('unlimited') : planLimits.products}`} />
+        <StatTile label="Current plan" value={planLabels[plan]} tone={isPaidPlan(plan) ? 'success' : 'warning'} detail={isPaidPlan(plan) ? uiFormat(settings.language, '{cycle} billing', { cycle: tx(billingCycle) }) : uiFormat(settings.language, 'Trial preview ends {date}', { date: trialEndsAt })} />
+        <StatTile label="Sales usage" value={`${salesUsage}/${planLimits[plan].salesEntries < 0 ? tx('unlimited') : planLimits[plan].salesEntries}`} tone={salesUsage > 80 && !isPaidPlan(plan) ? 'warning' : 'accent'} />
+        <StatTile label="Customer profiles" value={`${customerUsage}/${planLimits[plan].customerProfiles < 0 ? tx('unlimited') : planLimits[plan].customerProfiles}`} />
+        <StatTile label="Products" value={`${productUsage}/${planLimits[plan].products < 0 ? tx('unlimited') : planLimits[plan].products}`} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 0.8fr) minmax(320px, 1fr)', gap: 16 }}>
@@ -111,16 +112,17 @@ export function BillingPage() {
           <PanelHeader title="Free Plan" subtitle="For small teams starting with basic tracking" />
           <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p style={{ color: 'var(--text-primary)', fontSize: 28, fontWeight: 800 }}>NPR 0</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>+ {VAT_RATE_LABEL} VAT = NPR 0</p>
             <div>
               <p style={{ color: 'var(--text-secondary)', fontSize: 12, marginBottom: 6 }}>{tx('Monthly sales entries')}</p>
-              <ProgressBar value={(salesUsage / planLimits.salesEntries) * 100} tone={salesUsage > 80 ? 'warning' : 'accent'} />
+              <ProgressBar value={(salesUsage / planLimits.free.salesEntries) * 100} tone={salesUsage > 80 ? 'warning' : 'accent'} />
             </div>
             {['4 KPI dashboard', '30-day revenue chart', 'Top 3 products', 'Low-stock alerts', 'Single owner seat'].map((feature) => (
               <p key={feature} style={{ color: 'var(--text-secondary)', fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
                 <Check size={14} color="var(--success)" /> {tx(feature)}
               </p>
             ))}
-            {plan === 'pro' ? (
+            {isPaidPlan(plan) ? (
               <Button variant="secondary" onClick={downgradePlan}>Downgrade to Free</Button>
             ) : (
               <Badge tone="warning">Active plan</Badge>
@@ -128,13 +130,14 @@ export function BillingPage() {
           </div>
         </Panel>
 
-        <Panel style={{ borderColor: plan === 'pro' ? 'var(--success)' : 'var(--accent)' }}>
-          <PanelHeader title="Pro Plan" subtitle="NPR 1,499/month or NPR 14,990/year" action={<Badge tone={plan === 'pro' ? 'success' : 'accent'}>{plan === 'pro' ? 'Active' : 'Recommended'}</Badge>} />
+        <Panel style={{ borderColor: isPaidPlan(plan) ? 'var(--success)' : 'var(--accent)' }}>
+          <PanelHeader title={tx('Pro Plan')} subtitle={`NPR 1,499/month + ${VAT_RATE_LABEL} VAT`} action={<Badge tone={isPaidPlan(plan) ? 'success' : 'accent'}>{isPaidPlan(plan) ? tx('Active') : tx('Recommended')}</Badge>} />
           <div style={{ padding: 18, display: 'grid', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
               <div>
                 <p style={{ color: 'var(--text-primary)', fontSize: 30, fontWeight: 850 }}>NPR 1,499</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>{tx('per month, annual discount available')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>+ {VAT_RATE_LABEL} VAT = NPR {priceWithVat(1499).toLocaleString()}/mo</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>{tx('per month, annual discount available')}</p>
               </div>
               <Sparkles size={28} color="var(--accent)" />
             </div>
