@@ -1131,6 +1131,12 @@ def create_audit(workspace_id: str, user_name: str, action: str, module: str, de
 
 def platform_organizations() -> list[dict[str, Any]]:
     organizations: list[dict[str, Any]] = []
+    try:
+        workspace_count = collection("workspaces").count_documents({"deletedAt": {"$exists": False}})
+        logger.info(f"[PLATFORM_ORGS] Found {workspace_count} active workspaces in MongoDB")
+    except Exception as e:
+        logger.error(f"[PLATFORM_ORGS] Failed to count workspaces: {e}")
+    
     for workspace in collection("workspaces").find({"deletedAt": {"$exists": False}}).sort("createdAt", -1):
         try:
             workspace_id = workspace["id"]
@@ -1166,8 +1172,11 @@ def platform_organizations() -> list[dict[str, Any]]:
                     "joinedAt": str(workspace.get("createdAt", today_string()))[:10],
                 }
             )
+            logger.debug(f"[PLATFORM_ORGS] Processed workspace: {workspace.get('name', workspace_id)}")
         except Exception as exc:
-            logger.warning("Skipping workspace %s: %s", workspace.get("id", "unknown"), exc)
+            logger.warning(f"[PLATFORM_ORGS] Skipping workspace {workspace.get('id', 'unknown')}: {exc}")
+    
+    logger.info(f"[PLATFORM_ORGS] Returning {len(organizations)} organizations to super admin")
     return organizations
 
 
@@ -1386,6 +1395,8 @@ def create_workspace_with_owner(owner_name: str, owner_email: str, password_salt
         "updatedAt": now,
     }
     collection("workspaces").insert_one(workspace)
+    logger.info(f"[WORKSPACE] ✓ Inserted workspace {workspace_id} into MongoDB: {business_name}")
+    
     roles = create_default_roles(workspace_id)
     collection("businesses").insert_one(
         {
@@ -1403,6 +1414,8 @@ def create_workspace_with_owner(owner_name: str, owner_email: str, password_salt
             "updatedAt": now,
         }
     )
+    logger.info(f"[BUSINESS] ✓ Inserted business for workspace {workspace_id}")
+    
     collection("settings").insert_one({"workspaceId": workspace_id, **EMPTY_SETTINGS, "businessName": business_name})
     user = {
         "id": owner_id,
@@ -1426,6 +1439,8 @@ def create_workspace_with_owner(owner_name: str, owner_email: str, password_salt
         "updatedAt": now,
     }
     collection("users").insert_one(user)
+    logger.info(f"[USER] ✓ Inserted owner {owner_email} for workspace {workspace_id}")
+    
     create_audit(workspace_id, owner_name, "Created workspace", "Auth", f"{business_name} workspace was created.")
     return hydrate_user(user) or user
 
@@ -1497,8 +1512,11 @@ def register_user(data: dict[str, Any]) -> dict[str, Any]:
         raise AppError(409, "An account already exists for this email.")
     salt, digest = hash_password(password)
     try:
+        logger.info(f"[REGISTRATION] Starting registration for {email} with business {business_name}")
         user = create_workspace_with_owner(name, email, salt, digest, business_name)
+        logger.info(f"[REGISTRATION] ✓ Workspace created in MongoDB for {email} - workspace_id={user.get('workspaceId')}")
     except DuplicateKeyError as error:
+        logger.error(f"[REGISTRATION] ✗ DuplicateKeyError for {email}: {error}")
         raise AppError(409, "Workspace or email already exists.") from error
     return auth_response(user, create_session(user))
 

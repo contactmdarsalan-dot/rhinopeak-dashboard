@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Any
+import logging
 
 from django.conf import settings
 from pymongo import ASCENDING, DESCENDING, MongoClient
@@ -9,14 +10,26 @@ from pymongo.collection import Collection
 from pymongo.database import Database
 from pymongo.errors import OperationFailure
 
+logger = logging.getLogger(__name__)
+
 
 @lru_cache(maxsize=1)
 def mongo_client() -> MongoClient:
-    return MongoClient(settings.MONGO_URI, serverSelectionTimeoutMS=settings.MONGO_SERVER_SELECTION_TIMEOUT_MS)
+    logger.info(f"[MONGO] Connecting to {settings.MONGO_URI}")
+    try:
+        client = MongoClient(settings.MONGO_URI, serverSelectionTimeoutMS=settings.MONGO_SERVER_SELECTION_TIMEOUT_MS)
+        client.admin.command("ping")
+        logger.info("[MONGO] ✓ Successfully connected to MongoDB")
+        return client
+    except Exception as e:
+        logger.error(f"[MONGO] ✗ Failed to connect: {e}")
+        raise
 
 
 def mongo_db() -> Database:
-    return mongo_client()[settings.MONGO_DB_NAME]
+    db = mongo_client()[settings.MONGO_DB_NAME]
+    logger.debug(f"[MONGO] Using database: {settings.MONGO_DB_NAME}")
+    return db
 
 
 def collection(name: str) -> Collection:
@@ -24,7 +37,13 @@ def collection(name: str) -> Collection:
 
 
 def ping_mongo() -> dict[str, Any]:
-    return mongo_client().admin.command("ping")
+    try:
+        result = mongo_client().admin.command("ping")
+        logger.debug("[MONGO] Ping successful")
+        return result
+    except Exception as e:
+        logger.error(f"[MONGO] Ping failed: {e}")
+        raise
 
 get_database = mongo_db
 
