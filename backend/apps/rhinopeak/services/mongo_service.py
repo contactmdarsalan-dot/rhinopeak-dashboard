@@ -1132,39 +1132,42 @@ def create_audit(workspace_id: str, user_name: str, action: str, module: str, de
 def platform_organizations() -> list[dict[str, Any]]:
     organizations: list[dict[str, Any]] = []
     for workspace in collection("workspaces").find({"deletedAt": {"$exists": False}}).sort("createdAt", -1):
-        workspace_id = workspace["id"]
-        users = [strip_mongo_id(item) or {} for item in collection("users").find({"workspaceId": workspace_id})]
-        owner = next((item for item in users if item.get("role") == "Owner"), users[0] if users else None)
-        sales_entries = collection("records").count_documents({"workspaceId": workspace_id, "kind": "sales"})
-        record_count = collection("records").count_documents({"workspaceId": workspace_id})
-        open_tickets = [item for item in list_records(workspace_id, "support_tickets") if item.get("status") != "Resolved"]
-        last_seen = max((str(item.get("lastActive", "")) for item in users), default=workspace.get("createdAt", ""))
-        status = workspace.get("status", "Trial")
-        status_penalty = 55 if status == "Expired" else 45 if status == "Suspended" else 25 if status == "At Risk" else 0
-        health = max(0, min(100, 100 - len(open_tickets) * 12 - status_penalty))
-        billable = workspace.get("plan") == "pro" and status not in {"Expired", "Suspended"}
-        organizations.append(
-            {
-                "id": workspace_id,
-                "name": workspace.get("name", ""),
-                "owner": owner.get("name", "") if owner else "",
-                "email": owner.get("email", "") if owner else "",
-                "market": workspace.get("address") or "Unspecified",
-                "category": workspace.get("category") or "General",
-                "plan": workspace.get("plan", "free"),
-                "status": status,
-                "country": workspace.get("country", "NP"),
-                "timezone": workspace.get("timezone", "Asia/Kathmandu"),
-                "subscriptionStatus": workspace.get("subscriptionStatus", "trial"),
-                "mrr": 1499 if billable else 0,
-                "users": len(users),
-                "salesEntries": sales_entries,
-                "storageGb": round(record_count * 0.002, 3),
-                "healthScore": health,
-                "lastSeen": last_seen,
-                "joinedAt": str(workspace.get("createdAt", today_string()))[:10],
-            }
-        )
+        try:
+            workspace_id = workspace["id"]
+            users = [strip_mongo_id(item) or {} for item in collection("users").find({"workspaceId": workspace_id})]
+            owner = next((item for item in users if item.get("role") == "Owner"), users[0] if users else None)
+            sales_entries = collection("records").count_documents({"workspaceId": workspace_id, "kind": "sales"})
+            record_count = collection("records").count_documents({"workspaceId": workspace_id})
+            open_tickets = [item for item in list_records(workspace_id, "support_tickets") if item.get("status") != "Resolved"]
+            last_seen = max((str(item.get("lastActive", "")) for item in users), default=workspace.get("createdAt", ""))
+            status = workspace.get("status", "Trial")
+            status_penalty = 55 if status == "Expired" else 45 if status == "Suspended" else 25 if status == "At Risk" else 0
+            health = max(0, min(100, 100 - len(open_tickets) * 12 - status_penalty))
+            billable = workspace.get("plan") == "pro" and status not in {"Expired", "Suspended"}
+            organizations.append(
+                {
+                    "id": workspace_id,
+                    "name": workspace.get("name", ""),
+                    "owner": owner.get("name", "") if owner else "",
+                    "email": owner.get("email", "") if owner else "",
+                    "market": workspace.get("address") or "Unspecified",
+                    "category": workspace.get("category") or "General",
+                    "plan": workspace.get("plan", "free"),
+                    "status": status,
+                    "country": workspace.get("country", "NP"),
+                    "timezone": workspace.get("timezone", "Asia/Kathmandu"),
+                    "subscriptionStatus": workspace.get("subscriptionStatus", "trial"),
+                    "mrr": 1499 if billable else 0,
+                    "users": len(users),
+                    "salesEntries": sales_entries,
+                    "storageGb": round(record_count * 0.002, 3),
+                    "healthScore": health,
+                    "lastSeen": last_seen,
+                    "joinedAt": str(workspace.get("createdAt", today_string()))[:10],
+                }
+            )
+        except Exception as exc:
+            logger.warning("Skipping workspace %s: %s", workspace.get("id", "unknown"), exc)
     return organizations
 
 

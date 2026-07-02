@@ -34,6 +34,7 @@ export function usePlatformBootstrapQuery(accessToken?: string | null) {
     enabled: !!accessToken,
     staleTime: 30_000,
     gcTime: 5 * 60_000,
+    refetchInterval: 30_000,
     retry: 1,
   });
 }
