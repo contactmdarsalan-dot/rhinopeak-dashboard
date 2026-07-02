@@ -1138,24 +1138,83 @@ def platform_organizations() -> list[dict[str, Any]]:
         logger.error(f"[PLATFORM_ORGS] Failed to count workspaces: {e}")
     
     for workspace in collection("workspaces").find({"deletedAt": {"$exists": False}}).sort("createdAt", -1):
+        workspace_id = workspace.get("id", "unknown")
+        
+        # REQUIRED: These should always work; if they fail, we still include the workspace with defaults
         try:
-            workspace_id = workspace["id"]
             users = [strip_mongo_id(item) or {} for item in collection("users").find({"workspaceId": workspace_id})]
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to fetch users for workspace {workspace_id}: {exc}")
+            users = []
+        
+        # Build organization with defensive values
+        try:
             owner = next((item for item in users if item.get("role") == "Owner"), users[0] if users else None)
+            owner_name = owner.get("name", "") if owner else ""
+            owner_email = owner.get("email", "") if owner else ""
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to determine owner for workspace {workspace_id}: {exc}")
+            owner_name = ""
+            owner_email = ""
+        
+        # OPTIONAL: Sales entries count with fallback
+        try:
             sales_entries = collection("records").count_documents({"workspaceId": workspace_id, "kind": "sales"})
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to count sales entries for workspace {workspace_id}: {exc}")
+            sales_entries = 0
+        
+        # OPTIONAL: Record count with fallback
+        try:
             record_count = collection("records").count_documents({"workspaceId": workspace_id})
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to count records for workspace {workspace_id}: {exc}")
+            record_count = 0
+        
+        # OPTIONAL: Support tickets with fallback
+        try:
             open_tickets = [item for item in list_records(workspace_id, "support_tickets") if item.get("status") != "Resolved"]
-            last_seen = max((str(item.get("lastActive", "")) for item in users), default=workspace.get("createdAt", ""))
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to fetch support tickets for workspace {workspace_id}: {exc}")
+            open_tickets = []
+        
+        # OPTIONAL: Last seen calculation with fallback
+        try:
+            if users:
+                last_active_values = [str(item.get("lastActive", "")) for item in users if item.get("lastActive")]
+                last_seen = max(last_active_values, default=workspace.get("createdAt", ""))
+            else:
+                last_seen = workspace.get("createdAt", "")
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to calculate last seen for workspace {workspace_id}: {exc}")
+            last_seen = workspace.get("createdAt", "")
+        
+        # Calculate health score with error handling
+        try:
             status = workspace.get("status", "Trial")
             status_penalty = 55 if status == "Expired" else 45 if status == "Suspended" else 25 if status == "At Risk" else 0
             health = max(0, min(100, 100 - len(open_tickets) * 12 - status_penalty))
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to calculate health score for workspace {workspace_id}: {exc}")
+            status = workspace.get("status", "Trial")
+            health = 75  # neutral default health score
+        
+        # Determine billable status with error handling
+        try:
             billable = workspace.get("plan") == "pro" and status not in {"Expired", "Suspended"}
+            mrr = 1499 if billable else 0
+        except Exception as exc:
+            logger.warning(f"[PLATFORM_ORGS] Failed to determine billable status for workspace {workspace_id}: {exc}")
+            mrr = 0
+        
+        # Always append the organization with whatever data we could collect
+        try:
             organizations.append(
                 {
                     "id": workspace_id,
-                    "name": workspace.get("name", ""),
-                    "owner": owner.get("name", "") if owner else "",
-                    "email": owner.get("email", "") if owner else "",
+                    "name": workspace.get("name", "Unnamed"),
+                    "owner": owner_name,
+                    "email": owner_email,
                     "market": workspace.get("address") or "Unspecified",
                     "category": workspace.get("category") or "General",
                     "plan": workspace.get("plan", "free"),
@@ -1163,7 +1222,7 @@ def platform_organizations() -> list[dict[str, Any]]:
                     "country": workspace.get("country", "NP"),
                     "timezone": workspace.get("timezone", "Asia/Kathmandu"),
                     "subscriptionStatus": workspace.get("subscriptionStatus", "trial"),
-                    "mrr": 1499 if billable else 0,
+                    "mrr": mrr,
                     "users": len(users),
                     "salesEntries": sales_entries,
                     "storageGb": round(record_count * 0.002, 3),
@@ -1172,9 +1231,9 @@ def platform_organizations() -> list[dict[str, Any]]:
                     "joinedAt": str(workspace.get("createdAt", today_string()))[:10],
                 }
             )
-            logger.debug(f"[PLATFORM_ORGS] Processed workspace: {workspace.get('name', workspace_id)}")
+            logger.debug(f"[PLATFORM_ORGS] ✓ Included workspace: {workspace.get('name', workspace_id)} ({workspace_id})")
         except Exception as exc:
-            logger.error(f"[PLATFORM_ORGS] Skipping workspace {workspace.get('id', 'unknown')}: {exc}", exc_info=True)
+            logger.error(f"[PLATFORM_ORGS] Failed to construct organization object for workspace {workspace_id}: {exc}", exc_info=True)
     
     logger.info(f"[PLATFORM_ORGS] Returning {len(organizations)} organizations to super admin")
     return organizations
