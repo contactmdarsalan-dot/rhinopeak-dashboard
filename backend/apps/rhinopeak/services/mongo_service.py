@@ -1174,7 +1174,7 @@ def platform_organizations() -> list[dict[str, Any]]:
             )
             logger.debug(f"[PLATFORM_ORGS] Processed workspace: {workspace.get('name', workspace_id)}")
         except Exception as exc:
-            logger.warning(f"[PLATFORM_ORGS] Skipping workspace {workspace.get('id', 'unknown')}: {exc}")
+            logger.error(f"[PLATFORM_ORGS] Skipping workspace {workspace.get('id', 'unknown')}: {exc}", exc_info=True)
     
     logger.info(f"[PLATFORM_ORGS] Returning {len(organizations)} organizations to super admin")
     return organizations

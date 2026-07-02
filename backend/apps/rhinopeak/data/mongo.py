@@ -327,7 +327,7 @@ def ensure_indexes() -> None:
 def mongo_counts() -> dict[str, int]:
     db = mongo_db()
     return {
-        "workspaces": db.workspaces.count_documents({}),
+        "workspaces": db.workspaces.count_documents({"deletedAt": {"$exists": False}}),
         "users": db.users.count_documents({}),
         "roles": db.roles.count_documents({}),
         "businesses": db.businesses.count_documents({}),
