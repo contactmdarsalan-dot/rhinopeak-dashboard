@@ -147,7 +147,69 @@ export interface AuthResponse {
   bootstrap: BackendBootstrap;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api';
+/**
+ * API base URL resolution.
+ *
+ * Resolution order (best to worst):
+ *   1. NEXT_PUBLIC_API_URL env var (baked at build time)
+ *      - In Docker/Coolify production: should be "/api" (relative — works everywhere
+ *        because the browser resolves it against the current origin)
+ *      - For local dev: can be "http://localhost:8000/api"
+ *   2. Runtime override for stale build-time URLs:
+ *      - If the baked env var points to "localhost" but the browser is on a
+ *        different host (e.g. deployed domain), we override it to "/api".
+ *      - This catches the common Coolify/Docker mistake where NEXT_PUBLIC_API_URL
+ *        was set to "http://localhost:8000/api" at build time, making the app
+ *        unreachable from any other machine.
+ *   3. Auto-detect from window.location:
+ *      - If hostname is "localhost" or "127.0.0.1": use localhost:8000 (dev convenience)
+ *      - Otherwise (any deployed host): use "/api" relative — works on home Wi-Fi,
+ *        mobile data, café Wi-Fi, anywhere
+ *   4. Final fallback: "/api" relative
+ *
+ * Why this matters: if NEXT_PUBLIC_API_URL was missing during build and we fell
+ * back to "http://localhost:8000/api", the app worked on the developer's home
+ * machine but broke for any external user — because their browser tried to reach
+ * THEIR own machine's port 8000, not the server. Using a relative URL avoids that.
+ */
+function resolveApiBaseUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_API_URL;
+
+  // Server-side render: just return relative — browser will resolve against origin
+  if (typeof window === 'undefined') {
+    return fromEnv?.trim() || '/api';
+  }
+
+  const host = window.location.hostname;
+  const isLocalDev = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+
+  // Runtime override: if env var was baked in at build time pointing to localhost
+  // but we're running on a deployed host, the bundle is stale — use relative URL instead.
+  if (fromEnv?.trim()) {
+    const envUrl = fromEnv.trim();
+    const envPointsToLocal = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)/.test(envUrl);
+    if (envPointsToLocal && !isLocalDev) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          `[api] NEXT_PUBLIC_API_URL="${envUrl}" is baked into the build but the ` +
+          `browser is on "${host}". Overriding to "/api". Set NEXT_PUBLIC_API_URL ` +
+          `to "/api" in your Docker build args to silence this warning.`,
+        );
+      }
+      return '/api';
+    }
+    return envUrl;
+  }
+
+  if (isLocalDev) {
+    return 'http://localhost:8000/api';
+  }
+
+  // Any deployed host (rhinokhata.cloud, IP, sslip.io, etc): use relative URL
+  return '/api';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export interface PlatformAdminUser {
   id: string;

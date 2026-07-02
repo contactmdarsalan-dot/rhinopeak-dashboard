@@ -120,29 +120,20 @@ TEMPLATES: list[dict] = []
 WSGI_APPLICATION = "rhinopeak_backend.wsgi.application"
 ASGI_APPLICATION = "rhinopeak_backend.asgi.application"
 
-# ── Database Connection Pooling Configuration ─────────────────────────────
-# SECURITY & PERFORMANCE: Configure MongoDB connection pooling for production
+# ── Database Configuration ────────────────────────────────────────────────
+# Django ORM is no longer used for application data — all data lives in MongoDB
+# via the native PyMongo driver. This SQLite database handles Django's internal
+# tables (migrations, content types) that are required by the framework.
 DATABASES = {
     "default": {
-        "ENGINE": "django_mongodb_backend",
-        "NAME": MONGO_DB_NAME,
-        "CLIENT": {
-            "host": MONGO_URI,
-            "maxPoolSize": 50,  # Maximum number of connections in pool
-            "minPoolSize": 10,   # Minimum number of connections in pool
-            "maxIdleTimeMS": 30000,  # Close idle connections after 30 seconds
-            "serverSelectionTimeoutMS": MONGO_SERVER_SELECTION_TIMEOUT_MS,
-            "connectTimeoutMS": 10000,  # Connection timeout
-            "socketTimeoutMS": 45000,   # Socket timeout for operations
-            "retryWrites": True,        # Retry failed writes
-            "retryReads": True,         # Retry failed reads
-        },
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
 
 USE_TZ = True
 TIME_ZONE = "UTC"
-DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 APPEND_SLASH = False
 
 SESSION_TTL_MINUTES = int(os.environ.get("RHINOPEAK_SESSION_TTL_MINUTES", "60"))

@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
-from apps.rhinopeak.data.repositories import permissions_for_user, today_string
 from apps.rhinopeak.domain.errors import AppError
-from apps.rhinopeak.models import UserAccount, Workspace, WorkspaceRole
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -28,13 +26,16 @@ def require_email(email: str) -> str:
     return email
 
 
-def require_permission(user: UserAccount, permission: str) -> None:
-    if permission not in permissions_for_user(user):
-        raise AppError(403, f"Permission required: {permission}")
+def require_permission(user: dict[str, Any], permission: str) -> None:
+    # Delegate to mongo_service which has the PyMongo-based implementation
+    from apps.rhinopeak.services.mongo_service import require_permission as _rp
+    _rp(user, permission)
 
 
-def role_by_name(workspace: Workspace, name: str) -> WorkspaceRole | None:
-    return WorkspaceRole.objects.filter(workspace=workspace, name__iexact=name).first()
+def role_by_name(workspace_id: str, name: str) -> dict[str, Any] | None:
+    # Delegate to mongo_service which has the PyMongo-based implementation
+    from apps.rhinopeak.services.mongo_service import role_by_name as _rbn
+    return _rbn(workspace_id, name)
 
 
 def stock_status(stock: float, reorder_level: float) -> str:
@@ -63,6 +64,10 @@ def days_between(start: str, end: str) -> int:
         return (end_dt - start_dt).days
     except ValueError:
         return 0
+
+
+def today_string() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 def customer_segment(total_spent: float, orders: int, last_order: str) -> str:
