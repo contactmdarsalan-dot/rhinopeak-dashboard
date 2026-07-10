@@ -15,7 +15,7 @@ pydantic[email]>=2.7,<3.0
 google-auth>=2.29,<3.0
 
 # HTTP client (used by payment services)
-urllib3>=2.0,<3.0
+urllib3>=2.7.0,<3.0
 
 # PDF parsing & OCR
 pypdf>=5.0,<7.0
