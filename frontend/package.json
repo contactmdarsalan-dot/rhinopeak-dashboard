@@ -61,7 +61,7 @@
                             "tailwindcss":  "^4",
                             "typescript":  "^5",
                             "vitest":  "^4.1.9",
-                            "electron":  "^35.0.0",
+                            "electron":  "^43.1.0",
                             "electron-builder":  "^26.0.0",
                             "concurrently":  "^9.1.0",
                             "wait-on":  "^8.0.3"
