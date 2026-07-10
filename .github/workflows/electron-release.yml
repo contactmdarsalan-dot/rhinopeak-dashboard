@@ -76,7 +76,7 @@ jobs:
           echo "          notes="RhinoKhata desktop release ${{ github.ref_name }}"" >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: RhinoKhata ${{ github.ref_name }}
