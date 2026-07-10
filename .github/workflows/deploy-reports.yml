@@ -1,0 +1,30 @@
+name: Deploy QA Reports
+on:
+  workflow_run:
+    workflows: [Nightly Full Suite, Release Pipeline, PR Checks]
+    types: [completed]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-reports*'
+          path: artifacts/
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - run: pip install allure-pytest
+      - run: |
+          if [ -d "artifacts/allure-results" ]; then
+            allure generate artifacts/allure-results -o allure-report --clean
+            mv allure-report artifacts/
+          fi
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./artifacts
+          destination_dir: qa-reports/${{ github.event.workflow_run.id }}
+          keep_files: true

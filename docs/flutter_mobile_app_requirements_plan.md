@@ -1,7 +1,7 @@
-# RhinoPeak Flutter Mobile App Requirements And Implementation Plan
+# RhinoKhata Flutter Mobile App Requirements And Implementation Plan
 
 Date: May 20, 2026  
-Product: RhinoPeak Business Mobile App  
+Product: RhinoKhata Business Mobile App  
 Backend dependency: Django API + MongoDB at `/api`  
 Primary users: Tenant owners, managers, sales staff, inventory staff, accountants  
 Languages: English and Nepali  
@@ -9,7 +9,7 @@ Platforms: Android first, iOS-ready architecture
 
 ## Goal
 
-Create a production-quality Flutter mobile app for RhinoPeak Business Dashboard that uses the existing backend API, supports tenant-scoped data, works well for non-technical shop users, and provides fast daily workflows for sales, stock, customers, credit, expenses, and reports.
+Create a production-quality Flutter mobile app for RhinoKhata Business Dashboard that uses the existing backend API, supports tenant-scoped data, works well for non-technical shop users, and provides fast daily workflows for sales, stock, customers, credit, expenses, and reports.
 
 ## Requirements Gathered From Existing Product
 
@@ -318,7 +318,7 @@ More contains:
 ## Open Questions To Confirm Before Coding
 
 1. App package ID: should it be `com.rhinopeak.business`?
-2. App display name: `RhinoPeak Business` or `RhinoPeak Dashboard`?
+2. App display name: `RhinoKhata Business` or `RhinoKhata Dashboard`?
 3. First release target: Android only or Android and iOS?
 4. Offline writes: all modules or only quick sale/expense/stock?
 5. Receipt printing: system print/share only, or Bluetooth thermal printer support?

@@ -1,0 +1,190 @@
+industry: Education
+slug: education
+icon: GraduationCap
+color: "#6366F1"
+description: Schools, colleges, training centers, coaching institutes, and educational organizations
+
+core_modules:
+  - accounting
+  - students
+  - courses
+  - attendance
+  - fees
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - students
+  - courses
+  - classes
+  - attendance
+  - fees
+  - exams
+  - hr
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: total_students
+      title: Total Students
+      size: small
+    - component: today_attendance
+      title: Today's Attendance
+      size: small
+    - component: fee_collection
+      title: Fee Collection
+      size: small
+    - component: upcoming_exams
+      title: Upcoming Exams
+      size: small
+    - component: class_performance
+      title: Class Performance
+      size: medium
+    - component: enrollment_trend
+      title: Enrollment Trend
+      size: medium
+
+roles:
+  - name: Teacher
+    description: Class management, attendance, grading, student progress
+    permissions:
+      - dashboard.view
+      - students.view
+      - classes.view
+      - attendance.view
+      - attendance.manage
+      - exams.view
+      - exams.manage
+      - courses.view
+  - name: Accountant
+    description: Fee collection, expense management, financial reporting
+    permissions:
+      - dashboard.view
+      - fees.view
+      - fees.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - reports.view
+      - reports.generate
+      - students.view
+  - name: Principal / Admin
+    description: Full institutional management
+    permissions:
+      - dashboard.view
+      - students.view
+      - students.manage
+      - courses.view
+      - courses.manage
+      - classes.view
+      - classes.manage
+      - attendance.view
+      - exams.view
+      - exams.manage
+      - fees.view
+      - fees.manage
+      - hr.view
+      - hr.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: student_enrollment
+    name: Student Enrollment
+    description: New student registration and admission workflow
+    steps:
+      - name: Inquiry
+        action: record_inquiry
+        fields: [student_name, parent_name, contact, course]
+      - name: Application
+        action: submit_application
+        fields: [student_id, documents, previous_school]
+      - name: Admission
+        action: approve_admission
+        fields: [application_id, class, section]
+      - name: Fee Setup
+        action: configure_fees
+        fields: [student_id, fee_structure, discounts]
+      - name: Issue ID
+        action: issue_id_card
+        fields: [student_id, card_number, photo]
+
+inventory_categories:
+  - Textbooks
+  - Stationery
+  - Lab Equipment
+  - Sports Equipment
+  - Furniture
+  - IT Equipment
+
+recommended_plugins:
+  - slug: lms_integration
+    priority: 1
+  - slug: parent_portal
+    priority: 2
+  - slug: exam_management
+    priority: 3
+  - slug: whatsapp
+    priority: 4
+  - slug: analytics
+    priority: 5
+  - slug: library_management
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 0
+  invoice_prefix: EDU-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: attendance_report
+    name: Attendance Report
+    type: daily
+  - key: fee_collection
+    name: Fee Collection Report
+    type: weekly
+  - key: exam_results
+    name: Exam Results
+    type: monthly
+  - key: student_performance
+    name: Student Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Student Management
+  - Course Management
+  - Attendance Tracking
+  - Fee Management
+  - Exam Management
+  - Performance Analytics

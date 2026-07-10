@@ -1,0 +1,187 @@
+industry: Logistics & Fleet
+slug: logistics
+icon: Truck
+color: "#6366F1"
+description: Logistics companies, fleet operators, delivery services, and supply chain businesses
+
+core_modules:
+  - accounting
+  - inventory
+  - shipments
+  - fleet
+  - customers
+  - suppliers
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - shipments
+  - fleet
+  - vehicles
+  - drivers
+  - routes
+  - customers
+  - suppliers
+  - inventory
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_shipments
+      title: Active Shipments
+      size: small
+    - component: fleet_status
+      title: Fleet Status
+      size: small
+    - component: deliveries_today
+      title: Deliveries Today
+      size: small
+    - component: revenue
+      title: Revenue
+      size: small
+    - component: fleet_utilization
+      title: Fleet Utilization
+      size: medium
+    - component: delivery_performance
+      title: On-time Delivery
+      size: medium
+
+roles:
+  - name: Dispatcher
+    description: Route planning, shipment assignment, driver coordination
+    permissions:
+      - dashboard.view
+      - shipments.view
+      - shipments.manage
+      - fleet.view
+      - routes.view
+      - routes.manage
+      - drivers.view
+  - name: Driver
+    description: Delivery execution, vehicle inspection, POD capture
+    permissions:
+      - dashboard.view
+      - shipments.view
+      - fleet.view
+      - vehicles.view
+  - name: Fleet Manager
+    description: Full fleet and logistics management
+    permissions:
+      - dashboard.view
+      - shipments.view
+      - shipments.manage
+      - fleet.view
+      - fleet.manage
+      - vehicles.view
+      - vehicles.manage
+      - drivers.view
+      - drivers.manage
+      - routes.view
+      - routes.manage
+      - customers.view
+      - customers.manage
+      - inventory.view
+      - inventory.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: delivery_process
+    name: Delivery Process
+    description: End-to-end delivery management
+    steps:
+      - name: Receive Order
+        action: create_shipment
+        fields: [customer, pickup, dropoff, items]
+      - name: Assign Vehicle
+        action: assign_vehicle
+        fields: [shipment_id, vehicle_id, driver_id]
+      - name: Plan Route
+        action: optimize_route
+        fields: [shipment_id, stops, priority]
+      - name: Pickup
+        action: confirm_pickup
+        fields: [shipment_id, timestamp, photos]
+      - name: Deliver
+        action: confirm_delivery
+        fields: [shipment_id, signature, photos]
+      - name: Complete
+        action: mark_complete
+        fields: [shipment_id, notes, pod_document]
+
+inventory_categories:
+  - Packaging Materials
+  - Fuel & Lubricants
+  - Spare Parts
+  - Tires
+  - Safety Equipment
+
+recommended_plugins:
+  - slug: route_optimization
+    priority: 1
+  - slug: fleet_management
+    priority: 2
+  - slug: driver_app
+    priority: 3
+  - slug: pod_management
+    priority: 4
+  - slug: fuel_tracking
+    priority: 5
+  - slug: analytics
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: LOG-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: delivery_summary
+    name: Delivery Summary
+    type: daily
+  - key: fleet_report
+    name: Fleet Report
+    type: weekly
+  - key: fuel_consumption
+    name: Fuel Consumption
+    type: weekly
+  - key: driver_performance
+    name: Driver Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Shipment Tracking
+  - Fleet Management
+  - Route Optimization
+  - Driver Management
+  - POD Capture
+  - Fuel Tracking

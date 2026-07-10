@@ -1,0 +1,27 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: default
+    # Webhook URL - replace with your actual notification endpoint.
+    # For container-to-container communication, use the service name, not localhost.
+    # Example: http://webhook-service:9099/alerts
+    webhook_configs:
+      - url: http://webhook-service:9099/alerts
+        send_resolved: true
+
+  # Example Slack receiver - uncomment and configure:
+  # - name: slack-notifications
+  #   slack_configs:
+  #      - api_url: https://hooks.slack.com/services/PLACEHOLDER/PLACEHOLDER/PLACEHOLDER
+  #       channel: "#alerts"
+  #       send_resolved: true
+  #       title: '{{ template "slack.title" . }}'
+  #       text: '{{ template "slack.message" . }}'

@@ -2,289 +2,216 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/models/rhino_models.dart';
 import '../../../shared/widgets/api_detail_screen.dart';
-import '../../../shared/widgets/mobile_record_editor.dart';
 import '../../../shared/widgets/rp_widgets.dart';
 
-class SalesScreen extends ConsumerWidget {
+class SalesScreen extends ConsumerStatefulWidget {
   const SalesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bootstrap = ref.watch(appControllerProvider).bootstrap;
-    final sales = bootstrap?.sales ?? const [];
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return RpPage(
-      title: tr(ref, 'sales'),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverToBoxAdapter(
-            child: _SalesSummaryBanner(
-              helpText: tr(ref, 'easySaleHelp'),
-              orderLabel: tr(ref, 'orders'),
-              count: sales.length,
-              colorScheme: colorScheme,
-              isDark: isDark,
-            ),
-          ),
-        ),
-        if (sales.isEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
-            sliver: SliverToBoxAdapter(
-              child: _EmptyState(
-                icon: Icons.point_of_sale_outlined,
-                message: tr(ref, 'emptySales'),
-              ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
-            sliver: SliverList.builder(
-              itemCount: sales.length * 2 - 1,
-              itemBuilder: (context, index) {
-                if (index.isOdd) return const SizedBox(height: 12);
-                return _SaleCard(sale: sales[index ~/ 2]);
-              },
-            ),
-          ),
-      ],
-    );
-  }
+  ConsumerState<SalesScreen> createState() => _SalesScreenState();
 }
 
-class _SalesSummaryBanner extends StatelessWidget {
-  const _SalesSummaryBanner({
-    required this.helpText,
-    required this.orderLabel,
-    required this.count,
-    required this.colorScheme,
-    required this.isDark,
-  });
+class _SalesScreenState extends ConsumerState<SalesScreen> {
+  final _searchController = TextEditingController();
+  String _search = '';
+  String _filter = 'All';
 
-  final String helpText;
-  final String orderLabel;
-  final int count;
-  final ColorScheme colorScheme;
-  final bool isDark;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Sale> _filtered(List<Sale> sales) {
+    var result = sales;
+    if (_search.isNotEmpty) {
+      final q = _search.toLowerCase();
+      result = result.where((s) =>
+        s.customer.toLowerCase().contains(q) ||
+        s.products.toLowerCase().contains(q) ||
+        s.payment.toLowerCase().contains(q)
+      ).toList();
+    }
+    final now = DateTime.now();
+    final today = now.toIso8601String().substring(0, 10);
+    final weekStart = now.subtract(Duration(days: now.weekday - 1)).toIso8601String().substring(0, 10);
+    final monthStart = now.subtract(Duration(days: now.day - 1)).toIso8601String().substring(0, 7);
+    switch (_filter) {
+      case 'Today':
+        result = result.where((s) => s.date.startsWith(today)).toList();
+      case 'Week':
+        result = result.where((s) => s.date.compareTo(weekStart) >= 0).toList();
+      case 'Month':
+        result = result.where((s) => s.date.startsWith(monthStart)).toList();
+    }
+    return result;
+  }
+
+  void _showSaleDetail(Sale sale) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ApiDetailScreen(
+          title: trValue(ref, sale.customer),
+          entity: 'sales',
+          id: sale.id,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colorScheme.primary.withValues(alpha: isDark ? 0.2 : 0.1),
-            colorScheme.secondary.withValues(alpha: isDark ? 0.12 : 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colorScheme.primary.withValues(alpha: isDark ? 0.3 : 0.15),
-        ),
+    final bootstrap = ref.watch(appControllerProvider).bootstrap;
+    final allSales = bootstrap?.sales ?? const <Sale>[];
+    final sales = _filtered(allSales);
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (_) => _AddSaleSheet(),
+          );
+        },
+        child: const Icon(Icons.add_rounded),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: colorScheme.primary.withValues(alpha: 0.25),
-                width: 1.5,
-              ),
-            ),
-            child: Icon(
-              Icons.receipt_long_rounded,
-              color: colorScheme.primary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              helpText,
-              style: TextStyle(
-                fontSize: 13,
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
-                height: 1.35,
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: colorScheme.primary,
-                  letterSpacing: 0,
-                ),
-              ),
-              Text(
-                orderLabel,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SaleCard extends ConsumerWidget {
-  const _SaleCard({required this.sale});
-
-  final Sale sale;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return RpCard(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ApiDetailScreen(
-              title: trValue(ref, sale.customer),
-              entity: 'sales',
-              id: sale.id,
-            ),
-          ),
-        );
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(
-                    alpha: isDark ? 0.12 : 0.08,
+      body: RpPage(
+        title: tr(ref, 'sales'),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spSm, AppTheme.spLg, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  SearchBarWidget(
+                    controller: _searchController,
+                    hint: '${tr(ref, 'search')}...',
+                    onChanged: (v) => setState(() => _search = v),
+                    onClear: () {
+                      _searchController.clear();
+                      setState(() => _search = '');
+                    },
                   ),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  size: 16,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      trValue(ref, sale.customer),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      trProductList(ref, sale.products),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.8,
-                        ),
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                money(sale.amount),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: colorScheme.primary,
-                  letterSpacing: 0,
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Actions',
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    showMobileRecordEditor(
-                      context,
-                      ref,
-                      entity: 'sales',
-                      title: trValue(ref, sale.customer),
-                      initial: _saleRecord(sale),
-                    );
-                  }
-                  if (value == 'delete') {
-                    _confirmDeleteSale(context, ref, sale);
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit_outlined, size: 18),
-                        SizedBox(width: 10),
-                        Text('Edit'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete_outline, size: 18),
-                        SizedBox(width: 10),
-                        Text('Delete'),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: AppTheme.spSm),
                 ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _StatusTag(
-                label: trValue(ref, sale.payment),
-                type: _TagType.payment,
-              ),
-              _StatusTag(
-                label: trValue(ref, sale.status),
-                type: sale.status == 'Completed'
-                    ? _TagType.success
-                    : _TagType.danger,
-              ),
-              _StatusTag(label: shortDate(sale.date), type: _TagType.muted),
-            ],
+          SliverToBoxAdapter(
+            child: FilterChips(
+              items: ['All', 'Today', 'Week', 'Month'],
+              selected: _filter,
+              onSelected: (v) => setState(() => _filter = v),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spMd, AppTheme.spLg, 120),
+            sliver: sales.isEmpty
+                ? SliverToBoxAdapter(
+                    child: EmptyState(
+                      icon: Icons.point_of_sale_outlined,
+                      title: tr(ref, 'emptySales'),
+                    ),
+                  )
+                : SliverList.builder(
+                    itemCount: sales.length,
+                    itemBuilder: (_, i) {
+                      final sale = sales[i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppTheme.spMd),
+                        child: RpCard(
+                          onTap: () => _showSaleDetail(sale),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(9),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primary.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.person_outline_rounded,
+                                      size: AppTheme.spLg,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppTheme.spMd),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          trValue(ref, sale.customer),
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          trValue(ref, sale.products),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppTheme.spSm),
+                                  Text(
+                                    money(sale.amount),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                      color: scheme.primary,
+                                      letterSpacing: 0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppTheme.spMd),
+                              Wrap(
+                                spacing: AppTheme.spSm,
+                                runSpacing: AppTheme.spXs,
+                                children: [
+                                  StatusBadge(status: sale.payment),
+                                  StatusBadge(status: sale.status),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: scheme.onSurfaceVariant.withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Text(
+                                      shortDate(sale.date),
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -292,145 +219,115 @@ class _SaleCard extends ConsumerWidget {
   }
 }
 
-enum _TagType { payment, success, danger, muted }
-
-class _StatusTag extends StatelessWidget {
-  const _StatusTag({required this.label, required this.type});
-
-  final String label;
-  final _TagType type;
-
+class _AddSaleSheet extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final Color baseColor;
-    switch (type) {
-      case _TagType.payment:
-        baseColor = colorScheme.primary;
-      case _TagType.success:
-        baseColor = const Color(0xFF10B981);
-      case _TagType.danger:
-        baseColor = const Color(0xFFEF4444);
-      case _TagType.muted:
-        baseColor = colorScheme.onSurfaceVariant;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: isDark ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: baseColor.withValues(alpha: isDark ? 0.3 : 0.2),
-          width: 1,
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: baseColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.2,
-        ),
-      ),
-    );
-  }
+  ConsumerState<_AddSaleSheet> createState() => _AddSaleSheetState();
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.icon, required this.message});
+class _AddSaleSheetState extends ConsumerState<_AddSaleSheet> {
+  final _customerCtrl = TextEditingController();
+  final _amountCtrl = TextEditingController();
+  String _payment = 'Cash';
+  final _productsCtrl = TextEditingController();
+  bool _saving = false;
 
-  final IconData icon;
-  final String message;
+  @override
+  void dispose() {
+    _customerCtrl.dispose();
+    _amountCtrl.dispose();
+    _productsCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      height: MediaQuery.of(context).size.height * 0.65,
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: isDark ? 0.15 : 0.35,
-          ),
-          width: 1,
-        ),
+        color: scheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radius3xl)),
       ),
       child: Column(
         children: [
+          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(
-                alpha: isDark ? 0.12 : 0.07,
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 32,
-              color: colorScheme.primary.withValues(alpha: 0.6),
-            ),
+            width: 40, height: 4,
+            decoration: BoxDecoration(color: scheme.outlineVariant, borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 16),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-              fontSize: 14,
-              height: 1.4,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spLg),
+            child: Text(
+              tr(ref, 'addSale'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ),
+          const Divider(height: 20),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(AppTheme.spLg),
+              children: [
+                RpField(
+                  label: tr(ref, 'customerName'),
+                  child: TextField(
+                    controller: _customerCtrl,
+                    decoration: const InputDecoration(hintText: 'Walk-in customer'),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spMd),
+                RpField(
+                  label: tr(ref, 'products'),
+                  child: TextField(
+                    controller: _productsCtrl,
+                    decoration: const InputDecoration(hintText: 'Item1 x2, Item2 x1'),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spMd),
+                RpField(
+                  label: tr(ref, 'amount'),
+                  child: TextField(
+                    controller: _amountCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(prefixText: 'NPR '),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spMd),
+                RpField(
+                  label: tr(ref, 'payment'),
+                  child: DropdownButtonFormField<String>(
+                    value: _payment,
+                    items: ['Cash', 'Credit', 'Online', 'Bank']
+                        .map((p) => DropdownMenuItem(value: p, child: Text(trValue(ref, p))))
+                        .toList(),
+                    onChanged: (v) => setState(() => _payment = v ?? 'Cash'),
+                    decoration: const InputDecoration(),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spXl),
+                RpButton(
+                  label: tr(ref, 'save'),
+                  expanded: true,
+                  loading: _saving,
+                  onPressed: _saving ? null : () async {
+                    setState(() => _saving = true);
+                    await ref.read(appControllerProvider.notifier).createSale({
+                      'customer': _customerCtrl.text.isEmpty ? 'Walk-in customer' : _customerCtrl.text,
+                      'products': _productsCtrl.text,
+                      'amount': num.tryParse(_amountCtrl.text) ?? 0,
+                      'payment': _payment,
+                      'status': 'Completed',
+                      'date': DateTime.now().toIso8601String(),
+                    });
+                    if (mounted) Navigator.of(context).pop();
+                  },
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
-}
-
-Map<String, dynamic> _saleRecord(Sale sale) {
-  return {
-    'id': sale.id,
-    'customer': sale.customer,
-    'products': sale.products,
-    'amount': sale.amount,
-    'payment': sale.payment,
-    'status': sale.status,
-    'date': sale.date,
-  };
-}
-
-Future<void> _confirmDeleteSale(
-  BuildContext context,
-  WidgetRef ref,
-  Sale sale,
-) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Delete sale?'),
-      content: Text(
-        '${tr(ref, 'deleteRecordBody')}\n\n${trValue(ref, sale.customer)}',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Delete'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true) return;
-  await ref.read(appControllerProvider.notifier).deleteRecord('sales', sale.id);
 }

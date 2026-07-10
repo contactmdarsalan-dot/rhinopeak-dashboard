@@ -1,0 +1,198 @@
+  recordCapitalIntroduction: (amount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to record capital introductions.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Capital',
+      sourceId: 'CAP-' + makeId(''),
+      memo: "Capital Introduction: " + note + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: amount, credit: 0 },
+        { accountId: 'acct-capital-intro', accountName: 'Capital Introductions', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Capital introduction', 'Accounting', "" + amount + " capital introduced: " + note, { amount, entityType: 'Capital', entityId: je.id }),
+      lastNotice: "Capital introduction of " + amount + " recorded.",
+    }));
+    return true;
+  },
+
+  recordOwnerDrawings: (amount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to record owner drawings.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Drawings',
+      sourceId: 'DRW-' + makeId(''),
+      memo: "Owner Drawings: " + note + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-drawings', accountName: 'Drawings', debit: amount, credit: 0 },
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Owner drawings', 'Accounting', "" + amount + " withdrawn: " + note, { amount, entityType: 'Drawings', entityId: je.id }),
+      lastNotice: "Owner drawings of " + amount + " recorded.",
+    }));
+    return true;
+  },
+
+  postInterestAccrual: (amount, note, date) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to post interest accruals.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Accrual',
+      sourceId: 'INT-' + makeId(''),
+      memo: "Interest Accrual: " + note + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-interest-expense', accountName: 'Interest Expense', debit: amount, credit: 0 },
+        { accountId: 'acct-interest-payable', accountName: 'Interest Payable', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Interest accrual', 'Accounting', "Interest accrued: " + note + " (" + amount + ")", { amount, entityType: 'Accrual', entityId: je.id }),
+      lastNotice: "Interest accrual of " + amount + " posted.",
+    }));
+    return true;
+  },
+
+  postGeneralAccrual: (expenseName, amount, date) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to post accruals.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Accrual',
+      sourceId: 'ACR-' + makeId(''),
+      memo: "General Accrual: " + expenseName + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-expenses', accountName: 'Operating Expenses', debit: amount, credit: 0 },
+        { accountId: 'acct-accrued-liability', accountName: 'Accrued Liabilities', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'General accrual', 'Accounting', "Accrued expense: " + expenseName + " (" + amount + ")", { amount, entityType: 'Accrual', entityId: je.id }),
+      lastNotice: "Accrual for " + expenseName + " of " + amount + " posted.",
+    }));
+    return true;
+  },
+
+  recordLoanReceived: (amount, fromParty, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to record loans.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Loan',
+      sourceId: 'LOAN-' + makeId(''),
+      memo: "Loan Received: " + note + " from " + fromParty + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-cash', accountName: 'Cash / Bank', debit: amount, credit: 0 },
+        { accountId: 'acct-loan-payable', accountName: 'Loan Payable', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Loan received', 'Accounting', "Loan of " + amount + " received from " + fromParty + ": " + note, { amount, entityType: 'Loan', entityId: je.id }),
+      lastNotice: "Loan of " + amount + " from " + fromParty + " recorded.",
+    }));
+    return true;
+  },
+
+  recordLoanPayment: (principalAmount, interestAmount, loanParty, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to record loan payments.' });
+      return false;
+    }
+    if (principalAmount <= 0 && interestAmount <= 0) return false;
+    const lines = [];
+    if (principalAmount > 0) {
+      lines.push({ accountId: 'acct-loan-payable', accountName: 'Loan Payable', debit: principalAmount, credit: 0 });
+    }
+    if (interestAmount > 0) {
+      lines.push({ accountId: 'acct-interest-expense', accountName: 'Interest Expense', debit: interestAmount, credit: 0 });
+    }
+    const total = principalAmount + interestAmount;
+    lines.push({ accountId: 'acct-cash', accountName: 'Cash / Bank', debit: 0, credit: total });
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Loan',
+      sourceId: 'LOANPMT-' + makeId(''),
+      memo: "Loan Payment: " + note + " to " + loanParty + " (principal: " + principalAmount + ", interest: " + interestAmount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines,
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Loan payment', 'Accounting', "Loan payment of " + total + " to " + loanParty + ": " + note, { amount: total, entityType: 'Loan', entityId: je.id }),
+      lastNotice: "Loan payment of " + total + " to " + loanParty + " recorded.",
+    }));
+    return true;
+  },
+
+  recordBadDebt: (customerName, amount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting permission to record bad debts.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'BadDebt',
+      sourceId: 'BD-' + makeId(''),
+      memo: "Bad Debt: " + customerName + " - " + note + " (" + amount + ")",
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { a

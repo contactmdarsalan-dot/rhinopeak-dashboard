@@ -26,7 +26,7 @@ class AppStrings {
 
   static const Map<String, Map<String, String>> _strings = {
     'en': {
-      'appName': 'RhinoPeak Business',
+      'appName': 'RhinoKhata Business',
       'loginTitle': 'Log in to your workspace',
       'registerTitle': 'Create your workspace',
       'loginSubtitle':
@@ -60,7 +60,7 @@ class AppStrings {
       'aiAssistant': 'AI assistant',
       'aiAssistantHelp': 'Ask business questions or create safe draft actions.',
       'assistantWelcome':
-          'Hello! I am your RhinoPeak AI assistant. Ask about sales, expenses, stock, customer balance, or create a safe draft action.',
+          'Hello! I am your RhinoKhata AI assistant. Ask about sales, expenses, stock, customer balance, or create a safe draft action.',
       'assistantInputHint': 'Ask or type a command...',
       'assistantSuggestionRevenue': 'Revenue today',
       'assistantSuggestionExpense': 'Add expense',
@@ -118,6 +118,7 @@ class AppStrings {
       'selectTemplateToSimulate':
           'Select a receipt template to simulate mobile capture',
       'simulatedView': 'Simulated Camera Viewfinder',
+      'cameraView': 'Camera Viewfinder',
       'customGptNotes':
           'Parsed & structured by custom character-level GPT model.',
       'addProduct': 'Add product',
@@ -222,6 +223,14 @@ class AppStrings {
       'remindersModuleHelp': 'Payment follow-ups and reminder history',
       'reportsModuleHelp': 'Sales, stock, tax, and profit reports',
       'billingModuleHelp': 'Plan, invoices, and upgrade',
+      'integrations': 'Integrations',
+      'integrationsModuleHelp': 'Connect eSewa, Stripe, WhatsApp, and RFID hardware.',
+      'deviceHub': 'IoT Device Hub',
+      'deviceHubModuleHelp': 'Monitor smartphone GPS, accelerometer, battery and BLE beacons.',
+      'subscription': 'Subscription',
+      'subscriptionModuleHelp': 'Manage billing tiers and payment checkouts.',
+      'biAnalytics': 'BI & Analytics',
+      'biAnalyticsHelp': 'AI forecasted demand, sales trends, and inventory health.',
       'teamModuleHelp': 'Users, roles, and permissions',
       'auditModuleHelp': 'Track every important action',
       'syncModuleHelp': 'Offline and device sync activity',
@@ -372,6 +381,16 @@ class AppStrings {
       'Prefers FonePay.': 'Prefers FonePay.',
       'No related records yet. New sales, payments, stock logs, and documents will appear here.':
           'No related records yet. New sales, payments, stock logs, and documents will appear here.',
+      // Onboarding
+      'onboardingSkip': 'Skip',
+      'onboardingTitle1': 'RhinoKhata Business OS',
+      'onboardingSubtitle1': 'An enterprise-grade business intelligence and operations platform designed for real-time control.',
+      'onboardingTitle2': 'AI OCR Bill Scanner',
+      'onboardingSubtitle2': 'Automatically extract inventory, cost prices, suppliers, and tax rates directly from receipts with zero manual data entry.',
+      'onboardingTitle3': 'Mobile-First IoT Node',
+      'onboardingSubtitle3': 'Transform your smartphone into an active IoT edge node. Streams live GPS, motion vectors, and local camera scans directly to your business feed.',
+      'getStarted': 'Get Started',
+      'next': 'Next',
     },
     'ne': {
       'appName': 'राइनोपिक बिजनेस',
@@ -409,7 +428,7 @@ class AppStrings {
       'aiAssistantHelp':
           'व्यवसायका प्रश्न सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
       'assistantWelcome':
-          'नमस्ते! म तपाईंको RhinoPeak AI सहायक हुँ। बिक्री, खर्च, स्टक, ग्राहक बाँकी सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
+          'नमस्ते! म तपाईंको RhinoKhata AI सहायक हुँ। बिक्री, खर्च, स्टक, ग्राहक बाँकी सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
       'assistantInputHint': 'प्रश्न वा काम लेख्नुहोस्...',
       'assistantSuggestionRevenue': 'आजको आम्दानी',
       'assistantSuggestionExpense': 'खर्च थप्नुहोस्',
@@ -468,6 +487,7 @@ class AppStrings {
       'selectTemplateToSimulate':
           'मोबाइल स्क्यान सिमुलेट गर्न रसिद नमुना छान्नुहोस्',
       'simulatedView': 'सिमुलेटेड क्यामेरा भ्युफाइन्डर',
+      'cameraView': 'Camera Viewfinder',
       'customGptNotes': 'कस्टम क्यारेक्टर-स्तर GPT मोडेल द्वारा संरचित।',
       'addProduct': 'सामान थप्नुहोस्',
       'addCategory': 'वर्ग थप्नुहोस्',
@@ -571,6 +591,14 @@ class AppStrings {
       'remindersModuleHelp': 'भुक्तानी फलोअप र सम्झना इतिहास',
       'reportsModuleHelp': 'बिक्री, स्टक, कर र नाफा रिपोर्ट',
       'billingModuleHelp': 'योजना, बिल र अपग्रेड',
+      'integrations': 'एकीकरण (Integrations)',
+      'integrationsModuleHelp': 'ईसेवा, स्ट्राइप, ह्वाट्सएप र RFID स्क्यानरहरू लिङ्क गर्नुहोस्।',
+      'deviceHub': 'IoT डिभाइस हब',
+      'deviceHubModuleHelp': 'स्मार्टफोनको GPS, एक्सिलेरोमिटर, ब्याट्री र BLE बिकनहरू हेर्नुहोस्।',
+      'subscription': 'योजना र अपग्रेड',
+      'subscriptionModuleHelp': 'बिलिङ योजनाहरू र भुक्तानी व्यवस्थापन गर्नुहोस्।',
+      'biAnalytics': 'BI र विश्लेषण',
+      'biAnalyticsHelp': 'मागको AI पूर्वानुमान र स्टक स्वास्थ्य विश्लेषण।',
       'teamModuleHelp': 'प्रयोगकर्ता, भूमिका र अनुमति',
       'auditModuleHelp': 'हरेक महत्वपूर्ण काम ट्र्याक गर्नुहोस्',
       'syncModuleHelp': 'अफलाइन र डिभाइस सिंक गतिविधि',
@@ -721,6 +749,16 @@ class AppStrings {
       'Prefers FonePay.': 'FonePay रुचाउँछ।',
       'No related records yet. New sales, payments, stock logs, and documents will appear here.':
           'अहिलेसम्म सम्बन्धित रेकर्ड छैन। नयाँ बिक्री, भुक्तानी, स्टक लग र कागजात यहाँ देखिन्छन्।',
+      // Onboarding
+      'onboardingSkip': 'छोड्नुहोस्',
+      'onboardingTitle1': 'राइनोखाता बिजनेस ओएस',
+      'onboardingSubtitle1': 'रियल-टाइम नियन्त्रणका लागि डिजाइन गरिएको इन्टरप्राइज-ग्रेड बिजनेस इन्टेलिजेन्स र सञ्चालन प्लेटफर्म।',
+      'onboardingTitle2': 'एआई ओसीआर बिल स्क्यानर',
+      'onboardingSubtitle2': 'रसिदबाट स्टक, लागत मूल्य, सप्लायर र कर दर स्वचालित रूपमा निकाल्नुहोस्।',
+      'onboardingTitle3': 'मोबाइल-फर्स्ट आइओटी नोड',
+      'onboardingSubtitle3': 'आफ्नो स्मार्टफोनलाई सक्रिय IoT एज नोडमा रूपान्तरण गर्नुहोस्। GPS, मोशन भेक्टर, र क्यामेरा सिधै व्यवसाय फिडमा स्ट्रिम गर्नुहोस्।',
+      'getStarted': 'सुरु गर्नुहोस्',
+      'next': 'अर्को',
     },
   };
 }

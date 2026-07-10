@@ -1,4 +1,4 @@
-# RhinoPeak Custom GPT Model Accuracy And Training Report
+# RhinoKhata Custom GPT Model Accuracy And Training Report
 
 Date: May 22, 2026  
 Feature area: Smart Bill Scanner / AI document intelligence  
@@ -11,7 +11,7 @@ The current custom GPT service is useful as an experimental local transformer, b
 I improved the model service in two practical ways:
 
 - Added Devanagari vocabulary support so Nepali text is no longer dropped before the transformer pass.
-- Added optional trained checkpoint loading through `RHINOPEAK_GPT_CHECKPOINT`.
+- Added optional trained checkpoint loading through `RhinoKhata_GPT_CHECKPOINT`.
 
 Current controlled OCR-text evaluation passes 100% on the repo sample set, but this is not the same as 99% real-world photo accuracy. Real-world accuracy must be measured on labeled receipt/invoice images from actual mobile captures.
 
@@ -38,7 +38,7 @@ Model architecture:
 | Embedding size | 64 |
 | Context length | 256 characters |
 | Device | CPU |
-| Checkpoint support | Added through `RHINOPEAK_GPT_CHECKPOINT` |
+| Checkpoint support | Added through `RhinoKhata_GPT_CHECKPOINT` |
 | Nepali character support | Added Devanagari vocabulary |
 
 Important conclusion:
@@ -55,7 +55,7 @@ Command:
 
 ```powershell
 cd backend
-python manage.py test apps.rhinopeak.tests.test_gpt_model_accuracy --verbosity 1
+python manage.py test apps.rhinokhata.tests.test_gpt_model_accuracy --verbosity 1
 ```
 
 Result:
@@ -79,7 +79,7 @@ These are controlled OCR text samples. They do not measure camera blur, shadows,
 
 ## Real Online Datasets Found
 
-| Dataset / Source | What It Provides | Use In RhinoPeak | Notes |
+| Dataset / Source | What It Provides | Use In RhinoKhata | Notes |
 | --- | --- | --- | --- |
 | [ICDAR 2019 SROIE paper](https://arxiv.org/abs/2103.10213) | Scanned receipt OCR and key information extraction benchmark with 1000 annotated receipt images | Baseline receipt OCR and key field extraction | Good starting point for vendor/date/total extraction |
 | [ICDAR 2019 SROIE challenge page](https://rrc.cvc.uab.es/?ch=13&com=news&id=75&view=data) | Competition source for receipt OCR tasks | Dataset access and challenge definitions | Check registration and license terms before production use |
@@ -116,7 +116,7 @@ Image / PDF
   -> preprocessing
   -> OCR engine
   -> layout-aware extraction model
-  -> RhinoPeak validation rules
+  -> RhinoKhata validation rules
   -> editable review screen
   -> database save + PDF/document record
 ```
@@ -174,7 +174,7 @@ Every dataset should be converted into this format:
 
 ### Phase 2: Baseline Evaluation
 
-1. Run current RhinoPeak parser on every OCR text sample.
+1. Run current RhinoKhata parser on every OCR text sample.
 2. Measure field exact match, numeric tolerance, item line F1, and document-level success.
 3. Store failure categories: vendor miss, date miss, VAT mismatch, table item miss, OCR noise.
 
@@ -293,7 +293,7 @@ Every prediction should record:
 {
   "ocrProvider": "google_vision",
   "ocrModelVersion": "api-2026-05",
-  "extractorProvider": "rhinopeak_local",
+  "extractorProvider": "RhinoKhata_local",
   "extractorModelVersion": "gpt-receipt-v0.1.0",
   "checkpointSha256": "..."
 }
@@ -311,7 +311,7 @@ Required safeguards:
 - Do not allow workspace users to upload model files.
 - Use a fixed model directory such as `backend/runtime/models/`.
 - Verify checksum before loading.
-- Keep `RHINOPEAK_GPT_CHECKPOINT` as an ops-only environment variable.
+- Keep `RhinoKhata_GPT_CHECKPOINT` as an ops-only environment variable.
 
 ### 7. Baseline Comparison
 
@@ -400,7 +400,7 @@ For Nepal workflows, add validation for:
 
 ## Voice AI Assistant Addendum
 
-The next custom GPT direction is a workflow assistant, not a general chatbot. Voice should first become a transcript, then the backend should convert that transcript into a safe RhinoPeak action draft.
+The next custom GPT direction is a workflow assistant, not a general chatbot. Voice should first become a transcript, then the backend should convert that transcript into a safe RhinoKhata action draft.
 
 New implementation reference:
 

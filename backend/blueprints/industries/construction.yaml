@@ -1,0 +1,221 @@
+industry: Construction
+slug: construction
+icon: HardHat
+color: "#F97316"
+description: Construction companies, contractors, builders, and infrastructure developers
+
+core_modules:
+  - accounting
+  - inventory
+  - projects
+  - hr
+  - suppliers
+  - equipment
+  - purchases
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - projects
+  - project_planning
+  - boq
+  - site_photos
+  - attendance
+  - equipment
+  - suppliers
+  - purchases
+  - inventory
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_projects
+      title: Active Projects
+      size: small
+    - component: budget_vs_actual
+      title: Budget vs Actual
+      size: small
+    - component: material_alerts
+      title: Material Alerts
+      size: small
+    - component: site_attendance
+      title: Site Attendance
+      size: small
+    - component: project_timeline
+      title: Project Timeline
+      size: medium
+    - component: cost_breakdown
+      title: Cost Breakdown
+      size: medium
+
+roles:
+  - name: Site Supervisor
+    description: Daily site operations, labor management, material tracking
+    permissions:
+      - dashboard.view
+      - projects.view
+      - attendance.view
+      - attendance.manage
+      - inventory.view
+      - inventory.manage
+      - site_photos.view
+      - site_photos.manage
+  - name: Project Manager
+    description: Full project planning, budgeting, and execution
+    permissions:
+      - dashboard.view
+      - projects.view
+      - projects.manage
+      - boq.view
+      - boq.manage
+      - project_planning.view
+      - project_planning.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - equipment.view
+      - equipment.manage
+      - attendance.view
+      - team.view
+      - reports.view
+      - reports.generate
+  - name: Store Keeper
+    description: Material receipt, storage, and issuance
+    permissions:
+      - dashboard.view
+      - inventory.view
+      - inventory.manage
+      - purchases.view
+      - suppliers.view
+      - equipment.view
+  - name: Construction Manager
+    description: Full operational and financial management
+    permissions:
+      - dashboard.view
+      - projects.view
+      - projects.manage
+      - boq.view
+      - boq.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - equipment.view
+      - equipment.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: project_execution
+    name: Project Execution
+    description: End-to-end construction project workflow
+    steps:
+      - name: Create Project
+        action: create_project
+        fields: [project_name, budget, timeline]
+      - name: Create BOQ
+        action: create_boq
+        fields: [project_id, items, quantities, rates]
+      - name: Procure Materials
+        action: create_purchase_order
+        fields: [project_id, items, supplier]
+      - name: Track Progress
+        action: update_progress
+        fields: [project_id, milestone, completion_percent]
+      - name: Site Inspection
+        action: site_inspection
+        fields: [project_id, photos, notes, inspector]
+      - name: Complete Project
+        action: complete_project
+        fields: [project_id, handover_notes]
+
+inventory_categories:
+  - Cement & Concrete
+  - Steel & Reinforcement
+  - Bricks & Blocks
+  - Sand & Aggregates
+  - Timber
+  - Plumbing
+  - Electrical
+  - Finishing Materials
+  - Tools & Equipment
+  - Safety Gear
+
+recommended_plugins:
+  - slug: boq_management
+    priority: 1
+  - slug: project_planning
+    priority: 2
+  - slug: site_photos
+    priority: 3
+  - slug: attendance
+    priority: 4
+  - slug: fleet_management
+    priority: 5
+  - slug: material_forecast
+    priority: 6
+  - slug: tender_management
+    priority: 7
+  - slug: subcontractor
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: CNS-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: project_status
+    name: Project Status Report
+    type: weekly
+  - key: budget_vs_actual
+    name: Budget vs Actual
+    type: weekly
+  - key: material_consumption
+    name: Material Consumption
+    type: weekly
+  - key: equipment_utilization
+    name: Equipment Utilization
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Project Management
+  - BOQ Management
+  - Site Progress Tracking
+  - Material Management
+  - Equipment Tracking
+  - Contractor Management

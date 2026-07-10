@@ -1,0 +1,190 @@
+industry: Real Estate
+slug: real-estate
+icon: Building
+color: "#F97316"
+description: Real estate agencies, property developers, brokers, and property managers
+
+core_modules:
+  - accounting
+  - customers
+  - properties
+  - listings
+  - deals
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - properties
+  - listings
+  - clients
+  - deals
+  - commissions
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_listings
+      title: Active Listings
+      size: small
+    - component: pending_deals
+      title: Pending Deals
+      size: small
+    - component: this_month_revenue
+      title: This Month Revenue
+      size: small
+    - component: client_inquiries
+      title: Client Inquiries
+      size: small
+    - component: sales_pipeline
+      title: Sales Pipeline
+      size: medium
+    - component: commission_forecast
+      title: Commission Forecast
+      size: medium
+
+roles:
+  - name: Agent
+    description: Property listings, client management, deal execution
+    permissions:
+      - dashboard.view
+      - properties.view
+      - properties.manage
+      - listings.view
+      - listings.manage
+      - clients.view
+      - clients.manage
+      - deals.view
+      - deals.manage
+  - name: Broker
+    description: Deal oversight, commission management, team leadership
+    permissions:
+      - dashboard.view
+      - properties.view
+      - properties.manage
+      - listings.view
+      - listings.manage
+      - clients.view
+      - clients.manage
+      - deals.view
+      - deals.manage
+      - commissions.view
+      - reports.view
+      - reports.generate
+      - team.view
+  - name: Real Estate Admin
+    description: Full agency management
+    permissions:
+      - dashboard.view
+      - properties.view
+      - properties.manage
+      - listings.view
+      - listings.manage
+      - clients.view
+      - clients.manage
+      - deals.view
+      - deals.manage
+      - commissions.view
+      - commissions.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: property_deal
+    name: Property Deal Process
+    description: End-to-end property transaction workflow
+    steps:
+      - name: Client Inquiry
+        action: capture_inquiry
+        fields: [client_name, property_type, budget, location]
+      - name: Property Tour
+        action: schedule_viewing
+        fields: [client_id, property_id, date, agent]
+      - name: Offer Submission
+        action: submit_offer
+        fields: [property_id, client_id, offer_amount, terms]
+      - name: Negotiation
+        action: negotiate
+        fields: [deal_id, counter_offers, timeline]
+      - name: Close Deal
+        action: close_deal
+        fields: [deal_id, final_amount, commission, closing_date]
+      - name: Commission Payout
+        action: process_commission
+        fields: [deal_id, agent_id, amount]
+
+inventory_categories:
+  - Signage
+  - Marketing Materials
+  - Office Supplies
+  - Lockboxes
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: property_website
+    priority: 2
+  - slug: email_marketing
+    priority: 3
+  - slug: whatsapp
+    priority: 4
+  - slug: analytics
+    priority: 5
+  - slug: commission_tracking
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: REL-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: listing_report
+    name: Listing Report
+    type: weekly
+  - key: deal_pipeline
+    name: Deal Pipeline
+    type: weekly
+  - key: commission_report
+    name: Commission Report
+    type: monthly
+  - key: agent_performance
+    name: Agent Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Property Management
+  - Listing Management
+  - Client Management
+  - Deal Tracking
+  - Commission Management
+  - Sales Pipeline

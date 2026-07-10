@@ -1,0 +1,546 @@
+# Catch-all blueprint for general businesses and unspecified categories
+---
+industry: Service Company
+slug: service-company
+icon: Briefcase
+color: "#6B7280"
+description: Service-based businesses, consultancies, agencies, and professional services
+
+core_modules:
+  - accounting
+  - sales
+  - customers
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - documents
+  - reminders
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_revenue
+      title: Today's Revenue
+      size: small
+    - component: pending_invoices
+      title: Pending Invoices
+      size: small
+    - component: active_projects
+      title: Active Projects
+      size: small
+    - component: team_availability
+      title: Team Availability
+      size: small
+    - component: revenue_trend
+      title: Revenue Trend
+      size: medium
+    - component: expense_breakdown
+      title: Expense Breakdown
+      size: medium
+
+roles:
+  - name: Employee
+    description: Task execution, time tracking, expense reporting
+    permissions:
+      - dashboard.view
+      - sales.view
+      - customers.view
+      - expenses.view
+      - expenses.manage
+      - documents.view
+  - name: Manager
+    description: Project oversight, team management, client relations
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - customers.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+  - name: Owner
+    description: Full business management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - accounting.view
+      - accounting.manage
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - roles.manage
+      - billing.manage
+      - settings.manage
+
+inventory_categories:
+  - Office Supplies
+  - Equipment
+  - Services
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: email_marketing
+    priority: 2
+  - slug: whatsapp
+    priority: 3
+  - slug: analytics
+    priority: 4
+  - slug: project_management
+    priority: 5
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: SVC-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: revenue_report
+    name: Revenue Report
+    type: weekly
+  - key: expense_report
+    name: Expense Report
+    type: weekly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Sales & Invoicing
+  - Expense Tracking
+  - Client Management
+  - Time Tracking
+  - Reporting
+---
+industry: Consultancy
+slug: consultancy
+icon: Lightbulb
+color: "#8B5CF6"
+description: Management consultants, IT consultants, business advisors, and strategy firms
+
+core_modules:
+  - accounting
+  - sales
+  - customers
+  - projects
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - projects
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_projects
+      title: Active Projects
+      size: small
+    - component: billable_hours
+      title: Billable Hours
+      size: small
+    - component: revenue
+      title: Revenue
+      size: small
+    - component: pending_invoices
+      title: Pending Invoices
+      size: small
+
+roles:
+  - name: Consultant
+    description: Project delivery, client advisory, reporting
+    permissions:
+      - dashboard.view
+      - sales.view
+      - customers.view
+      - projects.view
+      - projects.manage
+      - expenses.view
+      - expenses.manage
+      - reports.view
+  - name: Partner
+    description: Full firm management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - customers.view
+      - customers.manage
+      - projects.view
+      - projects.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: project_management
+    priority: 2
+  - slug: time_tracking
+    priority: 3
+  - slug: analytics
+    priority: 4
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: CON-
+
+features:
+  - Project Management
+  - Time Tracking
+  - Client Management
+  - Invoicing
+  - Reporting
+---
+industry: Freelancer
+slug: freelancer
+icon: User
+color: "#3B82F6"
+description: Independent professionals, contractors, and solo service providers
+
+core_modules:
+  - accounting
+  - sales
+  - customers
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - documents
+  - settings
+
+default_dashboard:
+  widgets:
+    - component: this_month_income
+      title: This Month Income
+      size: small
+    - component: pending_invoices
+      title: Pending Invoices
+      size: small
+    - component: active_projects
+      title: Active Projects
+      size: small
+    - component: tax_estimate
+      title: Tax Estimate
+      size: small
+
+roles:
+  - name: Owner
+    description: Full access (single user)
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - customers.view
+      - customers.manage
+      - accounting.view
+      - accounting.manage
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - billing.manage
+      - settings.manage
+
+recommended_plugins:
+  - slug: time_tracking
+    priority: 1
+  - slug: invoice_templates
+    priority: 2
+  - slug: tax_calculator
+    priority: 3
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: FRL-
+
+features:
+  - Invoicing
+  - Expense Tracking
+  - Income Reports
+  - Tax Estimation
+---
+industry: Startup
+slug: startup
+icon: Rocket
+color: "#8B5CF6"
+description: Early-stage startups, tech companies, and innovative ventures
+
+core_modules:
+  - accounting
+  - sales
+  - customers
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: mrr
+      title: Monthly Recurring Revenue
+      size: small
+    - component: burn_rate
+      title: Burn Rate
+      size: small
+    - component: cash_balance
+      title: Cash Balance
+      size: small
+    - component: active_customers
+      title: Active Customers
+      size: small
+
+roles:
+  - name: Team Member
+    description: Daily operations
+    permissions:
+      - dashboard.view
+      - sales.view
+      - customers.view
+      - expenses.view
+      - expenses.manage
+  - name: Founder
+    description: Full startup management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - customers.view
+      - customers.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: analytics
+    priority: 2
+  - slug: email_marketing
+    priority: 3
+  - slug: project_management
+    priority: 4
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: STP-
+
+features:
+  - Sales & CRM
+  - Expense Tracking
+  - Cash Flow Management
+  - Team Management
+  - Analytics
+---
+industry: Other
+slug: other
+icon: Building2
+color: "#6B7280"
+description: Other business types and general operations
+
+core_modules:
+  - accounting
+  - sales
+  - customers
+  - inventory
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - suppliers
+  - inventory
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_revenue
+      title: Today's Revenue
+      size: small
+    - component: low_stock
+      title: Low Stock
+      size: small
+    - component: pending_invoices
+      title: Pending Invoices
+      size: small
+    - component: team_count
+      title: Team Members
+      size: small
+
+roles:
+  - name: Staff
+    description: Basic operations
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - inventory.view
+      - expenses.view
+  - name: Admin
+    description: Full access
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - inventory.view
+      - inventory.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: whatsapp
+    priority: 2
+  - slug: analytics
+    priority: 3
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: BIZ-
+
+features:
+  - Sales
+  - Inventory
+  - Accounting
+  - Reports
+  - Team

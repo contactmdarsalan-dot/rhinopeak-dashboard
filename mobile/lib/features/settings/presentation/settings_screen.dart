@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../shared/widgets/rp_widgets.dart';
+import 'security_screen.dart';
+import 'integrations_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -11,234 +14,185 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appControllerProvider);
-    final settings = state.bootstrap?.settings;
-    final colorScheme = Theme.of(context).colorScheme;
+    final bootstrap = state.bootstrap;
+    final settings = bootstrap?.settings;
+    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final controller = ref.read(appControllerProvider.notifier);
 
     return RpPage(
       title: tr(ref, 'settings'),
       action: state.loading
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : IconButton.filledTonal(
-              onPressed: () =>
-                  ref.read(appControllerProvider.notifier).refreshBootstrap(),
+              onPressed: () => controller.refreshBootstrap(),
               icon: const Icon(Icons.sync_rounded),
               tooltip: tr(ref, 'sync'),
             ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Language Section ─────────────────────────────────────────────
-          _SectionLabel(label: tr(ref, 'language')),
-          RpCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sectionLabel(context, tr(ref, 'language')),
+              RpCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(
-                          alpha: isDark ? 0.12 : 0.08,
-                        ),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colorScheme.primary.withValues(
-                            alpha: isDark ? 0.25 : 0.15,
+                    Row(
+                      children: [
+                        _iconCircle(scheme, Icons.translate_rounded, scheme.primary),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(tr(ref, 'language'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                              Text(
+                                state.language == AppLanguage.en ? tr(ref, 'english') : tr(ref, 'nepali'),
+                                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant.withValues(alpha: 0.75)),
+                              ),
+                            ],
                           ),
-                          width: 1.5,
                         ),
-                      ),
-                      child: Icon(
-                        Icons.translate_rounded,
-                        size: 18,
-                        color: colorScheme.primary,
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SegmentedButton<AppLanguage>(
+                      selected: {state.language},
+                      segments: [
+                        ButtonSegment(
+                          value: AppLanguage.en,
+                          label: Text(tr(ref, 'english')),
+                          icon: const Icon(Icons.language_rounded, size: 16),
+                        ),
+                        ButtonSegment(
+                          value: AppLanguage.ne,
+                          label: Text(tr(ref, 'nepali')),
+                          icon: const Icon(Icons.translate_rounded, size: 16),
+                        ),
+                      ],
+                      onSelectionChanged: state.loading
+                          ? null
+                          : (selection) => controller.setLanguage(selection.first),
+                      style: ButtonStyle(
+                        shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                       ),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'businessName')),
+              RpCard(
+                child: Column(
+                  children: [
+                    _infoRow(scheme, Icons.storefront_rounded, tr(ref, 'businessName'), settings?.businessName ?? '—', scheme.primary),
+                    _divider(scheme),
+                    _infoRow(scheme, Icons.location_on_outlined, tr(ref, 'address'), settings?.address?.toString() ?? '—', AppTheme.info),
+                    _divider(scheme),
+                    _infoRow(scheme, Icons.phone_outlined, tr(ref, 'phone'), settings?.phone?.toString() ?? '—', AppTheme.success),
+                    _divider(scheme),
+                    _infoRow(scheme, Icons.receipt_long_rounded, 'PAN/VAT', settings?.pan?.toString() ?? settings?.vat?.toString() ?? '—', AppTheme.warning),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'invoiceSettings')),
+              RpCard(
+                child: Column(
+                  children: [
+                    _infoRow(scheme, Icons.receipt_long_rounded, tr(ref, 'invoicePrefix'), settings?.invoicePrefix ?? 'RP', scheme.secondary),
+                    _divider(scheme),
+                    _infoRow(scheme, Icons.payment_rounded, tr(ref, 'defaultPayment'), settings?.defaultPayment?.toString() ?? 'Cash', AppTheme.success),
+                    _divider(scheme),
+                    _infoRow(scheme, Icons.article_outlined, tr(ref, 'invoiceFooter'), settings?.invoiceFooter?.toString() ?? '—', scheme.onSurfaceVariant),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'tax')),
+              RpCard(
+                child: _infoRow(scheme, Icons.percent_rounded, tr(ref, 'taxRate'), '${settings?.taxRate ?? 13}%', AppTheme.warning),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'theme')),
+              RpCard(
+                child: Row(
+                  children: [
+                    _iconCircle(scheme, Icons.dark_mode_rounded, scheme.primary),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(tr(ref, 'theme'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
                           Text(
-                            tr(ref, 'language'),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            state.language == AppLanguage.en
-                                ? tr(ref, 'english')
-                                : tr(ref, 'nepali'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colorScheme.onSurfaceVariant.withValues(
-                                alpha: 0.75,
-                              ),
-                            ),
+                            isDark ? tr(ref, 'dark') : tr(ref, 'light'),
+                            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant.withValues(alpha: 0.75)),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                SegmentedButton<AppLanguage>(
-                  selected: {state.language},
-                  segments: [
-                    ButtonSegment(
-                      value: AppLanguage.en,
-                      label: Text(tr(ref, 'english')),
-                      icon: const Icon(Icons.language_rounded, size: 16),
-                    ),
-                    ButtonSegment(
-                      value: AppLanguage.ne,
-                      label: Text(tr(ref, 'nepali')),
-                      icon: const Icon(Icons.translate_rounded, size: 16),
-                    ),
-                  ],
-                  onSelectionChanged: state.loading
-                      ? null
-                      : (selection) {
-                          ref
-                              .read(appControllerProvider.notifier)
-                              .setLanguage(selection.first);
-                        },
-                  style: ButtonStyle(
-                    shape: WidgetStateProperty.all(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // ── Business Info Section ────────────────────────────────────────
-          _SectionLabel(label: tr(ref, 'businessName')),
-          RpCard(
-            child: Column(
-              children: [
-                _InfoRow(
-                  icon: Icons.storefront_rounded,
-                  label: tr(ref, 'businessName'),
-                  value: settings?.businessName ?? '—',
-                  color: colorScheme.primary,
-                ),
-                _Divider(),
-                _InfoRow(
-                  icon: Icons.currency_rupee_rounded,
-                  label: tr(ref, 'currency'),
-                  value: settings?.currency ?? 'NPR',
-                  color: const Color(0xFF10B981),
-                ),
-                _Divider(),
-                _InfoRow(
-                  icon: Icons.percent_rounded,
-                  label: tr(ref, 'tax'),
-                  value: '${settings?.taxRate ?? 13}%',
-                  color: const Color(0xFFF59E0B),
-                ),
-                _Divider(),
-                _InfoRow(
-                  icon: Icons.receipt_long_rounded,
-                  label: tr(ref, 'invoicePrefix'),
-                  value: settings?.invoicePrefix ?? 'RP',
-                  color: colorScheme.secondary,
-                ),
-                _Divider(),
-                _InfoRow(
-                  icon: Icons.workspace_premium_rounded,
-                  label: tr(ref, 'plan'),
-                  value: state.bootstrap?.plan.toUpperCase() ?? '—',
-                  color: const Color(0xFF8B5CF6),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // ── Sync Status Section ──────────────────────────────────────────
-          _SectionLabel(label: tr(ref, 'sync')),
-          RpCard(
-            child: Column(
-              children: [
-                _StatusRow(
-                  icon: Icons.cloud_done_rounded,
-                  label: tr(ref, 'dbOnline'),
-                  isActive: state.bootstrap != null,
-                ),
-                _Divider(),
-                _StatusRow(
-                  icon: Icons.offline_bolt_rounded,
-                  label: tr(ref, 'offlineReady'),
-                  isActive: state.bootstrap != null,
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          // ── Action Buttons ───────────────────────────────────────────────
-          FilledButton.icon(
-            onPressed: state.loading
-                ? null
-                : () => ref
-                      .read(appControllerProvider.notifier)
-                      .refreshBootstrap(),
-            icon: state.loading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.cloud_sync_rounded, size: 18),
-            label: Text(tr(ref, 'sync')),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: state.loading
-                ? null
-                : () => ref.read(appControllerProvider.notifier).logout(),
-            icon: const Icon(Icons.logout_rounded, size: 18),
-            label: Text(tr(ref, 'logout')),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colorScheme.error,
-              side: BorderSide(
-                color: colorScheme.error.withValues(alpha: 0.6),
-                width: 1.5,
               ),
-            ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'sync')),
+              RpCard(
+                child: Column(
+                  children: [
+                    _statusRow(scheme, Icons.cloud_done_rounded, tr(ref, 'dbOnline'), bootstrap != null),
+                    _divider(scheme),
+                    _statusRow(scheme, Icons.offline_bolt_rounded, tr(ref, 'offlineReady'), bootstrap != null),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'security')),
+              RpCard(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen())),
+                child: _infoRow(scheme, Icons.lock_rounded, tr(ref, 'security'), '>', scheme.primary),
+              ),
+              const SizedBox(height: 20),
+              _sectionLabel(context, tr(ref, 'integrations')),
+              RpCard(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IntegrationsScreen())),
+                child: _infoRow(scheme, Icons.extension_rounded, tr(ref, 'integrations'), '>', AppTheme.info),
+              ),
+              const SizedBox(height: 28),
+              RpButton(
+                label: tr(ref, 'sync'),
+                variant: 'primary',
+                expanded: true,
+                loading: state.loading,
+                icon: Icons.cloud_sync_rounded,
+                onPressed: state.loading ? null : () => controller.refreshBootstrap(),
+              ),
+              const SizedBox(height: 12),
+              RpButton(
+                label: tr(ref, 'logout'),
+                variant: 'danger',
+                expanded: true,
+                icon: Icons.logout_rounded,
+                onPressed: state.loading ? null : () => controller.logout(),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  'RhinoPeak Business v1.0.0',
+                  style: TextStyle(fontSize: AppTheme.fsXs, color: scheme.onSurfaceVariant.withValues(alpha: 0.5)),
+                ),
+              ),
+              const SizedBox(height: 40),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
-}
 
-// ─── Internal Widgets ──────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _sectionLabel(BuildContext context, String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 8, bottom: 8),
       child: Text(
@@ -252,150 +206,73 @@ class _SectionLabel extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
+  Widget _iconCircle(ColorScheme scheme, IconData icon, Color color) {
+    final isDark = scheme.brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.12 : 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, size: 16, color: color),
+    );
+  }
+
+  Widget _divider(ColorScheme scheme) {
+    final isDark = scheme.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(left: 52),
       child: Divider(
-        height: 1,
-        thickness: 1,
-        color: Theme.of(context).colorScheme.outlineVariant.withValues(
-          alpha: Theme.of(context).brightness == Brightness.dark ? 0.1 : 0.3,
-        ),
+        height: 1, thickness: 1,
+        color: scheme.outlineVariant.withValues(alpha: isDark ? 0.1 : 0.3),
       ),
     );
   }
-}
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
+  Widget _infoRow(ColorScheme scheme, IconData icon, String label, String value, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: isDark ? 0.12 : 0.08),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 16, color: color),
-          ),
+          _iconCircle(scheme, icon, color),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-            ),
+            child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: scheme.onSurface)),
           ),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: colorScheme.onSurface,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: scheme.onSurface),
           ),
         ],
       ),
     );
   }
-}
 
-class _StatusRow extends StatelessWidget {
-  const _StatusRow({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isActive;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    const activeColor = Color(0xFF10B981);
-    final inactiveColor = colorScheme.onSurfaceVariant;
-    final color = isActive ? activeColor : inactiveColor;
-
+  Widget _statusRow(ColorScheme scheme, IconData icon, String label, bool isActive) {
+    final color = isActive ? AppTheme.success : scheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: isDark ? 0.12 : 0.08),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 16, color: color),
-          ),
+          _iconCircle(scheme, icon, color),
           const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: scheme.onSurface))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: isDark ? 0.15 : 0.08),
+              color: color.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: color.withValues(alpha: isDark ? 0.3 : 0.2),
-                width: 1,
-              ),
+              border: Border.all(color: color.withValues(alpha: 0.2)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                  ),
-                ),
+                Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
                 const SizedBox(width: 5),
                 Text(
                   isActive ? 'Online' : 'Offline',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color),
                 ),
               ],
             ),

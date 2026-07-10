@@ -1,4 +1,4 @@
-# RhinoPeak Karobar-Parity Feature Roadmap
+# RhinoKhata Karobar-Parity Feature Roadmap
 
 Date: 2026-05-20
 
@@ -10,7 +10,7 @@ Feature references were taken from Karobar's public website:
 - https://www.karobarapp.com/en-us/accounting-and-inventory-app
 - https://www.karobarapp.com/en-us/faqs
 
-This plan targets functional similarity for RhinoPeak. It should not copy Karobar branding, private implementation, UI assets, or proprietary flows.
+This plan targets functional similarity for RhinoKhata. It should not copy Karobar branding, private implementation, UI assets, or proprietary flows.
 
 ## Public Feature Map
 
@@ -30,7 +30,7 @@ Karobar's public pages position the product around these capability groups:
 - Support and learning: FAQ, tutorials, contact/support.
 - Mobile-first experience: mobile app plus desktop web version.
 
-## Current RhinoPeak Baseline
+## Current RhinoKhata Baseline
 
 Already present in the app:
 
@@ -88,7 +88,7 @@ The `Add` tab should open a simple action sheet: Sale, Purchase, Expense, Credit
 Tasks:
 
 1. Create a parity checklist from the public Karobar feature groups.
-2. Decide RhinoPeak naming for Nepal SME users: Parties, Udhar/Credit, Bills, Stock, Cash, Reports.
+2. Decide RhinoKhata naming for Nepal SME users: Parties, Udhar/Credit, Bills, Stock, Cash, Reports.
 3. Define feature flags and plan gates: Free, Pro, Enterprise.
 4. Extend the domain model with these entities:
    - Party: customer, supplier, or both.

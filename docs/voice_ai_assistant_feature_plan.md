@@ -1,4 +1,4 @@
-# RhinoPeak Voice AI Assistant Plan
+# RhinoKhata Voice AI Assistant Plan
 
 Date: 2026-05-22
 Feature area: Custom GPT / Voice commands / AI assistant
@@ -14,7 +14,7 @@ Add a voice-first assistant that helps shop owners and staff perform daily busin
 - Open reports, analytics, or dashboard.
 - Draft sales, payments, stock movement, and credit actions for review.
 
-The assistant must be workflow-native. It should not behave like a generic chatbot. Every response should map to a RhinoPeak business action, a safe draft, or a clear follow-up question.
+The assistant must be workflow-native. It should not behave like a generic chatbot. Every response should map to a RhinoKhata business action, a safe draft, or a clear follow-up question.
 
 ## Current Implementation
 

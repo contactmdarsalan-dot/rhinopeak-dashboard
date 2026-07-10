@@ -1,0 +1,196 @@
+industry: NGO
+slug: ngo
+icon: HeartHandshake
+color: "#14B8A6"
+description: Non-governmental organizations, non-profits, charities, and foundations
+
+core_modules:
+  - accounting
+  - projects
+  - donors
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - projects
+  - donors
+  - grants
+  - volunteers
+  - beneficiaries
+  - expenses
+  - accounting
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - documents
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_projects
+      title: Active Projects
+      size: small
+    - component: donor_count
+      title: Total Donors
+      size: small
+    - component: funds_raised
+      title: Funds Raised
+      size: small
+    - component: volunteer_count
+      title: Active Volunteers
+      size: small
+    - component: project_budget
+      title: Project Budget Utilization
+      size: medium
+    - component: impact_metrics
+      title: Impact Metrics
+      size: medium
+
+roles:
+  - name: Project Officer
+    description: Project execution, beneficiary coordination, field reporting
+    permissions:
+      - dashboard.view
+      - projects.view
+      - projects.manage
+      - beneficiaries.view
+      - beneficiaries.manage
+      - volunteers.view
+      - reports.view
+  - name: Fundraiser
+    description: Donor management, fundraising campaigns
+    permissions:
+      - dashboard.view
+      - donors.view
+      - donors.manage
+      - grants.view
+      - reports.view
+      - reports.generate
+  - name: Finance Officer
+    description: Grant accounting, expense tracking, compliance
+    permissions:
+      - dashboard.view
+      - accounting.view
+      - accounting.manage
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - projects.view
+      - grants.view
+      - reports.view
+      - reports.generate
+      - donors.view
+  - name: Executive Director
+    description: Full organizational oversight
+    permissions:
+      - dashboard.view
+      - projects.view
+      - projects.manage
+      - donors.view
+      - donors.manage
+      - grants.view
+      - grants.manage
+      - volunteers.view
+      - volunteers.manage
+      - beneficiaries.view
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: grant_management
+    name: Grant Management
+    description: End-to-end grant lifecycle
+    steps:
+      - name: Identify Grant
+        action: create_grant_opportunity
+        fields: [funder, amount, deadline]
+      - name: Submit Proposal
+        action: submit_proposal
+        fields: [grant_id, proposal_doc, budget]
+      - name: Receive Funding
+        action: record_funding
+        fields: [grant_id, amount_received, date]
+      - name: Implement Project
+        action: create_project
+        fields: [grant_id, project_plan, timeline]
+      - name: Report Impact
+        action: submit_report
+        fields: [project_id, impact_data, financial_report]
+      - name: Close Grant
+        action: close_grant
+        fields: [grant_id, final_report, audit]
+
+inventory_categories:
+  - Office Supplies
+  - Educational Materials
+  - Medical Supplies
+  - Food & Relief
+  - Equipment
+  - Stationery
+
+recommended_plugins:
+  - slug: grant_management
+    priority: 1
+  - slug: volunteer_portal
+    priority: 2
+  - slug: impact_reports
+    priority: 3
+  - slug: donor_crm
+    priority: 4
+  - slug: gis_mapping
+    priority: 5
+  - slug: whatsapp
+    priority: 6
+  - slug: email_marketing
+    priority: 7
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: July
+  date_format: YYYY-MM-DD
+  tax_rate: 0
+  invoice_prefix: NGO-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: donor_report
+    name: Donor Report
+    type: monthly
+  - key: project_status
+    name: Project Status
+    type: weekly
+  - key: fund_utilization
+    name: Fund Utilization
+    type: monthly
+  - key: impact_report
+    name: Impact Report
+    type: quarterly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Project Management
+  - Donor Management
+  - Grant Tracking
+  - Volunteer Management
+  - Impact Reporting
+  - Beneficiary Management

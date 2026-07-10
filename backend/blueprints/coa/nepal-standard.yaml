@@ -1,0 +1,255 @@
+# Nepal Standard Chart of Accounts
+# Based on Nepal Financial Reporting Standards (NFRS)
+template: nepal-standard
+description: Standard chart of accounts for Nepali businesses
+
+accounts:
+  # ── Assets ──────────────────────────────────────────────
+  - code: "1.1.1"
+    name: Cash in Hand
+    type: Asset
+    group: current_assets
+  - code: "1.1.2"
+    name: Cash at Bank
+    type: Asset
+    group: current_assets
+  - code: "1.1.3"
+    name: Petty Cash
+    type: Asset
+    group: current_assets
+  - code: "1.1.4"
+    name: Accounts Receivable
+    type: Asset
+    group: current_assets
+  - code: "1.1.5"
+    name: Inventory
+    type: Asset
+    group: current_assets
+  - code: "1.1.6"
+    name: Prepaid Expenses
+    type: Asset
+    group: current_assets
+  - code: "1.1.7"
+    name: Input VAT Credit
+    type: Asset
+    group: current_assets
+  - code: "1.1.8"
+    name: Advances to Suppliers
+    type: Asset
+    group: current_assets
+  - code: "1.1.9"
+    name: Other Current Assets
+    type: Asset
+    group: current_assets
+  - code: "1.2.1"
+    name: Furniture & Fixtures
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.2"
+    name: Office Equipment
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.3"
+    name: Computers & IT Equipment
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.4"
+    name: Vehicles
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.5"
+    name: Machinery & Equipment
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.6"
+    name: Buildings
+    type: Asset
+    group: fixed_assets
+  - code: "1.2.7"
+    name: Land
+    type: Asset
+    group: fixed_assets
+  - code: "1.3.1"
+    name: Accumulated Depreciation - Furniture
+    type: ContraAsset
+    group: contra_asset
+  - code: "1.3.2"
+    name: Accumulated Depreciation - Equipment
+    type: ContraAsset
+    group: contra_asset
+  - code: "1.3.3"
+    name: Accumulated Depreciation - Vehicles
+    type: ContraAsset
+    group: contra_asset
+  - code: "1.3.4"
+    name: Accumulated Depreciation - Buildings
+    type: ContraAsset
+    group: contra_asset
+
+  # ── Liabilities ─────────────────────────────────────────
+  - code: "2.1.1"
+    name: Accounts Payable
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.2"
+    name: Output VAT Payable
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.3"
+    name: VAT Payable (Net)
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.4"
+    name: TDS Payable
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.5"
+    name: Accrued Expenses
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.6"
+    name: Short-term Loans
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.7"
+    name: Security Deposits
+    type: Liability
+    group: current_liabilities
+  - code: "2.1.8"
+    name: Other Current Liabilities
+    type: Liability
+    group: current_liabilities
+  - code: "2.2.1"
+    name: Long-term Loans
+    type: Liability
+    group: long_term_liabilities
+  - code: "2.2.2"
+    name: Deferred Tax Liability
+    type: Liability
+    group: long_term_liabilities
+
+  # ── Equity ──────────────────────────────────────────────
+  - code: "3.1.1"
+    name: Owner's Capital
+    type: Equity
+    group: capital_account
+  - code: "3.1.2"
+    name: Retained Earnings
+    type: Equity
+    group: capital_account
+  - code: "3.1.3"
+    name: Drawings
+    type: Equity
+    group: capital_account
+  - code: "3.1.4"
+    name: Current Year Profit/Loss
+    type: Equity
+    group: capital_account
+
+  # ── Income ──────────────────────────────────────────────
+  - code: "4.1.1"
+    name: Sales Revenue
+    type: Income
+    group: direct_income
+  - code: "4.1.2"
+    name: Service Revenue
+    type: Income
+    group: direct_income
+  - code: "4.1.3"
+    name: Sales Returns
+    type: Income
+    group: direct_income
+  - code: "4.2.1"
+    name: Interest Income
+    type: Income
+    group: indirect_income
+  - code: "4.2.2"
+    name: Rental Income
+    type: Income
+    group: indirect_income
+  - code: "4.2.3"
+    name: Commission Income
+    type: Income
+    group: indirect_income
+  - code: "4.2.4"
+    name: Other Income
+    type: Income
+    group: indirect_income
+
+  # ── Expenses ────────────────────────────────────────────
+  - code: "5.1.1"
+    name: Cost of Goods Sold
+    type: Expense
+    group: direct_expenses
+  - code: "5.1.2"
+    name: Raw Material Consumed
+    type: Expense
+    group: direct_expenses
+  - code: "5.1.3"
+    name: Direct Labor
+    type: Expense
+    group: direct_expenses
+  - code: "5.1.4"
+    name: Direct Expenses
+    type: Expense
+    group: direct_expenses
+  - code: "5.2.1"
+    name: Salary & Wages
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.2"
+    name: Rent Expense
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.3"
+    name: Electricity & Utilities
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.4"
+    name: Telephone & Internet
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.5"
+    name: Office Supplies
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.6"
+    name: Travel & Conveyance
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.7"
+    name: Repair & Maintenance
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.8"
+    name: Depreciation
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.9"
+    name: Insurance Expense
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.10"
+    name: Bank Charges
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.11"
+    name: Professional Fees
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.12"
+    name: Advertising & Marketing
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.13"
+    name: Interest Expense
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.14"
+    name: Taxes & Licenses
+    type: Expense
+    group: indirect_expenses
+  - code: "5.2.15"
+    name: Miscellaneous Expenses
+    type: Expense
+    group: indirect_expenses

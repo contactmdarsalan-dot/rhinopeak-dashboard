@@ -1,0 +1,85 @@
+groups:
+  - name: rhinokhata-api
+    rules:
+      - alert: RhinoKhataApiDown
+        expr: up{job="rhinokhata-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: RhinoKhata backend is down
+          description: Prometheus has not been able to scrape the backend metrics endpoint for two minutes.
+
+      - alert: RhinoKhataHighErrorRate
+        expr: sum(rate(rhinokhata_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(rhinokhata_http_requests_total[5m])), 1) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: RhinoKhata API 5xx rate is above 5%
+          description: Backend requests are returning server errors above the configured threshold.
+
+      - alert: RhinoKhataSlowAverageResponse
+        expr: sum(rate(rhinokhata_http_request_duration_seconds_sum[5m])) / clamp_min(sum(rate(rhinokhata_http_request_duration_seconds_count[5m])), 1) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: RhinoKhata API average latency is high
+          description: Average backend response latency has exceeded two seconds for ten minutes.
+
+  - name: rhinokhata-infrastructure
+    rules:
+      - alert: RhinoKhataMongoExporterDown
+        expr: up{job="mongodb"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: MongoDB exporter is down
+          description: MongoDB metrics are unavailable.
+
+      - alert: RhinoKhataRedisExporterDown
+        expr: up{job="redis"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Redis exporter is down
+          description: Redis metrics are unavailable.
+
+      - alert: RhinoKhataRedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Redis is down
+          description: Redis instance is not responding.
+
+      - alert: RhinoKhataDiskSpaceCritical
+        expr: (1 - node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Persistent volume disk space > 80%
+          description: Disk usage on persistent volumes has exceeded 80%.
+
+      - alert: RhinoKhataMongoHighConnections
+        expr: mongodb_connections{state="current"} > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: MongoDB connection count > 80
+          description: MongoDB current connection count is above the threshold of 80.
+
+      - alert: RhinoKhataCeleryQueueDepth
+        expr: celery_queue_length > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Celery queue depth > 100
+          description: Celery task queue has exceeded 100 pending items.

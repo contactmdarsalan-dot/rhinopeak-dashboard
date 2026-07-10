@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline - RhinoKhata Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e1e7ef;
+      display: flex; align-items: center; justify-content: center;
+      height: 100vh; width: 100vw;
+      -webkit-app-region: drag;
+    }
+    .container { text-align: center; max-width: 420px; padding: 40px; }
+    .icon { width: 64px; height: 64px; margin-bottom: 24px; opacity: 0.6; }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+    p { font-size: 14px; color: #8b8fa3; line-height: 1.6; margin-bottom: 24px; }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid #1e2128; border-top-color: #3b82f6;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .retry-btn {
+      -webkit-app-region: no-drag;
+      background: #3b82f6; color: #fff; border: none;
+      padding: 10px 24px; border-radius: 8px; font-size: 14px;
+      cursor: pointer; margin-top: 16px;
+    }
+    .retry-btn:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img class="icon" src="/RhinoKhataLabs_transparent.png" alt="RhinoKhata" onerror="this.style.display='none'">
+    <h1>Starting server...</h1>
+    <p>The RhinoKhata Dashboard server is starting up. This should only take a moment.</p>
+    <div class="spinner"></div>
+    <p style="font-size:12px;color:#5a5e72;margin-top:24px">If this persists, restart the application.</p>
+  </div>
+</body>
+</html>

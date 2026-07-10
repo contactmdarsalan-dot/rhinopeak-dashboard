@@ -1,0 +1,204 @@
+industry: Agriculture
+slug: agriculture
+icon: Wheat
+color: "#22C55E"
+description: Farms, agricultural businesses, dairy, poultry, and agri-processing
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - purchases
+  - customers
+  - suppliers
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - crops
+  - livestock
+  - equipment
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_production
+      title: Today's Production
+      size: small
+    - component: crop_status
+      title: Crop Status
+      size: small
+    - component: livestock_health
+      title: Livestock Health
+      size: small
+    - component: inventory_alerts
+      title: Inventory Alerts
+      size: small
+    - component: yield_trend
+      title: Yield Trend
+      size: medium
+    - component: expense_breakdown
+      title: Expense Breakdown
+      size: medium
+
+roles:
+  - name: Farm Worker
+    description: Daily farm operations, planting, harvesting, feeding
+    permissions:
+      - dashboard.view
+      - crops.view
+      - livestock.view
+      - inventory.view
+  - name: Farm Manager
+    description: Full farm management, production planning
+    permissions:
+      - dashboard.view
+      - crops.view
+      - crops.manage
+      - livestock.view
+      - livestock.manage
+      - inventory.view
+      - inventory.manage
+      - sales.view
+      - sales.create
+      - purchases.view
+      - purchases.manage
+      - expenses.view
+      - expenses.manage
+      - equipment.view
+      - equipment.manage
+      - reports.view
+      - reports.generate
+      - team.view
+  - name: Agri-Business Owner
+    description: Full business management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - crops.view
+      - crops.manage
+      - livestock.view
+      - livestock.manage
+      - equipment.view
+      - equipment.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: harvest_process
+    name: Harvest Process
+    description: Crop harvesting to sale workflow
+    steps:
+      - name: Crop Inspection
+        action: inspect_crop
+        fields: [field_id, crop_type, readiness]
+      - name: Schedule Harvest
+        action: plan_harvest
+        fields: [field_id, date, workers, equipment]
+      - name: Harvest
+        action: record_harvest
+        fields: [field_id, quantity, quality_grade]
+      - name: Process
+        action: process_crop
+        fields: [batch_id, cleaning, grading, packaging]
+      - name: Store
+        action: add_to_inventory
+        fields: [batch_id, quantity, location]
+      - name: Sell
+        action: create_sale
+        fields: [batch_id, customer, price, quantity]
+
+inventory_categories:
+  - Seeds & Fertilizers
+  - Feed & Fodder
+  - Veterinary Supplies
+  - Equipment Parts
+  - Packaging
+  - Harvested Produce
+  - Dairy Products
+  - Poultry
+
+recommended_plugins:
+  - slug: crop_management
+    priority: 1
+  - slug: livestock_tracking
+    priority: 2
+  - slug: weather_integration
+    priority: 3
+  - slug: supply_chain
+    priority: 4
+  - slug: analytics
+    priority: 5
+  - slug: whatsapp
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: AGR-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: production_report
+    name: Production Report
+    type: daily
+  - key: crop_yield
+    name: Crop Yield Analysis
+    type: weekly
+  - key: livestock_report
+    name: Livestock Report
+    type: weekly
+  - key: expense_analysis
+    name: Expense Analysis
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Crop Management
+  - Livestock Tracking
+  - Inventory Management
+  - Harvest Planning
+  - Supply Chain
+  - Equipment Tracking

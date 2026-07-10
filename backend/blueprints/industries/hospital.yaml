@@ -1,0 +1,215 @@
+industry: Hospital & Clinic
+slug: hospital
+icon: HeartPulse
+color: "#EC4899"
+description: Hospitals, clinics, medical centers, and healthcare facilities
+
+core_modules:
+  - accounting
+  - patients
+  - appointments
+  - prescriptions
+  - billing
+  - inventory
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - patients
+  - appointments
+  - prescriptions
+  - opd
+  - ipd
+  - pharmacy
+  - lab
+  - radiology
+  - billing
+  - accounting
+  - inventory
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_appointments
+      title: Today's Appointments
+      size: small
+    - component: admitted_patients
+      title: Admitted Patients
+      size: small
+    - component: pharmacy_alerts
+      title: Pharmacy Alerts
+      size: small
+    - component: today_revenue
+      title: Today's Revenue
+      size: small
+    - component: doctor_availability
+      title: Doctor Availability
+      size: medium
+    - component: department_queue
+      title: Department Queue
+      size: medium
+
+roles:
+  - name: Doctor
+    description: Patient consultation, prescriptions, treatment plans
+    permissions:
+      - dashboard.view
+      - patients.view
+      - patients.manage
+      - appointments.view
+      - prescriptions.view
+      - prescriptions.manage
+      - lab.view
+      - radiology.view
+      - reports.view
+  - name: Nurse
+    description: Patient care, vitals, medication administration
+    permissions:
+      - dashboard.view
+      - patients.view
+      - appointments.view
+      - ipd.view
+      - ipd.manage
+      - inventory.view
+  - name: Receptionist
+    description: Appointment scheduling, registration, billing
+    permissions:
+      - dashboard.view
+      - patients.view
+      - patients.manage
+      - appointments.view
+      - appointments.manage
+      - billing.view
+      - billing.create
+  - name: Pharmacist
+    description: Medicine dispensing, inventory management
+    permissions:
+      - dashboard.view
+      - pharmacy.view
+      - pharmacy.manage
+      - inventory.view
+      - inventory.manage
+      - prescriptions.view
+  - name: Hospital Admin
+    description: Full hospital management
+    permissions:
+      - dashboard.view
+      - patients.view
+      - patients.manage
+      - appointments.view
+      - appointments.manage
+      - prescriptions.view
+      - pharmacy.view
+      - pharmacy.manage
+      - lab.view
+      - lab.manage
+      - radiology.view
+      - inventory.view
+      - inventory.manage
+      - billing.view
+      - billing.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - hr.view
+      - hr.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: patient_admission
+    name: Patient Admission
+    description: OPD to IPD admission workflow
+    steps:
+      - name: Register Patient
+        action: create_patient
+        fields: [name, age, gender, contact, symptoms]
+      - name: Doctor Consultation
+        action: assign_doctor
+        fields: [patient_id, department, doctor]
+      - name: Diagnosis
+        action: record_diagnosis
+        fields: [patient_id, diagnosis, notes]
+      - name: Admit (if needed)
+        action: admit_patient
+        fields: [patient_id, ward, bed, attending_doctor]
+      - name: Create Treatment Plan
+        action: create_treatment
+        fields: [patient_id, medications, procedures, schedule]
+
+inventory_categories:
+  - Medicines
+  - Surgical Supplies
+  - Medical Equipment
+  - Consumables
+  - Laboratory Reagents
+  - PPE & Safety
+  - Furniture
+  - Stationery
+
+recommended_plugins:
+  - slug: prescription_ai
+    priority: 1
+  - slug: patient_crm
+    priority: 2
+  - slug: doctor_management
+    priority: 3
+  - slug: lab_integration
+    priority: 4
+  - slug: insurance_billing
+    priority: 5
+  - slug: sms_reminder
+    priority: 6
+  - slug: telemedicine
+    priority: 7
+  - slug: analytics
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: HOS-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: opd_summary
+    name: OPD Summary
+    type: daily
+  - key: ipd_summary
+    name: IPD Summary
+    type: daily
+  - key: pharmacy_report
+    name: Pharmacy Report
+    type: weekly
+  - key: revenue_by_department
+    name: Revenue by Department
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Patient Management
+  - Appointment Scheduling
+  - E-Prescriptions
+  - OPD & IPD Management
+  - Lab Integration
+  - Pharmacy Management

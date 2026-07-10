@@ -1,0 +1,56 @@
+# RhinoKhata Backend — production pinned dependencies
+# Install with: pip install -r requirements.txt
+
+# Django with MongoDB support
+Django>=5.2,<6.0
+djangorestframework>=3.15,<4.0
+
+# Database driver
+pymongo>=4.6,<5.0
+
+# Auth & tokens
+PyJWT>=2.8,<3.0
+cryptography>=41.0,<43.0
+pydantic[email]>=2.7,<3.0
+google-auth>=2.29,<3.0
+
+# HTTP client (used by payment services)
+urllib3>=2.0,<3.0
+
+# PDF parsing & OCR
+pypdf>=5.0,<7.0
+PyMuPDF>=1.24,<2.0
+
+# Redis for rate limiting (optional — app falls back to in-memory if unavailable)
+redis>=5.0,<6.0
+celery>=5.3,<6.0
+
+# PDF generation (server-side, replaces html2pdf.js)
+playwright>=1.40,<2.0
+
+# Server
+gunicorn>=21.0,<23.0
+
+# CLI tool
+click>=8.1,<9.0
+
+# Environment variables
+python-dotenv>=1.0,<2.0
+
+# Email (Brevo SMTP built-in; no extra deps needed beyond stdlib smtplib)
+
+# SMS (Twilio — optional, falls back to logging if not configured)
+twilio>=8.0,<9.0
+
+# YAML parsing for industry blueprints
+PyYAML>=6.0,<7.0
+jsonschema>=4.20,<5.0
+
+# Error tracking
+sentry-sdk>=2.0,<3.0
+
+# ── Dev / testing ──────────────────────────────────────────────────────────
+pytest>=8.0,<9.0
+pytest-django>=4.8,<5.0
+pytest-asyncio>=0.23,<1.0
+

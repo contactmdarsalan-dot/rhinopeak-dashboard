@@ -1,0 +1,382 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rhinokhata
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rhinokhata-config
+  namespace: rhinokhata
+data:
+  mongo-db-name: rhinokhata_dashboard
+  cors-origins: https://rhinokhata.example.com
+  allowed-hosts: rhinokhata.example.com,api.rhinokhata.example.com
+  frontend-url: https://rhinokhata.example.com
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rhinokhata-secrets
+  namespace: rhinokhata
+type: Opaque
+stringData:
+  # secret-key is set via sealed-secrets or external-secrets-operator
+  secret-key: ""
+  mongo-uri: mongodb://mongodb:27017
+  redis-url: redis://redis:6379/0
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rhinokhata-media-pvc
+  namespace: rhinokhata
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rhinokhata-backend
+  namespace: rhinokhata
+  labels:
+    app: rhinokhata
+    component: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: rhinokhata
+      component: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: rhinokhata
+        component: backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /api/metrics
+        prometheus.io/port: "8000"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+      containers:
+        - name: backend
+          # Use CI-generated tags (e.g. commit sha) in production; :stable is the latest stable release
+          image: ghcr.io/contactmdarsalan-dot/rhinokhata-dashboard-backend:stable
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: RHINOKHATA_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: secret-key
+            - name: RHINOKHATA_DEBUG
+              value: "0"
+            - name: RHINOKHATA_PRODUCTION
+              value: "1"
+            - name: RHINOKHATA_ENABLE_METRICS
+              value: "1"
+            - name: RHINOKHATA_MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: mongo-uri
+            - name: RHINOKHATA_MONGO_DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: mongo-db-name
+            - name: RHINOKHATA_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: redis-url
+            - name: RHINOKHATA_CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: cors-origins
+            - name: RHINOKHATA_ALLOWED_HOSTS
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: allowed-hosts
+            - name: RHINOKHATA_FRONTEND_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: frontend-url
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /api/health/live
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/health/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: /app/data
+            - name: media
+              mountPath: /app/media
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+        - name: media
+          persistentVolumeClaim:
+            claimName: rhinokhata-media-pvc
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rhinokhata-celery-worker
+  namespace: rhinokhata
+  labels:
+    app: rhinokhata
+    component: celery-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rhinokhata
+      component: celery-worker
+  template:
+    metadata:
+      labels:
+        app: rhinokhata
+        component: celery-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+      containers:
+        - name: celery-worker
+          image: ghcr.io/contactmdarsalan-dot/rhinokhata-dashboard-backend:stable
+          imagePullPolicy: IfNotPresent
+          command: ["celery", "-A", "rhinokhata_backend", "worker", "--loglevel=info"]
+          env:
+            - name: RHINOKHATA_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: secret-key
+            - name: RHINOKHATA_DEBUG
+              value: "0"
+            - name: RHINOKHATA_PRODUCTION
+              value: "1"
+            - name: RHINOKHATA_ENABLE_METRICS
+              value: "1"
+            - name: RHINOKHATA_MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: mongo-uri
+            - name: RHINOKHATA_MONGO_DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: mongo-db-name
+            - name: RHINOKHATA_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rhinokhata-secrets
+                  key: redis-url
+            - name: RHINOKHATA_CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: cors-origins
+            - name: RHINOKHATA_ALLOWED_HOSTS
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: allowed-hosts
+            - name: RHINOKHATA_FRONTEND_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: rhinokhata-config
+                  key: frontend-url
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rhinokhata-frontend
+  namespace: rhinokhata
+  labels:
+    app: rhinokhata
+    component: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: rhinokhata
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: rhinokhata
+        component: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/contactmdarsalan-dot/rhinokhata-dashboard-frontend:stable
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: https://api.rhinokhata.example.com/api
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rhinokhata-backend
+  namespace: rhinokhata
+spec:
+  selector:
+    app: rhinokhata
+    component: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rhinokhata-frontend
+  namespace: rhinokhata
+spec:
+  selector:
+    app: rhinokhata
+    component: frontend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: rhinokhata-backend
+  namespace: rhinokhata
+spec:
+  minReplicas: 2
+  maxReplicas: 10
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: rhinokhata-backend
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rhinokhata-backend-pdb
+  namespace: rhinokhata
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: rhinokhata
+      component: backend
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rhinokhata-frontend-pdb
+  namespace: rhinokhata
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: rhinokhata
+      component: frontend
