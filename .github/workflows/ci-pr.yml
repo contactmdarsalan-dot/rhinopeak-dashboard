@@ -50,7 +50,7 @@ jobs:
       - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
       - run: mkdir -p reports
       - run: pytest -m smoke -n auto --junitxml=reports/smoke.xml --html=reports/smoke.html --self-contained-html --cov --cov-report=xml:reports/coverage.xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-reports
@@ -74,7 +74,7 @@ jobs:
       - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
       - run: mkdir -p reports
       - run: pytest -m "smoke or auth or parties or sales or inventory" -n auto --junitxml=reports/core.xml --html=reports/core.html --self-contained-html --cov --cov-report=xml:reports/coverage.xml --cov-append
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: core-reports

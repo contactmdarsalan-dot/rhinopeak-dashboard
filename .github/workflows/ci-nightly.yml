@@ -45,7 +45,7 @@ jobs:
             --alluredir=reports/allure-results \
             -v
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: full-reports-${{ matrix.python-version }}
@@ -65,7 +65,7 @@ jobs:
         run: bandit -r backend/ -f json -o reports/security/bandit.json -ll
       - name: Safety dependency check
         run: safety check -r backend/requirements.txt --json > reports/security/safety.json || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-reports
@@ -87,7 +87,7 @@ jobs:
       - run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
       - run: mkdir -p reports
       - run: pytest -m database --junitxml=reports/junit/database.xml --html=reports/database.html --self-contained-html -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: database-reports
