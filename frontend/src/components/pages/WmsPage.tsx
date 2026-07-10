@@ -1,15 +1,22 @@
 'use client';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Edit3, Trash2, ChevronLeft, ChevronRight, Warehouse, Layers, Columns3, Box } from 'lucide-react';
-import { Button, Field, Modal, Panel, controlStyle } from '@/components/ui/Primitives';
+import { Plus, Search, Edit3, Trash2, ChevronLeft, ChevronRight, Warehouse, Layers, Columns3, Box, AlertTriangle, ArrowRight, FlaskConical, Calendar } from 'lucide-react';
+import { Badge, Button, Field, Modal, Panel, controlStyle } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { sp, br, fs, th } from '@/lib/layout';
-import type { Warehouse as WarehouseType, Zone, Aisle, Bin, WarehouseHierarchy } from '@/lib/domain';
-import { listWarehousesInBackend, createWarehouseInBackend, updateWarehouseInBackend, deleteWarehouseInBackend, getWarehouseHierarchyInBackend, listZonesInBackend, createZoneInBackend, updateZoneInBackend, deleteZoneInBackend, listBinsInBackend, createBinInBackend, updateBinInBackend, deleteBinInBackend } from '@/lib/api';
+import type { Warehouse as WarehouseType, Zone, Aisle, Bin, WarehouseHierarchy, FifoFefoAllocation, ExpiringBatchesResponse, ExpiringBatchInfo, BinTransfer } from '@/lib/domain';
+import { listWarehousesInBackend, createWarehouseInBackend, updateWarehouseInBackend, deleteWarehouseInBackend, getWarehouseHierarchyInBackend, listZonesInBackend, createZoneInBackend, updateZoneInBackend, deleteZoneInBackend, listBinsInBackend, createBinInBackend, updateBinInBackend, deleteBinInBackend, allocateFifoFefoInBackend, checkExpiringBatchesInBackend, createBinTransferInBackend, listBinTransfersInBackend } from '@/lib/api';
 
-type Tab = 'warehouses' | 'zones' | 'bins';
+type Tab = 'warehouses' | 'zones' | 'bins' | 'fefo';
+
+const NEPALI_MONTHS = [
+  { value: 1, label: 'Baisakh' }, { value: 2, label: 'Jestha' }, { value: 3, label: 'Ashad' },
+  { value: 4, label: 'Shrawan' }, { value: 5, label: 'Bhadra' }, { value: 6, label: 'Ashwin' },
+  { value: 7, label: 'Kartik' }, { value: 8, label: 'Mangsir' }, { value: 9, label: 'Poush' },
+  { value: 10, label: 'Magh' }, { value: 11, label: 'Falgun' }, { value: 12, label: 'Chaitra' },
+];
 
 export function WmsPage() {
   const { settings, hasPermission } = useAppStore();
@@ -49,7 +56,7 @@ export function WmsPage() {
     finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { loadData(); }, [tab, page, selectedWh, selectedZone]);
 
   const openCreate = () => { setEditing(null); setForm({}); setShowForm(true); };
@@ -91,12 +98,74 @@ export function WmsPage() {
     } catch {}
   };
 
+  const [fefoProductId, setFefoProductId] = useState('');
+  const [fefoQty, setFefoQty] = useState(1);
+  const [fefoMethod, setFefoMethod] = useState<'FEFO' | 'FIFO'>('FEFO');
+  const [fefoResult, setFefoResult] = useState<FifoFefoAllocation | null>(null);
+  const [allocating, setAllocating] = useState(false);
+  const [expiringBatches, setExpiringBatches] = useState<ExpiringBatchInfo[]>([]);
+  const [loadingExpiring, setLoadingExpiring] = useState(false);
+  const [showExpiring, setShowExpiring] = useState(false);
+  const [productSearch, setProductSearch] = useState('');
+
+  const [showBinTransfer, setShowBinTransfer] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [transferForm, setTransferForm] = useState<any>({});
+  const [transfers, setTransfers] = useState<BinTransfer[]>([]);
+  const [loadingTransfers, setLoadingTransfers] = useState(false);
+  const [transferPage, setTransferPage] = useState(1);
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tabs: { key: Tab; label: string; icon: any }[] = [
     { key: 'warehouses', label: 'Warehouses', icon: Warehouse },
     { key: 'zones', label: 'Zones', icon: Layers },
     { key: 'bins', label: 'Bins', icon: Box },
+    { key: 'fefo', label: 'FEFO Allocation', icon: FlaskConical },
   ];
+
+  const handleFefoAllocate = async () => {
+    if (!fefoProductId) return;
+    setAllocating(true);
+    try {
+      const r = await allocateFifoFefoInBackend(fefoProductId, fefoQty, fefoMethod);
+      setFefoResult(r);
+    } catch {}
+    finally { setAllocating(false); }
+  };
+
+  const handleLoadExpiring = async () => {
+    setLoadingExpiring(true);
+    setShowExpiring(true);
+    try {
+      const r = await checkExpiringBatchesInBackend(30);
+      setExpiringBatches(r.expiringBatches || []);
+    } catch {}
+    finally { setLoadingExpiring(false); }
+  };
+
+  const handleTransferSave = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await createBinTransferInBackend(transferForm);
+      setShowBinTransfer(false);
+      setTransferForm({});
+      loadTransfers();
+    } catch {}
+  };
+
+  const loadTransfers = async () => {
+    setLoadingTransfers(true);
+    try {
+      const r = await listBinTransfersInBackend(transferPage, 10);
+      setTransfers(r.binTransfers || []);
+    } catch {}
+    finally { setLoadingTransfers(false); }
+  };
+
+  const filterByTab = <T,>(items: T[], key: keyof T): T[] => {
+    if (!search) return items;
+    return items.filter(item => String(item[key]).toLowerCase().includes(search.toLowerCase()));
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
@@ -104,7 +173,11 @@ export function WmsPage() {
         <h1 style={{ color: 'var(--text-primary)', fontSize: fs['4xl'], fontWeight: 700, margin: 0 }}>
           <Warehouse size={28} style={{ verticalAlign: 'middle', marginRight: sp.md }} /> Warehouse Management
         </h1>
-        <Button onClick={openCreate} disabled={!canManage}><Plus size={14} /> New {tab.slice(0, -1)}</Button>
+        <div style={{ display: 'flex', gap: sp.sm }}>
+          {tab !== 'fefo' && <Button onClick={openCreate} disabled={!canManage}><Plus size={14} /> New {tab.slice(0, -1)}</Button>}
+          {tab === 'bins' && <Button onClick={() => { loadTransfers(); setShowBinTransfer(true); }}><ArrowRight size={14} /> Bin Transfer</Button>}
+          {tab === 'fefo' && <Button onClick={handleLoadExpiring}><Calendar size={14} /> Check Expiring Batches</Button>}
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: sp.md, flexWrap: 'wrap' }}>
@@ -129,11 +202,13 @@ export function WmsPage() {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: sp.md, alignItems: 'center', maxWidth: 400 }}>
-        <Search size={16} style={{ color: 'var(--text-muted)' }} />
-        <input placeholder={`Search ${tab}...`} value={search} onChange={e => setSearch(e.target.value)}
-          style={{ ...controlStyle, flex: 1, padding: `${sp.sm}px ${sp.md}px`, fontSize: fs.sm }} />
-      </div>
+      {tab !== 'fefo' && (
+        <div style={{ display: 'flex', gap: sp.md, alignItems: 'center', maxWidth: 400 }}>
+          <Search size={16} style={{ color: 'var(--text-muted)' }} />
+          <input placeholder={`Search ${tab}...`} value={search} onChange={e => setSearch(e.target.value)}
+            style={{ ...controlStyle, flex: 1, padding: `${sp.sm}px ${sp.md}px`, fontSize: fs.sm }} />
+        </div>
+      )}
 
       {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading...</div>}
       {!loading && tab === 'warehouses' && warehouses.length === 0 && (
@@ -218,6 +293,117 @@ export function WmsPage() {
         </div>
       )}
 
+      {tab === 'fefo' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xl }}>
+          <Panel header="FEFO / FIFO Allocation">
+            <div style={{ display: 'flex', gap: sp.md, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <Field label="Product ID / SKU">
+                <input value={fefoProductId} onChange={e => setFefoProductId(e.target.value)}
+                  placeholder="e.g. PROD-001" style={{ ...controlStyle, minWidth: 200 }} />
+              </Field>
+              <Field label="Quantity">
+                <input type="number" value={fefoQty} onChange={e => setFefoQty(Math.max(1, +e.target.value))}
+                  min={1} style={{ ...controlStyle, width: 100 }} />
+              </Field>
+              <Field label="Method">
+                <select value={fefoMethod} onChange={e => setFefoMethod(e.target.value as 'FEFO' | 'FIFO')}
+                  style={{ ...controlStyle }}>
+                  <option value="FEFO">FEFO (expiry)</option>
+                  <option value="FIFO">FIFO (receipt)</option>
+                </select>
+              </Field>
+              <Button onClick={handleFefoAllocate} disabled={allocating || !fefoProductId}>
+                {allocating ? 'Allocating...' : 'Allocate'}
+              </Button>
+            </div>
+          </Panel>
+
+          {fefoResult && (
+            <Panel header="Allocation Result">
+              {fefoResult.allocations?.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: sp.sm }}>
+                  <div style={{ fontSize: fs.sm, color: 'var(--text-muted)' }}>
+                    Allocated {fefoResult.allocations.reduce((a, b) => a + b.allocatedQty, 0)} units across {fefoResult.allocations.length} batches
+                  </div>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: fs.sm }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left' }}>
+                        <th style={{ padding: sp.sm, color: 'var(--text-muted)' }}>Batch</th>
+                        <th style={{ padding: sp.sm, color: 'var(--text-muted)' }}>Bin</th>
+                        <th style={{ padding: sp.sm, color: 'var(--text-muted)' }}>Quantity</th>
+                        <th style={{ padding: sp.sm, color: 'var(--text-muted)' }}>Expiry</th>
+                        <th style={{ padding: sp.sm, color: 'var(--text-muted)' }}>Received</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      {fefoResult.allocations.map((a: any, i: number) => (
+                        <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
+                          <td style={{ padding: sp.sm }}>{a.batchNo || a.batchId}</td>
+                          <td style={{ padding: sp.sm }}>{a.binCode || a.binId}</td>
+                          <td style={{ padding: sp.sm }}>{a.allocatedQty}</td>
+                          <td style={{ padding: sp.sm }}>{a.expiryDate || '-'}</td>
+                          <td style={{ padding: sp.sm }}>{a.receivedDate || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div style={{ color: 'var(--text-muted)' }}>No available stock for allocation.</div>
+              )}
+            </Panel>
+          )}
+
+          <div style={{ display: 'flex', gap: sp.md }}>
+            <Panel header="Recent Bin Transfers" style={{ flex: 1 }}>
+              <Button onClick={() => { loadTransfers(); setShowBinTransfer(true); }} size="sm" style={{ marginBottom: sp.md }}>
+                <ArrowRight size={12} /> New Transfer
+              </Button>
+              {loadingTransfers ? <div style={{ color: 'var(--text-muted)', padding: sp.md }}>Loading...</div> : transfers.length === 0 ? (
+                <div style={{ color: 'var(--text-muted)', padding: sp.md }}>No recent transfers.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: sp.sm }}>
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  {transfers.map((t: any) => (
+                    <div key={t.id} style={{ padding: sp.sm, background: 'var(--bg-muted)', borderRadius: br.sm, fontSize: fs.sm }}>
+                      <div><strong>{t.fromBinCode || t.fromBinId}</strong> → <strong>{t.toBinCode || t.toBinId}</strong></div>
+                      <div style={{ color: 'var(--text-muted)' }}>Product: {t.productId} — Qty: {t.quantity} — {new Date(t.createdAt).toLocaleDateString()}</div>
+                    </div>
+                  ))}
+                  <UIButton size="sm" variant="ghost" onClick={() => { setTransferPage(p => p + 1); loadTransfers(); }}>Load More</UIButton>
+                </div>
+              )}
+            </Panel>
+
+            {showExpiring && (
+              <Panel header={`Expiring Batches (${expiringBatches.length})`} style={{ flex: 1 }}>
+                <Button onClick={handleLoadExpiring} size="sm" style={{ marginBottom: sp.md }}>
+                  <Calendar size={12} /> Refresh
+                </Button>
+                {loadingExpiring ? <div style={{ color: 'var(--text-muted)', padding: sp.md }}>Loading...</div> : expiringBatches.length === 0 ? (
+                  <div style={{ color: 'var(--text-muted)', padding: sp.md }}>No batches expiring soon.</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: sp.sm }}>
+                    {expiringBatches.map((b, i) => (
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: sp.sm, background: 'var(--bg-muted)', borderRadius: br.sm }}>
+                        <div>
+                          <div style={{ fontWeight: 600, fontSize: fs.sm }}>{b.batchNo || b.batchId}</div>
+                          <div style={{ fontSize: fs.xs, color: 'var(--text-muted)' }}>Product: {b.productId} — Qty: {b.quantity} — Exp: {b.expiryDate ? new Date(b.expiryDate).toLocaleDateString() : 'N/A'}</div>
+                        </div>
+                        <Badge tone={b.daysUntilExpiry !== undefined && b.daysUntilExpiry <= 7 ? 'danger' : 'warning'}>
+                          {b.daysUntilExpiry !== undefined ? `${b.daysUntilExpiry}d` : 'expired'}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Panel>
+            )}
+          </div>
+        </div>
+      )}
+
       {showForm && <Modal onClose={() => setShowForm(false)} title={editing ? `Edit ${tab.slice(0, -1)}` : `New ${tab.slice(0, -1)}`}>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: sp.md, minWidth: 400 }}>
           {tab === 'warehouses' && (
@@ -246,6 +432,30 @@ export function WmsPage() {
           <div style={{ display: 'flex', gap: sp.md, justifyContent: 'flex-end' }}>
             <Button type="button" onClick={() => setShowForm(false)}>Cancel</Button>
             <Button type="submit">{editing ? 'Update' : 'Create'}</Button>
+          </div>
+        </form>
+      </Modal>}
+
+      {showBinTransfer && <Modal onClose={() => setShowBinTransfer(false)} title="Bin Transfer">
+        <form onSubmit={handleTransferSave} style={{ display: 'flex', flexDirection: 'column', gap: sp.md, minWidth: 400 }}>
+          <Field label="Product ID">
+            <input value={transferForm.productId || ''} onChange={e => setTransferForm({...transferForm, productId: e.target.value})} style={controlStyle} required />
+          </Field>
+          <Field label="From Bin ID">
+            <input value={transferForm.fromBinId || ''} onChange={e => setTransferForm({...transferForm, fromBinId: e.target.value})} style={controlStyle} required />
+          </Field>
+          <Field label="To Bin ID">
+            <input value={transferForm.toBinId || ''} onChange={e => setTransferForm({...transferForm, toBinId: e.target.value})} style={controlStyle} required />
+          </Field>
+          <Field label="Quantity">
+            <input type="number" value={transferForm.quantity || 1} onChange={e => setTransferForm({...transferForm, quantity: +e.target.value})} style={controlStyle} min={1} required />
+          </Field>
+          <Field label="Notes">
+            <input value={transferForm.notes || ''} onChange={e => setTransferForm({...transferForm, notes: e.target.value})} style={controlStyle} />
+          </Field>
+          <div style={{ display: 'flex', gap: sp.md, justifyContent: 'flex-end' }}>
+            <Button type="button" onClick={() => setShowBinTransfer(false)}>Cancel</Button>
+            <Button type="submit">Transfer</Button>
           </div>
         </form>
       </Modal>}

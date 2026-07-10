@@ -1,0 +1,192 @@
+industry: Travel Agency & Tours
+slug: travel
+icon: Globe
+color: "#06B6D4"
+description: Travel agencies, tour operators, trekking companies, and itinerary planners
+
+core_modules:
+  - accounting
+  - customers
+  - suppliers
+  - bookings
+  - itinerary
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - bookings
+  - itineraries
+  - packages
+  - customers
+  - suppliers
+  - vendors
+  - inventory
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: active_bookings
+      title: Active Bookings
+      size: small
+    - component: upcoming_tours
+      title: Upcoming Tours
+      size: small
+    - component: revenue
+      title: Revenue
+      size: small
+    - component: pending_payments
+      title: Pending Payments
+      size: small
+    - component: booking_trend
+      title: Booking Trend
+      size: medium
+    - component: popular_destinations
+      title: Popular Destinations
+      size: medium
+
+roles:
+  - name: Travel Agent
+    description: Booking management, itinerary creation, client communication
+    permissions:
+      - dashboard.view
+      - bookings.view
+      - bookings.manage
+      - itineraries.view
+      - itineraries.manage
+      - packages.view
+      - customers.view
+      - customers.manage
+      - vendors.view
+      - reports.view
+  - name: Tour Guide
+    description: Tour execution, trip management, client support
+    permissions:
+      - dashboard.view
+      - bookings.view
+      - itineraries.view
+      - customers.view
+  - name: Operations Manager
+    description: Full operational, vendor, and team management
+    permissions:
+      - dashboard.view
+      - bookings.view
+      - bookings.manage
+      - itineraries.view
+      - itineraries.manage
+      - packages.view
+      - packages.manage
+      - customers.view
+      - customers.manage
+      - vendors.view
+      - vendors.manage
+      - suppliers.view
+      - suppliers.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: booking_process
+    name: Booking Process
+    description: Standard travel booking workflow
+    steps:
+      - name: Client Inquiry
+        action: create_inquiry
+        fields: [customer_name, destination, dates, group_size]
+      - name: Create Itinerary
+        action: build_itinerary
+        fields: [inquiry_id, flights, hotels, activities]
+      - name: Quote & Confirm
+        action: send_quote
+        fields: [inquiry_id, price, validity]
+      - name: Collect Payment
+        action: process_payment
+        fields: [booking_id, amount, method]
+      - name: Issue Vouchers
+        action: generate_vouchers
+        fields: [booking_id, documents]
+      - name: Trip Execution
+        action: start_trip
+        fields: [booking_id, guide, notes]
+
+inventory_categories:
+  - Trekking Gear
+  - Camping Equipment
+  - Clothing & Apparel
+  - Travel Accessories
+  - Maps & Guides
+  - Souvenirs
+
+recommended_plugins:
+  - slug: booking_engine
+    priority: 1
+  - slug: channel_manager
+    priority: 2
+  - slug: itinerary_builder
+    priority: 3
+  - slug: crm
+    priority: 4
+  - slug: whatsapp
+    priority: 5
+  - slug: fleet_management
+    priority: 6
+  - slug: guide_management
+    priority: 7
+  - slug: visa_assistant
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: TRV-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: booking_summary
+    name: Booking Summary
+    type: daily
+  - key: revenue_report
+    name: Revenue Report
+    type: weekly
+  - key: destination_analysis
+    name: Destination Analysis
+    type: monthly
+  - key: vendor_performance
+    name: Vendor Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Booking Management
+  - Itinerary Builder
+  - Package Management
+  - Vendor Directory
+  - Traveler Profiles
+  - Trip Expense Tracking

@@ -1,0 +1,82 @@
+appId: com.rhinokhata.desktop
+productName: RhinoKhata
+copyright: Copyright © 2026 RhinoKhata Labs
+
+directories:
+  output: dist-electron
+  buildResources: electron/icons
+
+files:
+  - electron/**/*
+  - package.json
+  - public/**/*
+
+extraResources:
+  - from: ".next-build/standalone"
+    to: next-standalone
+    filter:
+      - "**/*"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: electron/icons/icon.png
+  publisherName: RhinoKhata Labs
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: RhinoKhata
+  installerIcon: electron/icons/icon.png
+  uninstallerIcon: electron/icons/icon.png
+  installerHeaderIcon: electron/icons/icon.png
+  language: 1033
+  runAfterFinish: true
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  icon: electron/icons/icon.png
+  category: public.app-category.business
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: electron/entitlements.mac.plist
+  entitlementsInherit: electron/entitlements.mac.plist
+
+dmg:
+  title: RhinoKhata
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  icon: electron/icons
+  maintainer: support@rhinokhata.com
+  synopsis: Business management dashboard
+  description: RhinoKhata - comprehensive business management platform
+  category: Office
+
+publish:
+  provider: generic
+  url: https://releases.rhinokhata.com/desktop
+  channel: latest
+
+electronUpdaterCompatibility: ">=2.16"

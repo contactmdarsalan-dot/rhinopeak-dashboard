@@ -1,0 +1,237 @@
+industry: Hotel
+slug: hotel
+icon: Hotel
+color: "#F59E0B"
+description: Hotels, resorts, inns, and accommodation businesses
+
+core_modules:
+  - accounting
+  - inventory
+  - rooms
+  - reservation
+  - billing
+  - hr
+  - customers
+  - suppliers
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - rooms
+  - reservations
+  - housekeeping
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - documents
+  - reminders
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: occupancy_rate
+      title: Occupancy Rate
+      size: small
+    - component: today_revenue
+      title: Today's Revenue
+      size: small
+    - component: active_bookings
+      title: Active Bookings
+      size: small
+    - component: housekeeping_status
+      title: Housekeeping
+      size: medium
+    - component: revenue_trend
+      title: Revenue Trend
+      size: medium
+    - component: booking_channel
+      title: Bookings by Channel
+      size: medium
+
+roles:
+  - name: Receptionist
+    description: Front desk, check-in/out, reservations, guest management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - customers.manage
+      - inventory.view
+      - bookings.view
+      - bookings.manage
+      - rooms.view
+      - rooms.manage
+      - billing.create
+      - documents.view
+  - name: Housekeeping
+    description: Room cleaning, status updates, linen and amenity management
+    permissions:
+      - dashboard.view
+      - rooms.view
+      - rooms.manage
+      - inventory.view
+      - inventory.manage
+      - housekeeping.view
+      - housekeeping.manage
+  - name: Hotel Manager
+    description: Full operational access across all hotel modules
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - bookings.view
+      - bookings.manage
+      - rooms.view
+      - rooms.manage
+      - housekeeping.view
+      - housekeeping.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+  - name: Accountant
+    description: Financial management and reporting
+    permissions:
+      - dashboard.view
+      - accounting.view
+      - accounting.manage
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - reports.view
+      - reports.generate
+      - analytics.view
+      - sales.view
+      - purchases.view
+
+workflows:
+  - key: hotel_checkin
+    name: Guest Check-in
+    description: Standard hotel check-in process
+    steps:
+      - name: Verify Booking
+        action: lookup_booking
+        fields: [booking_ref, guest_name, phone]
+      - name: Collect ID
+        action: capture_document
+        fields: [id_type, id_number]
+      - name: Assign Room
+        action: select_room
+        fields: [room_number, room_type]
+      - name: Collect Payment
+        action: collect_payment
+        fields: [amount, method, deposit]
+      - name: Issue Keycard
+        action: mark_complete
+        fields: [keycard_number, notes]
+  - key: hotel_checkout
+    name: Guest Check-out
+    description: Standard hotel check-out process
+    steps:
+      - name: Review Charges
+        action: view_bill
+        fields: [room_number, guest_name]
+      - name: Process Payment
+        action: settle_bill
+        fields: [amount, method]
+      - name: Inspect Room
+        action: room_inspection
+        fields: [room_number, status, notes]
+      - name: Release Room
+        action: mark_complete
+        fields: [room_number, housekeeping_notify]
+
+inventory_categories:
+  - Housekeeping Supplies
+  - Linens & Towels
+  - Guest Amenities
+  - Mini Bar
+  - Maintenance
+  - Stationery
+  - Cleaning Supplies
+  - Food & Beverage
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: loyalty
+    priority: 2
+  - slug: whatsapp
+    priority: 3
+  - slug: revenue_ai
+    priority: 4
+  - slug: guest_app
+    priority: 5
+  - slug: channel_manager
+    priority: 6
+  - slug: dynamic_pricing
+    priority: 7
+  - slug: housekeeping_ai
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: HTL-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: occupancy_report
+    name: Occupancy Report
+    type: daily
+  - key: revenue_report
+    name: Revenue Report
+    type: daily
+  - key: housekeeping_report
+    name: Housekeeping Status
+    type: daily
+  - key: booking_summary
+    name: Booking Summary
+    type: weekly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Room Management
+  - Reservation System
+  - Housekeeping
+  - Guest Billing
+  - Channel Management
+  - Revenue Management

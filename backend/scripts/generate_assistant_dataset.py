@@ -1,7 +1,7 @@
 """
 Generate 5K+ labeled assistant command dataset for Voice AI evaluation & GPT training.
 
-Output: JSON file at RHINOPEAK_DATA / assistant_dataset.json
+Output: JSON file at RHINOKHATA_DATA / assistant_dataset.json
 Each entry: { text, intent, slots?, language, category, tags }
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import json, os, random, itertools
 random.seed(42)
 
 DATASET_PATH = os.path.join(
-    os.environ.get("RHINOPEAK_DATA", os.path.join(os.path.dirname(__file__), "..", "data")),
+    os.environ.get("RHINOKHATA_DATA", os.path.join(os.path.dirname(__file__), "..", "data")),
     "assistant_dataset.json",
 )
 

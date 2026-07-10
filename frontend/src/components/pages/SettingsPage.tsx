@@ -1,9 +1,9 @@
 'use client';
 import { FormEvent, useMemo, useState } from 'react';
-import { Download, Edit3, Plus, Trash2 } from 'lucide-react';
+import { Check, Download, Edit3, Plus, Trash2, X } from 'lucide-react';
 import { Badge, Field, Modal, Panel, PanelHeader, ProGate, controlStyle } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
-import { type Currency } from '@/lib/domain';
+import { type AppSettings, type Currency } from '@/lib/domain';
 import { languageName, translate, translatePaymentMethod, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { downloadTextFile } from '@/lib/utils';
@@ -66,6 +66,7 @@ export function SettingsPage() {
   const {
     settings,
     updateSettings,
+    addToast,
     plan,
     setActivePage,
     businesses,
@@ -88,6 +89,8 @@ export function SettingsPage() {
     addExchangeRate,
     deleteExchangeRate,
   } = useAppStore();
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editProfile, setEditProfile] = useState({ ...settings });
   const [showBusinessModal, setShowBusinessModal] = useState(false);
   const [businessName, setBusinessName] = useState('');
   const [category, setCategory] = useState('');
@@ -110,6 +113,27 @@ export function SettingsPage() {
   const [erRate, setErRate] = useState(133.5);
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
   const tx = (value: string) => uiText(settings.language, value);
+  type ProfileField = {
+    label: string;
+    desc: string;
+    key: keyof AppSettings;
+    type?: 'select' | 'number';
+    options?: string[];
+    renderLabel?: (v: string) => string;
+  };
+
+  const profileFields: ProfileField[] = [
+    { label: t('settings.businessName'), desc: 'Primary organization display name', key: 'businessName' },
+    { label: tx('PAN / VAT No.'), desc: 'Printed on Nepal tax invoices and bills', key: 'panVatNumber' },
+    { label: t('settings.currency'), desc: 'Primary display currency', key: 'currency', type: 'select', options: ['NPR', 'USD', 'EUR'] },
+    { label: t('settings.language'), desc: t('settings.languageCopy'), key: 'language', type: 'select', options: ['en', 'ne'], renderLabel: (v: string) => languageName(v as 'en' | 'ne') },
+    { label: t('settings.timezone'), desc: 'Used for reports, audit logs, and daily close', key: 'timezone' },
+    { label: t('settings.fiscalYear'), desc: 'Used for yearly summaries', key: 'fiscalYearStart', type: 'select', options: ['January', 'April', 'July', 'October'] },
+    { label: t('settings.taxRate'), desc: 'Default percentage applied to new invoice workflows', key: 'taxRate', type: 'number' },
+    { label: t('settings.invoicePrefix'), desc: 'Used for future invoice numbering', key: 'invoicePrefix' },
+    { label: t('settings.defaultPayment'), desc: 'Default method for new sales', key: 'defaultPaymentMethod', type: 'select', options: ['Cash', 'Card', 'eSewa', 'FonePay', 'Khalti', 'Bank', 'Credit'], renderLabel: (v: string) => translatePaymentMethod(settings.language, v) },
+    { label: t('settings.receiptFooter'), desc: 'Shown on exported receipts and invoices', key: 'receiptFooter' },
+  ];
 
   const accountExport = useMemo(() => JSON.stringify({
     settings,
@@ -133,62 +157,167 @@ export function SettingsPage() {
     }
   };
 
+  const startEditingProfile = () => {
+    setEditProfile({ ...settings });
+    setIsEditingProfile(true);
+  };
+
+  const cancelEditingProfile = () => {
+    setIsEditingProfile(false);
+  };
+
+  const saveProfile = () => {
+    updateSettings(editProfile);
+    setIsEditingProfile(false);
+  };
+
+  const updateField = (key: string, value: string | number) => {
+    setEditProfile((prev) => ({ ...prev, [key]: value }));
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 880 }}>
       <Panel>
-        <PanelHeader title={t('settings.businessProfile')} subtitle={t('settings.businessProfileCopy')} />
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <SettingRow label={t('settings.businessName')} desc="Primary organization display name">
-            <input value={settings.businessName} onChange={(event) => updateSettings({ businessName: event.target.value })} style={controlStyle} />
-          </SettingRow>
-          <SettingRow label={tx('PAN / VAT No.')} desc="Printed on Nepal tax invoices and bills">
-            <input value={settings.panVatNumber} onChange={(event) => updateSettings({ panVatNumber: event.target.value })} style={controlStyle} />
-          </SettingRow>
-          <SettingRow label={t('settings.currency')} desc="Primary display currency">
-            <select value={settings.currency} onChange={(event) => updateSettings({ currency: event.target.value as typeof settings.currency })} style={controlStyle}>
-              <option>NPR</option>
-              <option>USD</option>
-              <option>EUR</option>
-            </select>
-          </SettingRow>
-          <SettingRow label={t('settings.language')} desc={t('settings.languageCopy')}>
-            <select value={settings.language} onChange={(event) => updateSettings({ language: event.target.value as typeof settings.language })} style={controlStyle}>
-              {(['en', 'ne'] as const).map((language) => <option key={language} value={language}>{languageName(language)}</option>)}
-            </select>
-          </SettingRow>
-          <SettingRow label={t('settings.timezone')} desc="Used for reports, audit logs, and daily close">
-            <input value={settings.timezone} onChange={(event) => updateSettings({ timezone: event.target.value })} style={controlStyle} />
-          </SettingRow>
-          <SettingRow label={t('settings.fiscalYear')} desc="Used for yearly summaries">
-            <select value={settings.fiscalYearStart} onChange={(event) => updateSettings({ fiscalYearStart: event.target.value as typeof settings.fiscalYearStart })} style={controlStyle}>
-              {['January', 'April', 'July', 'October'].map((month) => <option key={month} value={month}>{tx(month)}</option>)}
-            </select>
-          </SettingRow>
-          <SettingRow label={t('settings.taxRate')} desc="Default percentage applied to new invoice workflows">
-            <input type="number" min={0} max={100} value={settings.taxRate} onChange={(event) => updateSettings({ taxRate: Number(event.target.value) })} style={controlStyle} />
-          </SettingRow>
-          <SettingRow label={t('settings.invoicePrefix')} desc="Used for future invoice numbering">
-            <input value={settings.invoicePrefix} onChange={(event) => updateSettings({ invoicePrefix: event.target.value })} style={controlStyle} />
-          </SettingRow>
-          <SettingRow label={t('settings.defaultPayment')} desc="Default method for new sales">
-            <select value={settings.defaultPaymentMethod} onChange={(event) => updateSettings({ defaultPaymentMethod: event.target.value as typeof settings.defaultPaymentMethod })} style={controlStyle}>
-              {['Cash', 'Card', 'eSewa', 'FonePay', 'Khalti', 'Bank', 'Credit'].map((method) => <option key={method} value={method}>{translatePaymentMethod(settings.language, method)}</option>)}
-            </select>
-          </SettingRow>
-          <SettingRow label={t('settings.receiptFooter')} desc="Shown on exported receipts and invoices">
-            <input value={settings.receiptFooter} onChange={(event) => updateSettings({ receiptFooter: event.target.value })} style={controlStyle} />
-          </SettingRow>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 16 }}>
-            <div>
-              <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tx('Multi-business accounts')}</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiFormat(settings.language, '{count} businesses connected', { count: businesses.length })}</p>
+        <PanelHeader
+          title={t('settings.businessProfile')}
+          subtitle={t('settings.businessProfileCopy')}
+        />
+        {isEditingProfile ? (
+          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px',
+              borderRadius: 10, background: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
+              fontSize: 13, color: 'var(--accent)', fontWeight: 600, marginBottom: 4,
+            }}>
+              <Edit3 size={16} />
+              Editing business profile
             </div>
-            <Button variant="secondary" onClick={() => plan === 'pro' ? setShowBusinessModal(true) : setActivePage('billing')}>
-              <Plus size={14} /> Add Business
-            </Button>
+            {businesses[0]?.category && (
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+                padding: '10px 14px', borderRadius: 10,
+                background: 'var(--bg-card-hover)', border: '1px solid var(--border-subtle)',
+              }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  {tx('Business Type')}
+                </span>
+                <span style={{
+                  padding: '2px 10px', borderRadius: 6, fontSize: 13, fontWeight: 600,
+                  color: 'var(--accent)', background: 'color-mix(in srgb, var(--accent) 10%, transparent)',
+                }}>
+                  {businesses[0].category}
+                </span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  (set during onboarding — edit in business settings)
+                </span>
+              </div>
+            )}
+            {profileFields.map((field) => (
+              <SettingRow key={field.key} label={field.label} desc={field.desc}>
+                {field.type === 'select' ? (
+                  <select
+                    value={String(editProfile[field.key] ?? '')}
+                    onChange={(e) => updateField(field.key as string, e.target.value)}
+                    style={controlStyle}
+                  >
+                    {(field.options ?? []).map((opt) => (
+                      <option key={opt} value={opt}>
+                        {field.renderLabel ? field.renderLabel(opt) : opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type={field.type === 'number' ? 'number' : 'text'}
+                    min={field.type === 'number' ? 0 : undefined}
+                    max={field.type === 'number' ? 100 : undefined}
+                    value={field.type === 'number' ? Number(editProfile[field.key]) : String(editProfile[field.key] ?? '')}
+                    onChange={(e) => updateField(field.key as string, field.type === 'number' ? Number(e.target.value) : e.target.value)}
+                    style={controlStyle}
+                  />
+                )}
+              </SettingRow>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, borderTop: '1px solid var(--border)', paddingTop: 18, marginTop: 6 }}>
+              <Button variant="secondary" onClick={cancelEditingProfile}>
+                <X size={14} /> Cancel
+              </Button>
+              <Button onClick={saveProfile}>
+                <Check size={14} /> Save Changes
+              </Button>
+            </div>
           </div>
-          {plan !== 'pro' && <ProGate message="Multiple businesses are a Pro feature." onUpgrade={() => setActivePage('billing')} />}
-        </div>
+        ) : (
+          <div style={{ padding: 20 }}>
+            <div style={{
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+              gap: 12, marginBottom: 20,
+            }}>
+              {/* Business Type card (from businesses[0].category) */}
+              {businesses[0]?.category && (
+                <div style={{
+                  padding: '12px 14px', borderRadius: 10,
+                  background: 'var(--bg-card-hover)',
+                  border: '1px solid var(--border-subtle)',
+                }}>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 4px 0' }}>
+                    {tx('Business Type')}
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{
+                      display: 'inline-flex', padding: '2px 10px', borderRadius: 6,
+                      fontSize: 13, fontWeight: 600, color: 'var(--accent)',
+                      background: 'color-mix(in srgb, var(--accent) 10%, transparent)',
+                    }}>
+                      {businesses[0].category}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                    Industry selected during onboarding
+                  </p>
+                </div>
+              )}
+              {profileFields.map((field) => {
+                const val = field.renderLabel
+                  ? field.renderLabel(String(settings[field.key] ?? ''))
+                  : String(settings[field.key] ?? '—');
+                return (
+                  <div key={field.key} style={{
+                    padding: '12px 14px', borderRadius: 10,
+                    background: 'var(--bg-card-hover)',
+                    border: '1px solid var(--border-subtle)',
+                  }}>
+                    <p style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 4px 0' }}>
+                      {field.label}
+                    </p>
+                    <p style={{ fontSize: 14, color: 'var(--text-primary)', fontWeight: 600, margin: 0 }}>
+                      {val}
+                    </p>
+                    <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                      {field.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button variant="secondary" onClick={startEditingProfile}>
+                <Edit3 size={14} /> Edit Profile
+              </Button>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 16, marginTop: 8 }}>
+              <div>
+                <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{tx('Multi-business accounts')}</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{uiFormat(settings.language, '{count} businesses connected', { count: businesses.length })}</p>
+              </div>
+              <Button variant="secondary" onClick={() => plan === 'pro' ? setShowBusinessModal(true) : setActivePage('billing')}>
+                <Plus size={14} /> Add Business
+              </Button>
+            </div>
+            {plan !== 'pro' && <ProGate message="Multiple businesses are a Pro feature." onUpgrade={() => setActivePage('billing')} />}
+          </div>
+        )}
       </Panel>
 
       <Panel>

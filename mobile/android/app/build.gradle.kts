@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.rhinopeak.mobile"
+    namespace = "com.rhinokhata.mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rhinopeak.mobile"
+        applicationId = "com.rhinokhata.mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -31,19 +31,19 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystore = System.getenv("RHINOPEAK_ANDROID_KEYSTORE")
+            val keystore = System.getenv("RHINOKHATA_ANDROID_KEYSTORE")
             if (!keystore.isNullOrBlank()) {
                 storeFile = file(keystore)
-                storePassword = System.getenv("RHINOPEAK_ANDROID_STORE_PASSWORD")
-                keyAlias = System.getenv("RHINOPEAK_ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("RHINOPEAK_ANDROID_KEY_PASSWORD")
+                storePassword = System.getenv("RHINOKHATA_ANDROID_STORE_PASSWORD")
+                keyAlias = System.getenv("RHINOKHATA_ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("RHINOKHATA_ANDROID_KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = if (System.getenv("RHINOPEAK_ANDROID_KEYSTORE").isNullOrBlank()) {
+            signingConfig = if (System.getenv("RHINOKHATA_ANDROID_KEYSTORE").isNullOrBlank()) {
                 signingConfigs.getByName("debug")
             } else {
                 signingConfigs.getByName("release")

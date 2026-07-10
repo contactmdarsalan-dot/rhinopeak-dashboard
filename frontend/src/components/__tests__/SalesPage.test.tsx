@@ -5,7 +5,10 @@ import { SalesPage } from '@/components/pages/SalesPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+  useAppStore: Object.assign(
+    (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+    { getState: () => mockStore }
+  ),
   paymentMethods: ['Cash', 'Card', 'eSewa', 'FonePay', 'Khalti', 'Bank', 'Credit'],
   saleStatuses: ['Completed', 'Pending', 'Refunded'],
 }));
@@ -22,7 +25,6 @@ describe('SalesPage rendering', () => {
     expect(screen.getByText('Period total')).toBeTruthy();
     expect(screen.getByText('Average order value')).toBeTruthy();
     expect(screen.getByText('Refund rate')).toBeTruthy();
-    expect(screen.getByText('Search results')).toBeTruthy();
   });
 
   it('renders action buttons', () => {
@@ -33,7 +35,7 @@ describe('SalesPage rendering', () => {
 
   it('renders search input', () => {
     render(<SalesPage />);
-    expect(screen.getByPlaceholderText('Search orders, customers, products...')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Search...')).toBeTruthy();
   });
 
   it('renders sales table with columns', () => {
@@ -52,24 +54,13 @@ describe('SalesPage rendering', () => {
     expect(screen.getByText('Test Customer')).toBeTruthy();
     expect(screen.getByText('Credit Customer')).toBeTruthy();
   });
-
-  it('shows free plan banner on free plan', () => {
-    render(<SalesPage />);
-    expect(screen.getByText(/Free plan supports/i)).toBeTruthy();
-  });
-
-  it('hides free plan banner on pro plan', () => {
-    mockStore = createMockStore({ plan: 'pro' });
-    render(<SalesPage />);
-    expect(screen.queryByText(/Free plan supports/i)).toBeNull();
-  });
 });
 
 describe('SalesPage search filtering', () => {
   it('filters sales by customer name', async () => {
     const user = userEvent.setup();
     render(<SalesPage />);
-    const input = screen.getByPlaceholderText('Search orders, customers, products...');
+    const input = screen.getByPlaceholderText('Search...');
     await user.type(input, 'Credit');
     await waitFor(() => expect(screen.queryByText('Test Customer')).toBeNull());
     expect(screen.getByText('Credit Customer')).toBeTruthy();
@@ -78,7 +69,7 @@ describe('SalesPage search filtering', () => {
   it('shows all when search is cleared', async () => {
     const user = userEvent.setup();
     render(<SalesPage />);
-    const input = screen.getByPlaceholderText('Search orders, customers, products...');
+    const input = screen.getByPlaceholderText('Search...');
     await user.type(input, 'Credit');
     await user.clear(input);
     await waitFor(() => expect(screen.getByText('Test Customer')).toBeTruthy());

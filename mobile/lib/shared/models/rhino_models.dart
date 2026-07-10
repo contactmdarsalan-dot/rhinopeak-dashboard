@@ -30,6 +30,12 @@ class AppSettings {
     required this.language,
     required this.taxRate,
     required this.invoicePrefix,
+    this.address,
+    this.phone,
+    this.pan,
+    this.vat,
+    this.defaultPayment,
+    this.invoiceFooter,
   });
 
   final String businessName;
@@ -37,6 +43,12 @@ class AppSettings {
   final AppLanguage language;
   final num taxRate;
   final String invoicePrefix;
+  final String? address;
+  final String? phone;
+  final String? pan;
+  final String? vat;
+  final String? defaultPayment;
+  final String? invoiceFooter;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
@@ -45,6 +57,12 @@ class AppSettings {
       language: languageFromCode(json['language']?.toString()),
       taxRate: num.tryParse(json['taxRate']?.toString() ?? '') ?? 13,
       invoicePrefix: json['invoicePrefix']?.toString() ?? 'RP',
+      address: json['address']?.toString(),
+      phone: json['phone']?.toString(),
+      pan: json['pan']?.toString(),
+      vat: json['vat']?.toString(),
+      defaultPayment: json['defaultPayment']?.toString(),
+      invoiceFooter: json['invoiceFooter']?.toString(),
     );
   }
 
@@ -55,6 +73,12 @@ class AppSettings {
       'language': (nextLanguage ?? language).code,
       'taxRate': taxRate,
       'invoicePrefix': invoicePrefix,
+      if (address != null) 'address': address,
+      if (phone != null) 'phone': phone,
+      if (pan != null) 'pan': pan,
+      if (vat != null) 'vat': vat,
+      if (defaultPayment != null) 'defaultPayment': defaultPayment,
+      if (invoiceFooter != null) 'invoiceFooter': invoiceFooter,
     };
   }
 }
@@ -132,6 +156,83 @@ class Sale {
   }
 }
 
+class InstalledPlugin {
+  const InstalledPlugin({
+    required this.pluginSlug,
+    required this.status,
+    required this.installedAt,
+    this.enabledAt,
+    this.config = const {},
+  });
+
+  final String pluginSlug;
+  final String status;
+  final String installedAt;
+  final String? enabledAt;
+  final Map<String, dynamic> config;
+
+  factory InstalledPlugin.fromJson(Map<String, dynamic> json) {
+    return InstalledPlugin(
+      pluginSlug: json['pluginSlug']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'enabled',
+      installedAt: json['installedAt']?.toString() ?? '',
+      enabledAt: json['enabledAt']?.toString(),
+      config: json['config'] is Map
+          ? Map<String, dynamic>.from(json['config'] as Map)
+          : <String, dynamic>{},
+    );
+  }
+}
+
+class PluginDefinition {
+  const PluginDefinition({
+    required this.slug,
+    required this.name,
+    required this.description,
+    required this.category,
+    required this.icon,
+    required this.pricing,
+    required this.compatibleIndustries,
+    required this.features,
+    required this.requiresPlan,
+    required this.popular,
+  });
+
+  final String slug;
+  final String name;
+  final String description;
+  final String category;
+  final String icon;
+  final String pricing;
+  final List<String> compatibleIndustries;
+  final List<String> features;
+  final String requiresPlan;
+  final bool popular;
+
+  factory PluginDefinition.fromJson(Map<String, dynamic> json) {
+    return PluginDefinition(
+      slug: json['slug']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      icon: json['icon']?.toString() ?? 'Puzzle',
+      pricing: json['pricing']?.toString() ?? 'free',
+      compatibleIndustries: json['compatibleIndustries'] is List
+          ? List<String>.from(
+              (json['compatibleIndustries'] as List).map((e) => e.toString()),
+            )
+          : <String>[],
+      features: json['features'] is List
+          ? List<String>.from(
+              (json['features'] as List).map((e) => e.toString()),
+            )
+          : <String>[],
+      requiresPlan: json['requiresPlan']?.toString() ?? 'free',
+      popular: json['popular'] is bool ? json['popular'] as bool : false,
+    );
+  }
+}
+
 class BootstrapData {
   const BootstrapData({
     required this.plan,
@@ -168,6 +269,8 @@ class BootstrapData {
     required this.featureFlags,
     required this.supportTickets,
     required this.permissions,
+    required this.installedPlugins,
+    required this.pluginDefinitions,
   });
 
   final String plan;
@@ -204,6 +307,8 @@ class BootstrapData {
   final List<Map<String, dynamic>> featureFlags;
   final List<Map<String, dynamic>> supportTickets;
   final Set<String> permissions;
+  final List<InstalledPlugin> installedPlugins;
+  final List<PluginDefinition> pluginDefinitions;
 
   factory BootstrapData.fromJson(Map<String, dynamic> json) {
     final team = _list(json['teamMembers']);
@@ -256,6 +361,18 @@ class BootstrapData {
       featureFlags: _list(json['featureFlags']),
       supportTickets: _list(json['supportTickets']),
       permissions: permissions,
+      installedPlugins: (json['installedPlugins'] is List
+          ? (json['installedPlugins'] as List)
+              .map((e) => InstalledPlugin.fromJson(
+                  e is Map ? Map<String, dynamic>.from(e) : <String, dynamic>{}))
+              .toList()
+          : <InstalledPlugin>[]),
+      pluginDefinitions: (json['pluginDefinitions'] is List
+          ? (json['pluginDefinitions'] as List)
+              .map((e) => PluginDefinition.fromJson(
+                  e is Map ? Map<String, dynamic>.from(e) : <String, dynamic>{}))
+              .toList()
+          : <PluginDefinition>[]),
     );
   }
 

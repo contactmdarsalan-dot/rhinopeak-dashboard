@@ -1,4 +1,4 @@
-# RhinoPeak Dashboard - AI Models Audit & Improvement Report
+# RhinoKhata Dashboard - AI Models Audit & Improvement Report
 
 ## Overview
 This document serves as an audit and technical report resolving the issue seen by users where commands such as "नयाँ सेल्स एड गर" (Add a new sale) were failing in the application's AI.
@@ -33,4 +33,4 @@ This document serves as an audit and technical report resolving the issue seen b
 - Enforced required fields and timestamps on all learning memories, differentiating between assistant intents (`sourceType: "assistant"`) and receipt structural extractions (`sourceType: "bill_scan"`).
 
 ## Summary
-The RhinoPeak AI subsystem is now significantly more robust to edge cases in the Nepali language and efficiently caches Gemini's more expensive structural extraction work to "auto-learn" new rules dynamically.
+The RhinoKhata AI subsystem is now significantly more robust to edge cases in the Nepali language and efficiently caches Gemini's more expensive structural extraction work to "auto-learn" new rules dynamically.

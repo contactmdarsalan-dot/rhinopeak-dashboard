@@ -1,0 +1,30 @@
+recordCreditNote: (saleId, amount, reason) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
+      set({ lastNotice: 'You need Create sales permission to issue credit notes.' });
+      return false;
+    }
+    const sale = state.sales.find((s) => s.id === saleId);
+    if (!sale || amount <= 0) return false;
+    const cn: JournalEntry = {
+      id: makeId('JRN'),
+      date: today(),
+      source: 'Sale',
+      sourceId: saleId,
+      memo: `CREDIT NOTE: ${sale.invoiceNo ?? saleId} — ${reason} — ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: sale.payment === 'Credit' ? 'acct-ar' : 'acct-cash', accountName: sale.payment === 'Credit' ? 'Accounts Receivable' : 'Cash / Bank', debit: 0, credit: amount },
+        { accountId: 'acct-sales', accountName: 'Sales Revenue', debit: amount, credit: 0 },
+        { accountId: 'acct-vat', accountName: 'VAT Payable', debit: 0, credit: 0 },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [cn, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Issued credit note', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount} credited.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
+      lastNotice: `Credit note issued for ${sale.invoiceNo ?? saleId}.`,
+    }));
+    return true;
+  },

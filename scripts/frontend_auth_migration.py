@@ -2,7 +2,7 @@
 """
 frontend_auth_migration.py
 
-Migrates the RhinoPeak frontend from localStorage-based token management
+Migrates the RhinoKhata frontend from localStorage-based token management
 to HttpOnly-cookie-based authentication.
 """
 
@@ -193,7 +193,7 @@ def migrate_auth_slice_ts():
         "\n"
         "    if (typeof window !== 'undefined') {\n"
         "      // Clear the persist storage so a subsequent page load doesn't rehydrate stale state\n"
-        "      localStorage.removeItem('rhinopeak-saas-state-v2');\n"
+        "      localStorage.removeItem('rhinokhata-saas-state-v2');\n"
         "    }"
     )
     src = src.replace(old_logout, '\n    });')

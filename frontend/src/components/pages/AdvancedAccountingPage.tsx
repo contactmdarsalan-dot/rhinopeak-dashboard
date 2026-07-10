@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { 
   BarChart3, Clock, Loader2, Percent, 
   PieChart, PlusCircle, RefreshCw, Target, Trash2, TrendingUp, 
-  Calculator 
+  Calculator, ShieldCheck 
 } from "lucide-react";
 import { Badge, Button, Field, Panel, PanelHeader, StatTile } from "@/components/ui/Primitives";
 import { Button as UIButton } from "@/components/ui/button";
@@ -14,17 +14,17 @@ import { formatCurrency } from "@/lib/utils";
 import type { 
   CashFlowResponse, FundFlowResponse, RatioAnalysisResponse, RatioItem, CostCenter, 
   Budget, AgeingAnalysisResponse, ComparativeBalanceSheetResponse, 
-  CostCenterReport, BudgetVarianceReport 
+  CostCenterReport, BudgetVarianceReport, ControlAccountValidationResponse 
 } from "@/lib/domain";
 import { 
   getCashFlowInBackend, getFundFlowInBackend, getRatioAnalysisInBackend, 
   getAgeingAnalysisInBackend, getComparativeBalanceSheetInBackend, 
   listCostCentersInBackend, createCostCenterInBackend, deleteCostCenterInBackend, 
   getCostCenterReportInBackend, listBudgetsInBackend, createBudgetInBackend, 
-  deleteBudgetInBackend, getBudgetVarianceInBackend 
+  deleteBudgetInBackend, getBudgetVarianceInBackend, validateControlAccountsInBackend 
 } from "@/lib/api";
 
-type AATab = "cashflow" | "fundflow" | "ratios" | "costcenters" | "budgets" | "ageing" | "comparative";
+type AATab = "cashflow" | "fundflow" | "ratios" | "costcenters" | "budgets" | "ageing" | "comparative" | "controlaccounts";
 
 const TABS = [
   { id: "cashflow", label: "Cash Flow", icon: TrendingUp },
@@ -34,6 +34,7 @@ const TABS = [
   { id: "budgets", label: "Budgets", icon: Calculator },
   { id: "ageing", label: "Ageing", icon: Clock },
   { id: "comparative", label: "Comparative BS", icon: PieChart },
+  { id: "controlaccounts", label: "Control Accts", icon: ShieldCheck },
 ];
 
 const cg = (v: number) => formatCurrency(v);
@@ -226,7 +227,7 @@ function CostCentersTab({ tx }: { tx: (v: string) => string }) {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     void fetch();
   }, [fetch]);
 
@@ -553,6 +554,75 @@ function ComparativeBSTab({ tx }: { tx: (v: string) => string }) {
   );
 }
 
+// Control Account Validation Tab
+function ControlAccountsTab({ tx }: { tx: (v: string) => string }) {
+  const [data, setData] = useState<ControlAccountValidationResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleValidate = async () => {
+    setLoading(true);
+    try {
+      const res = await validateControlAccountsInBackend();
+      setData(res);
+    } catch {}
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      <div style={{display:'flex',gap:8}}>
+        <Button onClick={handleValidate} disabled={loading}>
+          {loading ? <Loader2 size={15} className="animate-spin" style={{marginRight:4}}/> : <ShieldCheck size={15} style={{marginRight:4}}/>}
+          {loading ? tx('Validating...') : tx('Run Validation')}
+        </Button>
+      </div>
+
+      {!data && !loading && (
+        <div style={{textAlign:'center',padding:40,color:'var(--text-muted)',fontSize:13}}>
+          {tx('Click "Run Validation" to check control account balances.')}
+        </div>
+      )}
+
+      {data && (
+        <>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
+            <StatTile label={tx('Status')} value={data.valid ? tx('All Balanced') : tx('Discrepancies Found')} tone={data.valid ? 'success' : 'danger'}/>
+            <StatTile label={tx('Accounts Checked')} value={`${data.results.length}`} tone="neutral"/>
+          </div>
+
+          {data.errors?.length > 0 && (
+            <div style={{padding:'10px 14px',borderRadius:10,background:'color-mix(in srgb, var(--danger) 10%, transparent)',color:'var(--danger)',fontSize:13}}>
+              {data.errors.map((e, i) => <div key={i}>{e}</div>)}
+            </div>
+          )}
+
+          <Panel>
+            <PanelHeader title={tx('Validation Results')}/>
+            <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+              <thead><tr style={{borderBottom:'1px solid var(--border)',textAlign:'left'}}>
+                <th style={{padding:'8px 12px',color:'var(--text-muted)'}}>{tx('Account')}</th>
+                <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Sub-Ledger')}</th>
+                <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('GL Balance')}</th>
+                <th style={{padding:'8px 12px',textAlign:'right',color:'var(--text-muted)'}}>{tx('Difference')}</th>
+              </tr></thead>
+              <tbody>
+                {data.results.map((r, idx) => (
+                  <tr key={idx} style={{borderBottom:'1px solid var(--border-subtle)'}}>
+                    <td style={{padding:'8px 12px',fontWeight:600,color:'var(--text-primary)'}}>{r.accountName}</td>
+                    <td style={{padding:'8px 12px',textAlign:'right',color:'var(--text-primary)'}}>{cg(r.subLedgerTotal)}</td>
+                    <td style={{padding:'8px 12px',textAlign:'right',color:'var(--text-primary)'}}>{cg(r.glBalance)}</td>
+                    <td style={{padding:'8px 12px',textAlign:'right',fontWeight:700,color:r.difference === 0 ? 'var(--success)' : 'var(--danger)'}}>{cg(r.difference)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table></div>
+          </Panel>
+        </>
+      )}
+    </div>
+  );
+}
+
 // Main Page Orchestrator
 export function AdvancedAccountingPage() {
   const [activeTab, setActiveTab] = useState<AATab>("cashflow");
@@ -586,6 +656,7 @@ export function AdvancedAccountingPage() {
           {activeTab === "budgets" && <BudgetsTab tx={tx} />}
           {activeTab === "ageing" && <AgeingTab tx={tx} />}
           {activeTab === "comparative" && <ComparativeBSTab tx={tx} />}
+          {activeTab === "controlaccounts" && <ControlAccountsTab tx={tx} />}
         </motion.div>
       </AnimatePresence>
     </div>

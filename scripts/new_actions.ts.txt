@@ -1,0 +1,204 @@
+
+  recordCreditExpense: (vendor, category, amount, taxAmount, date, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'expenses.manage')) {
+      set({ lastNotice: 'You need Manage expenses permission to record credit expenses.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const expense: Expense = {
+      id: makeId('EXP'),
+      category: category.trim() || 'Miscellaneous',
+      vendor: vendor.trim(),
+      amount: Math.max(0, amount),
+      taxAmount: Math.max(0, taxAmount),
+      paymentAccountId: '',
+      paymentMethod: 'Credit',
+      date,
+      recurring: false,
+      note: note.trim(),
+      attachmentIds: [],
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+    };
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Expense' as const,
+      sourceId: expense.id,
+      memo: `Credit expense: ${category} - ${vendor}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-expenses', accountName: 'Operating Expenses', debit: Math.max(0, amount - taxAmount), credit: 0 },
+        { accountId: 'acct-vat', accountName: 'VAT Input', debit: taxAmount, credit: 0 },
+        { accountId: 'acct-ap', accountName: 'Accounts Payable', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      expenses: [expense, ...current.expenses],
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Created credit expense', 'Expenses', `${category} - ${vendor}: ${amount}.`, { amount, entityType: 'Expense', entityId: expense.id }),
+      lastNotice: `Credit expense of ${amount} recorded.`,
+    }));
+    return true;
+  },
+
+  recordFixedAssetPurchase: (assetName, amount, date, isCredit, note) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'accounting.view')) {
+      set({ lastNotice: 'You need accounting access to record asset purchases.' });
+      return false;
+    }
+    if (amount <= 0) return false;
+    const je = {
+      id: makeId('JRN'),
+      date,
+      source: 'Adjustment' as const,
+      sourceId: 'FA-' + Date.now(),
+      memo: `Fixed Asset Purchase: ${assetName} - ${amount}`,
+      locked: false,
+      createdBy: state.currentUser.name,
+      createdAt: nowStamp(),
+      lines: [
+        { accountId: 'acct-fixed-assets', accountName: 'Fixed Assets', debit: amount, credit: 0 },
+        { accountId: isCredit ? 'acct-ap' : 'acct-cash', accountName: isCredit ? 'Accounts Payable' : 'Cash / Bank', debit: 0, credit: amount },
+      ],
+    };
+    set((current) => ({
+      journalEntries: [je, ...current.journalEntries],
+      auditLogs: addAudit(current, 'Recorded fixed asset purchase', 'Accounting', `${assetName}: ${amount}.`, { amount, entityType: 'JournalEntry', entityId: je.id }),
+      lastNotice: `Fixed asset ${assetName} recorded.`,
+    }));
+    return true;
+  },
+
+  recordFullCreditNote: (saleId, amount, reason, returnItems) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
+      set({ lastNotice: 'You need Create sales permission to issue credit notes.' });
+      return false;
+    }
+    const sale = state.sales.find((s) => s.id === saleId);
+    if (!sale || amount <= 0) return false;
+    const newJE = [
+      {
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Sale' as const,
+        sourceId: saleId,
+        memo: `Credit Note: ${sale.invoiceNo ?? saleId} - ${reason} (${amount})`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-sales-return', accountName: 'Sales Returns', debit: amount, credit: 0 },
+          { accountId: 'acct-ar', accountName: 'Accounts Receivable', debit: 0, credit: amount },
+        ],
+      },
+    ];
+    const totalCOGS = returnItems.reduce((s, i) => s + i.qty * i.costPrice, 0);
+    if (totalCOGS > 0) {
+      newJE.push({
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Sale' as const,
+        sourceId: saleId,
+        memo: `COGS Reversal: Credit Note ${sale.invoiceNo ?? saleId}`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: totalCOGS, credit: 0 },
+          { accountId: 'acct-cogs', accountName: 'Cost of Sales', debit: 0, credit: totalCOGS },
+        ],
+      });
+    }
+    let inventory = state.inventory;
+    let inventoryMovements = state.inventoryMovements;
+    returnItems.forEach((ri) => {
+      if (ri.productId) {
+        inventory = inventory.map((p) =>
+          p.id === ri.productId
+            ? { ...p, stock: Math.max(0, p.stock + ri.qty), status: p.stock + ri.qty <= p.reorderLevel ? 'Low Stock' as const : p.stock + ri.qty <= 0 ? 'Out of Stock' as const : 'In Stock' as const }
+            : p
+        );
+        inventoryMovements = [{
+          id: makeId('MOV'),
+          productId: ri.productId,
+          productName: ri.productId,
+          delta: ri.qty,
+          reason: 'Return' as const,
+          note: `Credit Note: ${sale.invoiceNo ?? saleId}`,
+          user: state.currentUser.name,
+          createdAt: nowStamp(),
+        }, ...inventoryMovements];
+      }
+    });
+    set((current) => ({
+      journalEntries: [...newJE, ...current.journalEntries],
+      inventory,
+      inventoryMovements,
+      auditLogs: addAudit(current, 'Full credit note issued', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount}.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
+      lastNotice: `Credit note with inventory return issued.`,
+    }));
+    return true;
+  },
+
+  recordFullDebitNote: (purchaseId, amount, reason, returnItems) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'purchases.manage')) {
+      set({ lastNotice: 'You need Manage purchases permission to issue debit notes.' });
+      return false;
+    }
+    const purchase = state.purchases.find((p) => p.id === purchaseId);
+    if (!purchase || amount <= 0) return false;
+    const newJE = [
+      {
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Purchase' as const,
+        sourceId: purchaseId,
+        memo: `Debit Note: ${purchase.billNo} - ${reason} (${amount})`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-ap', accountName: 'Accounts Payable', debit: amount, credit: 0 },
+          { accountId: 'acct-purchase-return', accountName: 'Purchase Returns', debit: 0, credit: amount },
+        ],
+      },
+    ];
+    const totalCOGS = returnItems.reduce((s, i) => s + i.qty * i.costPrice, 0);
+    if (totalCOGS > 0) {
+      newJE.push({
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Purchase' as const,
+        sourceId: purchaseId,
+        memo: `Inventory Return: Debit Note ${purchase.billNo}`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-ap', accountName: 'Accounts Payable', debit: totalCOGS, credit: 0 },
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: totalCOGS },
+        ],
+      });
+    }
+    let inventory = state.inventory;
+    let inventoryMovements = state.inventoryMovements;
+    returnItems.forEach((ri) => {
+      if (ri.productId) {
+        inventory = inventory.map((p) =>
+          p.id === ri.productId
+            ? { ...p, stock: Math.max(0, p.stock - ri.qty), status: (p.stock - ri.qty) <= p.reorderLevel ? 'Low Stock' as const : (p.stock - ri.qty) <= 0 ? 'Out of Stock' as const : 'In Stock' as const }
+            : p
+        );
+        inventoryMovements = [{
+          id: makeId('MOV'),
+          productId: ri.productId,
+          productName: ri.productId,
+          delta: -ri.qty,
+          reason

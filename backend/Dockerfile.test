@@ -4,7 +4,7 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DJANGO_SETTINGS_MODULE=rhinopeak_backend.settings_test \
+    DJANGO_SETTINGS_MODULE=rhinokhata_backend.settings_test \
     MONGO_URI=mongodb://mongodb:27017
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

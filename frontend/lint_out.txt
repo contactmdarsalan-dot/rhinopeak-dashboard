@@ -1,4 +1,4 @@
 
-> rhinopeak-dashboard@0.1.0 lint
+> RhinoKhata-dashboard@0.1.0 lint
 > eslint
 

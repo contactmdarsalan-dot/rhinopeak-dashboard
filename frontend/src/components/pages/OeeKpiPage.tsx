@@ -193,7 +193,7 @@ export function OeeKpiPage() {
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { fetchOeeData(); }, [fetchOeeData]);
 
   // Computed summary

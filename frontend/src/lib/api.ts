@@ -11,6 +11,7 @@ import type {
   BillingRecord,
   Business,
   CashBankAccount,
+  ControlAccountValidationResponse,
   Customer,
   CreditLedgerEntry,
   DocumentAttachment,
@@ -62,6 +63,7 @@ export interface BackendSettings {
   newCustomerSignup: boolean;
   twoFactorEnabled: boolean;
   scheduledReports: boolean;
+  dashboardWidgets?: Array<{ component: string; title: string; size: string }>;
 }
 
 export interface BackendBootstrap {
@@ -102,6 +104,45 @@ export interface BackendBootstrap {
   featureFlags: FeatureFlag[];
   supportTickets: SupportTicket[];
   settings: BackendSettings;
+  industries?: IndustryDTO[];
+  pluginDefinitions?: PluginDefinitionDTO[];
+  installedPlugins?: InstalledPluginDTO[];
+  industryModules?: string[];
+  industryCategories?: string[];
+}
+
+export interface IndustryDTO {
+  slug: string;
+  name: string;
+  description: string;
+  iconName: string;
+  activeModules: string[];
+  defaultInventoryCategories: string[];
+  features: string[];
+  isActive: boolean;
+  order: number;
+}
+
+export interface PluginDefinitionDTO {
+  slug: string;
+  name: string;
+  description: string;
+  category: string;
+  icon: string;
+  pricing: string;
+  compatibleIndustries: string[];
+  features: string[];
+  requiresPlan: string;
+  popular: boolean;
+}
+
+export interface InstalledPluginDTO {
+  workspaceId: string;
+  pluginSlug: string;
+  status: 'enabled' | 'disabled';
+  installedAt: string;
+  enabledAt?: string;
+  config?: Record<string, unknown>;
 }
 
 export interface EntityDetail {
@@ -145,6 +186,8 @@ export interface AuthResponse {
     expiresAt: string;
   };
   bootstrap: BackendBootstrap;
+  mfaRequired?: boolean;
+  preAuthToken?: string;
 }
 
 /**
@@ -240,12 +283,29 @@ export interface PlatformSecuritySession {
   ipAddress?: string;
 }
 
+export interface SubscriptionInquiry {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  interestedPlan: string;
+  notes: string;
+  status: 'New' | 'Contacted' | 'Follow-up' | 'Won' | 'Paid' | 'Active';
+  paidAt: string | null;
+  paidAmount: number | null;
+  convertedOrgId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PlatformBootstrap {
   admin: PlatformAdminUser;
   admins: PlatformAdminUser[];
   organizations: PlatformOrganization[];
   featureFlags: FeatureFlag[];
   supportTickets: SupportTicket[];
+  inquiries: SubscriptionInquiry[];
   securitySessions: PlatformSecuritySession[];
   database: {
     status: 'online' | 'offline';
@@ -266,6 +326,7 @@ export interface PlatformBootstrap {
     openTickets: number;
     enabledFlags: number;
     activeSessions: number;
+    newInquiries: number;
   };
 }
 
@@ -279,7 +340,7 @@ interface PlatformAuthResponse {
   bootstrap: PlatformBootstrap;
 }
 
-function apiUrl(path: string) {
+export function apiUrl(path: string) {
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
@@ -423,7 +484,7 @@ async function _doRefresh(): Promise<boolean> {
 // Platform sessions have NO refreshToken, so a 401 means the session expired.
 // On 401 we clear the stored session and signal the platform portal component
 // to return to the login form. The promise lock prevents redundant clears.
-export const PLATFORM_STORAGE_KEY = 'rhinopeak-platform-session-v1';
+export const PLATFORM_STORAGE_KEY = 'rhinokhata-platform-session-v1';
 
 let _platformRefreshPromise: Promise<boolean> | null = null;
 let _platformSessionClear: (() => void) | null = null;
@@ -462,7 +523,29 @@ async function _doPlatformRefresh(): Promise<boolean> {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+const REQUEST_TIMEOUT = 30_000;
+const BLOB_REQUEST_TIMEOUT = 60_000;
+
+function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const signal = options.signal ? anySignal(options.signal, controller.signal) : controller.signal;
+  return fetch(url, { ...options, signal }).finally(() => clearTimeout(timeoutId));
+}
+
+function anySignal(...signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const sig of signals) {
+    if (sig.aborted) {
+      controller.abort(sig.reason);
+      return controller.signal;
+    }
+    sig.addEventListener('abort', () => controller.abort(sig.reason), { once: true });
+  }
+  return controller.signal;
+}
+
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
   headers.set('X-Requested-With', 'XMLHttpRequest');
@@ -474,12 +557,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(apiUrl(path), {
+  const response = await fetchWithTimeout(apiUrl(path), {
     ...options,
     cache: 'no-store',
     credentials: 'include',
     headers,
-  });
+  }, REQUEST_TIMEOUT);
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -503,12 +586,12 @@ async function publicRequest<T>(path: string, options: RequestInit = {}): Promis
   headers.set('Content-Type', 'application/json');
   headers.set('X-Requested-With', 'XMLHttpRequest');
 
-  const response = await fetch(apiUrl(path), {
+  const response = await fetchWithTimeout(apiUrl(path), {
     ...options,
     cache: 'no-store',
     credentials: 'include',
     headers,
-  });
+  }, REQUEST_TIMEOUT);
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -526,12 +609,12 @@ async function platformRequest<T>(path: string, accessToken?: string, options: R
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  const response = await fetch(apiUrl(path), {
+  const response = await fetchWithTimeout(apiUrl(path), {
     ...options,
     cache: 'no-store',
     credentials: 'include',
     headers,
-  });
+  }, REQUEST_TIMEOUT);
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -563,12 +646,12 @@ export async function requestBlob<T = Blob>(path: string, options: RequestInit =
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  let response = await fetch(apiUrl(path), {
+  let response = await fetchWithTimeout(apiUrl(path), {
     ...options,
     cache: "no-store",
     credentials: "include",
     headers,
-  });
+  }, BLOB_REQUEST_TIMEOUT);
 
   // Token expired — refresh and retry once (same pattern as request())
   if (response.status === 401) {
@@ -578,12 +661,12 @@ export async function requestBlob<T = Blob>(path: string, options: RequestInit =
       if (newToken) {
         headers.set("Authorization", `Bearer ${newToken}`);
       }
-      response = await fetch(apiUrl(path), {
+      response = await fetchWithTimeout(apiUrl(path), {
         ...options,
         cache: "no-store",
         credentials: "include",
         headers,
-      });
+      }, BLOB_REQUEST_TIMEOUT);
     }
   }
 
@@ -618,6 +701,175 @@ export async function getBootstrap(accessToken?: string) {
     headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
   });
   return validateBootstrap(response.bootstrap);
+}
+
+export async function fetchAvailablePlugins(industry?: string): Promise<PluginDefinitionDTO[]> {
+  const params = industry ? `?industry=${encodeURIComponent(industry)}` : '';
+  const response = await request<{ plugins: PluginDefinitionDTO[] }>(`/plugin/available${params}`);
+  return response.plugins ?? [];
+}
+
+export async function fetchInstalledPlugins(): Promise<InstalledPluginDTO[]> {
+  const response = await request<{ plugins: InstalledPluginDTO[] }>('/plugin/installed');
+  return response.plugins ?? [];
+}
+
+export async function fetchIndustries(): Promise<IndustryDTO[]> {
+  const response = await request<{ industries: IndustryDTO[]; total: number }>('/industries');
+  return response.industries ?? [];
+}
+
+export async function fetchIndustryDetail(slug: string): Promise<IndustryDTO | null> {
+  try {
+    const response = await request<{ industry: IndustryDTO }>(`/industries/${encodeURIComponent(slug)}`);
+    return response.industry ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchIndustryPlugins(slug: string): Promise<PluginDefinitionDTO[]> {
+  const response = await request<{ plugins: PluginDefinitionDTO[] }>(`/industries/${encodeURIComponent(slug)}/plugins`);
+  return response.plugins ?? [];
+}
+
+export async function fetchMarketplaceList(industry?: string): Promise<PluginDefinitionDTO[]> {
+  const params = industry ? `?industry=${encodeURIComponent(industry)}` : '';
+  const response = await request<{ plugins: PluginDefinitionDTO[] }>(`/marketplace/list${params}`);
+  return response.plugins ?? [];
+}
+
+export async function fetchMarketplaceSearch(opts: {
+  q?: string; category?: string; industry?: string; license?: string;
+}): Promise<PluginDefinitionDTO[]> {
+  const params = new URLSearchParams();
+  if (opts.q) params.set('q', opts.q);
+  if (opts.category) params.set('category', opts.category);
+  if (opts.industry) params.set('industry', opts.industry);
+  if (opts.license) params.set('license', opts.license);
+  const qs = params.toString();
+  const response = await request<{ plugins: PluginDefinitionDTO[] }>(`/marketplace/search${qs ? `?${qs}` : ''}`);
+  return response.plugins ?? [];
+}
+
+export async function fetchIndustryFeaturesMatrix(): Promise<Record<string, { coreFeatures: string[]; premiumFeatures: string[] }>> {
+  const response = await request<{ matrix: Record<string, { coreFeatures: string[]; premiumFeatures: string[] }> }>('/industries/features/all');
+  return response.matrix ?? {};
+}
+
+// ── Blueprint Engine API ──────────────────────────────────────────────────
+
+export interface BlueprintSummary {
+  slug: string;
+  industry: string;
+  description: string;
+  icon: string;
+  color: string;
+  coreModuleCount: number;
+  pluginCount: number;
+  roleCount: number;
+  features: string[];
+}
+
+export interface BlueprintDetail {
+  slug: string;
+  industry: string;
+  icon: string;
+  color: string;
+  description: string;
+  core_modules: string[];
+  pages: string[];
+  roles: Array<{ name: string; description: string; permissions: string[] }>;
+  workflows: Array<{ key: string; name: string; description: string; steps: Array<{ name: string; action: string; fields: string[] }> }>;
+  inventory_categories: string[];
+  recommended_plugins: Array<{ slug: string; priority: number }>;
+  default_dashboard: { widgets: Array<{ component: string; title: string; size: string }> };
+  default_settings: Record<string, unknown>;
+  reports: Array<{ key: string; name: string; type: string }>;
+  features: string[];
+}
+
+export interface BlueprintInstallResult {
+  blueprint: string;
+  industry: string;
+  created: { roles: number; inventoryCategories: number; coa: number; reports: number };
+  errors: string[];
+  installedAt: string;
+}
+
+export async function fetchBlueprints(): Promise<BlueprintSummary[]> {
+  const response = await request<{ blueprints: BlueprintSummary[]; total: number }>('/blueprints');
+  return response.blueprints ?? [];
+}
+
+export async function fetchBlueprintDetail(slug: string): Promise<BlueprintDetail | null> {
+  try {
+    const response = await request<{ blueprint: BlueprintDetail }>(`/blueprints/${encodeURIComponent(slug)}`);
+    return response.blueprint ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchBlueprintSummary(slug: string): Promise<Record<string, unknown> | null> {
+  try {
+    const response = await request<{ summary: Record<string, unknown> }>(`/blueprints/${encodeURIComponent(slug)}/summary`);
+    return response.summary ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchBlueprintPlugins(slug: string): Promise<Array<{ slug: string; priority: number }>> {
+  const response = await request<{ plugins: Array<{ slug: string; priority: number }>; total: number }>(`/blueprints/${encodeURIComponent(slug)}/plugins`);
+  return response.plugins ?? [];
+}
+
+export async function workspaceInstallBlueprint(blueprintSlug: string): Promise<BlueprintInstallResult> {
+  const response = await request<{ success: boolean; result: BlueprintInstallResult }>('/workspace/install-blueprint', {
+    method: 'POST',
+    body: JSON.stringify({ blueprint_slug: blueprintSlug }),
+  });
+  return response.result;
+}
+
+export interface OnboardingInstallResult {
+  taskId: string;
+  status: string;
+  progressUrl: string;
+  sseUrl: string;
+}
+
+export async function startOnboardingInstall(payload: {
+  blueprint_slug: string;
+  org: Record<string, string>;
+  business_size: string | null;
+  goals: string[];
+}): Promise<OnboardingInstallResult> {
+  const response = await request<OnboardingInstallResult>('/onboarding/install', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return response;
+}
+
+export async function workspaceInstallPlugin(pluginSlug: string): Promise<InstalledPluginDTO> {
+  const response = await request<{ plugin: InstalledPluginDTO }>(`/plugin/workspace/install/${encodeURIComponent(pluginSlug)}`, { method: 'POST' });
+  return response.plugin;
+}
+
+export async function workspaceEnablePlugin(pluginSlug: string): Promise<InstalledPluginDTO> {
+  const response = await request<{ plugin: InstalledPluginDTO }>(`/plugin/workspace/enable/${encodeURIComponent(pluginSlug)}`, { method: 'POST' });
+  return response.plugin;
+}
+
+export async function workspaceDisablePlugin(pluginSlug: string): Promise<InstalledPluginDTO> {
+  const response = await request<{ plugin: InstalledPluginDTO }>(`/plugin/workspace/disable/${encodeURIComponent(pluginSlug)}`, { method: 'POST' });
+  return response.plugin;
+}
+
+export async function workspaceRemovePlugin(pluginSlug: string): Promise<void> {
+  await request<{ message: string }>(`/plugin/workspace/remove/${encodeURIComponent(pluginSlug)}`, { method: 'DELETE' });
 }
 
 export async function getSessionFromCookie() {
@@ -676,6 +928,71 @@ export async function resetPassword(email: string, token: string, password: stri
     method: 'POST',
     body: JSON.stringify({ email, token, password }),
   });
+}
+
+export async function verifyEmailSend() {
+  return request<{ ok: boolean; message: string }>('/auth/verify-email/send', {
+    method: 'POST',
+    body: '{}',
+  });
+}
+
+export async function verifyEmailConfirm(token: string) {
+  return request<{ ok: boolean; message: string }>('/auth/verify-email/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function setupMfa(password: string) {
+  return request<{ secret: string; otpauth_url: string; backup_codes: string[] }>('/auth/mfa/setup', {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  });
+}
+
+export async function verifyMfa(code: string, preAuthToken?: string) {
+  return validateAuthResponse(await request<unknown>('/auth/mfa/verify', {
+    method: 'POST',
+    body: JSON.stringify({ code, preAuthToken }),
+  }));
+}
+
+export async function disableMfa(password: string) {
+  return request<{ ok: boolean; message: string }>('/auth/mfa/disable', {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  });
+}
+
+export async function changePassword(currentPassword: string, newPassword: string) {
+  return request<{ ok: boolean; message: string }>('/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+export async function listSessions() {
+  return request<{ sessions: Array<{ id: string; userAgent: string; ipAddress: string; createdAt: string; lastActive: string; isCurrent: boolean }> }>('/auth/sessions');
+}
+
+export async function revokeSession(sessionId: string) {
+  return request<{ ok: boolean }>(`/auth/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
+}
+
+export async function listApiKeys() {
+  return request<{ apiKeys: Array<{ id: string; name: string; prefix: string; permissions: string[]; lastUsedAt: string; createdAt: string }> }>('/auth/api-keys');
+}
+
+export async function createApiKey(name: string, permissions?: string[]) {
+  return request<{ id: string; name: string; prefix: string; key: string; createdAt: string }>('/auth/api-keys', {
+    method: 'POST',
+    body: JSON.stringify({ name, permissions }),
+  });
+}
+
+export async function revokeApiKey(keyId: string) {
+  return request<{ ok: boolean }>(`/auth/api-keys/${encodeURIComponent(keyId)}`, { method: 'DELETE' });
 }
 
 export async function getMobileBootstrap(accessToken?: string) {
@@ -1344,6 +1661,34 @@ export async function deletePlatformSupportTicket(accessToken: string, ticketId:
   });
 }
 
+export async function fetchPlatformInquiries(accessToken: string) {
+  return platformRequest<{ inquiries: SubscriptionInquiry[] }>('/platform/inquiries', accessToken);
+}
+
+export async function createPlatformInquiry(accessToken: string, input: {
+  name: string; company?: string; email?: string; phone?: string;
+  interestedPlan?: string; notes?: string;
+}) {
+  return platformRequest<{ inquiry: SubscriptionInquiry; bootstrap: PlatformBootstrap }>('/platform/inquiries', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function patchPlatformInquiry(accessToken: string, inquiryId: string, patch: Partial<SubscriptionInquiry> & { paidAmount?: number }) {
+  return platformRequest<{ inquiry: SubscriptionInquiry; bootstrap: PlatformBootstrap }>(`/platform/inquiries/${inquiryId}`, accessToken, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePlatformInquiry(accessToken: string, inquiryId: string) {
+  return platformRequest<{ ok: boolean; bootstrap: PlatformBootstrap }>(`/platform/inquiries/${inquiryId}`, accessToken, {
+    method: 'DELETE',
+    body: JSON.stringify({}),
+  });
+}
+
 export async function revokePlatformSession(accessToken: string, sessionId: string) {
   return platformRequest<{ ok: boolean; bootstrap: PlatformBootstrap }>(`/platform/sessions/${sessionId}`, accessToken, {
     method: 'PATCH',
@@ -1833,7 +2178,7 @@ export async function getJournalAuditTrailInBackend(journalId: string) {
 // ── Control Account Validation ───────────────────────────────────────
 
 export async function validateControlAccountsInBackend() {
-  return request<{ valid: boolean; results: Record<string, unknown>; errors: string[] }>('/accounting/control-accounts/validate');
+  return request<ControlAccountValidationResponse>('/accounting/control-accounts/validate');
 }
 
 // ── Fiscal Period Management ─────────────────────────────────────────
@@ -1958,18 +2303,6 @@ export async function getDimensionTrialBalanceInBackend(dimension: string, dimen
 
 // ── Annex 5/6 Compliance ─────────────────────────────────────────────
 
-export async function getAnnex5InBackend(fiscalYear?: string, month?: number) {
-  const search = new URLSearchParams();
-  if (fiscalYear) search.set('fiscalYear', fiscalYear);
-  if (month) search.set('month', String(month));
-  const qs = search.toString();
-  return request<Record<string, unknown>>(`/compliance/ird/annex-5${qs ? `?${qs}` : ''}`);
-}
-
-export async function getAnnex6InBackend(fiscalYear?: string) {
-  const qs = fiscalYear ? `?fiscalYear=${fiscalYear}` : '';
-  return request<Record<string, unknown>>(`/compliance/ird/annex-6${qs ? `?${qs}` : ''}`);
-}
 
 // ═══════════════════════════════════════════════════════════════════════
 // Tally Prime - Bank Reconciliation API
@@ -2593,6 +2926,18 @@ export async function getTaxLiabilityInBackend() {
   return request<import('@/lib/domain').TaxLiabilityResponse>('/tax/liability');
 }
 
+// ── IRD Nepal Annex 5/6 Compliance ──────────────────────────────────
+
+export async function getAnnex5InBackend(fiscalYear: string, month: number) {
+  const qs = new URLSearchParams({ fiscal_year: fiscalYear, month: String(month) });
+  return request<import('@/lib/domain').Annex5Response>(`/compliance/ird/annex-5?${qs}`);
+}
+
+export async function getAnnex6InBackend(fiscalYear: string) {
+  const qs = new URLSearchParams({ fiscal_year: fiscalYear });
+  return request<import('@/lib/domain').Annex6Response>(`/compliance/ird/annex-6?${qs}`);
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // ISO/GMP Compliance API
 // ═══════════════════════════════════════════════════════════════════════
@@ -2835,6 +3180,11 @@ export async function allocateFifoFefoInBackend(productId: string, quantity: num
   return request<import('@/lib/domain').FifoFefoAllocation>('/wms/allocate', {
     method: 'POST', body: JSON.stringify({ productId, quantity, method }),
   });
+}
+
+export async function checkExpiringBatchesInBackend(days = 30) {
+  const qs = new URLSearchParams({ days: String(days) });
+  return request<import('@/lib/domain').ExpiringBatchesResponse>(`/wms/expiring-batches?${qs}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -3087,4 +3437,321 @@ export async function deleteMachineRunLogInBackend(logId: string) {
 
 export async function getWorkOrderCostSummaryInBackend(workOrderId: string) {
   return request<import('@/lib/domain').WorkOrderCostSummary>(`/labor/work-order-cost/${workOrderId}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Notifications API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function listNotifications(limit?: number, offset?: number) {
+  const search = new URLSearchParams();
+  if (limit) search.set('limit', String(limit));
+  if (offset) search.set('offset', String(offset));
+  const qs = search.toString();
+  return request<{ notifications: Array<{ id: string; type: string; title: string; body: string; actionUrl: string; readAt: string | null; createdAt: string }> }>(`/notifications${qs ? `?${qs}` : ''}`);
+}
+
+export async function markNotificationRead(notificationId: string) {
+  return request<{ ok: boolean }>(`/notifications/${notificationId}/read`, { method: 'POST' });
+}
+
+export async function markAllNotificationsRead() {
+  return request<{ ok: boolean }>('/notifications/read-all', { method: 'POST' });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Documents / File API
+// ═══════════════════════════════════════════════════════════════════════
+
+export async function uploadDocument(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const token = _storeGetState?.()?.session?.accessToken;
+  const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const response = await fetch(apiUrl('/documents/upload'), {
+    method: 'POST',
+    credentials: 'include',
+    headers,
+    body: formData,
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) {
+      const refreshed = await _tryRefreshToken();
+      if (refreshed) return uploadDocument(file);
+    }
+    throw new Error(payload.error ?? `Upload failed with status ${response.status}`);
+  }
+  return payload as { document: import('@/lib/domain').DocumentAttachment; bootstrap: BackendBootstrap };
+}
+
+export async function listDocuments() {
+  return request<{ documents: import('@/lib/domain').DocumentAttachment[] }>('/documents');
+}
+
+export async function deleteDocument(documentId: string) {
+  return request<{ ok: boolean }>(`/documents/${documentId}`, { method: 'DELETE' });
+}
+
+// ── AI Advisor ──────────────────────────────────────────────────────────────
+
+export interface AdvisorInsight {
+  type: string;
+  title: string;
+  description: string;
+  severity: 'info' | 'warning' | 'critical';
+  action: string;
+}
+
+export interface AdvisorRecommendation {
+  title: string;
+  description: string;
+  priority: 'high' | 'medium' | 'low';
+  category: string;
+}
+
+export interface AdvisorHealthScore {
+  score: number;
+  grade: string;
+  max_score: number;
+  components: Record<string, number>;
+  reasons: string[];
+  period: { this_month: string; last_month: string; today: string };
+}
+
+export interface AdvisorSnapshot {
+  period: { this_month: string; last_month: string; today: string };
+  revenue: { today: number; this_month: number; last_month: number; growth_pct: number };
+  expenses: { this_month: number };
+  sales_count: { this_month: number; today: number; total: number };
+  customers: { total: number; active_this_month: number; top_5: Array<{ name: string; totalSpent: number }> };
+  inventory: { total_items: number; low_stock_count: number; low_stock_items: string[]; total_value: number };
+  unpaid_invoices_count: number;
+}
+
+export async function fetchAdvisorInsights(): Promise<AdvisorInsight[]> {
+  const response = await request<{ insights: AdvisorInsight[]; total: number }>('/advisor/insights');
+  return response.insights ?? [];
+}
+
+export async function fetchAdvisorRecommendations(): Promise<AdvisorRecommendation[]> {
+  const response = await request<{ recommendations: AdvisorRecommendation[]; total: number }>('/advisor/recommendations');
+  return response.recommendations ?? [];
+}
+
+export async function fetchAdvisorSummary(): Promise<string> {
+  const response = await request<{ summary: string }>('/advisor/summary');
+  return response.summary ?? '';
+}
+
+export async function fetchAdvisorSnapshot(): Promise<AdvisorSnapshot | null> {
+  try {
+    const response = await request<{ snapshot: AdvisorSnapshot }>('/advisor/snapshot');
+    return response.snapshot ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAdvisorAll(): Promise<{
+  insights: AdvisorInsight[];
+  recommendations: AdvisorRecommendation[];
+  summary: string;
+  snapshot: AdvisorSnapshot | null;
+  health_score: AdvisorHealthScore | null;
+}> {
+  const response = await request<{
+    insights: AdvisorInsight[];
+    recommendations: AdvisorRecommendation[];
+    summary: string;
+    snapshot: AdvisorSnapshot;
+    health_score: AdvisorHealthScore;
+  }>('/advisor/all');
+  return {
+    insights: response.insights ?? [],
+    recommendations: response.recommendations ?? [],
+    summary: response.summary ?? '',
+    snapshot: response.snapshot ?? null,
+    health_score: response.health_score ?? null,
+  };
+}
+
+export async function fetchAdvisorHealth(): Promise<{ ollama_available: boolean; gemini_available: boolean; model: string }> {
+  return request('/advisor/health');
+}
+
+export interface AdvisorPluginRecommendation {
+  slug: string;
+  name: string;
+  priority: number;
+  impact: 'high' | 'medium' | 'low';
+  reason: string;
+  estimatedBenefit: string;
+  estimatedRevenueIncrease?: string;
+}
+
+export async function fetchAdvisorPluginRecommendations(): Promise<AdvisorPluginRecommendation[]> {
+  try {
+    const response = await request<{ recommendations: AdvisorPluginRecommendation[]; total: number }>('/advisor/plugin-recommendations');
+    return response.recommendations ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export interface InstallRecommendedResult {
+  installed: Array<{ slug: string; status: string }>;
+  failed: Array<{ slug: string; error: string }>;
+  totalRequested: number;
+  totalInstalled: number;
+}
+
+export async function installRecommendedPlugins(): Promise<InstallRecommendedResult> {
+  return request('/advisor/install-recommended', { method: 'POST' });
+}
+
+export interface AdvisorChatResult {
+  query: string;
+  answer: string;
+  dataPoints: Array<{ label: string; value: string }>;
+}
+
+export async function advisorChat(query: string): Promise<AdvisorChatResult> {
+  return request('/advisor/chat', {
+    method: 'POST',
+    body: JSON.stringify({ query }),
+  });
+}
+
+export async function fetchAdvisorHealthScore(): Promise<AdvisorHealthScore | null> {
+  try {
+    const response = await request<{ health_score: AdvisorHealthScore }>('/advisor/health-score');
+    return response.health_score ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function refreshAdvisor(): Promise<{
+  insights: AdvisorInsight[];
+  recommendations: AdvisorRecommendation[];
+  summary: string;
+}> {
+  return request('/advisor/refresh', { method: 'POST' });
+}
+
+export interface FraudAlert {
+  type: string;
+  severity: 'high' | 'medium' | 'low';
+  score: number;
+  title: string;
+  description: string;
+  suggestedAction: string;
+}
+
+export interface FraudDetectionResult {
+  fraudAlerts: FraudAlert[];
+  alertCount: number;
+  highCount: number;
+  mediumCount: number;
+}
+
+export async function fetchFraudAlerts(): Promise<FraudDetectionResult> {
+  try {
+    return await request<FraudDetectionResult>('/advisor/fraud-alerts');
+  } catch {
+    return { fraudAlerts: [], alertCount: 0, highCount: 0, mediumCount: 0 };
+  }
+}
+
+export interface TaxSuggestion {
+  type: string;
+  priority: 'high' | 'medium' | 'low' | 'critical';
+  title: string;
+  description: string;
+  estimatedBenefit: string;
+}
+
+export interface TaxSuggestionResult {
+  taxSuggestions: TaxSuggestion[];
+  suggestionCount: number;
+}
+
+export async function fetchTaxSuggestions(): Promise<TaxSuggestionResult> {
+  try {
+    return await request<TaxSuggestionResult>('/advisor/tax-suggestions');
+  } catch {
+    return { taxSuggestions: [], suggestionCount: 0 };
+  }
+}
+
+export interface ChurnPrediction {
+  customerName: string;
+  riskScore: number;
+  severity: 'high' | 'medium' | 'low';
+  daysSinceLastOrder: number;
+  totalOrders: number;
+  totalSpent: number;
+  averageOrderValue: number;
+  reasons: string[];
+  phone: string;
+  email: string;
+}
+
+export interface ForecastResult {
+  revenueForecast: {
+    next30Days: number;
+    dailyAverage: number;
+    movingAverage7Day: number[];
+  };
+  salesForecast: {
+    next7Days: number;
+    dailyAverage: number;
+  };
+  monthlyProjection: {
+    currentMonth: number;
+    projectedEndOfMonth: number;
+    daysElapsed: number;
+  };
+  trend: {
+    direction: 'up' | 'down' | 'stable';
+    percentage: number;
+    confidence: 'high' | 'medium' | 'low';
+  };
+  inventoryForecast: {
+    lowStockCount: number;
+    restockRecommendations: Array<{
+      productName: string;
+      currentStock: number;
+      dailyDemand: number;
+      suggestedRestockQty: number;
+    }>;
+  };
+  topProducts: Array<{ name: string; sold: number }>;
+  period: { startDate: string; endDate: string; totalDays: number };
+}
+
+export async function fetchForecast(): Promise<ForecastResult | null> {
+  try {
+    return await request<ForecastResult>('/advisor/forecast');
+  } catch {
+    return null;
+  }
+}
+
+export interface ChurnPredictionResult {
+  churnPredictions: ChurnPrediction[];
+  totalAtRisk: number;
+  highRiskCount: number;
+  totalCustomers: number;
+  churnRate: number;
+}
+
+export async function fetchChurnPredictions(): Promise<ChurnPredictionResult> {
+  try {
+    return await request<ChurnPredictionResult>('/advisor/churn-prediction');
+  } catch {
+    return { churnPredictions: [], totalAtRisk: 0, highRiskCount: 0, totalCustomers: 0, churnRate: 0 };
+  }
 }

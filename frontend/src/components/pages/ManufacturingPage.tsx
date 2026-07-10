@@ -301,7 +301,7 @@ export function ManufacturingPage() {
           {t('What is Manufacturing ERP?')}
         </p>
         <p style={{ color: 'var(--text-secondary)', fontSize: fs.lg, margin: 0, lineHeight: 1.6 }}>
-          {t('This module extends RhinoPeak with full manufacturing capabilities. Use it to manage production planning, material requirements, batch manufacturing records, standard costing (marginal & absorption), goods receipt/dispatch with inspection, and quality management. Built for Nepali manufacturers outgrowing Tally Prime.')}
+          {t('This module extends RhinoKhata with full manufacturing capabilities. Use it to manage production planning, material requirements, batch manufacturing records, standard costing (marginal & absorption), goods receipt/dispatch with inspection, and quality management. Built for Nepali manufacturers outgrowing Tally Prime.')}
         </p>
         <div style={{ display: 'flex', gap: sp.xl, flexWrap: 'wrap', marginTop: sp.sm }}>
           {['Multi-level BOM', 'Work Orders', 'Batch Cards (BMR)', 'Standard Cost Cards', 'Marginal & Absorption Costing', 'GRN with Inspection', 'GDN for Dispatch', 'IRD Compliance'].map(label => (

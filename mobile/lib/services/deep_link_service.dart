@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 typedef DeepLinkHandler = void Function(Uri uri);
 
 class DeepLinkService {
-  static const _channel = MethodChannel('com.rhinopeak.mobile/deep_links');
+  static const _channel = MethodChannel('com.rhinokhata.mobile/deep_links');
 
   final List<DeepLinkHandler> _handlers = [];
   bool _initialized = false;

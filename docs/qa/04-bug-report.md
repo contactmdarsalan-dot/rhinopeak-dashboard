@@ -29,7 +29,7 @@ Use the following template for all bug reports. Fields marked with **\*** are re
 | **Assigned To** | Developer name | `Backend Team` |
 | **Status**\* | Current lifecycle stage | `New` |
 | **Component** | API endpoint / frontend module | `Backend > API > /api/parties` |
-| **Correlation ID** | Trace ID from the failing request | `rhinopeak-abc123def456` |
+| **Correlation ID** | Trace ID from the failing request | `RhinoKhata-abc123def456` |
 | **Preconditions** | Necessary setup before reproduction | Workspace with expired trial, valid Bearer token |
 | **Steps to Reproduce**\* | Numbered steps with exact payloads | See template below |
 | **Expected Result**\* | What should happen | HTTP 402 with billing error body |
@@ -202,7 +202,7 @@ Include the following environment details in every bug report.
 | **Django Version** | `4.2.16` |
 | **Python Version** | `3.11.9` |
 | **MongoDB Version** | `7.0.12` |
-| **Database Name** | `rhinopeak_dashboard` (production) or `test_rhinopeak_*` (test) |
+| **Database Name** | `RhinoKhata_dashboard` (production) or `test_RhinoKhata_*` (test) |
 | **Network** | Local `localhost`, staging `staging.rhinokhata.com`, production `app.rhinokhata.com` |
 | **Auth Method** | JWT Bearer token, Platform setup token |
 | **Feature Flags Active** | `pf-mobile-api: true`, `pf-billing-automation: true`, `pf-advanced-reports: false` |
@@ -228,7 +228,7 @@ Include the following environment details in every bug report.
 ║ Assigned To:  [unassigned]                                    ║
 ║ Status:       New                                              ║
 ║ Component:    backend.api.parties                             ║
-║ Correlation:  rhinopeak-bug0427-trace-id                      ║
+║ Correlation:  RhinoKhata-bug0427-trace-id                      ║
 ║ Regression:   Yes — introduced in PR #1842                    ║
 ║ Tags:         billing, 402-gating, party, regression          ║
 ╠═══════════════════════════════════════════════════════════════╣
@@ -279,7 +279,7 @@ Include the following environment details in every bug report.
 ║   "detail": "Your workspace trial has expired. Please          ║
 ║              subscribe to continue using RhinoKhata.",         ║
 ║   "billing_url": "https://app.rhinokhata.com/billing",        ║
-║   "correlation_id": "rhinopeak-bug0427-trace-id"              ║
+║   "correlation_id": "RhinoKhata-bug0427-trace-id"              ║
 ║ }                                                             ║
 ║                                                               ║
 ║ Party creation should be blocked for expired workspaces.      ║
@@ -311,7 +311,7 @@ Include the following environment details in every bug report.
 ║ Backend:     v2.4.1-rc3 (a1b2c3d)                            ║
 ║ Django:      4.2.16                                           ║
 ║ MongoDB:     7.0.12                                           ║
-║ Database:    staging_rhinopeak                                ║
+║ Database:    staging_RhinoKhata                                ║
 ║ Network:     staging.rhinokhata.com                           ║
 ║ Flags:       pf-billing-automation: true                      ║
 ╠═══════════════════════════════════════════════════════════════╣

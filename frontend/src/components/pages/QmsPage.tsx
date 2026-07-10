@@ -90,7 +90,7 @@ export function QmsPage() {
     } catch { /* keep presets */ }
     finally { setQmsLoading(false); }
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { fetchQmsData(); }, [fetchQmsData]);
 
   // NCR form

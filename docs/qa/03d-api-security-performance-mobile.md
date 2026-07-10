@@ -116,7 +116,7 @@
 | TC-API-082 | API Testing | OPTIONS /api/users returns 204 with CORS headers | None | 1. Send OPTIONS /api/users | 204, headers include `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET,POST,PATCH,DELETE,OPTIONS` |
 | TC-API-083 | API Testing | OPTIONS /api/sales returns 204 with CORS headers | None | 1. Send OPTIONS /api/sales | 204, headers include `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: Authorization, Content-Type, X-Correlation-ID` |
 | TC-API-084 | API Testing | OPTIONS /api/auth/login returns 204 | None | 1. Send OPTIONS /api/auth/login | 204, CORS headers present |
-| TC-API-085 | API Testing | CORS preflight with custom origin allowed | None | 1. OPTIONS /api/users with Origin: https://app.rhinopeak.com | 204, `Access-Control-Allow-Origin: https://app.rhinopeak.com` |
+| TC-API-085 | API Testing | CORS preflight with custom origin allowed | None | 1. OPTIONS /api/users with Origin: https://app.RhinoKhata.com | 204, `Access-Control-Allow-Origin: https://app.RhinoKhata.com` |
 | TC-API-086 | API Testing | CORS preflight with disallowed origin rejected | None | 1. OPTIONS /api/users with Origin: https://evil.com | 204, `Access-Control-Allow-Origin` does NOT match evil.com (or absent) |
 | TC-API-087 | API Testing | Correlation ID from X-Correlation-ID header is echoed back | None | 1. GET /api/health with X-Correlation-ID: "my-cid-001" | 200, response header `X-Correlation-ID: my-cid-001` |
 | TC-API-088 | API Testing | Correlation ID from X-Request-ID header is echoed back | None | 1. GET /api/health with X-Request-ID: "req-abc-123" | 200, response header `X-Request-ID: req-abc-123` |
@@ -230,10 +230,10 @@
 | TC-SEC-039 | Security | Rate limit by IP — same IP across different endpoints | IP A | 1. Fire 120 GET /api/health and GET /api/users from IP A 2. 121st request | 429 (general rate limit is per IP) |
 | TC-SEC-040 | Security | Rate limit by user — authenticated user hitting multiple endpoints | User JWT | 1. Fire 120 requests across various endpoints with same JWT 2. 121st request | 429 (rate limit by user ID in JWT) |
 | TC-SEC-041 | Security | Rate limit headers present in response | None | 1. Send any API request | Response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` |
-| TC-SEC-042 | Security | CORS — allowed origin reflected in response | None | 1. GET /api/health with Origin: https://app.rhinopeak.com | 200, `Access-Control-Allow-Origin: https://app.rhinopeak.com` |
+| TC-SEC-042 | Security | CORS — allowed origin reflected in response | None | 1. GET /api/health with Origin: https://app.RhinoKhata.com | 200, `Access-Control-Allow-Origin: https://app.RhinoKhata.com` |
 | TC-SEC-043 | Security | CORS — disallowed origin blocked | None | 1. GET /api/health with Origin: https://malicious.com | 200, but `Access-Control-Allow-Origin` not matching malicious.com (or absent) |
 | TC-SEC-044 | Security | CORS — null origin handled safely | None | 1. GET /api/health with Origin: null | 200, handled without error |
-| TC-SEC-045 | Security | CORS credentials header not set (API is public-origin-safe) | None | 1. OPTIONS /api/users with Origin: https://app.rhinopeak.com | `Access-Control-Allow-Credentials` not set to `true` |
+| TC-SEC-045 | Security | CORS credentials header not set (API is public-origin-safe) | None | 1. OPTIONS /api/users with Origin: https://app.RhinoKhata.com | `Access-Control-Allow-Credentials` not set to `true` |
 | TC-SEC-046 | Security | HTTP method override via X-HTTP-Method-Override blocked | None | 1. POST /api/sales with `X-HTTP-Method-Override: DELETE` | 405 or ignored; actual DELETE is not performed |
 | TC-SEC-047 | Security | HTTP method override via _method param blocked | None | 1. POST /api/users?_method=DELETE | 405 or ignored |
 | TC-SEC-048 | Security | Path traversal in file upload filename | None | 1. POST /api/upload/document with filename "../../etc/passwd.pdf" as multipart | 400, `{"error":"Invalid filename"}` |

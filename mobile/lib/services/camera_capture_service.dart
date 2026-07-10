@@ -26,7 +26,7 @@ class CapturedBillImage {
 }
 
 class CameraCaptureService {
-  static const _channel = MethodChannel('com.rhinopeak.mobile/camera');
+  static const _channel = MethodChannel('com.rhinokhata.mobile/camera');
 
   Future<CapturedBillImage?> captureBillImage({required String source}) async {
     try {

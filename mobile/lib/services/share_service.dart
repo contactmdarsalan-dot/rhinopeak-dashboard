@@ -10,7 +10,7 @@ class ShareService {
     try {
       await Share.shareXFiles(
         [XFile(pdfFile.path)],
-        text: 'Invoice from RhinoPeak Business',
+        text: 'Invoice from RhinoKhata Business',
       );
     } catch (error) {
       debugPrint('SHARE PDF ERROR: $error');
@@ -22,7 +22,7 @@ class ShareService {
     try {
       await Share.shareXFiles(
         [XFile(pdfFile.path)],
-        text: 'Invoice from RhinoPeak Business',
+        text: 'Invoice from RhinoKhata Business',
       );
     } catch (error) {
       debugPrint('WHATSAPP SHARE ERROR: $error');

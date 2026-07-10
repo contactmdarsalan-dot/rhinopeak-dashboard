@@ -3,7 +3,7 @@ import LocalAuthentication
 import UIKit
 import UserNotifications
 
-final class RhinoPeakDeepLinks {
+final class RhinoKhataDeepLinks {
   static var pendingLink: String?
   static var channel: FlutterMethodChannel?
 
@@ -28,7 +28,7 @@ final class RhinoPeakDeepLinks {
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
     if let url = launchOptions?[.url] as? URL {
-      RhinoPeakDeepLinks.pendingLink = url.absoluteString
+      RhinoKhataDeepLinks.pendingLink = url.absoluteString
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -47,7 +47,7 @@ final class RhinoPeakDeepLinks {
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey : Any] = [:]
   ) -> Bool {
-    RhinoPeakDeepLinks.open(url)
+    RhinoKhataDeepLinks.open(url)
     return true
   }
 
@@ -79,7 +79,7 @@ final class RhinoPeakDeepLinks {
 
   private func configureBiometricChannel(_ messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(
-      name: "com.rhinopeak.mobile/biometric",
+      name: "com.rhinokhata.mobile/biometric",
       binaryMessenger: messenger
     ).setMethodCallHandler { call, result in
       let context = LAContext()
@@ -90,7 +90,7 @@ final class RhinoPeakDeepLinks {
         result(["available": available, "enrolled": available, "type": "deviceOwnerAuthentication"])
       case "authenticate":
         let args = call.arguments as? [String: Any]
-        let reason = args?["reason"] as? String ?? "Unlock RhinoPeak"
+        let reason = args?["reason"] as? String ?? "Unlock RhinoKhata"
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, _ in
           DispatchQueue.main.async {
             result(success)
@@ -104,7 +104,7 @@ final class RhinoPeakDeepLinks {
 
   private func configureCameraChannel(_ messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(
-      name: "com.rhinopeak.mobile/camera",
+      name: "com.rhinokhata.mobile/camera",
       binaryMessenger: messenger
     ).setMethodCallHandler { call, result in
       switch call.method {
@@ -136,7 +136,7 @@ final class RhinoPeakDeepLinks {
   }
 
   private func configurePushChannel(_ messenger: FlutterBinaryMessenger, application: UIApplication) {
-    pushChannel = FlutterMethodChannel(name: "com.rhinopeak.mobile/push", binaryMessenger: messenger)
+    pushChannel = FlutterMethodChannel(name: "com.rhinokhata.mobile/push", binaryMessenger: messenger)
     pushChannel?.setMethodCallHandler { call, result in
       switch call.method {
       case "initialize":
@@ -154,7 +154,7 @@ final class RhinoPeakDeepLinks {
       case "showLocalNotification":
         let args = call.arguments as? [String: Any]
         let content = UNMutableNotificationContent()
-        content.title = args?["title"] as? String ?? "RhinoPeak"
+        content.title = args?["title"] as? String ?? "RhinoKhata"
         content.body = args?["body"] as? String ?? ""
         content.sound = .default
         if let payload = args?["payload"] as? String {
@@ -174,15 +174,15 @@ final class RhinoPeakDeepLinks {
   }
 
   private func configureDeepLinkChannel(_ messenger: FlutterBinaryMessenger) {
-    RhinoPeakDeepLinks.channel = FlutterMethodChannel(
-      name: "com.rhinopeak.mobile/deep_links",
+    RhinoKhataDeepLinks.channel = FlutterMethodChannel(
+      name: "com.rhinokhata.mobile/deep_links",
       binaryMessenger: messenger
     )
-    RhinoPeakDeepLinks.channel?.setMethodCallHandler { call, result in
+    RhinoKhataDeepLinks.channel?.setMethodCallHandler { call, result in
       switch call.method {
       case "initialLink":
-        result(RhinoPeakDeepLinks.pendingLink)
-        RhinoPeakDeepLinks.pendingLink = nil
+        result(RhinoKhataDeepLinks.pendingLink)
+        RhinoKhataDeepLinks.pendingLink = nil
       default:
         result(FlutterMethodNotImplemented)
       }

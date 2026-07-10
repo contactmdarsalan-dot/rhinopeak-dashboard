@@ -1,2 +1,0 @@
-"""RhinoPeak SaaS domain app."""
-

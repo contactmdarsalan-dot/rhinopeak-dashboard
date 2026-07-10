@@ -1,8 +1,8 @@
-# RhinoPeak Dashboard — Deployment Guide
+# RhinoKhata Dashboard — Deployment Guide
 
 > **Last updated:** June 18, 2026
 
-This guide covers all ways to deploy the RhinoPeak Dashboard — from local development to production.
+This guide covers all ways to deploy the RhinoKhata Dashboard — from local development to production.
 
 ---
 
@@ -11,10 +11,10 @@ This guide covers all ways to deploy the RhinoPeak Dashboard — from local deve
 After the restructuring, the project is organized as follows:
 
 ```
-rhinopeak-dashboard/
+rhinokhata-dashboard/
 ├── backend/              # Django REST API (Python)
 │   ├── apps/             #   Django apps (rhinopeak, runtime)
-│   ├── rhinopeak_backend/ #   Django settings, URLs, WSGI
+│   ├── rhinokhata_backend/ #   Django settings, URLs, WSGI
 │   ├── server.py         #   Development server entry
 │   ├── manage.py         #   Django management CLI
 │   ├── gunicorn.conf.py  #   Production WSGI config
@@ -56,7 +56,7 @@ rhinopeak-dashboard/
 ### 1A. Quick Start with Docker Compose (Recommended)
 
 ```bash
-cd rhinopeak-dashboard
+cd rhinokhata-dashboard
 
 # Start the entire stack (MongoDB, Redis, Backend, Frontend, Nginx, monitoring)
 docker compose -f docker-compose.local.yml up -d
@@ -65,7 +65,7 @@ docker compose -f docker-compose.local.yml up -d
 #   Frontend:   http://localhost:3000
 #   API:        http://localhost:8000/api
 #   Via Nginx:  http://localhost:8080
-#   Grafana:    http://localhost:3001 (admin / rhinopeak-local-admin)
+#   Grafana:    http://localhost:3001 (admin / rhinokhata-local-admin)
 #   Prometheus: http://localhost:9090
 ```
 
@@ -81,7 +81,7 @@ docker compose -f docker-compose.local.yml up -d
 **Terminal 1 — Backend:**
 
 ```bash
-cd rhinopeak-dashboard/backend
+cd rhinokhata-dashboard/backend
 
 # Create virtual environment
 python -m venv venv
@@ -91,20 +91,20 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # Run development server with hot-reload
-RHINOPEAK_SECRET_KEY="dev-key" \
-  RHINOPEAK_MONGO_URI="mongodb://localhost:27017" \
-  RHINOPEAK_MONGO_DB_NAME="rhinopeak_dashboard" \
-  RHINOPEAK_DEBUG=1 \
-  RHINOPEAK_PRODUCTION=0 \
-  RHINOPEAK_CORS_ORIGINS="http://localhost:3000" \
-  RHINOPEAK_REDIS_ENABLED=0 \
+RHINOKHATA_SECRET_KEY="dev-key" \
+  RHINOKHATA_MONGO_URI="mongodb://localhost:27017" \
+  RhinoKhata_MONGO_DB_NAME="RhinoKhata_dashboard" \
+  RhinoKhata_DEBUG=1 \
+  RhinoKhata_PRODUCTION=0 \
+  RHINOKHATA_CORS_ORIGINS="http://localhost:3000" \
+  RhinoKhata_REDIS_ENABLED=0 \
   python server.py --host 0.0.0.0 --port 8000 --reload
 ```
 
 **Terminal 2 — Frontend:**
 
 ```bash
-cd rhinopeak-dashboard/frontend
+cd rhinokhata-dashboard/frontend
 
 # Install dependencies
 npm ci
@@ -142,13 +142,13 @@ Copy the contents of `.env.coolify.example` into Coolify's **Environment Variabl
 
 | Variable | Description | Required |
 |---|---|---|
-| `RHINOPEAK_SECRET_KEY` | Django secret key (generate a random 50+ char string) | ✅ |
-| `RHINOPEAK_APP_URL` | Full URL of your app (e.g., `https://app.yourdomain.com`) | ✅ |
-| `RHINOPEAK_ALLOWED_HOSTS` | Comma-separated allowed hosts | ✅ |
-| `RHINOPEAK_CORS_ORIGINS` | Comma-separated CORS origins | ✅ |
+| `RHINOKHATA_SECRET_KEY` | Django secret key (generate a random 50+ char string) | ✅ |
+| `RHINOKHATA_APP_URL` | Full URL of your app (e.g., `https://app.yourdomain.com`) | ✅ |
+| `RHINOKHATA_ALLOWED_HOSTS` | Comma-separated allowed hosts | ✅ |
+| `RHINOKHATA_CORS_ORIGINS` | Comma-separated CORS origins | ✅ |
 | `NEXT_PUBLIC_API_URL` | Backend API URL from the frontend's perspective | ✅ |
-| `RHINOPEAK_MONGO_DB_NAME` | MongoDB database name | Optional |
-| `RHINOPEAK_PLATFORM_SETUP_TOKEN` | Token for initial admin bootstrap | Optional |
+| `RhinoKhata_MONGO_DB_NAME` | MongoDB database name | Optional |
+| `RhinoKhata_PLATFORM_SETUP_TOKEN` | Token for initial admin bootstrap | Optional |
 | `BREVO_SMTP_HOST` | Brevo SMTP server (email) | Optional |
 | `BREVO_SMTP_USER` | Brevo SMTP username | Optional |
 | `BREVO_SMTP_PASS` | Brevo SMTP password | Optional |
@@ -163,7 +163,7 @@ After deployment:
 
 1. The platform automatically creates indexes on first startup
 2. Visit your app URL and complete the platform setup wizard
-3. If you set `RHINOPEAK_PLATFORM_SETUP_TOKEN`, use it for the initial admin registration
+3. If you set `RhinoKhata_PLATFORM_SETUP_TOKEN`, use it for the initial admin registration
 
 ### 2E. Updating
 
@@ -181,8 +181,8 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER
 
 # Clone the repository
-git clone https://github.com/your-org/rhinopeak-dashboard.git
-cd rhinopeak-dashboard
+git clone https://github.com/your-org/rhinokhata-dashboard.git
+cd rhinokhata-dashboard
 ```
 
 ### 3B. Configure Environment
@@ -257,7 +257,7 @@ bash scripts/disaster-recovery.sh
 ### 3F. Updating
 
 ```bash
-cd rhinopeak-dashboard
+cd rhinokhata-dashboard
 git pull
 docker compose -f docker-compose.yml --env-file .env up -d --build
 ```
@@ -279,8 +279,8 @@ Kubernetes manifests are provided in `k8s/`.
 ```bash
 # Build and push backend
 docker build -f Dockerfile.backend --target production \
-  -t ghcr.io/your-org/rhinopeak-backend:latest .
-docker push ghcr.io/your-org/rhinopeak-backend:latest
+  -t ghcr.io/your-org/rhinokhata-backend:latest .
+docker push ghcr.io/your-org/rhinokhata-backend:latest
 
 # Build and push frontend
 docker build -f Dockerfile.frontend --ta

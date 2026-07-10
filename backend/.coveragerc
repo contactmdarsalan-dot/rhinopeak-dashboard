@@ -6,7 +6,7 @@ omit =
     */wsgi.py
     */asgi.py
     manage.py
-    rhinopeak_backend/settings*.py
+    rhinokhata_backend/settings*.py
 
 [report]
 exclude_lines =

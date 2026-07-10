@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/rp_widgets.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -10,245 +14,206 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  String _selectedTab = 'All';
-
-  final List<Map<String, dynamic>> _notifications = [
-    {
-      'title': 'Low Stock Warning',
-      'body': 'Mexican Papaya has fallen below reorder level (5). Current stock: 2 kg.',
-      'type': 'Alert',
-      'time': '10 mins ago',
-      'icon': Icons.warning_amber_rounded,
-      'color': const Color(0xFFD43C42),
-      'read': false,
-    },
-    {
-      'title': 'AI Invoice Extracted',
-      'body': 'Successfully parsed bill "Himalaya Hotel receipt". Total: Rs 460.00 extracted.',
-      'type': 'Update',
-      'time': '1 hour ago',
-      'icon': Icons.document_scanner_rounded,
-      'color': const Color(0xFF0FA871),
-      'read': false,
-    },
-    {
-      'title': 'AI Insight: Sales Peak',
-      'body': 'Sales increased 18% this week compared to last week. Consider restocking fast-moving items.',
-      'type': 'AI Insight',
-      'time': '5 hours ago',
-      'icon': Icons.auto_awesome_rounded,
-      'color': const Color(0xFFFFA733),
-      'read': true,
-    },
-    {
-      'title': 'Payment Settled',
-      'body': 'Customer "Annie Holland" has settled invoice RP-2026-904 (Rs 12,450.00) via eSewa.',
-      'type': 'Update',
-      'time': '1 day ago',
-      'icon': Icons.check_circle_outline_rounded,
-      'color': const Color(0xFF0A6E46),
-      'read': true,
-    },
-    {
-      'title': 'Device Edge Connected',
-      'body': 'Pixel 9 Pro XL is active as IoT node. Live GPS location tracking is operational.',
-      'type': 'Alert',
-      'time': '2 days ago',
-      'icon': Icons.sensors_rounded,
-      'color': const Color(0xFF0FA871),
-      'read': true,
-    },
-  ];
+  final Set<String> _readIds = {};
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final bootstrap = ref.watch(appControllerProvider).bootstrap;
+    final tickets = bootstrap?.supportTickets ?? const <Map<String, dynamic>>[];
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final filteredList = _notifications.where((n) {
-      if (_selectedTab == 'All') return true;
-      return n['type'] == _selectedTab;
+    final items = tickets.map((t) {
+      final id = t['id']?.toString() ?? '';
+      return {
+        'id': id,
+        'title': t['subject']?.toString() ?? t['title']?.toString() ?? 'Notification',
+        'description': t['description']?.toString() ?? t['body']?.toString() ?? '',
+        'time': t['createdAt']?.toString() ?? t['date']?.toString() ?? '',
+        'status': t['status']?.toString() ?? 'Open',
+        'type': t['type']?.toString() ?? t['category']?.toString() ?? 'General',
+        'read': _readIds.contains(id),
+      };
     }).toList();
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Notifications'),
-        centerTitle: false,
-        actions: [
-          TextButton(
-            onPressed: () {
-              setState(() {
-                for (var n in _notifications) {
-                  n['read'] = true;
-                }
-              });
-            },
-            child: const Text('Mark all as read'),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Filter Tabs
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: ['All', 'Alert', 'Update', 'AI Insight'].map((tab) {
-                  final isSelected = _selectedTab == tab;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(tab),
-                      selected: isSelected,
-                      onSelected: (val) {
-                        if (val) setState(() => _selectedTab = tab);
-                      },
-                      selectedColor: colorScheme.primary.withOpacity(0.12),
-                      labelStyle: TextStyle(
-                        color: isSelected ? colorScheme.primary : const Color(0xFF757891),
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                      ),
-                      side: BorderSide(
-                        color: isSelected ? colorScheme.primary : Colors.transparent,
-                      ),
-                      backgroundColor: const Color(0xFFF7F7FA),
-                    ),
-                  );
-                }).toList(),
+    final unreadCount = items.where((n) => !(n['read'] as bool)).length;
+
+    return RpPage(
+      title: tr(ref, 'notifications'),
+      subtitle: unreadCount > 0 ? '$unreadCount unread' : null,
+      action: items.isNotEmpty
+          ? TextButton(
+              onPressed: () {
+                setState(() => _readIds.addAll(items.map((n) => n['id'] as String)));
+              },
+              child: Text(tr(ref, 'clearAll')),
+            )
+          : null,
+      slivers: [
+        if (items.isEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.sp5xl, AppTheme.spLg, AppTheme.sp5xl),
+            sliver: SliverToBoxAdapter(
+              child: EmptyState(
+                icon: Icons.notifications_none_rounded,
+                title: 'No notifications',
+                subtitle: tr(ref, 'allCaughtUp'),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: filteredList.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.notifications_none_rounded,
-                          size: 64,
-                          color: colorScheme.outlineVariant,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'All caught up!',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF757891),
-                          ),
-                        ),
-                      ],
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spLg, AppTheme.spSm, AppTheme.spLg, AppTheme.sp5xl),
+            sliver: SliverList.separated(
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.spMd),
+              itemBuilder: (_, i) {
+                final item = items[i];
+                final read = item['read'] as bool;
+                return GestureDetector(
+                  onTap: () {
+                    if (!read) {
+                      setState(() => _readIds.add(item['id'] as String));
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: AppTheme.animFast,
+                    decoration: BoxDecoration(
+                      color: read ? scheme.surface : scheme.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+                      border: Border.all(
+                        color: read
+                            ? scheme.outline.withValues(alpha: isDark ? 0.15 : 0.3)
+                            : scheme.primary.withValues(alpha: isDark ? 0.3 : 0.15),
+                        width: read ? 1 : 1.5,
+                      ),
+                      boxShadow: read
+                          ? []
+                          : [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.04),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filteredList.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final item = filteredList[index];
-                      return Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: item['read'] ? const Color(0xFFF7F7FA) : Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: item['read']
-                                ? Colors.transparent
-                                : colorScheme.primary.withOpacity(0.15),
-                            width: 1,
-                          ),
-                          boxShadow: item['read']
-                              ? []
-                              : [
-                                  BoxShadow(
-                                    color: colorScheme.primary.withOpacity(0.04),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Icon container
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: item['color'].withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                item['icon'],
-                                color: item['color'],
-                                size: 20,
-                              ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTheme.spLg),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: _typeColor(item['type'] as String, scheme).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                             ),
-                            const SizedBox(width: 14),
-                            // Text contents
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        item['title'],
+                            child: Icon(
+                              _typeIcon(item['type'] as String),
+                              color: _typeColor(item['type'] as String, scheme),
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        item['title'] as String,
                                         style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: item['read']
-                                              ? const Color(0xFF757891)
-                                              : const Color(0xFF0F101A),
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: AppTheme.fsLg,
+                                          color: read ? scheme.onSurfaceVariant : scheme.onSurface,
                                         ),
                                       ),
-                                      if (!item['read'])
-                                        Container(
-                                          width: 6,
-                                          height: 6,
-                                          decoration: BoxDecoration(
-                                            color: colorScheme.primary,
-                                            shape: BoxShape.circle,
-                                          ),
+                                    ),
+                                    if (!read)
+                                      Container(
+                                        width: 8, height: 8,
+                                        decoration: BoxDecoration(
+                                          color: scheme.primary,
+                                          shape: BoxShape.circle,
                                         ),
-                                    ],
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item['description'] as String,
+                                  style: TextStyle(
+                                    fontSize: AppTheme.fsSm,
+                                    color: read
+                                        ? scheme.onSurfaceVariant.withValues(alpha: 0.7)
+                                        : scheme.onSurfaceVariant,
+                                    height: 1.35,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    item['body'],
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: item['read']
-                                          ? const Color(0xFF757891).withOpacity(0.8)
-                                          : const Color(0xFF757891),
-                                      height: 1.35,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    StatusBadge(status: item['status'] as String),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      shortDate(item['time'] as String),
+                                      style: TextStyle(
+                                        fontSize: AppTheme.fsXs,
+                                        fontWeight: FontWeight.w600,
+                                        color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    item['time'],
-                                    style: const TextStyle(
-                                      fontSize: 10.5,
-                                      color: Color(0xFF757891),
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      );
-                    },
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
+                );
+              },
+            ),
           ),
-        ],
-      ),
+      ],
     );
+  }
+
+  IconData _typeIcon(String type) {
+    switch (type.toLowerCase()) {
+      case 'alert':
+      case 'warning':
+        return Icons.warning_amber_rounded;
+      case 'update':
+      case 'info':
+        return Icons.info_outline_rounded;
+      case 'billing':
+      case 'payment':
+        return Icons.receipt_long_rounded;
+      default:
+        return Icons.notifications_outlined;
+    }
+  }
+
+  Color _typeColor(String type, ColorScheme scheme) {
+    switch (type.toLowerCase()) {
+      case 'alert':
+      case 'warning':
+        return AppTheme.warning;
+      case 'update':
+      case 'info':
+        return AppTheme.info;
+      case 'billing':
+      case 'payment':
+        return AppTheme.success;
+      default:
+        return scheme.primary;
+    }
   }
 }

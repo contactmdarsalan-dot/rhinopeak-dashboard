@@ -41,21 +41,21 @@ Enterprise-grade quality assurance documentation for RhinoKhata, a multi-tenant 
 ```bash
 # Run all backend tests
 cd backend
-python manage.py test apps.rhinopeak.tests
+python manage.py test apps.rhinokhata.tests
 
 # Run specific test module
-python manage.py test apps.rhinopeak.tests.test_api
+python manage.py test apps.rhinokhata.tests.test_api
 
 # Run with verbose output
-python manage.py test apps.rhinopeak.tests --verbosity=2
+python manage.py test apps.rhinokhata.tests --verbosity=2
 ```
 
 ### Test Database
 
 - MongoDB test databases are created dynamically per test run
-- Database name pattern: `rhinopeak_test_{uuid}`
+- Database name pattern: `RhinoKhata_test_{uuid}`
 - Auto-dropped after test completion
-- Django test DB: `test_rhinopeak_dashboard`
+- Django test DB: `test_RhinoKhata_dashboard`
 
 ## Tech Stack
 

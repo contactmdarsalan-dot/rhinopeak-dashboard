@@ -5,7 +5,10 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+  useAppStore: Object.assign(
+    (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+    { getState: () => mockStore }
+  ),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -30,30 +33,28 @@ beforeEach(() => {
 describe('Sidebar rendering', () => {
   it('renders nav category labels', () => {
     render(<Sidebar />);
-    expect(screen.getByText('Dashboard & Tools')).toBeTruthy();
+    expect(screen.getByText('Core')).toBeTruthy();
     expect(screen.getByText('Commerce')).toBeTruthy();
-    expect(screen.getByText('Manufacturing & QC')).toBeTruthy();
     expect(screen.getByText('Finance')).toBeTruthy();
-    expect(screen.getByText('People')).toBeTruthy();
-    expect(screen.getByText('Utilities')).toBeTruthy();
+    expect(screen.getByText('Admin')).toBeTruthy();
+    expect(screen.getByText('Extend')).toBeTruthy();
   });
 
   it('renders nav items', () => {
     render(<Sidebar />);
     expect(screen.getByText('Dashboard')).toBeTruthy();
-    expect(screen.getByText('Quick Add')).toBeTruthy();
     expect(screen.getByText('Scan Bill')).toBeTruthy();
+    expect(screen.getByText('Sales')).toBeTruthy();
     expect(screen.getByText('Analytics')).toBeTruthy();
     expect(screen.getByText('AI Chat')).toBeTruthy();
-    expect(screen.getByText('Sales')).toBeTruthy();
-    expect(screen.getByText('Purchases')).toBeTruthy();
     expect(screen.getByText('Inventory')).toBeTruthy();
-    expect(screen.getByText('Manufacturing')).toBeTruthy();
-    expect(screen.getByText('Accounting')).toBeTruthy();
+    expect(screen.getByText('Purchases')).toBeTruthy();
     expect(screen.getByText('Customers')).toBeTruthy();
+    expect(screen.getByText('Accounting')).toBeTruthy();
     expect(screen.getByText('Reports')).toBeTruthy();
     expect(screen.getByText('Billing')).toBeTruthy();
     expect(screen.getByText('Settings')).toBeTruthy();
+    expect(screen.getByText('Notifications')).toBeTruthy();
   });
 
   it('renders collapse button', () => {

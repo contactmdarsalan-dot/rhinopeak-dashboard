@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, ArrowLeftRight, BarChart2, Bell, BookOpen, Building2, Calculator, CreditCard, DollarSign, FileText, FileType, Languages, LayoutDashboard, LogOut, NotebookTabs, Package, PlusCircle, ReceiptText, RotateCcw, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, Stamp, Truck, User, Users, WalletCards, BellRing, X } from 'lucide-react';
+import { Archive, ArrowLeftRight, BarChart2, BookOpen, BrainCircuit, Building2, Calculator, CreditCard, DollarSign, FileText, FileType, HelpCircle, Languages, LayoutDashboard, LogOut, Moon, NotebookTabs, Package, PlusCircle, Puzzle, ReceiptText, RotateCcw, ScanLine, Search, Settings, ShieldCheck, ShoppingCart, Stamp, Sun, Truck, User, Users, WalletCards, BellRing, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/button';
 import { sp, br } from '@/lib/layout';
 import { planLimits, planLabels, isPaidPlan } from '@/lib/domain';
+import type { AppSettings } from '@/lib/domain';
 import { languageName, translate, uiFormat, uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 import { usePathname, useRouter } from 'next/navigation';
@@ -13,6 +14,7 @@ import { useMediaQuery } from '@/lib/hooks';
 import type { TranslationKey } from '@/lib/i18n';
 import { getIndustryModules } from '@/lib/industryModules';
 import type { ActivePage } from '@/lib/store';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const pageTitleKey: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -31,6 +33,7 @@ const pageTitleKey: Record<string, string> = {
   '/tax-compliance': 'Tax Compliance',
   '/audit-trail': 'Audit Trail',
   '/documents': 'Documents',
+  '/notifications': 'Notifications',
   '/reminders': 'Reminders',
   '/reports': 'Reports',
   '/team': 'Team',
@@ -65,7 +68,9 @@ const pageTitleKey: Record<string, string> = {
   '/manufacturing/grns': 'GRNs',
   '/manufacturing/gdns': 'GDNs',
   '/manufacturing/standard-cost-cards': 'Standard Cost Cards',
+  '/plugins-marketplace': 'Plugins Marketplace',
   '/suppliers': 'Suppliers',
+  '/pos': 'POS',
   '/purchase-returns': 'Purchase Returns',
   '/stock-transfers': 'Stock Transfers',
   '/credit-notes': 'Credit Notes',
@@ -94,6 +99,7 @@ const getPageTitle = (pathname: string, language: Parameters<typeof translate>[0
 const searchItems = (t: (key: Parameters<typeof translate>[1]) => string): Array<{ label: string; href: string; icon: React.ElementType; pageId: string }> => [
   { label: t('nav.guide'), href: '/guide', icon: BookOpen, pageId: 'guide' },
   { label: t('nav.dashboard'), href: '/dashboard', icon: LayoutDashboard, pageId: 'dashboard' },
+  { label: t('nav.pos'), href: '/pos', icon: ShoppingCart, pageId: 'pos' },
   { label: t('nav.quickAdd'), href: '/quick-add', icon: PlusCircle, pageId: 'quick-add' },
   { label: t('nav.sales'), href: '/sales', icon: ShoppingCart, pageId: 'sales' },
   { label: t('nav.purchases'), href: '/purchases', icon: ReceiptText, pageId: 'purchases' },
@@ -109,6 +115,7 @@ const searchItems = (t: (key: Parameters<typeof translate>[1]) => string): Array
   { label: t('nav.team'), href: '/team', icon: ShieldCheck, pageId: 'team' },
   { label: t('nav.settings'), href: '/settings', icon: Settings, pageId: 'settings' },
   { label: t('nav.documents'), href: '/documents', icon: Archive, pageId: 'documents' },
+  { label: t('nav.notifications'), href: '/notifications', icon: BellRing, pageId: 'notifications' },
   { label: t('nav.reminders'), href: '/reminders', icon: BellRing, pageId: 'reminders' },
   { label: t('nav.invoicing'), href: '/invoicing', icon: FileText, pageId: 'invoicing' },
   { label: t('nav.suppliers'), href: '/suppliers', icon: Truck, pageId: 'suppliers' },
@@ -118,6 +125,7 @@ const searchItems = (t: (key: Parameters<typeof translate>[1]) => string): Array
   { label: t('nav.debitNotes'), href: '/debit-notes', icon: FileType, pageId: 'debit-notes' },
   { label: t('nav.invoiceTemplates'), href: '/invoice-templates', icon: Stamp, pageId: 'invoice-templates' },
   { label: t('nav.payroll'), href: '/payroll', icon: DollarSign, pageId: 'payroll' },
+  { label: t('nav.pluginsMarketplace'), href: '/plugins-marketplace', icon: Puzzle, pageId: 'plugins-marketplace' },
 ];
 
 function SearchResults({ query, onNavigate, t, allowedPages }: { query: string; onNavigate: () => void; t: (key: Parameters<typeof translate>[1]) => string; allowedPages: ActivePage[] | null }) {
@@ -174,20 +182,21 @@ export function Topbar() {
     logout,
     globalSearch,
     setGlobalSearch,
+    theme,
+    setTheme,
   } = useAppStore();
   
-  const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const isMobile = useMediaQuery('(max-width: 760px)');
 
   useEffect(() => {
-    if (isMobile && (showNotifs || showProfile)) {
+    if (isMobile && showProfile) {
       document.body.classList.add('no-scroll');
     } else {
       document.body.classList.remove('no-scroll');
     }
     return () => { document.body.classList.remove('no-scroll'); };
-  }, [isMobile, showNotifs, showProfile]);
+  }, [isMobile, showProfile]);
   const pathname = usePathname();
   const router = useRouter();
   const t = (key: Parameters<typeof translate>[1]) => translate(settings.language, key);
@@ -425,96 +434,91 @@ export function Topbar() {
           {backendStatus === 'online' ? t('topbar.dbOnline') : backendStatus === 'offline' ? t('topbar.dbOffline') : t('topbar.dbCheck')}
         </span>
       </span>
+        {/* Fiscal Year Selector */}
+        <label
+          className="topbar-fiscal-year"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: 8,
+            padding: '5px 8px',
+            fontSize: 11,
+            fontWeight: 500,
+            color: 'var(--text-muted)',
+            cursor: 'pointer',
+          }}
+        >
+          <select
+            value={settings.fiscalYearStart || 'April'}
+            onChange={(e) => updateSettings({ fiscalYearStart: e.target.value as AppSettings['fiscalYearStart'] })}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              color: 'var(--text-primary)',
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {['January', 'April', 'July', 'October', 'Shrawan'].map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+
         <Button
           variant="outline"
           size="sm"
           onClick={() => updateSettings({ language: settings.language === 'ne' ? 'en' : 'ne' })}
           className="topbar-language"
           title={languageName(settings.language)}
-          style={{ minWidth: 72, padding: '7px 14px', gap: 6 }}
+          style={{ minWidth: 56, padding: '7px 10px', gap: 6 }}
         >
           <Languages size={15} />
           {settings.language === 'ne' ? 'NE' : 'EN'}
         </Button>
 
-      <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
+        {/* AI Assistant */}
         <Button
           variant="outline"
-          size="icon"
-          onClick={() => setShowNotifs(!showNotifs)}
-          className="topbar-icon-button"
-          style={{ position: 'relative' }}
+          size="sm"
+          onClick={() => router.push('/ai-chat')}
+          className="topbar-ai-button"
+          title="AI Assistant"
+          style={{ minWidth: 36, padding: '7px 10px' }}
         >
-          <Bell size={16} />
-          {notifications.length > 0 && (
-            <span
-              style={{
-                position: 'absolute',
-                top: 6,
-                right: 6,
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                background: 'var(--danger)',
-                border: '2px solid var(--bg-secondary)',
-              }}
-            />
-          )}
+          <BrainCircuit size={16} className="text-purple-600" />
         </Button>
 
-        <AnimatePresence>
-          {showNotifs && !isMobile && (
-            <motion.div
-              className="topbar-popover topbar-notification-popover"
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: 44,
-                width: 330,
-                background: 'var(--bg-glass)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 16,
-                boxShadow: 'var(--shadow-popover)',
-                zIndex: 100,
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                <div>
-                  <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>{t('topbar.notifications')}</p>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 11 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
-                </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
-                  <X size={14} />
-                </Button>
-              </div>
-              {notifications.length ? notifications.map((alert) => (
-                <div key={alert.id} style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 10 }}>
-                  <div
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      marginTop: 5,
-                      flexShrink: 0,
-                      background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
-                    }}
-                  />
-                  <p style={{ color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>{alert.message}</p>
-                </div>
-              )) : (
-                <p style={{ color: 'var(--text-muted)', fontSize: 12, padding: 16 }}>{t('topbar.noNotifications')}</p>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+        {/* Theme Toggle */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className="topbar-theme-toggle"
+          title="Toggle theme"
+          style={{ minWidth: 36, padding: '7px 10px' }}
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </Button>
+
+        {/* Help */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.open('/guide', '_blank')}
+          className="topbar-help"
+          title="Help & Guide"
+          style={{ minWidth: 36, padding: '7px 10px' }}
+        >
+          <HelpCircle size={16} />
+        </Button>
+
+      <NotificationBell />
 
       <div className="topbar-menu-anchor" style={{ position: 'relative' }}>
         <Button
@@ -585,59 +589,6 @@ export function Topbar() {
         </AnimatePresence>
       </div>
     </header>
-
-    <AnimatePresence>
-      {isMobile && showNotifs && (
-        <>
-          <motion.div
-            className="topbar-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setShowNotifs(false)}
-          />
-          <motion.div
-            className="topbar-fullscreen"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          >
-            <div className="topbar-fullscreen-header">
-              <div>
-                <p style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 17 }}>{t('topbar.notifications')}</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{notifications.length} {t('topbar.activeAlerts')}</p>
-              </div>
-              <Button variant="ghost" size="icon-sm" onClick={() => setShowNotifs(false)}>
-                <X size={20} />
-              </Button>
-            </div>
-            <div className="topbar-fullscreen-body">
-              {notifications.length ? notifications.map((alert) => (
-                <div key={alert.id} style={{ padding: '16px 0', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 12 }}>
-                  <div
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: '50%',
-                      marginTop: 4,
-                      flexShrink: 0,
-                      background: alert.severity === 'critical' ? 'var(--danger)' : alert.severity === 'warning' ? 'var(--warning)' : 'var(--info)',
-                    }}
-                  />
-                  <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.5 }}>{alert.message}</p>
-                </div>
-              )) : (
-                <div style={{ padding: '24px', textAlign: 'center' }}>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{t('topbar.noNotifications')}</p>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
 
     <AnimatePresence>
       {isMobile && showProfile && (

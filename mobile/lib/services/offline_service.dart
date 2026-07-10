@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OfflineService {
-  static const _cachePrefix = 'rhinopeak.offline.cache.';
-  static const _queueKey = 'rhinopeak.offline.syncQueue';
-  static const _settingsKey = 'rhinopeak.offline.settings';
+  static const _cachePrefix = 'rhinokhata.offline.cache.';
+  static const _queueKey = 'rhinokhata.offline.syncQueue';
+  static const _settingsKey = 'rhinokhata.offline.settings';
 
   Future<void> cacheData({
     required String key,

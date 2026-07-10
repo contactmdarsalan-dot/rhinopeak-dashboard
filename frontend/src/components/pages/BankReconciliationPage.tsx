@@ -13,6 +13,7 @@ import {
   deleteBankStatementInBackend, 
   reconcileStatementInBackend, 
   manualMatchInBackend, 
+  autoReconcileWithFuzzyInBackend,
   getReconciliationSummaryInBackend,
   parseBankStatementPDF,
 } from '@/lib/api';
@@ -340,7 +341,7 @@ function StatementsTab({ tx, onSelect }: { tx: (v: string) => string; onSelect: 
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setLoading(true);
     fetch();
   }, [fetch]);
@@ -555,6 +556,7 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [autoMatching, setAutoMatching] = useState(false);
   const [autoMatchResult, setAutoMatchResult] = useState<string>('');
+  const [fuzzyReconciling, setFuzzyReconciling] = useState(false);
 
   const fetchDetail = useCallback(async () => {
     setError('');
@@ -569,7 +571,7 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
   }, [statement.statementId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setLoading(true);
     fetchDetail();
   }, [fetchDetail]);
@@ -627,6 +629,20 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
     }
   };
 
+  const handleFuzzyReconcile = async () => {
+    setFuzzyReconciling(true);
+    setError('');
+    try {
+      await autoReconcileWithFuzzyInBackend(statement.statementId);
+      setAutoMatchResult(tx('Fuzzy auto-reconciliation completed'));
+      await fetchDetail();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setFuzzyReconciling(false);
+    }
+  };
+
   return (
     <div style={{display:'flex',flexDirection:'column',gap:14}}>
       <div style={{display:'flex',alignItems:'center',gap:10}}>
@@ -648,10 +664,14 @@ function ReconciliationDetail({ statement, tx, onBack }: { statement: BankStatem
           </div>
 
           {data.unmatchedBankEntries.length > 0 && data.unmatchedBookEntries.length > 0 && (
-            <div style={{display:'flex',justifyContent:'flex-end'}}>
+            <div style={{display:'flex',justifyContent:'flex-end',gap:8}}>
               <Button onClick={handleAutoMatchAll} disabled={autoMatching}>
                 {autoMatching ? <Loader2 size={15} className="animate-spin" style={{marginRight:4}}/> : <Brain size={15} style={{marginRight:4}}/>}
-                {autoMatching ? tx('Matching...') : tx('AI Auto-Match All')}
+                {autoMatching ? tx('Matching...') : tx('AI Auto-Match')}
+              </Button>
+              <Button onClick={handleFuzzyReconcile} disabled={fuzzyReconciling}>
+                {fuzzyReconciling ? <Loader2 size={15} className="animate-spin" style={{marginRight:4}}/> : <Sparkles size={15} style={{marginRight:4}}/>}
+                {fuzzyReconciling ? tx('Reconciling...') : tx('Fuzzy Auto-Reconcile')}
               </Button>
             </div>
           )}

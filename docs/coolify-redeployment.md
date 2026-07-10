@@ -1,6 +1,6 @@
 # Coolify Redeployment Guide
 
-Use this guide to redeploy RhinoPeak Dashboard on the VPS through Coolify.
+Use this guide to redeploy RhinoKhata Dashboard on the VPS through Coolify.
 
 ## Deploy Shape
 
@@ -19,10 +19,10 @@ The default development `docker-compose.yml` stays unchanged for local work.
 ## Coolify Resource Settings
 
 1. Open Coolify and go to `Projects`.
-2. Open the RhinoPeak project or create a new project.
+2. Open the RhinoKhata project or create a new project.
 3. Click `+ Add Resource`.
 4. Choose the GitHub repository:
-   `https://github.com/rhinopeaklabs-nepal/RhinoPeak-Business`
+   `https://github.com/rhinokhata-nepal/rhinokhata-dashboard`
 5. Select the branch you want to deploy, normally `main`.
 6. Select build pack `Docker Compose`.
 7. Set base directory to `/`.
@@ -54,7 +54,7 @@ Then use the browser origin without the internal target port in the app env valu
 http://187.127.181.165
 ```
 
-Do not include `:8080` in `RHINOPEAK_APP_URL` or `RHINOPEAK_CORS_ORIGINS` unless the browser URL itself includes `:8080`.
+Do not include `:8080` in `RhinoKhata_APP_URL` or `RhinoKhata_CORS_ORIGINS` unless the browser URL itself includes `:8080`.
 
 ## Required Environment Variables
 
@@ -63,19 +63,19 @@ Copy `.env.coolify.example` into Coolify's Environment Variables screen and repl
 Minimum required values:
 
 ```env
-RHINOPEAK_SECRET_KEY=generate-a-64-character-random-secret
-RHINOPEAK_APP_URL=https://app.example.com
-RHINOPEAK_ALLOWED_HOSTS=app.example.com
-RHINOPEAK_CORS_ORIGINS=https://app.example.com
+RhinoKhata_SECRET_KEY=generate-a-64-character-random-secret
+RhinoKhata_APP_URL=https://app.example.com
+RhinoKhata_ALLOWED_HOSTS=app.example.com
+RhinoKhata_CORS_ORIGINS=https://app.example.com
 NEXT_PUBLIC_API_URL=/api
 ```
 
 For IP-only testing:
 
 ```env
-RHINOPEAK_APP_URL=http://187.127.181.165
-RHINOPEAK_ALLOWED_HOSTS=187.127.181.165
-RHINOPEAK_CORS_ORIGINS=http://187.127.181.165
+RhinoKhata_APP_URL=http://187.127.181.165
+RhinoKhata_ALLOWED_HOSTS=187.127.181.165
+RhinoKhata_CORS_ORIGINS=http://187.127.181.165
 NEXT_PUBLIC_API_URL=/api
 ```
 
@@ -115,4 +115,4 @@ If the app deploys but the domain shows a proxy error, confirm that the domain i
 
 - MongoDB and Redis are private to the Coolify stack because the compose file does not publish their ports.
 - The frontend calls the API through `/api`, so frontend and backend should stay on the same public origin.
-- Keep regular VPS backups for the `mongodb_data` and `redis_data` Docker volumes, or switch `RHINOPEAK_MONGO_URI` to MongoDB Atlas before going live.
+- Keep regular VPS backups for the `mongodb_data` and `redis_data` Docker volumes, or switch `RhinoKhata_MONGO_URI` to MongoDB Atlas before going live.

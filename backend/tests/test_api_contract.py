@@ -205,7 +205,7 @@ class TestApiContractAuth:
             {
                 "businessName": f"Contract Test {suffix}",
                 "name": "Contract User",
-                "email": f"contract_{suffix}@rhinopeak.test",
+                "email": f"contract_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -218,7 +218,7 @@ class TestApiContractAuth:
 
     def test_register_duplicate_409(self, api_client):
         suffix = uuid.uuid4().hex[:8]
-        email = f"dup_contract_{suffix}@rhinopeak.test"
+        email = f"dup_contract_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/auth/register",
             {

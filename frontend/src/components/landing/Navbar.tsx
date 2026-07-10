@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 const NAV_LINKS = [
   { label: 'Home', href: '#' },
   { label: 'Features', href: '#features' },
+  { label: 'Apps', href: '#download' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Contact', href: '#contact' },
 ] as const;
@@ -19,7 +20,7 @@ export function Navbar() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setMounted(true);
   }, []);
 

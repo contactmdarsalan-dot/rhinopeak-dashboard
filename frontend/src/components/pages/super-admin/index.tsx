@@ -18,7 +18,7 @@ import { PlatformPlansManager } from '@/components/pages/PlatformPlansManager';
 import { usePlatformBootstrapQuery, useUpdateBootstrapCache } from '@/lib/hooks/usePlatformQueries';
 import { OverviewSection } from './OverviewSection';
 import { TenantsSection } from './TenantsSection';
-import { BillingSection } from './BillingSection';
+import { SubscriptionsSection } from './SubscriptionsSection';
 import { AdminsSection } from './AdminsSection';
 import { SupportSection } from './SupportSection';
 import { FeaturesSection } from './FeaturesSection';
@@ -322,16 +322,19 @@ export function PlatformAdminPortalPage() {
         displayedOrgCount={displayedOrgCount}
       />
     ),
-    billing: (
-      <BillingSection
+    subscriptions: (
+      <SubscriptionsSection
         bootstrap={bootstrap}
         session={session!}
         canManageTenants={canManageTenants}
         isSubmitting={isSubmitting}
         isRefreshing={isRefreshing}
         onRefresh={refreshBootstrap}
+        onUpdateCache={onUpdateCache}
         onUpdateOrg={updateOrganization}
         onDeleteOrg={removeOrganization}
+        onError={setError}
+        onMessage={setMessage}
       />
     ),
     plans: <PlatformPlansManager accessToken={session?.accessToken ?? ''} />,

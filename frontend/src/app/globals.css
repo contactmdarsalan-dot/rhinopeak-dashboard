@@ -39,6 +39,8 @@
     --whatsapp-foreground: #ffffff;
     --warning: oklch(0.65 0.18 70);
     --danger: oklch(0.55 0.20 25);
+    --danger-bg: oklch(0.93 0.05 25);
+    --danger-text: oklch(0.40 0.15 25);
     --info: oklch(0.50 0.15 250);
     --shadow-soft: 0 12px 32px oklch(0.4 0.02 280 / 0.08);
     --shadow-popover: 0 24px 64px oklch(0.3 0.02 280 / 0.12);
@@ -182,7 +184,7 @@
     color: var(--text-primary);
   }
 
-  .rhinopeak-connect-public {
+  .rhinokhata-connect-public {
     --text-primary: oklch(22% 0.035 224);
     --text-secondary: oklch(44% 0.03 224);
     --text-muted: oklch(58% 0.025 224);
@@ -192,16 +194,18 @@
     --surface-page: oklch(97.6% 0.006 82);
     --surface-raised: oklch(99.1% 0.006 82);
     --surface-muted: oklch(94.7% 0.012 82);
+    --danger-bg: oklch(0.93 0.05 25);
+    --danger-text: oklch(0.40 0.15 25);
     --font-sans: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     color: var(--text-primary);
     font-family: var(--font-sans);
   }
 
-  .rhinopeak-connect-public .language-toggle {
+  .rhinokhata-connect-public .language-toggle {
     font-size: 0;
   }
 
-  .rhinopeak-connect-public .language-toggle::after {
+  .rhinokhata-connect-public .language-toggle::after {
     content: attr(data-label);
     font-size: 14px;
   }

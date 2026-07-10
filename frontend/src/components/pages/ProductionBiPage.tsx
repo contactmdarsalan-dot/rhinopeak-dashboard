@@ -136,7 +136,7 @@ export function ProductionBiPage() {
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { fetchBiData(dateFrom, dateTo); }, [fetchBiData, dateFrom, dateTo]);
 
   const oeeTone = (val: number): 'success' | 'accent' | 'warning' | 'danger' =>

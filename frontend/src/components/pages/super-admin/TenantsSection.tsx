@@ -3,6 +3,7 @@ import { AlertTriangle, Building2, Download, RefreshCcw, Search, Trash2, UserPlu
 import { useState, useMemo, type FormEvent } from 'react';
 import { createPlatformOrganization, type PlatformBootstrap, type PlatformSession } from '@/lib/api';
 import type { FeatureFlag, PlatformOrgStatus, PlanType, SupportPriority, SupportTicket } from '@/lib/domain';
+import { usePlansQuery } from '@/lib/hooks/usePlatformQueries';
 import { Button, Field, Modal, ProgressBar, Badge, controlStyle } from '@/components/ui/Primitives';
 import { downloadCsv, formatCurrency, validateEmail } from '@/lib/utils';
 import { orgTone, planOptions, orgStatuses, initials } from './types';
@@ -37,6 +38,23 @@ export function TenantsSection({
   const [tenantSearch, setTenantSearch] = useState('');
   const [tenantStatus, setTenantStatus] = useState<'All' | PlatformOrgStatus>('All');
   const [tenantPlan, setTenantPlan] = useState<'All' | PlanType>('All');
+
+  const plansQuery = usePlansQuery();
+  const plans = plansQuery.data ?? [];
+
+  const planSelectOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const options: Array<'All' | PlanType> = ['All'];
+    for (const p of plans) {
+      if (!seen.has(p.slug)) {
+        seen.add(p.slug);
+        options.push(p.slug as PlanType);
+      }
+    }
+    if (!seen.has('free')) options.push('free');
+    if (!seen.has('pro')) options.push('pro');
+    return options;
+  }, [plans]);
 
   const organizations = bootstrap.organizations ?? [];
 
@@ -92,7 +110,7 @@ export function TenantsSection({
         <input value={tenantSearch} onChange={(e) => setTenantSearch(e.target.value)} placeholder="Search tenants" />
       </label>
       <select value={tenantPlan} onChange={(e) => setTenantPlan(e.target.value as 'All' | PlanType)} style={{ ...controlStyle, width: 100 }}>
-        {['All', 'free', 'pro'].map((item) => <option key={item}>{item}</option>)}
+        {planSelectOptions.map((item) => <option key={item}>{item}</option>)}
       </select>
       <select value={tenantStatus} onChange={(e) => setTenantStatus(e.target.value as 'All' | PlatformOrgStatus)} style={{ ...controlStyle, width: 120 }}>
         {orgStatuses.map((item) => <option key={item}>{item}</option>)}

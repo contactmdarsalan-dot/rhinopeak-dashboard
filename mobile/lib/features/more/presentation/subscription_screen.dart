@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import '../../../app/state/app_controller.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../shared/widgets/rp_widgets.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         'Manual stock movements',
         'Single user log',
       ],
-      'color': const Color(0xFF757891),
+      'color': AppTheme.textMuted,
       'isPopular': false,
     },
     {
@@ -45,7 +46,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         'AI Seasonal Demand Forecasts',
         'Up to 5 team roles',
       ],
-      'color': const Color(0xFF0A6E46), // Deep Himalayan Green
+      'color': AppTheme.primary,
       'isPopular': true,
     },
     {
@@ -61,7 +62,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         'Priority 24/7 Support SLA',
         'Unlimited team members',
       ],
-      'color': const Color(0xFFFFA733), // Warm Orange
+      'color': AppTheme.warning,
       'isPopular': false,
     },
   ];
@@ -155,25 +156,25 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 children: [
                   Text(
                     'Checkout via $gatewayLabel',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F101A),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A6E46).withOpacity(0.08),
+                      color: AppTheme.primary.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       tierName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0A6E46),
+                        color: AppTheme.primary,
                       ),
                     ),
                   ),
@@ -183,31 +184,35 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               const Divider(),
               const SizedBox(height: 16),
               if (transactionUuid.isNotEmpty) ...[
-                const Text(
+                Text(
                   'Transaction',
                   style: TextStyle(
-                      color: Color(0xFF757891), fontWeight: FontWeight.w600),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 SelectableText(
                   transactionUuid,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Color(0xFF0F101A)),
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 16),
               ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Billing Term',
                     style: TextStyle(
-                        color: Color(0xFF757891), fontWeight: FontWeight.w600),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600),
                   ),
                   Text(
                     _isAnnual ? 'Annual (20% Off)' : 'Monthly',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, color: Color(0xFF0F101A)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ],
               ),
@@ -215,17 +220,18 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Amount Due',
                     style: TextStyle(
-                        color: Color(0xFF757891), fontWeight: FontWeight.w600),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600),
                   ),
                   Text(
                     'Rs ${amount.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F101A),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -234,8 +240,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               if (paymentUrl.isNotEmpty) ...[
                 SelectableText(
                   paymentUrl,
-                  style: const TextStyle(
-                    color: Color(0xFF0A6E46),
+                  style: TextStyle(
+                    color: AppTheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -254,7 +260,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16)),
-                    backgroundColor: const Color(0xFF0A6E46),
+                    backgroundColor: AppTheme.primary,
                   ),
                 ),
               ],
@@ -263,15 +269,16 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF7F7FA),
+                    color: AppTheme.bgPrimary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: SelectableText(
                     fields.entries
                         .map((entry) => '${entry.key}: ${entry.value}')
                         .join('\n'),
-                    style:
-                        const TextStyle(fontSize: 12, color: Color(0xFF0F101A)),
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ),
               ],
@@ -285,13 +292,14 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                         content: Text('Transaction reference copied.')),
                   );
                 },
-                child: const Text('Copy Transaction Ref',
-                    style: TextStyle(color: Color(0xFF0A6E46))),
+                child: Text('Copy Transaction Ref',
+                    style: TextStyle(color: AppTheme.primary)),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Close',
-                    style: TextStyle(color: Color(0xFF757891))),
+                child: Text('Close',
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
               const SizedBox(height: 12),
             ],
@@ -309,9 +317,10 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final currency = bootstrap?.settings.currency ?? 'NPR';
     final isTrial = plan == 'free' || plan == 'trial';
     final trialEnds = bootstrap?.trialEndsAt ?? '';
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7FA),
+      backgroundColor: AppTheme.bgPrimary,
       appBar: AppBar(
         title: const Text('Subscription & Billing'),
       ),
@@ -327,12 +336,12 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A6E46).withOpacity(0.08),
+                      color: AppTheme.primary.withOpacity(0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.workspace_premium_rounded,
-                      color: Color(0xFF0A6E46),
+                      color: AppTheme.primary,
                       size: 28,
                     ),
                   ),
@@ -345,16 +354,16 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           'Current Subscription Plan',
                           style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF757891),
+                              color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${plan.toUpperCase()}${billingCycle.isNotEmpty ? ' - $billingCycle' : ''}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF0F101A)),
+                              color: colorScheme.onSurface),
                         ),
                         if (isTrial && trialEnds.isNotEmpty)
                           Padding(
@@ -374,7 +383,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                               currency == 'NPR' ? 'NPR' : currency,
                               style: TextStyle(
                                   fontSize: 11.5,
-                                  color: Color(0xFF0FA871),
+                                  color: AppTheme.primary,
                                   fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -465,8 +474,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFFFA733),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.warning,
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(12)),
                                 ),
@@ -485,9 +494,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                         const SizedBox(height: 6),
                         Text(
                           tier['description'],
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF757891),
+                              color: colorScheme.onSurfaceVariant,
                               height: 1.35),
                         ),
                         const SizedBox(height: 16),
@@ -495,38 +504,39 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            const Text(
+                            Text(
                               'Rs ',
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0F101A)),
+                                  color: colorScheme.onSurface),
                             ),
                             Text(
                               '$price',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0F101A)),
+                                  color: colorScheme.onSurface),
                             ),
-                            const Text(
+                            Text(
                               ' / month',
                               style: TextStyle(
-                                  fontSize: 13, color: Color(0xFF757891)),
+                                  fontSize: 13,
+                                  color: colorScheme.onSurfaceVariant),
                             ),
                           ],
                         ),
-                        if (_isAnnual && price > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              'Billed annually (Rs ${price * 12}/yr)',
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF0FA871),
-                                  fontWeight: FontWeight.bold),
+                          if (_isAnnual && price > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Billed annually (Rs ${price * 12}/yr)',
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppTheme.primary,
+                                    fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
                         const SizedBox(height: 16),
                         const Divider(),
                         const SizedBox(height: 14),
@@ -541,9 +551,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                                 Expanded(
                                   child: Text(
                                     feature,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 12.5,
-                                        color: Color(0xFF0F101A)),
+                                        color: colorScheme.onSurface),
                                   ),
                                 ),
                               ],
@@ -560,12 +570,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
 
             // Checkout Card for online Pro upgrades
             if (_selectedTierIndex == 1) ...[
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   'Select Payment Gateway to Upgrade',
                   style: TextStyle(
-                      fontWeight: FontWeight.bold, color: Color(0xFF757891)),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -612,7 +623,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 label: const Text('Contact Sales'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: const Color(0xFF0A6E46),
+                  backgroundColor: AppTheme.primary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
@@ -662,7 +673,9 @@ class _TermTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: isActive ? const Color(0xFF0F101A) : const Color(0xFF757891),
+            color: isActive
+                ? Theme.of(context).colorScheme.onSurface
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ),

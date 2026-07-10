@@ -1,4 +1,4 @@
-name: RhinoPeak CI/CD
+name: RhinoKhata CI/CD
 
 on:
   push:
@@ -20,13 +20,12 @@ permissions:
 env:
   NODE_VERSION: "22"
   PYTHON_VERSION: "3.11"
-  RHINOPEAK_SECRET_KEY: ci-secret-key-for-rhinopeak-dashboard-1234567890
-  RHINOPEAK_DEBUG: "1"
-  RHINOPEAK_PRODUCTION: "0"
-  RHINOPEAK_ALLOWED_HOSTS: localhost,127.0.0.1
-  RHINOPEAK_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
-  RHINOPEAK_REDIS_ENABLED: "0"
-  RHINOPEAK_LOG_LEVEL: WARNING
+  RHINOKHATA_DEBUG: "0"
+  RHINOKHATA_PRODUCTION: "0"
+  RHINOKHATA_ALLOWED_HOSTS: localhost,127.0.0.1
+  RHINOKHATA_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+  RHINOKHATA_REDIS_ENABLED: "0"
+  RHINOKHATA_LOG_LEVEL: WARNING
   NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
 
 jobs:
@@ -36,15 +35,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Secret scan (continue on error; leaks handled separately)
+      - name: Secret scan
         uses: gitleaks/gitleaks-action@v3
-        continue-on-error: true
+        continue-on-error: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Filesystem vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
-        continue-on-error: true
+        continue-on-error: false
         with:
           scan-type: fs
           scan-ref: .
@@ -122,8 +121,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      RHINOPEAK_MONGO_URI: mongodb://localhost:27017
-      RHINOPEAK_MONGO_DB_NAME: rhinopeak_ci
+      RHINOKHATA_SECRET_KEY: ${{ secrets.RHINOKHATA_SECRET_KEY }}
+      RHINOKHATA_MONGO_URI: mongodb://localhost:27017
+      RHINOKHATA_MONGO_DB_NAME: rhinopeak_ci
     steps:
       - uses: actions/checkout@v5
 
@@ -149,7 +149,7 @@ jobs:
       - name: Backend tests with coverage
         working-directory: backend
         run: |
-          coverage run --rcfile=../.coveragerc manage.py test apps.rhinopeak --verbosity=2
+          coverage run --rcfile=../.coveragerc manage.py test apps.rhinokhata --verbosity=2
           coverage xml --rcfile=../.coveragerc
           coverage report --rcfile=../.coveragerc --fail-under=80
 
@@ -181,8 +181,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      RHINOPEAK_MONGO_URI: mongodb://localhost:27017
-      RHINOPEAK_MONGO_DB_NAME: rhinopeak_e2e
+      RHINOKHATA_SECRET_KEY: ${{ secrets.RHINOKHATA_SECRET_KEY }}
+      RHINOKHATA_MONGO_URI: mongodb://localhost:27017
+      RHINOKHATA_MONGO_DB_NAME: rhinopeak_e2e
     steps:
       - uses: actions/checkout@v5
 
@@ -300,6 +301,42 @@ jobs:
           labels: ${{ steps.meta-frontend.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Trivy scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        continue-on-error: true
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository }}-backend:${{ steps.meta-backend.outputs.version }}
+          format: sarif
+          output: trivy-backend.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Trivy scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        continue-on-error: true
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository }}-frontend:${{ steps.meta-frontend.outputs.version }}
+          format: sarif
+          output: trivy-frontend.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Upload backend image scan
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-backend.sarif
+        continue-on-error: true
+
+      - name: Upload frontend image scan
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-frontend.sarif
+        continue-on-error: true
 
   release-draft:
     name: Release Draft

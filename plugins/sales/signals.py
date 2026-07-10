@@ -1,0 +1,27 @@
+"""
+Sales & POS — Event Handlers
+==============================
+"""
+
+import logging
+
+logger = logging.getLogger("rhinokhata.plugins.sales.signals")
+
+
+def register_handlers():
+    """Register event subscribers for sales events."""
+    from apps.rhinokhata.plugin_manager.sdk import event
+    event.subscribe("inventory.stock.updated", _on_stock_updated)
+    event.subscribe("crm.contact.created", _on_contact_created)
+    logger.info("sales: event handlers registered")
+
+
+def _on_stock_updated(payload: dict):
+    logger.info(
+        "sales: stock updated for product %s (qty: %s)",
+        payload.get("product_id"), payload.get("new_stock"),
+    )
+
+
+def _on_contact_created(payload: dict):
+    logger.info("sales: contact created — %s", payload.get("name"))

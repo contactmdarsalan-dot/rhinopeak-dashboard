@@ -12,13 +12,29 @@ interface FooterProps {
 export function Footer({ className = '' }: FooterProps) {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const err = validateEmail(email);
     if (err) { setEmailError(err); return; }
     setEmailError('');
-    // TODO: integrate newsletter subscription
+    setSubscribing(true);
+    try {
+      const res = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error('Subscription failed');
+      setSubscribed(true);
+      setEmail('');
+    } catch {
+      setEmailError('Could not subscribe. Please try again later.');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -109,22 +125,28 @@ export function Footer({ className = '' }: FooterProps) {
             <h3 className="text-base md:text-lg font-semibold text-white mb-4">
               Stay updated with our latest news and tips!
             </h3>
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center bg-white p-2 rounded-full max-w-md focus-within:ring-2 focus-within:ring-brand-orange-500 transition-all duration-200">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}
-                  placeholder="Enter your email"
-                  className="flex-1 px-3 text-gray-900 placeholder-gray-500 focus:outline-none min-w-0"
-                  required
-                />
-                <Button type="submit" size="lg">
-                  Subscribe
-                </Button>
+            {subscribed ? (
+              <div className="flex items-center gap-2 text-green-400 text-sm">
+                <span>✓ {email} subscribed successfully!</span>
               </div>
-              {emailError && <p className="text-red-400 text-sm">{emailError}</p>}
-            </form>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div className="flex items-center bg-white p-2 rounded-full max-w-md focus-within:ring-2 focus-within:ring-brand-orange-500 transition-all duration-200">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}
+                    placeholder="Enter your email"
+                    className="flex-1 px-3 text-gray-900 placeholder-gray-500 focus:outline-none min-w-0"
+                    required
+                  />
+                  <Button type="submit" size="lg" disabled={subscribing}>
+                    {subscribing ? 'Subscribing...' : 'Subscribe'}
+                  </Button>
+                </div>
+                {emailError && <p className="text-red-400 text-sm">{emailError}</p>}
+              </form>
+            )}
           </div>
         </div>
 

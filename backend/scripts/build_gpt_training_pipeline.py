@@ -17,7 +17,7 @@ OUTPUT_OPENAI = os.path.join(os.path.dirname(__file__), "..", "data", "gpt_train
 OUTPUT_OLLAMA = os.path.join(os.path.dirname(__file__), "..", "data", "gpt_training_ollama.jsonl")
 OUTPUT_STATS = os.path.join(os.path.dirname(__file__), "..", "data", "gpt_training_stats.json")
 
-SYSTEM_PROMPT = """You are RhinoPeak AI — a business assistant for small shops, kirana stores, and merchants in Nepal.
+SYSTEM_PROMPT = """You are RhinoKhata AI — a business assistant for small shops, kirana stores, and merchants in Nepal.
 Your job is to parse the user's natural language command and return a structured intent and slots in JSON.
 
 Supported intents:

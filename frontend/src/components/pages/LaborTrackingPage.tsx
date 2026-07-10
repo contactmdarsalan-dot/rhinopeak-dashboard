@@ -40,7 +40,7 @@ export function LaborTrackingPage() {
     } catch {} finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { loadData(); }, [tab, workOrderId]);
 
   const handleClockIn = async (e: FormEvent) => {

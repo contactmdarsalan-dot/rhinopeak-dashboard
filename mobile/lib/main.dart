@@ -13,17 +13,17 @@ void main() {
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     FlutterError.reportError(
-      FlutterErrorDetails(exception: error, stack: stack, library: 'rhinopeak'),
+      FlutterErrorDetails(exception: error, stack: stack, library: 'rhinokhata'),
     );
     return true;
   };
   ErrorWidget.builder = (details) => const _AppErrorFallback();
   runZonedGuarded(
-    () => runApp(const ProviderScope(child: RhinoPeakMobileApp())),
+    () => runApp(const ProviderScope(child: RhinoKhataMobileApp())),
     (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
-            exception: error, stack: stack, library: 'rhinopeak'),
+            exception: error, stack: stack, library: 'rhinokhata'),
       );
     },
   );
@@ -60,7 +60,7 @@ class _AppErrorFallback extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Please close and reopen RhinoPeak. Your saved work remains on this device.',
+                  'Please close and reopen RhinoKhata. Your saved work remains on this device.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white70,

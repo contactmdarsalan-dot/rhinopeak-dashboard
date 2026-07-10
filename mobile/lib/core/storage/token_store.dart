@@ -18,12 +18,17 @@ class SessionTokens {
 
 class TokenStore {
   TokenStore({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage(
+        aOptions: AndroidOptions(encryptedSharedPreferences: true),
+        iOptions: IOSOptions(
+          accessibility: KeychainAccessibility.first_unlock_this_device,
+        ),
+      );
 
   final FlutterSecureStorage _storage;
 
-  static const _accessKey = 'rhinopeak.accessToken';
-  static const _refreshKey = 'rhinopeak.refreshToken';
+  static const _accessKey = 'rhinokhata.accessToken';
+  static const _refreshKey = 'rhinokhata.refreshToken';
 
   Future<SessionTokens?> read() async {
     final access = await _storage.read(key: _accessKey);

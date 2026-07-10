@@ -11,9 +11,9 @@ from django.conf import settings
 from django.test.utils import override_settings
 from django.utils import timezone
 
-from apps.rhinopeak.data.mongo import mongo_client as get_mongo_client, collection
-from apps.rhinopeak.domain.security import generate_jwt_access_token
-from apps.rhinopeak.services.feature_flag_service import ensure_platform_feature_flags
+from apps.rhinokhata.data.mongo import mongo_client as get_mongo_client, collection
+from apps.rhinokhata.domain.security import generate_jwt_access_token
+from apps.rhinokhata.services.feature_flag_service import ensure_platform_feature_flags
 
 
 # ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ def mongodb_session():
 
 @pytest.fixture
 def mongodb_db(mongodb_session):
-    db_name = os.environ.get("MONGO_DB_NAME") or f"test_rhinopeak_{uuid.uuid4().hex}"
+    db_name = os.environ.get("MONGO_DB_NAME") or f"test_rhinokhata_{uuid.uuid4().hex}"
     client = mongodb_session
     db = client[db_name]
     with override_settings(MONGO_DB_NAME=db_name):
@@ -82,7 +82,7 @@ def _make_owner(api_client, suffix: str | None = None) -> dict[str, Any]:
     """Register and return owner tokens + workspace_id."""
     if suffix is None:
         suffix = uuid.uuid4().hex[:8]
-    email = f"owner_{suffix}@rhinopeak.test"
+    email = f"owner_{suffix}@rhinokhata.test"
     business_name = f"Test Org {suffix}"
     resp = api_client.post(
         "/api/auth/register",
@@ -124,7 +124,7 @@ def make_owner(api_client, mongodb_db):
 def platform_admin_context(api_client, mongodb_db, platform_setup_token):
     """Setup platform admin and return token."""
     suffix = uuid.uuid4().hex[:8]
-    email = f"platform_admin_{suffix}@rhinopeak.test"
+    email = f"platform_admin_{suffix}@rhinokhata.test"
     resp = api_client.post(
         "/api/platform/auth/setup-owner",
         {

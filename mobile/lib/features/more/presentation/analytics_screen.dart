@@ -353,9 +353,6 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final finalColor = color ?? const Color(0xFF0A6E46);
-
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

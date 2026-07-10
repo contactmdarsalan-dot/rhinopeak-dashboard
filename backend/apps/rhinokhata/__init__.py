@@ -1,0 +1,2 @@
+"""RhinoKhata SaaS domain app."""
+

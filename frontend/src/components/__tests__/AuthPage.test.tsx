@@ -4,7 +4,10 @@ import { AuthPage } from '@/components/pages/AuthPage';
 import { createMockStore, type MockStore } from '@/lib/__tests__/mockStore';
 
 vi.mock('@/lib/store', () => ({
-  useAppStore: (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+  useAppStore: Object.assign(
+    (selector?: (state: MockStore) => unknown) => (selector ? selector(mockStore) : mockStore),
+    { getState: () => mockStore }
+  ),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -41,7 +44,7 @@ describe('AuthPage login mode (default)', () => {
 
   it('renders Log in button', () => {
     render(<AuthPage />);
-    expect(screen.getByRole('button', { name: /log in/i })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /log in/i }).length).toBeGreaterThan(0);
   });
 });
 

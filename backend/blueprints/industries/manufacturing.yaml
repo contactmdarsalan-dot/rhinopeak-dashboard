@@ -1,0 +1,235 @@
+industry: Manufacturing & Production
+slug: manufacturing
+icon: Factory
+color: "#EF4444"
+description: Factories, production units, assembly lines, and fabrication businesses
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - purchases
+  - customers
+  - suppliers
+  - manufacturing
+  - bom_management
+  - work_orders
+  - quality_control
+  - costing
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - manufacturing
+  - bom
+  - work_orders
+  - routing
+  - work_centers
+  - quality_control
+  - costing
+  - batch_records
+  - procurement
+  - labor_tracking
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: oee
+      title: Overall Equipment Effectiveness
+      size: small
+    - component: production_target
+      title: Production vs Target
+      size: small
+    - component: quality_pass_rate
+      title: Quality Pass Rate
+      size: small
+    - component: downtime
+      title: Machine Downtime
+      size: small
+    - component: production_trend
+      title: Production Trend
+      size: medium
+    - component: inventory_status
+      title: Raw Material Status
+      size: medium
+
+roles:
+  - name: Production Operator
+    description: Machine operation, production logging, quality checks
+    permissions:
+      - dashboard.view
+      - manufacturing.view
+      - manufacturing.manage
+      - work_orders.view
+      - quality_control.view
+      - quality_control.manage
+      - inventory.view
+  - name: QC Inspector
+    description: Quality inspection, testing, documentation
+    permissions:
+      - dashboard.view
+      - quality_control.view
+      - quality_control.manage
+      - batch_records.view
+      - batch_records.manage
+      - inventory.view
+      - reports.view
+  - name: Production Manager
+    description: Full production planning and management
+    permissions:
+      - dashboard.view
+      - manufacturing.view
+      - manufacturing.manage
+      - bom.view
+      - bom.manage
+      - work_orders.view
+      - work_orders.manage
+      - routing.view
+      - routing.manage
+      - work_centers.view
+      - work_centers.manage
+      - quality_control.view
+      - quality_control.manage
+      - costing.view
+      - costing.manage
+      - inventory.view
+      - inventory.manage
+      - purchases.view
+      - purchases.manage
+      - procurement.view
+      - procurement.manage
+      - labor_tracking.view
+      - labor_tracking.manage
+      - reports.view
+      - reports.generate
+      - team.view
+  - name: Plant Manager
+    description: Full factory management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - manufacturing.view
+      - manufacturing.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: production_order
+    name: Production Order
+    description: End-to-end production workflow
+    steps:
+      - name: Create Work Order
+        action: create_work_order
+        fields: [product_id, quantity, scheduled_dates]
+      - name: Check Materials
+        action: material_availability
+        fields: [work_order_id]
+      - name: Issue Materials
+        action: issue_materials
+        fields: [work_order_id, materials]
+      - name: Start Production
+        action: start_production
+        fields: [work_order_id, operator, machine]
+      - name: Quality Check
+        action: qc_inspection
+        fields: [work_order_id, parameters, results]
+      - name: Complete Order
+        action: complete_work_order
+        fields: [work_order_id, quantity_produced, quantity_scrapped]
+
+inventory_categories:
+  - Raw Materials
+  - Work in Progress
+  - Finished Goods
+  - Packaging Materials
+  - Spare Parts
+  - Consumables
+  - Tools & Equipment
+  - Scrap
+
+recommended_plugins:
+  - slug: oee_analytics
+    priority: 1
+  - slug: iot_integration
+    priority: 2
+  - slug: costing_engine
+    priority: 3
+  - slug: quality_advanced
+    priority: 4
+  - slug: supplier_portal
+    priority: 5
+  - slug: demand_forecast
+    priority: 6
+  - slug: maintenance
+    priority: 7
+  - slug: warehouse_ai
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: MFG-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: production_summary
+    name: Production Summary
+    type: daily
+  - key: oee_report
+    name: OEE Report
+    type: daily
+  - key: quality_report
+    name: Quality Control Report
+    type: daily
+  - key: inventory_valuation
+    name: Inventory Valuation
+    type: weekly
+  - key: cost_analysis
+    name: Cost Analysis
+    type: monthly
+
+features:
+  - BOM Management
+  - Work Order Tracking
+  - Production Planning
+  - Quality Control
+  - Costing Engine
+  - MRP

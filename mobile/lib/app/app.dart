@@ -10,21 +10,29 @@ import 'localization/app_strings.dart';
 import 'state/app_controller.dart';
 import 'theme/app_theme.dart';
 
-class RhinoPeakMobileApp extends ConsumerStatefulWidget {
-  const RhinoPeakMobileApp({super.key});
+class RhinoKhataMobileApp extends ConsumerStatefulWidget {
+  const RhinoKhataMobileApp({super.key});
 
   @override
-  ConsumerState<RhinoPeakMobileApp> createState() => _RhinoPeakMobileAppState();
+  ConsumerState<RhinoKhataMobileApp> createState() => _RhinoKhataMobileAppState();
 }
 
-class _RhinoPeakMobileAppState extends ConsumerState<RhinoPeakMobileApp> {
+class _RhinoKhataMobileAppState extends ConsumerState<RhinoKhataMobileApp> {
   @override
   void initState() {
     super.initState();
     Future.microtask(
       () async {
-        await deepLinkService.initialize();
-        await pushNotificationService.initialize();
+        try {
+          await deepLinkService.initialize();
+        } catch (e) {
+          debugPrint('DEEP LINK INIT ERROR: $e');
+        }
+        try {
+          await pushNotificationService.initialize();
+        } catch (e) {
+          debugPrint('PUSH NOTIFICATION INIT ERROR: $e');
+        }
         await ref.read(appControllerProvider.notifier).initialize();
       },
     );
@@ -39,7 +47,7 @@ class _RhinoPeakMobileAppState extends ConsumerState<RhinoPeakMobileApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'RhinoPeak Business',
+      title: 'RhinoKhata Business',
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ne')],
       localizationsDelegates: const [
@@ -50,6 +58,8 @@ class _RhinoPeakMobileAppState extends ConsumerState<RhinoPeakMobileApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
+      // Auth gate: show boot screen while initializing, then route to
+      // AppShell if authenticated or OnboardingScreen if not.
       home: state.initializing
           ? const _BootScreen()
           : state.authenticated
@@ -109,7 +119,7 @@ class _BootScreenState extends State<_BootScreen>
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF0A6E46).withOpacity(0.12),
+                color: const Color(0xFF0A6E46).withValues(alpha: 0.12),
               ),
             ),
           ),
@@ -121,7 +131,7 @@ class _BootScreenState extends State<_BootScreen>
               height: 350,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFFA733).withOpacity(0.08),
+                color: const Color(0xFFFFA733).withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -143,15 +153,15 @@ class _BootScreenState extends State<_BootScreen>
                   child: Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A6E46).withOpacity(0.15),
+                      color: const Color(0xFF0A6E46).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF0A6E46).withOpacity(0.35),
+                        color: const Color(0xFF0A6E46).withValues(alpha: 0.35),
                         width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0A6E46).withOpacity(0.2),
+                          color: const Color(0xFF0A6E46).withValues(alpha: 0.2),
                           blurRadius: 30,
                           spreadRadius: 5,
                         ),
@@ -166,7 +176,7 @@ class _BootScreenState extends State<_BootScreen>
                 ),
                 const SizedBox(height: 28),
                 const Text(
-                  'RHINOPEAK',
+                  'RHINOKHATA',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 26,
@@ -178,7 +188,7 @@ class _BootScreenState extends State<_BootScreen>
                 Text(
                   'Business Intelligence Platform',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,

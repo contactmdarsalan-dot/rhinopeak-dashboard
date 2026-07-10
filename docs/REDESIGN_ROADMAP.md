@@ -1,6 +1,6 @@
 # Complete UI/UX Redesign Roadmap (Google Principles & Thumb Zone)
 
-This roadmap outlines the multi-step strategy to completely overhaul the Information Architecture (IA) and User Experience (UX) of both the RhinoPeak Web and Mobile applications, adhering strictly to modern Google Design (Material 3) principles and emphasizing thumb-zone accessibility for mobile.
+This roadmap outlines the multi-step strategy to completely overhaul the Information Architecture (IA) and User Experience (UX) of both the RhinoKhata Web and Mobile applications, adhering strictly to modern Google Design (Material 3) principles and emphasizing thumb-zone accessibility for mobile.
 
 ## Sub-task 1: Mobile Core Navigation & Thumb-Zone Enforcement (CURRENTLY IN PROGRESS)
 *   **Goal:** Re-architect the core mobile shell to ensure primary actions are always within reach of the user's thumb.

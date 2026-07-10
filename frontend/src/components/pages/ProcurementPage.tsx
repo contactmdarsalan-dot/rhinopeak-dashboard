@@ -31,7 +31,7 @@ export function ProcurementPage() {
     } catch {} finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { loadData(); }, [page, filterStatus]);
 
   const filtered = useMemo(() => {

@@ -10,7 +10,7 @@ import pytest
 from django.test import Client
 from django.conf import settings
 
-from apps.rhinopeak.domain.security import generate_jwt_access_token
+from apps.rhinokhata.domain.security import generate_jwt_access_token
 
 
 pytestmark = [pytest.mark.security]
@@ -28,7 +28,7 @@ def _make_owner(suffix: str | None = None) -> dict:
     """Register and return owner tokens + workspace_id."""
     if suffix is None:
         suffix = uuid.uuid4().hex[:8]
-    email = f"sec_owner_{suffix}@rhinopeak.test"
+    email = f"sec_owner_{suffix}@rhinokhata.test"
     resp = client.post(
         f"{_BASE}/auth/register",
         {"businessName": f"Sec Org {suffix}", "name": "Sec Owner",

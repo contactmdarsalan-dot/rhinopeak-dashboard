@@ -26,7 +26,7 @@ class AppStrings {
 
   static const Map<String, Map<String, String>> _strings = {
     'en': {
-      'appName': 'RhinoPeak Business',
+      'appName': 'RhinoKhata Business',
       'loginTitle': 'Log in to your workspace',
       'registerTitle': 'Create your workspace',
       'loginSubtitle':
@@ -60,7 +60,7 @@ class AppStrings {
       'aiAssistant': 'AI assistant',
       'aiAssistantHelp': 'Ask business questions or create safe draft actions.',
       'assistantWelcome':
-          'Hello! I am your RhinoPeak AI assistant. Ask about sales, expenses, stock, customer balance, or create a safe draft action.',
+          'Hello! I am your RhinoKhata AI assistant. Ask about sales, expenses, stock, customer balance, or create a safe draft action.',
       'assistantInputHint': 'Ask or type a command...',
       'assistantSuggestionRevenue': 'Revenue today',
       'assistantSuggestionExpense': 'Add expense',
@@ -381,6 +381,16 @@ class AppStrings {
       'Prefers FonePay.': 'Prefers FonePay.',
       'No related records yet. New sales, payments, stock logs, and documents will appear here.':
           'No related records yet. New sales, payments, stock logs, and documents will appear here.',
+      // Onboarding
+      'onboardingSkip': 'Skip',
+      'onboardingTitle1': 'RhinoKhata Business OS',
+      'onboardingSubtitle1': 'An enterprise-grade business intelligence and operations platform designed for real-time control.',
+      'onboardingTitle2': 'AI OCR Bill Scanner',
+      'onboardingSubtitle2': 'Automatically extract inventory, cost prices, suppliers, and tax rates directly from receipts with zero manual data entry.',
+      'onboardingTitle3': 'Mobile-First IoT Node',
+      'onboardingSubtitle3': 'Transform your smartphone into an active IoT edge node. Streams live GPS, motion vectors, and local camera scans directly to your business feed.',
+      'getStarted': 'Get Started',
+      'next': 'Next',
     },
     'ne': {
       'appName': 'राइनोपिक बिजनेस',
@@ -418,7 +428,7 @@ class AppStrings {
       'aiAssistantHelp':
           'व्यवसायका प्रश्न सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
       'assistantWelcome':
-          'नमस्ते! म तपाईंको RhinoPeak AI सहायक हुँ। बिक्री, खर्च, स्टक, ग्राहक बाँकी सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
+          'नमस्ते! म तपाईंको RhinoKhata AI सहायक हुँ। बिक्री, खर्च, स्टक, ग्राहक बाँकी सोध्नुहोस् वा सुरक्षित ड्राफ्ट काम बनाउनुहोस्।',
       'assistantInputHint': 'प्रश्न वा काम लेख्नुहोस्...',
       'assistantSuggestionRevenue': 'आजको आम्दानी',
       'assistantSuggestionExpense': 'खर्च थप्नुहोस्',
@@ -739,6 +749,16 @@ class AppStrings {
       'Prefers FonePay.': 'FonePay रुचाउँछ।',
       'No related records yet. New sales, payments, stock logs, and documents will appear here.':
           'अहिलेसम्म सम्बन्धित रेकर्ड छैन। नयाँ बिक्री, भुक्तानी, स्टक लग र कागजात यहाँ देखिन्छन्।',
+      // Onboarding
+      'onboardingSkip': 'छोड्नुहोस्',
+      'onboardingTitle1': 'राइनोखाता बिजनेस ओएस',
+      'onboardingSubtitle1': 'रियल-टाइम नियन्त्रणका लागि डिजाइन गरिएको इन्टरप्राइज-ग्रेड बिजनेस इन्टेलिजेन्स र सञ्चालन प्लेटफर्म।',
+      'onboardingTitle2': 'एआई ओसीआर बिल स्क्यानर',
+      'onboardingSubtitle2': 'रसिदबाट स्टक, लागत मूल्य, सप्लायर र कर दर स्वचालित रूपमा निकाल्नुहोस्।',
+      'onboardingTitle3': 'मोबाइल-फर्स्ट आइओटी नोड',
+      'onboardingSubtitle3': 'आफ्नो स्मार्टफोनलाई सक्रिय IoT एज नोडमा रूपान्तरण गर्नुहोस्। GPS, मोशन भेक्टर, र क्यामेरा सिधै व्यवसाय फिडमा स्ट्रिम गर्नुहोस्।',
+      'getStarted': 'सुरु गर्नुहोस्',
+      'next': 'अर्को',
     },
   };
 }

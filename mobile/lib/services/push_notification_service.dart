@@ -7,8 +7,8 @@ typedef PushNotificationHandler = void Function(Map<String, dynamic> payload);
 typedef PushTokenHandler = void Function(String token);
 
 class PushNotificationService {
-  static const _channel = MethodChannel('com.rhinopeak.mobile/push');
-  static const _tokenKey = 'rhinopeak.push.token';
+  static const _channel = MethodChannel('com.rhinokhata.mobile/push');
+  static const _tokenKey = 'rhinokhata.push.token';
 
   final List<PushNotificationHandler> _handlers = [];
   final List<PushTokenHandler> _tokenHandlers = [];

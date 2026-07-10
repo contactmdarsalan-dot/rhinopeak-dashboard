@@ -8,7 +8,7 @@ import { sp, br, fs } from '@/lib/layout';
 import { translate } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
 
-const ONBOARDING_KEY = 'rhinopeak_onboarding_done';
+const ONBOARDING_KEY = 'rhinokhata_onboarding_done';
 
 function isOnboardingDone(): boolean {
   if (typeof window === 'undefined') return true;
@@ -47,7 +47,7 @@ export function OnboardingTour() {
       return;
     }
     if (pathname === '/login' || pathname === '/guide' || pathname === '/settings') return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setActive(true);
   }, [isAuthenticated, pathname, sales, inventory, parties]);
 
@@ -62,7 +62,7 @@ export function OnboardingTour() {
   // Track the target element (sidebar link to /guide)
   useEffect(() => {
     if (!active) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       setTargetRect(null);
       foundRef.current = false;
       return;
@@ -96,7 +96,7 @@ export function OnboardingTour() {
   useEffect(() => {
     if (active && pathname === '/guide') {
       markOnboardingDone();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       setActive(false);
     }
   }, [active, pathname]);

@@ -109,22 +109,34 @@ class AppController extends StateNotifier<AppState> {
   final CacheStore _cacheStore;
 
   Future<void> initialize() async {
-    final cached = await _cacheStore.readBootstrap();
-    final tokens = await _tokenStore.read();
-    if (cached != null) {
-      final bootstrap = await compute(parseBootstrap, cached);
-      state = state.copyWith(
-        bootstrap: bootstrap,
-        language: bootstrap.settings.language,
-        authenticated: tokens != null,
-      );
-    }
-    if (tokens == null) {
-      state = state.copyWith(initializing: false);
+    try {
+      final cached = await _cacheStore.readBootstrap();
+      final tokens = await _tokenStore.read();
+      if (cached != null) {
+        try {
+          final bootstrap = await compute(parseBootstrap, cached);
+          state = state.copyWith(
+            bootstrap: bootstrap,
+            language: bootstrap.settings.language,
+            authenticated: tokens != null,
+          );
+        } catch (parseError, parseStack) {
+          debugPrint('PARSE BOOTSTRAP ERROR: $parseError');
+          debugPrint('STACK TRACE: $parseStack');
+        }
+      }
+      if (tokens == null) {
+        state = state.copyWith(initializing: false);
+        return;
+      }
+      await syncPendingOperations();
+      await refreshBootstrap();
+    } catch (error, stackTrace) {
+      debugPrint('INITIALIZE ERROR: $error');
+      debugPrint('STACK TRACE: $stackTrace');
+      state = state.copyWith(initializing: false, error: error.toString());
       return;
     }
-    await syncPendingOperations();
-    await refreshBootstrap();
     state = state.copyWith(initializing: false);
   }
 

@@ -1,4 +1,4 @@
-# RhinoPeak Business Dashboard - MongoDB Data Model
+# RhinoKhata Business Dashboard - MongoDB Data Model
 
 This document describes the current MongoDB collections used by the Django API. Tenant data is scoped by `workspaceId`; the SaaS platform portal uses separate platform admin collections.
 

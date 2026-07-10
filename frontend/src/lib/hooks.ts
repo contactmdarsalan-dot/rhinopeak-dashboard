@@ -36,7 +36,7 @@ export interface Shortcut {
   action: () => void;
 }
 
-const SHORTCUTS_KEY = 'rhinopeak-shortcuts-enabled';
+const SHORTCUTS_KEY = 'rhinokhata-shortcuts-enabled';
 
 export function useKeyboardShortcuts(shortcuts: Shortcut[]) {
   const [enabled, setEnabled] = useState(() => {

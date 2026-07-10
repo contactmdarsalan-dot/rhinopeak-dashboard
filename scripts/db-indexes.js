@@ -1,6 +1,6 @@
-// MongoDB index plan for RhinoPeak.
+// MongoDB index plan for RhinoKhata.
 // Usage:
-//   mongosh "$RHINOPEAK_MONGO_URI/$RHINOPEAK_MONGO_DB_NAME" scripts/db-indexes.js
+//   mongosh "$RHINOKHATA_MONGO_URI/$RHINOKHATA_MONGO_DB_NAME" scripts/db-indexes.js
 
 db.workspaces.createIndex({ id: 1 }, { unique: true });
 db.workspaces.createIndex({ plan: 1, status: 1 });

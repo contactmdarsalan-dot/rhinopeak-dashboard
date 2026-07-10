@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Eye, FileDown, Loader2, Plus, Printer, Search, Share2, Trash2, Upload, Zap } from 'lucide-react';
@@ -8,7 +8,7 @@ import { getEntityDetail, type EntityDetail } from '@/lib/api';
 import { type Currency, type Sale, type SaleStatus } from '@/lib/domain';
 import { translatePaymentMethod, translateSaleStatus, uiFormat, uiProductList, uiText } from '@/lib/i18n';
 import { paymentMethods, saleStatuses, useAppStore } from '@/lib/store';
-import { sp, br, grids, th, td, detailLink, responsiveStack } from '@/lib/layout';
+import { sp, br, grids, th, td, detailLink } from '@/lib/layout';
 import { downloadCsv, formatCurrency } from '@/lib/utils';
 import { useDebounce } from '@/lib/hooks';
 import { useConfirmDialog } from '@/lib/useConfirmDialog';
@@ -152,7 +152,7 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!productId && inventory.length > 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       setProductId(inventory[0].id);
     }
   }, [productId, inventory]);
@@ -160,7 +160,7 @@ export function SalesPage() {
   useEffect(() => {
     if (!isTaxOverridden) {
       if (invoiceType === 'Tax Invoice') {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+         
         setTax(Number((taxableLineAmount * (settings.taxRate / 100)).toFixed(2)));
       } else {
         setTax(0);
@@ -169,7 +169,7 @@ export function SalesPage() {
   }, [taxableLineAmount, invoiceType, isTaxOverridden, settings.taxRate]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (!selected) { setSelectedDetail(null); return; }
     let cancelled = false;
     setDetailFailedId(null);
@@ -321,71 +321,28 @@ export function SalesPage() {
   }, [customers, settings.defaultPriceLevelId, settings.currency]);
 
   return (
-    <>{confirmDialog}
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
-      <div style={{ ...responsiveStack }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', flex: '1 1 auto' }}>
-          <label style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: sp.md, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg, padding: '9px 12px' }}>
-            <Search size={14} color="var(--text-muted)" />
-            <input value={rawSearch} onChange={(e) => setRawSearch(e.target.value)} placeholder={tx('Search orders, customers, products...')} style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 13, width: '100%' }} />
-          </label>
-          <select value={status} onChange={(e) => setStatus(e.target.value as 'All' | SaleStatus)} style={{ ...controlStyle, width: 150 }}>
-            <option value="All">{tx('All')}</option>
-            {saleStatuses.map((item) => <option key={item} value={item}>{translateSaleStatus(language, item)}</option>)}
-          </select>
-          <select value={payment} onChange={(e) => setPayment(e.target.value)} style={{ ...controlStyle, width: 150 }}>
-            <option value="All">{tx('All')}</option>
-            {paymentMethods.map((item) => <option key={item} value={item}>{translatePaymentMethod(language, item)}</option>)}
-          </select>
-          {(rawSearch || status !== 'All' || payment !== 'All') && (
-            <button
-              onClick={() => { setRawSearch(''); setStatus('All'); setPayment('All'); }}
-              style={{ ...controlStyle, minHeight: 36, padding: '8px 12px', cursor: 'pointer', color: 'var(--danger)', fontWeight: 600, fontSize: 13, border: '1px solid var(--border)', background: 'var(--bg-card)', borderRadius: 10, whiteSpace: 'nowrap' }}
-            >
-              {tx('Clear')}
-            </button>
-          )}
+      {confirmDialog}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{tx('Sales')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{filtered.length} {tx('records')}</p>
         </div>
-
-
-
-
-        
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg, flexWrap: 'wrap', marginLeft: 'auto' }}>
-          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}>
-            <Download size={14} /> {tx('Export')}
-          </Button>
-          <label style={{ cursor: canCreateSales ? 'pointer' : 'not-allowed', opacity: canCreateSales ? 1 : 0.55 }} title={canCreateSales ? tx('Import sales') : tx('Create sales permission required')}>
-            <input type="file" accept=".csv" onChange={handleImport} disabled={!canCreateSales} style={{ display: 'none' }} />
-            <span style={{ minHeight: 36, padding: '8px 16px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 650, transition: 'all 0.2s ease' }}>
-              <Upload size={14} /> {tx('Import')}
-            </span>
-          </label>
-          <Button disabled={!canCreateSales} onClick={openModal} title={canCreateSales ? tx('Add sale') : tx('Create sales permission required')}>
-            <Plus size={14} /> {tx('New Sale')}
-          </Button>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input value={rawSearch} onChange={(e) => setRawSearch(e.target.value)} placeholder={tx('Search...')} className="h-9 w-48 rounded-lg border bg-card pl-8 pr-3 text-sm outline-none focus:border-primary" />
+          </div>
+          <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-sales.csv', exportRows)}><Download size={14} /> {tx('Export')}</Button>
+          <Button disabled={!canCreateSales} onClick={openModal}><Plus size={14} /> {tx('New Sale')}</Button>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: grids.statTiles, gap: sp.lg }}>
+      <div className="grid grid-cols-3 gap-4">
         <StatTile label={tx('Period total')} value={formatCurrency(summary.total)} tone="accent" />
         <StatTile label={tx('Average order value')} value={formatCurrency(summary.avg)} tone="success" />
         <StatTile label={tx('Refund rate')} value={`${summary.refundRate.toFixed(1)}%`} tone={summary.refundRate > 5 ? 'warning' : 'neutral'} />
-        <StatTile label={tx('Search results')} value={filtered.length} detail={tx('Active rows')} />
       </div>
-
-      {plan === 'free' && (
-        <Panel>
-          <div style={{ padding: sp.xl, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: sp.xl, flexWrap: 'wrap' }}>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              {tx('Free plan supports 100 sales entries per month. Bulk import, duplicate checks, discounts, tax tracking, and exports are shown here for the MVP workflow.')}
-            </p>
-            <Button onClick={() => setActivePage('billing')}>{tx('Upgrade')}</Button>
-          </div>
-        </Panel>
-      )}
-
       <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 300px' : '1fr', gap: sp.xl }}>
         <Panel>
           <div style={{ overflowX: 'auto' }}>
@@ -714,7 +671,7 @@ export function SalesPage() {
           </div>
         </Modal>
       )}
-    </div></>
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { Search, ArrowRight, LayoutDashboard, ShoppingCart, Package, Users, Calculator, FileText, Settings, Factory, CreditCard, type LucideIcon } from 'lucide-react';
+import { Search, ArrowRight, LayoutDashboard, ShoppingCart, Package, Users, Calculator, FileText, Settings, Factory, CreditCard, Puzzle, Brain, BarChart3, MessageCircle, Sparkles, Store, Hotel, Pill, UtensilsCrossed, HardHat, Truck, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { sp, br, fs } from '@/lib/layout';
 
@@ -33,7 +33,23 @@ const COMMANDS: CommandItem[] = [
   { id: 'customers', label: 'Customers', href: '/customers', icon: Users, category: 'Relations' },
   { id: 'parties', label: 'Parties', href: '/parties', icon: Users, category: 'Relations' },
   { id: 'reports', label: 'Reports', href: '/reports', icon: FileText, category: 'Tools' },
+  { id: 'plugins-marketplace', label: 'Plugins Marketplace', href: '/plugins-marketplace', icon: Puzzle, category: 'Tools' },
+  { id: 'advisor', label: 'AI Business Advisor', href: '/advisor', icon: Brain, category: 'AI & Insights' },
+  { id: 'ai-chat', label: 'AI Chat', href: '/ai-chat', icon: MessageCircle, category: 'AI & Insights' },
+  { id: 'analytics', label: 'Analytics & Reports', href: '/analytics', icon: BarChart3, category: 'AI & Insights' },
+  { id: 'forecast', label: 'Forecasting', href: '/analytics', icon: Sparkles, category: 'AI & Insights' },
   { id: 'settings', label: 'Settings', href: '/settings', icon: Settings, category: 'Tools' },
+  { id: 'credit-notes', label: 'Credit Notes', href: '/credit-notes', icon: FileText, category: 'Finance' },
+  { id: 'debit-notes', label: 'Debit Notes', href: '/debit-notes', icon: FileText, category: 'Finance' },
+  { id: 'cash-bank', label: 'Cash & Bank', href: '/cash-bank', icon: CreditCard, category: 'Finance' },
+  { id: 'payroll', label: 'Payroll', href: '/payroll', icon: Users, category: 'HR & Team' },
+  { id: 'team', label: 'Team Members', href: '/team', icon: Users, category: 'HR & Team' },
+  { id: 'pos', label: 'Point of Sale', href: '/pos', icon: ShoppingCart, category: 'Sales & Inventory' },
+  { id: 'stock-transfers', label: 'Stock Transfers', href: '/stock-transfers', icon: Package, category: 'Sales & Inventory' },
+  { id: 'scan-bill', label: 'Scan Bill (AI)', href: '/scan-bill', icon: Brain, category: 'AI & Insights' },
+  { id: 'reminders', label: 'Reminders', href: '/reminders', icon: FileText, category: 'Tools' },
+  { id: 'documents', label: 'Documents', href: '/documents', icon: FileText, category: 'Tools' },
+  { id: 'audit-trail', label: 'Audit Trail', href: '/audit-trail', icon: FileText, category: 'Tools' },
 ];
 
 export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -52,7 +68,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   }, [router, onClose]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (!isOpen) { setQuery(''); return; }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); setSelectedIndex(i => Math.min(i + 1, filtered.length - 1)); }
@@ -64,7 +80,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filtered, selectedIndex, execute, onClose]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { setSelectedIndex(0); }, [query]);
 
   useEffect(() => {

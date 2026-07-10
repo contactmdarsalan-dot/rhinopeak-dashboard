@@ -462,14 +462,12 @@ class _TextField extends ConsumerWidget {
     required this.label,
     required this.icon,
     this.requiredField = true,
-    this.isHighlighted = false,
   });
 
   final TextEditingController controller;
   final String label;
   final IconData icon;
   final bool requiredField;
-  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -483,18 +481,6 @@ class _TextField extends ConsumerWidget {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
-        enabledBorder: isHighlighted
-            ? OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.amber, width: 1.5),
-                borderRadius: BorderRadius.circular(12),
-              )
-            : null,
-        focusedBorder: isHighlighted
-            ? OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.amber, width: 2.0),
-                borderRadius: BorderRadius.circular(12),
-              )
-            : null,
       ),
     );
   }
@@ -505,13 +491,11 @@ class _NumberField extends ConsumerWidget {
     required this.controller,
     required this.label,
     this.onChanged,
-    this.isHighlighted = false,
   });
 
   final TextEditingController controller;
   final String label;
   final ValueChanged<String>? onChanged;
-  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -524,18 +508,6 @@ class _NumberField extends ConsumerWidget {
           value == null || value.trim().isEmpty ? tr(ref, 'required') : null,
       decoration: InputDecoration(
         labelText: label,
-        enabledBorder: isHighlighted
-            ? OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.amber, width: 1.5),
-                borderRadius: BorderRadius.circular(12),
-              )
-            : null,
-        focusedBorder: isHighlighted
-            ? OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.amber, width: 2.0),
-                borderRadius: BorderRadius.circular(12),
-              )
-            : null,
       ),
     );
   }

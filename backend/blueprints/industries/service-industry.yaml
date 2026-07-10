@@ -1,0 +1,510 @@
+# Multi-industry blueprint for service-based businesses: Salon, Gym, Coworking
+# Each variant shares a common service-oriented pattern
+
+industry: Salon & Spa
+slug: salon
+icon: Scissors
+color: "#EC4899"
+description: Salons, barbershops, spas, beauty clinics, and wellness centers
+
+core_modules:
+  - accounting
+  - appointments
+  - customers
+  - inventory
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - appointments
+  - customers
+  - services
+  - staff
+  - inventory
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_appointments
+      title: Today's Appointments
+      size: small
+    - component: today_revenue
+      title: Today's Revenue
+      size: small
+    - component: staff_availability
+      title: Staff Availability
+      size: small
+    - component: customer_walkins
+      title: Walk-ins Today
+      size: small
+    - component: popular_services
+      title: Popular Services
+      size: medium
+    - component: revenue_trend
+      title: Revenue Trend
+      size: medium
+
+roles:
+  - name: Stylist / Therapist
+    description: Service delivery, client management, commission tracking
+    permissions:
+      - dashboard.view
+      - appointments.view
+      - customers.view
+      - services.view
+      - inventory.view
+  - name: Receptionist
+    description: Appointment booking, check-in, billing
+    permissions:
+      - dashboard.view
+      - appointments.view
+      - appointments.manage
+      - customers.view
+      - customers.manage
+      - billing.view
+      - billing.create
+  - name: Salon Manager
+    description: Full business management
+    permissions:
+      - dashboard.view
+      - appointments.view
+      - appointments.manage
+      - customers.view
+      - customers.manage
+      - services.view
+      - services.manage
+      - staff.view
+      - staff.manage
+      - inventory.view
+      - inventory.manage
+      - billing.view
+      - billing.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: appointment_booking
+    name: Appointment Booking
+    description: Client appointment from request to completion
+    steps:
+      - name: Client Request
+        action: create_appointment
+        fields: [customer_name, service, staff, datetime]
+      - name: Confirm Booking
+        action: confirm_appointment
+        fields: [appointment_id, reminder_set]
+      - name: Client Arrival
+        action: check_in
+        fields: [appointment_id, customer_name]
+      - name: Service Delivery
+        action: start_service
+        fields: [appointment_id, staff_id, service_id]
+      - name: Process Payment
+        action: settle_bill
+        fields: [appointment_id, amount, method, tip]
+      - name: Follow-up
+        action: schedule_followup
+        fields: [customer_id, next_appointment, notes]
+
+inventory_categories:
+  - Hair Products
+  - Skin Care
+  - Nail Products
+  - Tools & Equipment
+  - Towels & Linens
+  - Cleaning Supplies
+
+recommended_plugins:
+  - slug: online_booking
+    priority: 1
+  - slug: loyalty
+    priority: 2
+  - slug: crm
+    priority: 3
+  - slug: whatsapp
+    priority: 4
+  - slug: staff_commission
+    priority: 5
+  - slug: email_marketing
+    priority: 6
+  - slug: analytics
+    priority: 7
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: SAL-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: daily_appointments
+    name: Daily Appointments
+    type: daily
+  - key: staff_performance
+    name: Staff Performance
+    type: weekly
+  - key: service_revenue
+    name: Revenue by Service
+    type: weekly
+  - key: product_sales
+    name: Product Sales
+    type: weekly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Appointment Booking
+  - Service Menu
+  - Staff Commission
+  - Client History
+  - Inventory Management
+  - Loyalty Program
+---
+industry: Gym & Fitness
+slug: gym
+icon: Dumbbell
+color: "#8B5CF6"
+description: Gyms, fitness studios, yoga centers, and sports clubs
+
+core_modules:
+  - accounting
+  - memberships
+  - customers
+  - inventory
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - members
+  - class_schedule
+  - checkin
+  - customers
+  - billing
+  - inventory
+  - accounting
+  - expenses
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_checkins
+      title: Today's Check-ins
+      size: small
+    - component: active_members
+      title: Active Members
+      size: small
+    - component: upcoming_classes
+      title: Upcoming Classes
+      size: small
+    - component: membership_revenue
+      title: Membership Revenue
+      size: small
+    - component: class_attendance
+      title: Class Attendance
+      size: medium
+    - component: member_retention
+      title: Member Retention
+      size: medium
+
+roles:
+  - name: Trainer
+    description: Class instruction, member guidance, session tracking
+    permissions:
+      - dashboard.view
+      - members.view
+      - class_schedule.view
+      - class_schedule.manage
+      - checkin.view
+  - name: Front Desk
+    description: Member check-in, membership sales, inquiries
+    permissions:
+      - dashboard.view
+      - members.view
+      - members.manage
+      - checkin.view
+      - checkin.manage
+      - billing.view
+      - billing.create
+  - name: Gym Manager
+    description: Full gym management
+    permissions:
+      - dashboard.view
+      - members.view
+      - members.manage
+      - class_schedule.view
+      - class_schedule.manage
+      - checkin.view
+      - checkin.manage
+      - billing.view
+      - billing.manage
+      - inventory.view
+      - inventory.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: member_onboarding
+    name: Member Onboarding
+    description: New member registration and induction
+    steps:
+      - name: Create Profile
+        action: create_member
+        fields: [name, contact, emergency_contact, health_info]
+      - name: Choose Plan
+        action: assign_membership
+        fields: [member_id, plan_type, duration]
+      - name: Collect Payment
+        action: process_payment
+        fields: [member_id, amount, method]
+      - name: Induction
+        action: schedule_induction
+        fields: [member_id, trainer, date]
+      - name: Issue Card
+        action: issue_member_card
+        fields: [member_id, card_number]
+
+inventory_categories:
+  - Supplements
+  - Equipment
+  - Apparel
+  - Towels
+  - Cleaning Supplies
+
+recommended_plugins:
+  - slug: member_app
+    priority: 1
+  - slug: nutrition_planning
+    priority: 2
+  - slug: pt_management
+    priority: 3
+  - slug: crm
+    priority: 4
+  - slug: whatsapp
+    priority: 5
+  - slug: loyalty
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: GYM-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: membership_report
+    name: Membership Report
+    type: daily
+  - key: class_attendance
+    name: Class Attendance
+    type: weekly
+  - key: revenue_report
+    name: Revenue Report
+    type: monthly
+  - key: member_retention
+    name: Member Retention
+    type: monthly
+
+features:
+  - Membership Management
+  - Class Scheduling
+  - Member Check-in
+  - Trainer Management
+  - Membership Billing
+---
+industry: Coworking Space
+slug: coworking
+icon: Building2
+color: "#14B8A6"
+description: Coworking spaces, shared offices, and business centers
+
+core_modules:
+  - accounting
+  - memberships
+  - customers
+  - bookings
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - members
+  - desk_booking
+  - meeting_rooms
+  - customers
+  - billing
+  - accounting
+  - expenses
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_occupancy
+      title: Desk Occupancy
+      size: small
+    - component: active_members
+      title: Active Members
+      size: small
+    - component: meeting_bookings
+      title: Meeting Room Bookings
+      size: small
+    - component: revenue
+      title: Revenue
+      size: small
+    - component: occupancy_trend
+      title: Occupancy Trend
+      size: medium
+    - component: member_growth
+      title: Member Growth
+      size: medium
+
+roles:
+  - name: Community Manager
+    description: Member operations, events, community building
+    permissions:
+      - dashboard.view
+      - members.view
+      - members.manage
+      - desk_booking.view
+      - desk_booking.manage
+      - meeting_rooms.view
+      - meeting_rooms.manage
+      - billing.view
+  - name: Coworking Admin
+    description: Full space management
+    permissions:
+      - dashboard.view
+      - members.view
+      - members.manage
+      - desk_booking.view
+      - desk_booking.manage
+      - meeting_rooms.view
+      - meeting_rooms.manage
+      - billing.view
+      - billing.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: member_signup
+    name: Member Signup
+    description: New coworking member registration
+    steps:
+      - name: Tour Space
+        action: schedule_tour
+        fields: [prospect_name, contact, date]
+      - name: Select Plan
+        action: choose_plan
+        fields: [member_id, plan_type, addons]
+      - name: Process Payment
+        action: collect_payment
+        fields: [member_id, amount, method]
+      - name: Activate Membership
+        action: activate
+        fields: [member_id, start_date, access_code]
+
+inventory_categories:
+  - Office Supplies
+  - Furniture
+  - IT Equipment
+  - Cleaning Supplies
+  - Refreshments
+
+recommended_plugins:
+  - slug: community_app
+    priority: 1
+  - slug: automated_billing
+    priority: 2
+  - slug: access_control
+    priority: 3
+  - slug: crm
+    priority: 4
+  - slug: analytics
+    priority: 5
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: COW-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: occupancy_report
+    name: Occupancy Report
+    type: daily
+  - key: membership_report
+    name: Membership Report
+    type: weekly
+  - key: revenue_report
+    name: Revenue Report
+    type: monthly
+  - key: event_report
+    name: Events & Engagement
+    type: monthly
+
+features:
+  - Membership Plans
+  - Desk Booking
+  - Meeting Room Scheduling
+  - Visitor Management
+  - Community Events

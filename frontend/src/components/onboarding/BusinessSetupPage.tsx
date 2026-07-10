@@ -26,6 +26,19 @@ import {
   ChevronRight,
   ShieldCheck,
   Loader2,
+  HeartPulse,
+  HeartHandshake,
+  Globe,
+  ShoppingCart,
+  HardHat,
+  GraduationCap,
+  Car,
+  Scissors,
+  Dumbbell,
+  Briefcase,
+  Lightbulb,
+  User,
+  Building,
 } from 'lucide-react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -34,17 +47,34 @@ import { BUSINESS_INDUSTRIES } from '@/lib/domain';
 import { useAppStore } from '@/lib/store';
 
 function IndustryIcon({ industry }: { industry: string }) {
-  switch (industry) {
-    case 'Manufacturing & Production': return <Factory size={20} />;
-    case 'Retail & Wholesale': return <ShoppingBag size={20} />;
-    case 'Dairy & Agriculture': return <Wheat size={20} />;
-    case 'Food & Beverage': return <UtensilsCrossed size={20} />;
-    case 'Pharmaceuticals': return <Pill size={20} />;
-    case 'Hospitality & Hotels': return <Hotel size={20} />;
-    case 'Trading & Distribution': return <Truck size={20} />;
-    case 'SMEs & Startups': return <Rocket size={20} />;
-    default: return null;
-  }
+  const iconBySlug: Record<string, React.ReactNode> = {
+    manufacturing: <Factory size={20} />,
+    retail: <ShoppingBag size={20} />,
+    wholesale: <Truck size={20} />,
+    hospitality: <Hotel size={20} />,
+    pharmacy: <Pill size={20} />,
+    salon: <Scissors size={20} />,
+    coworking: <Building2 size={20} />,
+    fitness: <Dumbbell size={20} />,
+    hotel: <Hotel size={20} />,
+    restaurant: <UtensilsCrossed size={20} />,
+    construction: <HardHat size={20} />,
+    hospital: <HeartPulse size={20} />,
+    ngo: <HeartHandshake size={20} />,
+    travel: <Globe size={20} />,
+    ecommerce: <ShoppingCart size={20} />,
+    logistics: <Truck size={20} />,
+    'real-estate': <Building size={20} />,
+    agriculture: <Wheat size={20} />,
+    education: <GraduationCap size={20} />,
+    automobile: <Car size={20} />,
+    gym: <Dumbbell size={20} />,
+    'service-company': <Briefcase size={20} />,
+    consultancy: <Lightbulb size={20} />,
+    freelancer: <User size={20} />,
+    startup: <Rocket size={20} />,
+  };
+  return iconBySlug[industry.toLowerCase()] ?? <Building2 size={20} />;
 }
 
 const SETUP_STEPS = [
@@ -264,7 +294,7 @@ export function BusinessSetupPage() {
   const progress = ((currentStep + 1) / SETUP_STEPS.length) * 100;
 
   return (
-    <main className="rhinopeak-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] flex items-center justify-center" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
+    <main className="rhinokhata-connect-public min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] flex items-center justify-center" style={{ colorScheme: 'only light' as unknown as React.CSSProperties['colorScheme'] }}>
       <div className="w-full max-w-[640px] px-5 py-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}

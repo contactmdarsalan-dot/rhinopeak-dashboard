@@ -11,7 +11,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.push('/dashboard');
+      router.push('/setup');
     }
   }, [isAuthenticated, router]);
 

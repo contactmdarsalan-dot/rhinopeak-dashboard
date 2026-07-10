@@ -1,15 +1,15 @@
-# RhinoPeak Backend
+# RhinoKhata Backend
 
-This is the Django REST backend for RhinoPeak. It keeps the existing frontend API contract while organizing the backend into domain, services, controllers, data, and models layers.
+This is the Django REST backend for RhinoKhata. It keeps the existing frontend API contract while organizing the backend into domain, services, controllers, data, and models layers.
 
 ## Architecture
 
-- `rhinopeak_backend/` contains Django settings, ASGI/WSGI entrypoints, and URL routing.
-- `apps/rhinopeak/domain/` contains permissions, constants, security helpers, and shared domain errors.
-- `apps/rhinopeak/models/` contains Mongo schema contracts plus legacy Django model definitions kept out of the request path.
-- `apps/rhinopeak/data/` contains Mongo connection, index, and database helper code.
-- `apps/rhinopeak/services/` contains auth, workspace, role, record, billing, settings, and platform business logic.
-- `apps/rhinopeak/controllers/` contains HTTP controllers that map routes to services.
+- `rhinokhata_backend/` contains Django settings, ASGI/WSGI entrypoints, and URL routing.
+- `apps/rhinokhata/domain/` contains permissions, constants, security helpers, and shared domain errors.
+- `apps/rhinokhata/models/` contains Mongo schema contracts plus legacy Django model definitions kept out of the request path.
+- `apps/rhinokhata/data/` contains Mongo connection, index, and database helper code.
+- `apps/rhinokhata/services/` contains auth, workspace, role, record, billing, settings, and platform business logic.
+- `apps/rhinokhata/controllers/` contains HTTP controllers that map routes to services.
 
 ## Run
 
@@ -20,8 +20,8 @@ npm run backend
 The API starts at `http://localhost:8000/api`. It connects to local MongoDB by default:
 
 ```bash
-RHINOPEAK_MONGO_URI=mongodb://localhost:27017
-RHINOPEAK_MONGO_DB_NAME=rhinopeak_dashboard
+RHINOKHATA_MONGO_URI=mongodb://localhost:27017
+RHINOKHATA_MONGO_DB_NAME=rhinokhata_dashboard
 ```
 
 `python backend/server.py --check` pings MongoDB, ensures indexes, backfills safe defaults for newly required fields, and prints collection counts.
@@ -34,12 +34,12 @@ The database starts empty. Create the first owner account through `POST /api/aut
 
 Super admin access is separate from tenant workspaces. Open `/super-admin` in the frontend and create the one-time SaaS platform owner. After that, the platform owner can create Super Admin accounts from the platform portal.
 
-Set `RHINOPEAK_PLATFORM_SETUP_TOKEN` in production to require a setup code for the first platform owner.
+Set `RHINOKHATA_PLATFORM_SETUP_TOKEN` in production to require a setup code for the first platform owner.
 
 Local development owner created for this workspace:
 
 - Portal: `http://localhost:3002/super-admin`
-- Email: `owner@rhinopeak.local`
+- Email: `owner@rhinokhata.local`
 - Role: `Platform Owner`
 
 ## Useful Commands
@@ -98,4 +98,4 @@ python backend/server.py --reload
 
 ## Production Note
 
-MongoDB is the application database. The API keeps tenants separated by `workspaceId`, indexes high-use lookup paths, and stores tenant and platform sessions server-side. For production or high traffic, use a managed MongoDB cluster, restrict CORS, set `RHINOPEAK_SECRET_KEY` and `RHINOPEAK_PLATFORM_SETUP_TOKEN`, and run Django behind a production WSGI/ASGI server while keeping this service/controller structure stable for web and mobile clients.
+MongoDB is the application database. The API keeps tenants separated by `workspaceId`, indexes high-use lookup paths, and stores tenant and platform sessions server-side. For production or high traffic, use a managed MongoDB cluster, restrict CORS, set `RHINOKHATA_SECRET_KEY` and `RHINOKHATA_PLATFORM_SETUP_TOKEN`, and run Django behind a production WSGI/ASGI server while keeping this service/controller structure stable for web and mobile clients.

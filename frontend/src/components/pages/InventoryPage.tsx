@@ -29,8 +29,6 @@ const unitOptions = [
   { value: 'box', label: 'Boxes', short: 'box', example: 'cartons, cases' },
   { value: 'dozen', label: 'Dozen', short: 'dz', example: 'eggs, bakery packs' },
 ];
-const protectedCategories = ['General', 'Dairy', 'Grocery', 'Beverage', 'Household', 'Electronics', 'Peripherals', 'Furniture', 'Office Supplies'];
-
 const detailLinkStyle = { ...detailLink };
 
 function unitMeta(unit?: string) {
@@ -273,6 +271,9 @@ export function InventoryPage() {
   const [showMovementModal, setShowMovementModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSupplierModal, setShowSupplierModal] = useState(false);
+  const [showReorderModal, setShowReorderModal] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  const csvInputRef = useRef<HTMLInputElement>(null);
   
   // Quick Add (Camera Scanner) States
   const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -302,6 +303,7 @@ export function InventoryPage() {
   const [maxStock, setMaxStock] = useState(100);
   const [generateBill, setGenerateBill] = useState(true);
   const [billSupplier, setBillSupplier] = useState('');
+  const [productStep, setProductStep] = useState(0);
 
   // Supplier & Category Form States
   const [newCategory, setNewCategory] = useState('');
@@ -644,6 +646,62 @@ export function InventoryPage() {
     maxStock: 'Max Stock',
   };
 
+  const handleCsvImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      if (!text) return;
+      const lines = text.split('\n').filter(Boolean);
+      if (lines.length < 2) return;
+      const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+      for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].split(',').map((v) => v.trim());
+        const row: Record<string, string> = {};
+        headers.forEach((h, idx) => { row[h] = vals[idx] ?? ''; });
+        addInventoryProduct({
+          name: row.name || row['product name'] || `Imported ${i}`,
+          sku: row.sku || '',
+          category: row.category || 'General',
+          unit: row.unit || 'pcs',
+          stock: Number(row.stock) || 0,
+          reorderLevel: Number(row.reorderlevel) || Number(row['reorder level']) || 10,
+          price: Number(row.price) || 0,
+          costPrice: Number(row.costperunit) || Number(row['cost/unit'] || row['cost per unit']) || 0,
+          supplier: row.supplier || '',
+          maxStock: Number(row.maxstock) || Number(row['max stock']) || 100,
+        });
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
+  const handleBatchDelete = async () => {
+    if (selectedRows.size === 0) return;
+    if (!await confirm({ title: tx('Delete selected?'), message: `${tx('This will delete')} ${selectedRows.size} ${tx('products')}.`, confirmLabel: tx('Delete all'), danger: true })) return;
+    for (const id of selectedRows) {
+      deleteInventoryProduct(id);
+    }
+    setSelectedRows(new Set());
+  };
+
+  const handleBatchEdit = () => {
+    if (selectedRows.size === 0) return;
+    const firstId = Array.from(selectedRows)[0];
+    const product = inventory.find((p) => p.id === firstId);
+    if (product) openProductModal(product);
+  };
+
+  const lowStockProducts = useMemo(() =>
+    inventory.filter((p) => {
+      const status = getStockStatus(p.stock, p.reorderLevel);
+      return status === 'Low Stock' || status === 'Out of Stock';
+    }),
+    [inventory],
+  );
+
   const resetProductForm = () => {
     setEditingProductId(null);
     setProductName('');
@@ -659,6 +717,7 @@ export function InventoryPage() {
     setMaxStock(100);
     setGenerateBill(true);
     setBillSupplier('');
+    setProductStep(0);
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -881,17 +940,24 @@ export function InventoryPage() {
           </div>
         </div>
 
-        {/* Low Stock Items */}
-        <div style={{ 
-          background: 'var(--bg-card)', 
-          border: '1px solid var(--border)', 
-          borderRadius: br['3xl'], 
-          padding: `${sp['2xl']}px ${sp['3xl']}px`, 
-          display: 'flex', 
-          alignItems: 'center', 
-          gap: sp.xl, 
-          boxShadow: 'var(--shadow-soft)' 
-        }}>
+        {/* Low Stock Items — clickable to open reorder alerts */}
+        <div
+          onClick={() => setShowReorderModal(true)}
+          style={{ 
+            cursor: 'pointer',
+            background: 'var(--bg-card)', 
+            border: '1px solid var(--border)', 
+            borderRadius: br['3xl'], 
+            padding: `${sp['2xl']}px ${sp['3xl']}px`, 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: sp.xl, 
+            boxShadow: 'var(--shadow-soft)',
+            transition: 'box-shadow 0.15s ease',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'var(--shadow-soft)'; }}
+        >
           <div style={{ 
             width: 48, 
             height: 48, 
@@ -907,7 +973,7 @@ export function InventoryPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: sp.xs }}>
             <span style={{ color: 'var(--text-muted)', fontSize: fs.lg, fontWeight: 500 }}>{tx('Low Stock Items')}</span>
             <span style={{ color: 'var(--danger)', fontSize: fs['5xl'], fontWeight: 700 }}>
-              {inventory.filter((p) => p.stock <= p.reorderLevel).length}
+              {lowStockProducts.length}
             </span>
           </div>
         </div>
@@ -1007,6 +1073,10 @@ export function InventoryPage() {
           {/* Sort toggle */}
           <UIButton variant="outline" size="icon-sm" onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} title={tx('Toggle Sort Order')}><ArrowUpDown size={15} /></UIButton>
 
+          <input ref={csvInputRef} type="file" accept=".csv" style={{ display: 'none' }} onChange={handleCsvImport} />
+          <Button variant="secondary" onClick={() => csvInputRef.current?.click()} style={{ minHeight: '38px' }}>
+            <Upload size={14} /> {tx('Import')}
+          </Button>
           <Button variant="secondary" onClick={() => downloadCsv('rhinokhata-inventory.csv', exportRows, exportHeaders)} style={{ minHeight: '38px' }}>
             <Download size={14} /> {tx('Export')}
           </Button>
@@ -1031,6 +1101,30 @@ export function InventoryPage() {
         </div>
       </div>
 
+      {/* Batch Actions Toolbar — appears when rows are selected */}
+      {selectedRows.size > 0 && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: sp.md, flexWrap: 'wrap',
+          padding: `${sp.lg}px ${sp.xl}px`,
+          background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
+          border: '1px solid var(--border)',
+          borderRadius: br['3xl'],
+        }}>
+          <span style={{ color: 'var(--text-secondary)', fontSize: fs.lg, fontWeight: 500 }}>
+            {selectedRows.size} {tx('selected')}
+          </span>
+          <UIButton variant="outline" size="sm" disabled={!canManageInventory} onClick={handleBatchEdit}>
+            <Edit3 size={14} /> {tx('Edit')}
+          </UIButton>
+          <UIButton variant="outline" size="sm" disabled={!canManageInventory} onClick={handleBatchDelete} style={{ color: 'var(--danger)' }}>
+            <Trash2 size={14} /> {tx('Delete')}
+          </UIButton>
+          <UIButton variant="ghost" size="sm" onClick={() => setSelectedRows(new Set())}>
+            <X size={14} /> {tx('Clear selection')}
+          </UIButton>
+        </div>
+      )}
+
       {plan === 'free' && (
         <Panel>
           <div style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
@@ -1050,6 +1144,19 @@ export function InventoryPage() {
             <table className="responsive-card-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
+                  <th style={{ width: 40, padding: '12px 8px', textAlign: 'center' }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.size === paginatedProducts.length && paginatedProducts.length > 0}
+                      onChange={() => {
+                        if (selectedRows.size === paginatedProducts.length) {
+                          setSelectedRows(new Set());
+                        } else {
+                          setSelectedRows(new Set(paginatedProducts.map((p) => p.id)));
+                        }
+                      }}
+                    />
+                  </th>
                   <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Product Name')}</th>
                   <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('SKU')}</th>
                   <th style={{ ...th, padding: '12px 16px', fontWeight: 600, color: 'var(--text-secondary)' }}>{tx('Stock Level')}</th>
@@ -1095,6 +1202,15 @@ export function InventoryPage() {
                         if (selected?.id !== product.id) e.currentTarget.style.backgroundColor = 'transparent';
                       }}
                     >
+                      {/* Checkbox */}
+                      <td style={{ width: 40, padding: '12px 8px', textAlign: 'center' }}>
+                        <input
+                          type="checkbox"
+                          checked={selectedRows.has(product.id)}
+                          onChange={(e) => { e.stopPropagation(); const next = new Set(selectedRows); if (next.has(product.id)) { next.delete(product.id); } else { next.add(product.id); } setSelectedRows(next); }}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </td>
                       {/* Product Name Column with image thumbnail */}
                       <td data-label={tx('Product Name')} style={{ padding: '12px 16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: sp.lg }}>
@@ -1145,7 +1261,7 @@ export function InventoryPage() {
                 })}
                 {!paginatedProducts.length && (
                   <tr>
-                    <td colSpan={6} style={{ padding: '30px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
+                    <td colSpan={7} style={{ padding: '30px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: fs.lg }}>
                       {tx('No products found matching filters.')}
                     </td>
                   </tr>
@@ -1368,8 +1484,22 @@ export function InventoryPage() {
         )}
       </div>
 
-      {/* Product Creation / Edit Modal */}
-      {showProductModal && (
+      {/* Product Creation / Edit Modal - Multi-step */}
+      {showProductModal && (() => {
+        const stepLabels = [tx('Item'), tx('Image'), tx('Stock'), tx('Pricing'), tx('Review')];
+        const canNext = (() => {
+          switch (productStep) {
+            case 0: return productName.trim().length > 0;
+            case 1: return true;
+            case 2: return true;
+            case 3: return true;
+            default: return true;
+          }
+        })();
+        const goNext = () => { if (canNext) setProductStep((s) => Math.min(s + 1, 4)); };
+        const goBack = () => setProductStep((s) => Math.max(s - 1, 0));
+
+        return (
         <Modal 
           title={editingProductId ? tx('Edit Product') : tx('Add Product')} 
           subtitle={tx('Fill out product details. Click presets below to load matching reference image data.')} 
@@ -1379,206 +1509,278 @@ export function InventoryPage() {
           }} 
           width={720}
         >
-          <form onSubmit={submitProduct} style={{ display: 'grid', gap: sp.xl }}>
-            {/* Suggested presets row matching the reference image */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: 'var(--bg-card-hover)', border: '1px solid var(--border)' }}>
-              <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {presets.map((preset) => (
-                  <UIButton key={preset.name} type="button" variant="outline" size="sm" onClick={() => applyPreset(preset)}>
-                    {preset.name.split(' ')[0]} {preset.name.includes('Monitor') ? 'Monitor' : preset.name.includes('Mouse') ? 'Mouse' : preset.name.includes('Chair') ? 'Chair' : preset.name.includes('LaserJet') ? 'Printer' : 'Macbook'}
-                  </UIButton>
-                ))}
+          {/* Step progress bar */}
+          <div style={{ display: 'flex', gap: 6, marginBottom: sp.lg }}>
+            {stepLabels.map((label, i) => (
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
+                <div style={{
+                  width: '100%', height: 3, borderRadius: 2,
+                  background: i <= productStep ? 'var(--accent)' : 'var(--border-subtle)',
+                  transition: 'background 0.3s ease',
+                }} />
+                <span style={{
+                  color: i === productStep ? 'var(--accent)' : 'var(--text-muted)',
+                  fontSize: 10, fontWeight: i === productStep ? 700 : 500, whiteSpace: 'nowrap',
+                }}>{label}</span>
               </div>
-            </div>
+            ))}
+          </div>
 
-            <div style={{ display: 'grid', gap: sp.md }}>
-              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('1. What is the item?')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(160px, 0.6fr)', gap: 12 }}>
-                <Field label={tx('Item name')} hint={tx('Example: Dell UltraSharp 27" Monitor')}>
-                  <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder="Dell Monitor" style={{ ...controlStyle, minHeight: 44 }} required />
-                </Field>
-                <Field label={tx('Item code (optional)')} hint={tx('Optional. Example: DESK-MON-27')}>
-                  <input value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Auto if empty" style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
+          <form onSubmit={(e) => { e.preventDefault(); if (productStep === 4) { submitProduct(e); } else { goNext(); } }} style={{ display: 'grid', gap: sp.xl }}>
+
+            {/* Step 0: Item Details */}
+            {productStep === 0 && (
+              <>
+              {/* Suggested presets row matching the reference image */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 10, background: 'var(--bg-card-hover)', border: '1px solid var(--border)' }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 700 }}>{tx('Demo Presets')}:</p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {presets.map((preset) => (
+                    <UIButton key={preset.name} type="button" variant="outline" size="sm" onClick={() => { applyPreset(preset); }}>
+                      {preset.name.split(' ')[0]} {preset.name.includes('Monitor') ? 'Monitor' : preset.name.includes('Mouse') ? 'Mouse' : preset.name.includes('Chair') ? 'Chair' : preset.name.includes('LaserJet') ? 'Printer' : 'Macbook'}
+                    </UIButton>
+                  ))}
+                </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: sp.md, alignItems: 'end' }}>
-                <Field label={tx('Category')} hint={tx('Group similar items together')}>
-                  <select value={category} onChange={(event) => setCategory(event.target.value)} style={{ ...controlStyle, minHeight: 44 }} required>
-                    {categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
-                  </select>
-                </Field>
-                <Button variant="secondary" onClick={() => setShowCategoryModal(true)} style={{ minHeight: 44 }}>
-                  <Tags size={14} /> {tx('Manage')}
-                </Button>
+
+              <div style={{ display: 'grid', gap: sp.md }}>
+                <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('1. What is the item?')}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(160px, 0.6fr)', gap: 12 }}>
+                  <Field label={tx('Item name')} hint={tx('Example: Dell UltraSharp 27" Monitor')}>
+                    <input value={productName} onChange={(event) => setProductName(event.target.value)} placeholder="Dell Monitor" style={{ ...controlStyle, minHeight: 44 }} required />
+                  </Field>
+                  <Field label={tx('Item code (optional)')} hint={tx('Optional. Example: DESK-MON-27')}>
+                    <input value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Auto if empty" style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: sp.md, alignItems: 'end' }}>
+                  <Field label={tx('Category')} hint={tx('Group similar items together')}>
+                    <select value={category} onChange={(event) => setCategory(event.target.value)} style={{ ...controlStyle, minHeight: 44 }} required>
+                      {categories.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
+                    </select>
+                  </Field>
+                  <Button variant="secondary" onClick={() => setShowCategoryModal(true)} style={{ minHeight: 44 }}>
+                    <Tags size={14} /> {tx('Manage')}
+                  </Button>
+                </div>
+                {!productName.trim() && (
+                  <span style={{ color: 'var(--danger)', fontSize: fs.xs }}>{tx('Item name is required')}</span>
+                )}
               </div>
-            </div>
+              </>
+            )}
 
-            <div style={{ display: 'grid', gap: sp.md }}>
-              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: sp.xl, alignItems: 'start' }}>
-                <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
-                  <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
-                    {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
-                  </select>
-                </Field>
+            {/* Step 1: Unit & Image */}
+            {productStep === 1 && (
+              <div style={{ display: 'grid', gap: sp.md }}>
+                <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('2. How do you count and display it?')}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: sp.xl, alignItems: 'start' }}>
+                  <Field label={tx('Unit')} hint={uiFormat(settings.language, 'Use {unit} for {example}.', { unit: tx(selectedUnit.label), example: tx(selectedUnit.example) })}>
+                    <select value={unit} onChange={(event) => setUnit(event.target.value)} style={{ ...controlStyle, minHeight: 44 }}>
+                      {unitOptions.map((item) => <option key={item.value} value={item.value}>{tx(item.label)} ({item.short})</option>)}
+                    </select>
+                  </Field>
 
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>
-                      {tx('Product Image (optional)')}
-                    </span>
-                    {productImage && (
-                      <UIButton type="button" variant="ghost" size="sm" onClick={() => setProductImage('')}><RotateCcw size={12} /> {tx('Clear')}</UIButton>
-                    )}
-                  </div>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 650, textTransform: 'uppercase' }}>
+                        {tx('Product Image (optional)')}
+                      </span>
+                      {productImage && (
+                        <UIButton type="button" variant="ghost" size="sm" onClick={() => setProductImage('')}><RotateCcw size={12} /> {tx('Clear')}</UIButton>
+                      )}
+                    </div>
 
-                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
+                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
 
-                  <div style={{ border: `2px dashed ${productImage ? 'var(--accent)' : 'var(--border)'}`, borderRadius: br.xl, padding: productImage ? 8 : 24, transition: 'border-color 0.2s ease', cursor: productImage ? 'default' : 'pointer' }} onClick={() => !productImage && fileInputRef.current?.click()}>
-                    {productImage ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {productImage.startsWith('http') || productImage.startsWith('/') || productImage.startsWith('data:') ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={productImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                          ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: 0.7 }}>
-                              {(() => { const Icon = mockPresets.find((p) => p.id === productImage)?.icon; return Icon ? <Icon size={36} /> : <Package size={36} />; })()}
-                              <span style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>{productImage.replace('mock:', '')}</span>
-                            </div>
-                          )}
-                        </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px' }}>
-                            <ImageIcon size={14} color="var(--text-muted)" />
-                            <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:preset" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 36, padding: 0 }} />
+                    <div style={{ border: `2px dashed ${productImage ? 'var(--accent)' : 'var(--border)'}`, borderRadius: br.xl, padding: productImage ? 8 : 24, transition: 'border-color 0.2s ease', cursor: productImage ? 'default' : 'pointer' }} onClick={() => !productImage && fileInputRef.current?.click()}>
+                      {productImage ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {productImage.startsWith('http') || productImage.startsWith('/') || productImage.startsWith('data:') ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={productImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: 0.7 }}>
+                                {(() => { const Icon = mockPresets.find((p) => p.id === productImage)?.icon; return Icon ? <Icon size={36} /> : <Package size={36} />; })()}
+                                <span style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>{productImage.replace('mock:', '')}</span>
+                              </div>
+                            )}
                           </div>
-                          <UIButton type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}><Upload size={14} /> {tx('Upload')}</UIButton>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px' }}>
+                              <ImageIcon size={14} color="var(--text-muted)" />
+                              <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:preset" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 36, padding: 0 }} />
+                            </div>
+                            <UIButton type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}><Upload size={14} /> {tx('Upload')}</UIButton>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px 0' }} onClick={() => fileInputRef.current?.click()}>
-                        <div style={{ width: 48, height: 48, borderRadius: br.xl, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
-                          <Upload size={22} />
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px 0' }} onClick={() => fileInputRef.current?.click()}>
+                          <div style={{ width: 48, height: 48, borderRadius: br.xl, background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+                            <Upload size={22} />
+                          </div>
+                          <p style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600, margin: 0 }}>{tx('Click to upload an image')}</p>
+                          <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: 0 }}>{tx('or paste a URL or type a mock:preset below')}</p>
+                          <div style={{ width: '100%', maxWidth: 340, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px', marginTop: 4 }}>
+                            <ImageIcon size={14} color="var(--text-muted)" />
+                            <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:monitor" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 38, padding: 0 }} onClick={(e) => e.stopPropagation()} />
+                          </div>
                         </div>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600, margin: 0 }}>{tx('Click to upload an image')}</p>
-                        <p style={{ color: 'var(--text-muted)', fontSize: fs.xs, margin: 0 }}>{tx('or paste a URL or type a mock:preset below')}</p>
-                        <div style={{ width: '100%', maxWidth: 340, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '0 10px', marginTop: 4 }}>
-                          <ImageIcon size={14} color="var(--text-muted)" />
-                          <input value={productImage} onChange={(event) => setProductImage(event.target.value)} placeholder="https://... or mock:monitor" style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 12, width: '100%', minHeight: 38, padding: 0 }} onClick={(e) => e.stopPropagation()} />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
 
-                  <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                    {mockPresets.map((preset) => (
-                      <UIButton type="button" key={preset.id} variant={productImage === preset.id ? 'default' : 'outline'} size="sm" onClick={() => setProductImage(preset.id)}>
-                        <preset.icon size={16} /> {preset.label}
-                      </UIButton>
-                    ))}
+                    <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                      {mockPresets.map((preset) => (
+                        <UIButton type="button" key={preset.id} variant={productImage === preset.id ? 'default' : 'outline'} size="sm" onClick={() => setProductImage(preset.id)}>
+                          <preset.icon size={16} /> {preset.label}
+                        </UIButton>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            <div style={{ display: 'grid', gap: sp.md }}>
-              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. Stock Levels')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-                <Field label={uiFormat(settings.language, 'Current stock in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('What you have in the shop now')}>
-                  <input type="number" min={0} step={quantityStep} inputMode="decimal" value={stock} onChange={(event) => setStock(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
-                <Field label={uiFormat(settings.language, 'Low stock warning in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Alert when stock reaches this amount')}>
-                  <input type="number" min={0} step={quantityStep} inputMode="decimal" value={reorderLevel} onChange={(event) => setReorderLevel(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
-                <Field label={uiFormat(settings.language, 'Max Stock Capacity', {})} hint={tx('Used for table progress bars')}>
-                  <input type="number" min={1} value={maxStock} onChange={(event) => setMaxStock(Math.max(1, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
+            {/* Step 2: Stock Levels */}
+            {productStep === 2 && (
+              <div style={{ display: 'grid', gap: sp.md }}>
+                <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('3. Stock Levels')}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                  <Field label={uiFormat(settings.language, 'Current stock in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('What you have in the shop now')}>
+                    <input type="number" min={0} step={quantityStep} inputMode="decimal" value={stock} onChange={(event) => setStock(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                  <Field label={uiFormat(settings.language, 'Low stock warning in {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Alert when stock reaches this amount')}>
+                    <input type="number" min={0} step={quantityStep} inputMode="decimal" value={reorderLevel} onChange={(event) => setReorderLevel(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                  <Field label={uiFormat(settings.language, 'Max Stock Capacity', {})} hint={tx('Used for table progress bars')}>
+                    <input type="number" min={1} value={maxStock} onChange={(event) => setMaxStock(Math.max(1, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div style={{ display: 'grid', gap: sp.md }}>
-              <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('4. Price details')}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-                <Field label={uiFormat(settings.language, 'Selling price per {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Customer pays this amount')}>
-                  <input type="number" min={0} step={0.01} inputMode="decimal" value={price} onChange={(event) => setPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
-                <Field label={uiFormat(settings.language, 'Buying cost per {unit}', { unit: tx(selectedUnit.label) })} hint={tx('You paid this amount')}>
-                  <input type="number" min={0} step={0.01} inputMode="decimal" value={costPrice} onChange={(event) => setCostPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
-                </Field>
-                <Field label={tx('Supplier')} hint={tx('Optional. Who provides this item?')}>
-                  <input list="supplier-options" value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="Wholesaler" style={{ ...controlStyle, minHeight: 44 }} />
-                  <datalist id="supplier-options">
-                    {(() => {
-                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
-                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase()));
-                      const all = [...suppliers, ...partySups.map(p => ({ id: p.id, name: p.name }))];
-                      return all.map((item, i) => <option key={item.id + '-' + i} value={item.name} />);
-                    })()}
-                  </datalist>
-                </Field>
-              </div>
-              {/* Auto-generate supplier bill toggle */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: sp.md, marginTop: 4 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none' }}>
-                  <input
-                    type="checkbox"
-                    checked={generateBill}
-                    onChange={(e) => setGenerateBill(e.target.checked)}
-                    disabled={!supplier.trim() || !stock}
-                    style={{ width: 16, height: 16, accentColor: 'var(--accent)', cursor: 'pointer' }}
-                  />
-                  <span style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 500 }}>
-                    {tx('Auto-generate supplier bill')}
-                  </span>
-                </label>
-                {(!supplier.trim() || !stock) && (
-                  <span style={{ color: 'var(--text-muted)', fontSize: fs.xs }}>
-                    {tx('Requires supplier & stock')}
-                  </span>
-                )}
-              </div>
-              {/* Bill supplier picker — appears when auto-bill is active */}
-              {generateBill && supplier.trim() && stock > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 600, minWidth: 80 }}>
-                    {tx('Bill supplier:')}
-                  </span>
-                  <select
-                    value={billSupplier || supplier}
-                    onChange={(e) => setBillSupplier(e.target.value)}
-                    style={{ ...controlStyle, minHeight: 36, fontSize: 12, flex: 1, maxWidth: 280 }}
-                  >
-                    <option value={supplier}>{supplier || tx('Primary supplier')}</option>
-                    {(() => {
-                      const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
-                      const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase())).map(p => ({ id: p.id, name: p.name }));
-                      const all = [...suppliers, ...partySups].filter((s) => s.name !== supplier);
-                      return all.map((s) => (
-                        <option key={s.id} value={s.name}>{s.name}</option>
-                      ));
-                    })()}
-                  </select>
-                  {billSupplier && billSupplier !== supplier && (
-                    <span style={{ color: 'var(--warning)', fontSize: fs.xs }}>
-                      {tx('Bill will go to')} {billSupplier}
+            {/* Step 3: Pricing & Supplier */}
+            {productStep === 3 && (
+              <div style={{ display: 'grid', gap: sp.md }}>
+                <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('4. Price details')}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                  <Field label={uiFormat(settings.language, 'Selling price per {unit}', { unit: tx(selectedUnit.label) })} hint={tx('Customer pays this amount')}>
+                    <input type="number" min={0} step={0.01} inputMode="decimal" value={price} onChange={(event) => setPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                  <Field label={uiFormat(settings.language, 'Buying cost per {unit}', { unit: tx(selectedUnit.label) })} hint={tx('You paid this amount')}>
+                    <input type="number" min={0} step={0.01} inputMode="decimal" value={costPrice} onChange={(event) => setCostPrice(Math.max(0, Number(event.target.value)))} style={{ ...controlStyle, minHeight: 44 }} />
+                  </Field>
+                  <Field label={tx('Supplier')} hint={tx('Optional. Who provides this item?')}>
+                    <input list="supplier-options" value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="Wholesaler" style={{ ...controlStyle, minHeight: 44 }} />
+                    <datalist id="supplier-options">
+                      {(() => {
+                        const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                        const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase()));
+                        const all = [...suppliers, ...partySups.map(p => ({ id: p.id, name: p.name }))];
+                        return all.map((item, i) => <option key={item.id + '-' + i} value={item.name} />);
+                      })()}
+                    </datalist>
+                  </Field>
+                </div>
+                {/* Auto-generate supplier bill toggle */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: !supplier.trim() || !stock ? 'not-allowed' : 'pointer', userSelect: 'none' }}>
+                    <input
+                      type="checkbox"
+                      checked={generateBill}
+                      onChange={(e) => setGenerateBill(e.target.checked)}
+                      disabled={!supplier.trim() || !stock}
+                      style={{ width: 16, height: 16, accentColor: 'var(--accent)', cursor: 'pointer' }}
+                    />
+                    <span style={{ color: !supplier.trim() || !stock ? 'var(--text-muted)' : 'var(--text-secondary)', fontSize: 13, fontWeight: 500 }}>
+                      {tx('Auto-generate supplier bill')}
+                    </span>
+                  </label>
+                  {(!supplier.trim() || !stock) && (
+                    <span style={{ color: 'var(--text-muted)', fontSize: 11, paddingLeft: 24 }}>
+                      {tx('Enter a supplier name and stock quantity to enable this option')}
                     </span>
                   )}
                 </div>
-              )}
-            </div>
+                {/* Bill supplier picker — appears when auto-bill is active */}
+                {generateBill && supplier.trim() && stock > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: fs.xs, fontWeight: 600, minWidth: 80 }}>
+                      {tx('Bill supplier:')}
+                    </span>
+                    <select
+                      value={billSupplier || supplier}
+                      onChange={(e) => setBillSupplier(e.target.value)}
+                      style={{ ...controlStyle, minHeight: 36, fontSize: 12, flex: 1, maxWidth: 280 }}
+                    >
+                      <option value={supplier}>{supplier || tx('Primary supplier')}</option>
+                      {(() => {
+                        const supNames = new Set(suppliers.map(s => s.name.toLowerCase()));
+                        const partySups = parties.filter(p => (p.type === 'Supplier' || p.type === 'Both') && !supNames.has(p.name.toLowerCase())).map(p => ({ id: p.id, name: p.name }));
+                        const all = [...suppliers, ...partySups].filter((s) => s.name !== supplier);
+                        return all.map((s) => (
+                          <option key={s.id} value={s.name}>{s.name}</option>
+                        ));
+                      })()}
+                    </select>
+                    {billSupplier && billSupplier !== supplier && (
+                      <span style={{ color: 'var(--warning)', fontSize: fs.xs }}>
+                        {tx('Bill will go to')} {billSupplier}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: sp.md, flexWrap: 'wrap' }}>
+            {/* Step 4: Review & Submit */}
+            {productStep === 4 && (
+              <div style={{ display: 'grid', gap: sp.md }}>
+                <p style={{ color: 'var(--accent)', fontSize: fs.xs, fontWeight: 800, textTransform: 'uppercase' }}>{tx('5. Review & Confirm')}</p>
+                <div style={{ display: 'grid', gap: 8, padding: 16, borderRadius: 10, background: 'var(--bg-card-hover)', border: '1px solid var(--border)' }}>
+                  {[
+                    { label: tx('Item name'), value: productName },
+                    { label: tx('Item code'), value: sku || tx('Auto-generated') },
+                    { label: tx('Category'), value: tx(category) },
+                    { label: tx('Unit'), value: tx(selectedUnit.label) },
+                    { label: tx('Current stock'), value: `${stock} ${tx(selectedUnit.short)}` },
+                    { label: tx('Low stock warning'), value: `${reorderLevel} ${tx(selectedUnit.short)}` },
+                    { label: tx('Max capacity'), value: `${maxStock} ${tx(selectedUnit.short)}` },
+                    { label: tx('Selling price'), value: formatCurrency(price, settings.language) },
+                    { label: tx('Buying cost'), value: formatCurrency(costPrice, settings.language) },
+                    { label: tx('Supplier'), value: supplier || tx('None') },
+                    { label: tx('Auto-generate bill'), value: generateBill ? tx('Yes') : tx('No') },
+                  ].map((row, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: i < 10 ? '1px solid var(--border-subtle)' : 'none' }}>
+                      <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{row.label}</span>
+                      <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 600 }}>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Navigation buttons */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: sp.md, flexWrap: 'wrap' }}>
               <Button variant="secondary" onClick={() => {
-                setShowProductModal(false);
-                resetProductForm();
-              }}>{tx('Cancel')}</Button>
-              <Button type="submit">{editingProductId ? tx('Update item') : tx('Save item')}</Button>
+                if (productStep === 0) {
+                  setShowProductModal(false);
+                  resetProductForm();
+                } else {
+                  goBack();
+                }
+              }}>{productStep === 0 ? tx('Cancel') : tx('Back')}</Button>
+              <Button type="submit" disabled={productStep < 4 && !canNext}>
+                {productStep === 4
+                  ? (editingProductId ? tx('Update item') : tx('Save item'))
+                  : tx('Next')}
+              </Button>
             </div>
           </form>
         </Modal>
-      )}
+        );
+      })()}
 
       {/* Categories modal */}
       {showCategoryModal && (
@@ -1597,7 +1799,6 @@ export function InventoryPage() {
               {categories.map((item) => {
                 const usedCount = inventory.filter((product) => product.category.toLowerCase() === item.toLowerCase()).length;
                 const isEditing = editingCategory === item;
-                const isProtected = protectedCategories.some((categoryName) => categoryName.toLowerCase() === item.toLowerCase());
                 return (
                   <div
                     key={item}
@@ -1642,7 +1843,7 @@ export function InventoryPage() {
                         </>
                       ) : (
                         <>
-                          <Button variant="secondary" disabled={isProtected} title={isProtected ? tx('Starter categories stay available.') : tx('Rename')} onClick={() => {
+                          <Button variant="secondary" onClick={() => {
                             setEditingCategory(item);
                             setEditingCategoryName(item);
                           }}>
@@ -1650,10 +1851,14 @@ export function InventoryPage() {
                           </Button>
                           <Button
                             variant="danger"
-                            disabled={isProtected || usedCount > 0}
-                            title={isProtected ? tx('Starter categories stay available.') : usedCount ? tx('Move products first, then delete.') : tx('Delete category')}
+                            disabled={item === 'General'}
+                            title={item === 'General' ? tx('Cannot delete the default category.') : usedCount > 0 ? tx('Items will be moved to General.') : tx('Delete category')}
                             onClick={async () => {
-                              if (!await confirm({ title: 'Delete?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
+                              const msg = usedCount > 0 ? `Delete "${item}"? ${usedCount} item(s) will be reassigned to "General".` : 'This cannot be undone.';
+                              if (!await confirm({ title: 'Delete?', message: msg, confirmLabel: 'Delete', danger: true })) return;
+                              inventory.filter((p) => p.category.toLowerCase() === item.toLowerCase()).forEach((p) => {
+                                updateInventoryProduct(p.id, { ...p, category: 'General' });
+                              });
                               const ok = deleteInventoryCategory(item);
                               if (ok && category.toLowerCase() === item.toLowerCase()) setCategory('General');
                             }}
@@ -2127,6 +2332,58 @@ export function InventoryPage() {
           </div>
         </Modal>
       )}
+
+      {/* Reorder Alerts Modal */}
+      {showReorderModal && (
+        <Modal
+          title={tx('Reorder Alerts')}
+          subtitle={tx('Products that need restocking')}
+          onClose={() => setShowReorderModal(false)}
+          width={680}
+        >
+          <div style={{ display: 'grid', gap: 12 }}>
+            {lowStockProducts.length === 0 && (
+              <p style={{ color: 'var(--text-muted)', fontSize: 14, textAlign: 'center', padding: 24 }}>
+                {tx('All products are well stocked.')}
+              </p>
+            )}
+            {lowStockProducts.map((product) => {
+              const status = getStockStatus(product.stock, product.reorderLevel);
+              const suggestedQty = Math.max(product.reorderLevel * 2 - product.stock, 1);
+              return (
+                <div key={product.id} style={{
+                  display: 'flex', alignItems: 'center', gap: sp.lg,
+                  padding: `${sp.lg}px ${sp.xl}px`,
+                  background: 'var(--bg-card-hover)',
+                  border: '1px solid var(--border)',
+                  borderRadius: br.xl,
+                }}>
+                  <ProductThumbnail productImage={product.productImage} name={product.name} />
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: fs.lg }}>{tx(product.name)}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
+                      {tx('Stock')}: {product.stock} / {tx('Reorder at')}: {product.reorderLevel}
+                    </span>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <span style={{
+                      display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700,
+                      background: status === 'Out of Stock' ? 'color-mix(in srgb, var(--danger) 12%, transparent)' : 'color-mix(in srgb, var(--warning) 12%, transparent)',
+                      color: status === 'Out of Stock' ? 'var(--danger)' : 'var(--warning)',
+                    }}>
+                      {status === 'Out of Stock' ? tx('OUT') : tx('LOW')}
+                    </span>
+                    <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-secondary)' }}>
+                      {tx('Suggested')}: <strong>{suggestedQty}</strong>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Modal>
+      )}
+
       {confirmDialog}
     </div>
   );

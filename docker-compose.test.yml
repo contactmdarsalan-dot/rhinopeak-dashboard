@@ -1,6 +1,13 @@
 version: "3.9"
 
 services:
+  ollama:
+    image: ollama/ollama:0.5.7
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["sh", "-c", "ollama serve & sleep 3 && ollama pull gemma4:12b && tail -f /dev/null"]
+
   mongodb:
     image: mongo:7
     ports:
@@ -20,9 +27,9 @@ services:
         condition: service_healthy
     environment:
       - MONGO_URI=mongodb://mongodb:27017
-      - DJANGO_SETTINGS_MODULE=rhinopeak_backend.settings_test
+      - DJANGO_SETTINGS_MODULE=rhinokhata_backend.settings_test
       - PLATFORM_SETUP_TOKEN=ci-setup-token
-      - RHINOPEAK_ENCRYPTION_KEY=ci-test-encryption-key-not-for-production
+      - RHINOKHATA_ENCRYPTION_KEY=ci-test-encryption-key-not-for-production
     volumes:
       - ./reports:/app/reports
     command: >
@@ -42,3 +49,6 @@ services:
       - .:/app
     command: >
       sh -c "pip install ruff && ruff check backend/ && ruff format --check backend/"
+
+volumes:
+  ollama_data:

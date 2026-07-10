@@ -1,0 +1,174 @@
+industry: Retail & Wholesale
+slug: retail
+icon: ShoppingBag
+color: "#3B82F6"
+description: Shops, supermarkets, department stores, and general merchandise sellers
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - purchases
+  - customers
+  - suppliers
+  - pos
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - pos
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - stock_transfers
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - documents
+  - reminders
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_sales
+      title: Today's Sales
+      size: small
+    - component: low_stock
+      title: Low Stock Alerts
+      size: small
+    - component: active_customers
+      title: Active Customers
+      size: small
+    - component: pending_orders
+      title: Pending Orders
+      size: small
+    - component: sales_trend
+      title: Sales Trend
+      size: medium
+    - component: top_products
+      title: Top Products
+      size: medium
+
+roles:
+  - name: Cashier
+    description: POS billing and customer checkout
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - inventory.view
+      - pos.view
+      - pos.manage
+  - name: Store Keeper
+    description: Inventory management, stock receiving, transfers
+    permissions:
+      - dashboard.view
+      - inventory.view
+      - inventory.manage
+      - purchases.view
+      - suppliers.view
+      - stock_transfers.view
+      - stock_transfers.manage
+  - name: Retail Manager
+    description: Full operational and team management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - pos.view
+      - pos.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+inventory_categories:
+  - Electronics
+  - Clothing & Apparel
+  - Food & Beverage
+  - Household
+  - Personal Care
+  - Stationery
+  - Toys & Games
+  - General Merchandise
+
+recommended_plugins:
+  - slug: loyalty
+    priority: 1
+  - slug: crm
+    priority: 2
+  - slug: whatsapp
+    priority: 3
+  - slug: multi_store
+    priority: 4
+  - slug: barcode_scanner
+    priority: 5
+  - slug: wholesale_pricing
+    priority: 6
+  - slug: email_marketing
+    priority: 7
+  - slug: analytics
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: RTL-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: daily_sales
+    name: Daily Sales Report
+    type: daily
+  - key: inventory_valuation
+    name: Inventory Valuation
+    type: weekly
+  - key: top_products
+    name: Top Products
+    type: weekly
+  - key: supplier_performance
+    name: Supplier Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - POS Billing
+  - Barcode Scanning
+  - Low Stock Alerts
+  - Sales Analytics
+  - Bulk Pricing
+  - Multi-Store

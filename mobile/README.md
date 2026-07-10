@@ -1,6 +1,6 @@
-# RhinoPeak Business Mobile
+# RhinoKhata Business Mobile
 
-Flutter mobile app for the RhinoPeak Business Dashboard backend.
+Flutter mobile app for the RhinoKhata Business Dashboard backend.
 
 ## Run
 
@@ -10,7 +10,7 @@ Install Flutter, then run:
 cd mobile
 flutter create . --platforms android,ios
 flutter pub get
-flutter run --dart-define=RHINOPEAK_API_URL=http://10.0.2.2:8010/api
+flutter run --dart-define=RHINOKHATA_API_URL=http://10.0.2.2:8010/api
 ```
 
 The `flutter create` command generates the native Android and iOS runner folders around the checked-in source. Use `10.0.2.2` for Android emulator access to the host machine. For a physical phone, use the LAN IP address of the backend machine.

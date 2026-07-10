@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CacheStore {
-  static const _bootstrapKey = 'rhinopeak.bootstrap';
+  static const _bootstrapKey = 'rhinokhata.bootstrap';
 
   Future<Map<String, dynamic>?> readBootstrap() async {
     final prefs = await SharedPreferences.getInstance();

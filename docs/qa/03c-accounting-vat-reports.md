@@ -453,7 +453,7 @@
 | TC-RPT-077 | Reports | Dashboard — profit margin trend | Owner/Admin token | 1. GET /api/reports/dashboard/profit-margin-trend?fiscalYear=2026 | 200, monthly gross profit margin and net profit margin percentages |
 | TC-RPT-078 | Reports | Dashboard — revenue vs target | Owner/Admin token with budget configured | 1. GET /api/reports/dashboard/revenue-vs-target?fiscalYear=2026&month=06 | 200, actual revenue vs budgeted target with % achievement |
 | TC-RPT-079 | Reports | Dashboard — expense vs budget | Owner/Admin token with budget configured | 1. GET /api/reports/dashboard/expense-vs-budget?fiscalYear=2026&month=06 | 200, actual expense vs budget with variance |
-| TC-RPT-080 | Reports | Report — Scheduled email delivery | Owner/Admin token | 1. POST /api/reports/scheduled/{scheduleId}/email-config {"recipients":["finance@rhinopeak.com"],"subject":"Monthly Report","attachFormat":"pdf"} | 200, email configuration saved for scheduled report |
+| TC-RPT-080 | Reports | Report — Scheduled email delivery | Owner/Admin token | 1. POST /api/reports/scheduled/{scheduleId}/email-config {"recipients":["finance@RhinoKhata.com"],"subject":"Monthly Report","attachFormat":"pdf"} | 200, email configuration saved for scheduled report |
 | TC-RPT-081 | Reports | Report — Scheduled report last run timestamp | Owner/Admin token | 1. GET /api/reports/scheduled/{scheduleId} after auto-execution | 200, "lastRunAt": "2026-07-01T00:00:00Z", "lastStatus": "Ready" |
 | TC-RPT-082 | Reports | Report — Scheduled report next run calculated | Owner/Admin token | 1. GET /api/reports/scheduled/{scheduleId} after execution | 200, "nextRunAt" calculated based on cron schedule |
 | TC-RPT-083 | Reports | Report — generate Executive with multiple periods | Owner/Admin token with pf-advanced-reports | 1. POST /api/reports/generate {"template":"Executive","fiscalYear":"2026","periods":["Q1","Q2","Q3","Q4"]} | 200, Executive report with quarterly comparison |
@@ -473,9 +473,9 @@
 | TC-RPT-097 | Reports | Dashboard — tax KPIs | Owner/Admin token | 1. GET /api/reports/dashboard/tax-kpi?fiscalYear=2026&period=06 | 200, total VAT collected, total VAT paid, TDS deducted, net tax liability |
 | TC-RPT-098 | Reports | Report — Executive export PDF | Owner/Admin token with pf-advanced-reports | 1. GET /api/reports/{reportId}/export?format=pdf (Executive template) | 200, PDF with Executive report layout |
 | TC-RPT-099 | Reports | Report — Detailed export Excel with multiple sheets | Owner/Admin token with pf-advanced-reports | 1. GET /api/reports/{reportId}/export?format=xlsx (Detailed template) | 200, multi-sheet Excel: Summary, P&L, Balance Sheet, Ratios |
-| TC-RPT-100 | Reports | Report — Scheduled monthly report auto-generation | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"monthly","dayOfMonth":1,"emailTo":"admin@rhinopeak.com"} | 200, scheduled, first run at next month 1st |
-| TC-RPT-101 | Reports | Report — Scheduled weekly report | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"weekly","dayOfWeek":1,"emailTo":"admin@rhinopeak.com"} | 200, scheduled weekly every Monday |
-| TC-RPT-102 | Reports | Report — Scheduled quarterly report | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"quarterly","emailTo":"board@rhinopeak.com"} | 200, scheduled for Q1, Q2, Q3, Q4 |
+| TC-RPT-100 | Reports | Report — Scheduled monthly report auto-generation | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"monthly","dayOfMonth":1,"emailTo":"admin@RhinoKhata.com"} | 200, scheduled, first run at next month 1st |
+| TC-RPT-101 | Reports | Report — Scheduled weekly report | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"weekly","dayOfWeek":1,"emailTo":"admin@RhinoKhata.com"} | 200, scheduled weekly every Monday |
+| TC-RPT-102 | Reports | Report — Scheduled quarterly report | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"quarterly","emailTo":"board@RhinoKhata.com"} | 200, scheduled for Q1, Q2, Q3, Q4 |
 | TC-RPT-103 | Reports | Report — Scheduled annual report | Owner/Admin token | 1. POST /api/reports/generate {"template":"Scheduled","fiscalYear":"2026","schedule":"annual","month":3} | 200, scheduled annually in March |
 | TC-RPT-104 | Reports | Report — generate Minimal and verify P&L section | Owner/Admin token | 1. POST /api/reports/generate {"template":"Minimal","fiscalYear":"2026"} then GET /api/reports/{reportId}/sections/profit-loss | 200, P&L data present with revenue, expenses, net profit |
 | TC-RPT-105 | Reports | Report — generate Minimal and verify balance sheet section | Owner/Admin token | 1. POST /api/reports/generate {"template":"Minimal","fiscalYear":"2026"} then GET /api/reports/{reportId}/sections/balance-sheet | 200, balance sheet data with assets, liabilities, equity |
@@ -531,13 +531,13 @@
 
 | TC ID | Module | Description | Precondition | Test Steps | Expected Result |
 |-------|--------|-------------|--------------|------------|-----------------|
-| TC-SET-001 | Settings | Update businessName in workspace settings | Owner/Admin token | 1. PATCH /api/settings/workspace {"businessName":"RhinoPeak Pvt Ltd"} | 200, businessName updated, returned in response |
+| TC-SET-001 | Settings | Update businessName in workspace settings | Owner/Admin token | 1. PATCH /api/settings/workspace {"businessName":"RhinoKhata Pvt Ltd"} | 200, businessName updated, returned in response |
 | TC-SET-002 | Settings | Update PAN number | Owner/Admin token | 1. PATCH /api/settings/workspace {"pan":"302937582"} | 200, PAN updated, format validated (9 digits) |
 | TC-SET-003 | Settings | Update VAT registration number | Owner/Admin token | 1. PATCH /api/settings/workspace {"vatReg":"302937582"} | 200, VAT registration number updated |
 | TC-SET-004 | Settings | Update business address | Owner/Admin token | 1. PATCH /api/settings/workspace {"address":"Durbar Marg, Kathmandu, Nepal"} | 200, address updated |
 | TC-SET-005 | Settings | Update business phone number | Owner/Admin token | 1. PATCH /api/settings/workspace {"phone":"01-4XXXXXX"} | 200, phone updated |
-| TC-SET-006 | Settings | Update business email | Owner/Admin token | 1. PATCH /api/settings/workspace {"email":"info@rhinopeak.com"} | 200, email updated, format validated |
-| TC-SET-007 | Settings | Update logo URL | Owner/Admin token | 1. PATCH /api/settings/workspace {"logoUrl":"https://storage.rhinopeak.com/logo.png"} | 200, logo URL stored |
+| TC-SET-006 | Settings | Update business email | Owner/Admin token | 1. PATCH /api/settings/workspace {"email":"info@RhinoKhata.com"} | 200, email updated, format validated |
+| TC-SET-007 | Settings | Update logo URL | Owner/Admin token | 1. PATCH /api/settings/workspace {"logoUrl":"https://storage.RhinoKhata.com/logo.png"} | 200, logo URL stored |
 | TC-SET-008 | Settings | Set fiscal year start | Owner/Admin token | 1. PATCH /api/settings/workspace {"fiscalYearStart":"2026-04-01","fiscalYearEnd":"2027-03-31"} | 200, fiscal year set as 2026/27 (Apr-Mar) |
 | TC-SET-009 | Settings | Change fiscal year mid-period (warning) | Owner/Admin token with existing entries in current FY | 1. PATCH /api/settings/workspace {"fiscalYearStart":"2026-07-01","fiscalYearEnd":"2027-06-30"} | 200, warning returned: "Changing fiscal year mid-period may affect reporting" |
 | TC-SET-010 | Settings | Fiscal year format (YYYY/YY) | Owner/Admin token | 1. GET /api/settings/workspace | 200, "fiscalYearLabel": "2026/27", "fiscalYearShort": "26/27" |
@@ -575,7 +575,7 @@
 | TC-SET-042 | Settings | Enable Khalti payment gateway | Owner/Admin token | 1. PATCH /api/settings/integrations {"khalti":{"enabled":true,"merchantId":"KHALTI-001","secretKey":"sk-xxx"}} | 200, Khalti gateway enabled |
 | TC-SET-043 | Settings | ConnectBank integration | Owner/Admin token | 1. PATCH /api/settings/integrations {"connectBank":{"enabled":true,"apiKey":"bk-xxx","bankAccountId":"ACC-BNK-001"}} | 200, ConnectBank integration enabled |
 | TC-SET-044 | Settings | Disable payment gateway | Owner/Admin token | 1. PATCH /api/settings/integrations {"esewa":{"enabled":false}} | 200, eSewa gateway disabled |
-| TC-SET-045 | Settings | Configure API webhook | Owner/Admin token | 1. POST /api/settings/webhooks {"url":"https://hooks.rhinopeak.com/callback","events":["invoice.created","payment.received"],"secret":"whsec-xxx"} | 200, webhook created, secret returned |
+| TC-SET-045 | Settings | Configure API webhook | Owner/Admin token | 1. POST /api/settings/webhooks {"url":"https://hooks.RhinoKhata.com/callback","events":["invoice.created","payment.received"],"secret":"whsec-xxx"} | 200, webhook created, secret returned |
 | TC-SET-046 | Settings | Webhook — test ping | Owner/Admin token | 1. POST /api/settings/webhooks/{webhookId}/test | 200, test payload sent to webhook URL, response logged |
 | TC-SET-047 | Settings | Webhook — delete | Owner/Admin token | 1. DELETE /api/settings/webhooks/{webhookId} | 200, webhook deleted |
 | TC-SET-048 | Settings | Workspace timezone configuration | Owner/Admin token | 1. PATCH /api/settings/workspace {"timezone":"Asia/Kathmandu"} | 200, timezone set to Asia/Kathmandu (UTC+5:45) |

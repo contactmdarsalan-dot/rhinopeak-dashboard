@@ -25,19 +25,26 @@ const ownerUser: CurrentUser = {
   email: '',
   role: 'Owner',
 };
+
 export interface AuthSlice {
   isAuthenticated: boolean;
   currentUser: CurrentUser;
   session: UserSession | null;
+  mfaPending: boolean;
+  preAuthToken: string | null;
   completeAuth: (user: CurrentUser, session: UserSession, bootstrap: BackendBootstrap, notice?: string) => void;
   logout: () => void;
   deleteAccount: () => void;
+  setMfaPending: (pending: boolean) => void;
+  setPreAuthToken: (token: string | null) => void;
 }
 
 export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, get) => ({
   isAuthenticated: false,
   currentUser: ownerUser,
   session: null,
+  mfaPending: false,
+  preAuthToken: null,
 
   completeAuth: (user, session, bootstrap, notice) => {
     get().hydrateFromBackend(bootstrap);
@@ -45,6 +52,8 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
       isAuthenticated: true,
       currentUser: user,
       session,
+      mfaPending: false,
+      preAuthToken: null,
       lastNotice: notice ?? null,
       backendStatus: 'online',
       backendMessage: '',
@@ -52,18 +61,16 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
   },
 
   logout: () => {
-    // Fire-and-forget backend request — local cleanup is synchronous
-    logoutFromBackend().catch(() => {
-      // Backend may be unreachable; local logout is already complete
-    });
+    logoutFromBackend().catch(() => {});
     set({
       isAuthenticated: false,
       currentUser: ownerUser,
       session: null,
+      mfaPending: false,
+      preAuthToken: null,
     });
     if (typeof window !== 'undefined') {
-      // Clear the persist storage so a subsequent page load doesn't rehydrate stale state
-      localStorage.removeItem('rhinopeak-saas-state-v2');
+      localStorage.removeItem('rhinokhata-saas-state-v2');
     }
   },
 
@@ -71,7 +78,13 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
     set({
       isAuthenticated: false,
       session: null,
+      mfaPending: false,
+      preAuthToken: null,
       lastNotice: 'Workspace data cleared.',
     });
   },
+
+  setMfaPending: (pending) => set({ mfaPending: pending }),
+
+  setPreAuthToken: (token) => set({ preAuthToken: token }),
 });

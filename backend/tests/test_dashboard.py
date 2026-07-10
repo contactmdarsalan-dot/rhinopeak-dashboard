@@ -74,7 +74,7 @@ class TestBootstrap:
             {
                 "businessName": f"Fresh Workspace {suffix}",
                 "name": "Fresh Owner",
-                "email": f"fresh_{suffix}@rhinopeak.test",
+                "email": f"fresh_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",

@@ -33,7 +33,7 @@ def iso_now() -> str:
 
 def get_client() -> MongoClient:
     uri = os.environ.get(
-        "RHINOPEAK_MONGO_URI",
+        "RHINOKHATA_MONGO_URI",
         os.environ.get("MONGO_URI", "mongodb://localhost:27017"),
     )
     client = MongoClient(uri, serverSelectionTimeoutMS=5000)
@@ -386,11 +386,11 @@ def main():
     dry_run = args.dry_run
 
     print("=" * 64)
-    print("  RhinoPeak: ORM → Native MongoDB Migration")
+    print("  RhinoKhata: ORM → Native MongoDB Migration")
     print("=" * 64)
 
     client = get_client()
-    db_name = os.environ.get("RHINOPEAK_MONGO_DB_NAME", os.environ.get("RHINOPEAK_DB", "rhinopeak_dashboard"))
+    db_name = os.environ.get("RHINOKHATA_MONGO_DB_NAME", os.environ.get("RHINOKHATA_DB", "rhinokhata_dashboard"))
     db = client[db_name]
 
     print(f"\nDatabase: {db_name}")

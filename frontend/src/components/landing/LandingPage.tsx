@@ -12,6 +12,7 @@ import { ManufacturingFeaturesSection } from './ManufacturingFeaturesSection';
 import { FAQSection } from './FAQSection';
 import { PricingSection } from './PricingSection';
 import { CTASection } from './CTASection';
+import { DownloadAppsSection } from './DownloadAppsSection';
 import { Footer } from './Footer';
 
 const features = [
@@ -91,6 +92,7 @@ export function LandingPage() {
       <div id="pricing">
         <PricingSection />
       </div>
+      <DownloadAppsSection />
       <CTASection />
       <Footer className="!pt-64" />
     </div>

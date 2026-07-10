@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Rhinopeak Mobile</string>
+	<string>RhinoKhata</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>rhinopeak_mobile</string>
+	<string>rhinokhata_mobile</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -28,21 +28,21 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.rhinopeak.mobile</string>
+			<string>com.rhinokhata.mobile</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>rhinopeak</string>
+				<string>rhinokhata</string>
 			</array>
 		</dict>
 	</array>
 	<key>NSUserNotificationUsageDescription</key>
-	<string>RhinoPeak sends business alerts such as low stock, payment reminders, and sync updates.</string>
+	<string>RhinoKhata sends business alerts such as low stock, payment reminders, and sync updates.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>RhinoPeak uses the camera to scan bills and receipts.</string>
+	<string>RhinoKhata uses the camera to scan bills and receipts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>RhinoPeak imports receipt images from your photo library.</string>
+	<string>RhinoKhata imports receipt images from your photo library.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>RhinoPeak uses Face ID to protect access to sensitive business data.</string>
+	<string>RhinoKhata uses Face ID to protect access to sensitive business data.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -1,8 +1,8 @@
 [run]
 source =
-    apps.rhinopeak.controllers
-    apps.rhinopeak.domain
-    apps.rhinopeak.services
+    apps.rhinokhata.controllers
+    apps.rhinokhata.domain
+    apps.rhinokhata.services
 omit =
     */tests/*
     */scratch/*

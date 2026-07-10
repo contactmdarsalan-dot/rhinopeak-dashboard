@@ -1,0 +1,233 @@
+industry: Automobile
+slug: automobile
+icon: Car
+color: "#F97316"
+description: Automobile dealers, showrooms, spare parts sellers, and vehicle service centers
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - purchases
+  - customers
+  - suppliers
+  - vehicles
+  - service
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - vehicles
+  - sales
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - parts
+  - service
+  - job_cards
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - hr
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: vehicle_stock
+      title: Vehicle Stock
+      size: small
+    - component: pending_service
+      title: Pending Service Jobs
+      size: small
+    - component: today_sales
+      title: Today's Sales
+      size: small
+    - component: low_stock
+      title: Parts Low Stock
+      size: small
+    - component: sales_trend
+      title: Sales Trend
+      size: medium
+    - component: service_revenue
+      title: Service Revenue
+      size: medium
+
+roles:
+  - name: Salesperson
+    description: Vehicle sales, customer inquiries, test drives
+    permissions:
+      - dashboard.view
+      - vehicles.view
+      - vehicles.manage
+      - sales.view
+      - sales.create
+      - customers.view
+      - customers.manage
+  - name: Service Technician
+    description: Vehicle service, repairs, job card management
+    permissions:
+      - dashboard.view
+      - service.view
+      - service.manage
+      - job_cards.view
+      - job_cards.manage
+      - inventory.view
+      - parts.view
+  - name: Parts Manager
+    description: Spare parts inventory, supplier management
+    permissions:
+      - dashboard.view
+      - inventory.view
+      - inventory.manage
+      - parts.view
+      - parts.manage
+      - suppliers.view
+      - purchases.view
+      - purchases.manage
+  - name: Showroom Manager
+    description: Full showroom and service center management
+    permissions:
+      - dashboard.view
+      - vehicles.view
+      - vehicles.manage
+      - sales.view
+      - sales.create
+      - sales.update
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - service.view
+      - service.manage
+      - job_cards.view
+      - job_cards.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - settings.manage
+
+workflows:
+  - key: vehicle_sale
+    name: Vehicle Sale
+    description: Vehicle sales process from inquiry to delivery
+    steps:
+      - name: Customer Inquiry
+        action: capture_inquiry
+        fields: [customer_name, contact, vehicle_interest]
+      - name: Test Drive
+        action: schedule_test_drive
+        fields: [customer_id, vehicle_id, date]
+      - name: Negotiate
+        action: create_quote
+        fields: [customer_id, vehicle_id, price, trade_in]
+      - name: Process Payment
+        action: process_sale
+        fields: [customer_id, vehicle_id, amount, method]
+      - name: Registration
+        action: handle_registration
+        fields: [sale_id, documents, plate_number]
+      - name: Delivery
+        action: deliver_vehicle
+        fields: [sale_id, delivery_notes, handover]
+  - key: service_job
+    name: Service Job
+    description: Vehicle service and repair workflow
+    steps:
+      - name: Vehicle Check-in
+        action: create_job_card
+        fields: [customer_id, vehicle, complaint, mileage]
+      - name: Inspection
+        action: inspect_vehicle
+        fields: [job_card_id, findings, estimated_cost]
+      - name: Customer Approval
+        action: get_approval
+        fields: [job_card_id, estimate, customer_signature]
+      - name: Parts Required
+        action: check_parts
+        fields: [job_card_id, parts_needed, availability]
+      - name: Repair
+        action: perform_service
+        fields: [job_card_id, technician, hours, parts_used]
+      - name: Quality Check & Delivery
+        action: complete_job
+        fields: [job_card_id, qc_checklist, final_amount]
+
+inventory_categories:
+  - Vehicles
+  - Engine Parts
+  - Body Parts
+  - Electrical Parts
+  - Oils & Lubricants
+  - Tires & Wheels
+  - Batteries
+  - Accessories
+  - Tools & Equipment
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: service_reminder
+    priority: 2
+  - slug: parts_catalog
+    priority: 3
+  - slug: whatsapp
+    priority: 4
+  - slug: loyalty
+    priority: 5
+  - slug: analytics
+    priority: 6
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: AUTO-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: sales_report
+    name: Sales Report
+    type: daily
+  - key: service_report
+    name: Service Report
+    type: daily
+  - key: parts_inventory
+    name: Parts Inventory
+    type: weekly
+  - key: technician_performance
+    name: Technician Performance
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Vehicle Inventory
+  - Spare Parts Management
+  - Service Job Cards
+  - Sales Management
+  - Customer Management
+  - Service Reminders

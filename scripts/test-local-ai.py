@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RhinoPeak Dashboard - Local AI Connectivity and Integration Test
+RhinoKhata Dashboard - Local AI Connectivity and Integration Test
 Run this script to verify that your local Ollama instance (e.g. running on Google Colab via tunnel)
 is accessible and correctly processing NLU intent and OCR structuring.
 """
@@ -12,7 +12,7 @@ import urllib.request
 
 def main():
     print("=" * 60)
-    print("RhinoPeak Local AI Integration Test")
+    print("RhinoKhata Local AI Integration Test")
     print("=" * 60)
 
     # 1. Read configuration

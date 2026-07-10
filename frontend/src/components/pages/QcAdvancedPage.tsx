@@ -33,7 +33,7 @@ export function QcAdvancedPage() {
     } catch {} finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { loadData(); }, [page]);
 
   const filtered = useMemo(() => {

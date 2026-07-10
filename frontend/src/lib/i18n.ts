@@ -16,6 +16,8 @@ export type TranslationKey =
   | 'nav.cashBank'
   | 'nav.accounting'
   | 'nav.documents'
+  | 'nav.pos'
+  | 'nav.notifications'
   | 'nav.reminders'
   | 'nav.reports'
   | 'nav.team'
@@ -28,6 +30,7 @@ export type TranslationKey =
   | 'nav.auditTrail'
   | 'nav.invoicing'
   | 'nav.aiChat'
+  | 'nav.advisor'
   | 'nav.guide'
   | 'nav.manufacturing'
   | 'nav.wms'
@@ -385,6 +388,7 @@ export type TranslationKey =
   | 'nav.oeeKpi'
   | 'nav.standardCostCards'
   | 'nav.ird-compliance'
+  | 'nav.pluginsMarketplace'
   | 'nav.search';
 
 const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
@@ -404,6 +408,8 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.cashBank': 'Cash & Bank',
     'nav.accounting': 'Accounting',
     'nav.documents': 'Documents',
+    'nav.pos': 'POS',
+    'nav.notifications': 'Notifications',
     'nav.reminders': 'Reminders',
     'nav.reports': 'Reports',
     'nav.team': 'Team & Roles',
@@ -432,6 +438,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.grns': 'Goods Received',
     'nav.gdns': 'Goods Dispatch',
     'nav.aiChat': 'AI Chat',
+    'nav.advisor': 'AI Advisor',
     'nav.payroll': 'Payroll',
     'nav.collapse': 'Collapse',
     'nav.costing-engine': 'Costing Engine',
@@ -454,6 +461,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.oeeKpi': 'OEE / KPI',
     'nav.standardCostCards': 'Standard Cost Cards',
     'nav.ird-compliance': 'IRD Compliance',
+    'nav.pluginsMarketplace': 'Plugins Marketplace',
     'nav.search': 'Search nav…',
     'topbar.noWorkspace': 'No workspace',
     'topbar.search': 'Search modules...',
@@ -790,6 +798,8 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.cashBank': 'नगद र बैंक',
     'nav.accounting': 'लेखा',
     'nav.documents': 'कागजात',
+    'nav.pos': 'POS (बिक्री काउन्टर)',
+    'nav.notifications': 'सूचनाहरू',
     'nav.reminders': 'रिमाइन्डर',
     'nav.reports': 'रिपोर्ट',
     'nav.team': 'टोली र भूमिका',
@@ -818,6 +828,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.grns': 'सामान प्राप्ति',
     'nav.gdns': 'सामान पठाइ',
     'nav.aiChat': 'AI च्याट',
+    'nav.advisor': 'AI सल्लाहकार',
     'nav.payroll': 'पेरोल',
     'nav.collapse': 'खुम्च्याउनुहोस्',
     'nav.costing-engine': 'लागत इन्जिन',
@@ -840,6 +851,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'nav.oeeKpi': 'OEE / KPI',
     'nav.standardCostCards': 'मानक लागत कार्ड',
     'nav.ird-compliance': 'IRD अनुपालन',
+    'nav.pluginsMarketplace': 'प्लगइन बजार',
     'nav.search': 'नेभ खोज्नुहोस्…',
     'topbar.noWorkspace': 'कार्यस्थल छैन',
     'topbar.search': 'मोड्युल खोज्नुहोस्...',
@@ -2062,7 +2074,7 @@ const uiTextNepali: Record<string, string> = {
   'OEE & KPI Dashboard': 'OEE र KPI ड्यासबोर्ड',
   'Overall Equipment Effectiveness, yield tracking, downtime analysis, and production KPIs.': 'समग्र उपकरण प्रभावकारिता, उपज ट्र्याकिङ, डाउनटाइम विश्लेषण र उत्पादन KPI।',
   'What is Manufacturing ERP?': 'उत्पादन ERP भनेको के हो?',
-  'This module extends RhinoPeak with full manufacturing capabilities.': 'यो मोड्युलले RhinoPeak लाई पूर्ण उत्पादन क्षमताहरू प्रदान गर्दछ।',
+  'This module extends RhinoKhata with full manufacturing capabilities.': 'यो मोड्युलले RhinoKhata लाई पूर्ण उत्पादन क्षमताहरू प्रदान गर्दछ।',
   'New Cost Card': 'नयाँ लागत कार्ड',
   'Total Std Cost': 'कुल मानक लागत',
   'Total PPV (Abs)': 'कुल PPV (निरपेक्ष)',

@@ -110,7 +110,7 @@
 | Auth | JWT RS256 with 15-min access + 7-day refresh token rotation |
 | Rate Limiting | 120 req/min general API, 10 req/5min auth endpoints |
 | API URL | `http://localhost:8010/api` |
-| Test DB Pattern | `test_rhinopeak_<timestamp>` (isolated per CI run) |
+| Test DB Pattern | `test_RhinoKhata_<timestamp>` (isolated per CI run) |
 | Docker | `docker-compose up` with MongoDB + backend service |
 
 ### Frontend Environment
@@ -128,7 +128,7 @@
 
 - Seed scripts in `scripts/seed_test_db.py` create baseline workspaces, users, roles, and settings.
 - Each test class drops and recreates MongoDB indexes in `setUp()`.
-- No test writes to the production `rhinopeak_dashboard` database.
+- No test writes to the production `RhinoKhata_dashboard` database.
 - QA test tenants can be cleaned up by email prefix via dedicated management command.
 
 ---
@@ -167,7 +167,7 @@
 | MongoDB connection flakiness in CI | Tests fail with false positives | Medium | Retry logic with exponential backoff; verify connectivity before test run |
 | Test database cleanup failure | DB disk exhaustion / cross-contamination | Low | Auto-drop at test teardown; schedule nightly cleanup cron for orphaned DBs |
 | JWT expiry during test runs | Auth failures mid-suite | Low | Use 1-hour test access tokens; refresh within test lifecycle before calls |
-| Rate limiting in CI | API 429 errors interrupting test flow | High | Disable rate limiter in test settings via `RHINOPEAK_DISABLE_RATE_LIMIT=1` |
+| Rate limiting in CI | API 429 errors interrupting test flow | High | Disable rate limiter in test settings via `RhinoKhata_DISABLE_RATE_LIMIT=1` |
 | Flaky frontend tests (Playwright) | CI pipeline instability | Medium | Retry failed tests 2×; tag flaky tests; separate smoke suite from full E2E |
 | Test data leakage between scenarios | Assertion pollution | Medium | Isolated database per test run; unique email/name suffixes per test |
 | Timezone-dependent assertions | Test failures at boundary hours (NPT = UTC+5:45) | Low | All test assertions use UTC internally; convert to NPT only in presentation-layer tests |
@@ -234,7 +234,7 @@ New → Assigned → In Progress → Fixed → Retest → Verified → Closed
 | Test File | Tests | Status | Runtime | Notes |
 | --- | --- | --- | --- | --- |
 | `backend/apps/rhinopeak/tests/test_api.py` | 8 | ✅ All passing | ~50 s | Covers auth lifecycle, RBAC, tenant workflows, platform owner CRUD |
-| Full backend suite (all apps) | 87+ | ⚠️ 4 module files | ~600 s+ timeout | Needs optimization; modules outside `rhinopeak` may have incomplete coverage |
+| Full backend suite (all apps) | 87+ | ⚠️ 4 module files | ~600 s+ timeout | Needs optimization; modules outside `RhinoKhata` may have incomplete coverage |
 | Test DB | MongoDB | Dynamic per run | N/A | Auto-dropped after suite |
 
 ### Test Class Breakdown

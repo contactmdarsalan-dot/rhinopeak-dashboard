@@ -1,8 +1,8 @@
-# RhinoPeak Dashboard - UI/UX Audit & Action Plan (2026 Standards)
+# RhinoKhata Dashboard - UI/UX Audit & Action Plan (2026 Standards)
 
 ## Overview
 
-This document provides a comprehensive UI/UX audit of the RhinoPeak Dashboard web and mobile applications, evaluating them against modern (2026) design standards. The audit focuses on identifying areas for improvement in layout, typography, color palette, interactive elements, and overall user experience. It also serves as a step-by-step task list for implementing these improvements.
+This document provides a comprehensive UI/UX audit of the RhinoKhata Dashboard web and mobile applications, evaluating them against modern (2026) design standards. The audit focuses on identifying areas for improvement in layout, typography, color palette, interactive elements, and overall user experience. It also serves as a step-by-step task list for implementing these improvements.
 
 ## 1. Web Application (Next.js) Audit
 

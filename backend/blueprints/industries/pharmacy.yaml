@@ -1,0 +1,206 @@
+industry: Pharmacy
+slug: pharmacy
+icon: Pill
+color: "#10B981"
+description: Pharmacies, drugstores, and medical supply businesses
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - purchases
+  - customers
+  - suppliers
+  - expiry_management
+  - batch_tracking
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - pos
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - prescriptions
+  - batch_tracking
+  - expiry_alerts
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: expiring_medicines
+      title: Expiring Soon
+      size: small
+    - component: today_prescriptions
+      title: Today's Prescriptions
+      size: small
+    - component: low_stock
+      title: Low Stock Alerts
+      size: small
+    - component: today_sales
+      title: Today's Sales
+      size: small
+    - component: top_medicines
+      title: Top Medicines
+      size: medium
+    - component: expiry_calendar
+      title: Expiry Calendar
+      size: medium
+
+roles:
+  - name: Pharmacist
+    description: Medicine dispensing, prescription verification, patient counseling
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - customers.manage
+      - inventory.view
+      - inventory.manage
+      - prescriptions.view
+      - prescriptions.manage
+      - batch.view
+      - expiry.view
+      - reports.view
+  - name: Pharmacy Assistant
+    description: Sales, inventory, stock management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - inventory.view
+      - inventory.manage
+      - batch.view
+      - expiry.view
+  - name: Pharmacy Manager
+    description: Full operational and financial management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - prescriptions.view
+      - prescriptions.manage
+      - batch.view
+      - batch.manage
+      - expiry.view
+      - expiry.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: prescription_filling
+    name: Prescription Filling
+    description: Process a prescription from receipt to dispense
+    steps:
+      - name: Receive Prescription
+        action: scan_prescription
+        fields: [prescription_id, doctor_name, patient_name]
+      - name: Verify Medicines
+        action: check_inventory
+        fields: [medicine_names, quantities]
+      - name: Check Interactions
+        action: drug_interaction_check
+        fields: [medicine_list, patient_profile]
+      - name: Dispense
+        action: create_sale
+        fields: [items, quantities, instructions]
+      - name: Counsel Patient
+        action: mark_complete
+        fields: [notes, follow_up_date]
+
+inventory_categories:
+  - Prescription Medicines
+  - OTC Products
+  - Medical Supplies
+  - Baby Care
+  - Personal Care
+  - Vitamins & Supplements
+  - Surgical Items
+  - Diagnostics
+
+recommended_plugins:
+  - slug: prescription_ai
+    priority: 1
+  - slug: supplier_portal
+    priority: 2
+  - slug: crm
+    priority: 3
+  - slug: medicine_forecast
+    priority: 4
+  - slug: barcode_scanner
+    priority: 5
+  - slug: sms_reminder
+    priority: 6
+  - slug: drug_interaction
+    priority: 7
+  - slug: narcotics_register
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: PHM-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: expiry_report
+    name: Expiry Report
+    type: weekly
+  - key: prescription_summary
+    name: Prescription Summary
+    type: daily
+  - key: sales_by_category
+    name: Sales by Category
+    type: weekly
+  - key: low_stock_report
+    name: Low Stock Report
+    type: daily
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Medicine Inventory
+  - Expiry Date Tracking
+  - Batch & Lot Management
+  - Prescription Management
+  - Drug Interaction Checker
+  - Narcotics Register

@@ -3,7 +3,7 @@ from __future__ import annotations
 import mongomock
 import pytest
 
-from apps.rhinopeak.data import mongo as data_mongo
+from apps.rhinokhata.data import mongo as data_mongo
 
 
 @pytest.fixture(scope="session", autouse=True)

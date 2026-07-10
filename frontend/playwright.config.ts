@@ -56,11 +56,11 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
       env: {
-        RHINOPEAK_SECRET_KEY: 'playwright-secret-key-for-local-e2e-1234567890',
-        RHINOPEAK_DEBUG: '1',
-        RHINOPEAK_PRODUCTION: '0',
-        RHINOPEAK_LOG_LEVEL: 'WARNING',
-        RHINOPEAK_LOG_FORMAT: 'text',
+        RHINOKHATA_SECRET_KEY: 'playwright-secret-key-for-local-e2e-1234567890',
+        RHINOKHATA_DEBUG: '1',
+        RHINOKHATA_PRODUCTION: '0',
+        RHINOKHATA_LOG_LEVEL: 'WARNING',
+        RHINOKHATA_LOG_FORMAT: 'text',
       },
     },
     {

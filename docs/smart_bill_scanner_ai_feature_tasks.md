@@ -1,16 +1,16 @@
-# RhinoPeak Smart Bill Scanner And AI Document Intelligence Roadmap
+# RhinoKhata Smart Bill Scanner And AI Document Intelligence Roadmap
 
 Date: May 22, 2026  
-Product direction: RhinoPeak Intelligence Platform  
+Product direction: RhinoKhata Intelligence Platform  
 Primary feature: Smart Bill Scanner  
 Target users: shop owners, restaurants, tourism businesses, accountants, inventory staff  
 Core promise: Turn paper bills into organized digital records instantly.
 
 ## Strategic Direction
 
-RhinoPeak should evolve from a simple dashboard into an AI-powered business operating system. The strongest near-term AI module is document intelligence: scan bills, extract structured data, create clean records, and generate professional PDFs.
+RhinoKhata should evolve from a simple dashboard into an AI-powered business operating system. The strongest near-term AI module is document intelligence: scan bills, extract structured data, create clean records, and generate professional PDFs.
 
-The important lesson from transformer/GPT architecture is not that RhinoPeak should train a GPT from scratch. The useful lesson is that GPT-style systems are prediction engines. For RhinoPeak, the prediction task is structured generation:
+The important lesson from transformer/GPT architecture is not that RhinoKhata should train a GPT from scratch. The useful lesson is that GPT-style systems are prediction engines. For RhinoKhata, the prediction task is structured generation:
 
 Raw OCR text:
 
@@ -403,8 +403,8 @@ The current `GPTLanguageModel` is a local character-level PyTorch transformer th
 
 ## Final Product Positioning
 
-RhinoPeak should not market this as an AI OCR feature. The better message is:
+RhinoKhata should not market this as an AI OCR feature. The better message is:
 
 > Turn paper bills into organized digital records instantly.
 
-This positions RhinoPeak as an AI-powered business operating system for emerging markets, with document intelligence as the first strong wedge.
+This positions RhinoKhata as an AI-powered business operating system for emerging markets, with document intelligence as the first strong wedge.

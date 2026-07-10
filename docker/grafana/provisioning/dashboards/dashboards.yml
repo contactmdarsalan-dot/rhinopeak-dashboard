@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: RhinoPeak
+  - name: RhinoKhata
     orgId: 1
-    folder: RhinoPeak
+    folder: RhinoKhata
     type: file
     disableDeletion: false
     updateIntervalSeconds: 30

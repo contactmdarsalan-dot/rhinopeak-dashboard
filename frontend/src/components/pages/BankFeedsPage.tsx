@@ -37,7 +37,7 @@ export function BankFeedsPage() {
     } catch {} finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { loadData(); }, []);
 
   const handleSave = async (e: FormEvent) => {

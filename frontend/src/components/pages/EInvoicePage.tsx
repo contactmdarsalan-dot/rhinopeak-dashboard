@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { FileText, Send, TrendingUp, Globe } from 'lucide-react';
-import { Button, Field, Modal, controlStyle } from '@/components/ui/Primitives';
+import { ChevronDown, ChevronUp, FileText, RefreshCw, RotateCcw, Send, TrendingUp, Globe, Filter } from 'lucide-react';
+import { Badge, Button, Field, Modal, Panel, controlStyle } from '@/components/ui/Primitives';
 import { Button as UIButton } from '@/components/ui/button';
 import { uiText } from '@/lib/i18n';
 import { useAppStore } from '@/lib/store';
@@ -20,6 +20,9 @@ export function EInvoicePage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [forexValuations, setForexValuations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [jurisdictionFilter, setJurisdictionFilter] = useState('All');
 
   const loadLogs = async () => {
     setLoading(true);
@@ -40,7 +43,7 @@ export function EInvoicePage() {
   };
 
   useEffect(() => {
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
     if (tab === 'einvoice') loadLogs();
     else loadForex();
   }, [tab]);
@@ -52,6 +55,13 @@ export function EInvoicePage() {
     } catch {}
   };
 
+  const handleRetry = async (l: EInvoiceLog) => {
+    try {
+      await queueEInvoiceInBackend(l.referenceType, l.referenceId, l.jurisdiction);
+      loadLogs();
+    } catch {}
+  };
+
   const handleDispatch = async (id: string) => { try { await markEInvoiceDispatchedInBackend(id); loadLogs(); } catch {} };
   const handleFail = async (id: string) => { try { await markEInvoiceFailedInBackend(id); loadLogs(); } catch {} };
   const handleCalcForex = async () => { try { await calculateUnrealizedForexInBackend(); loadForex(); } catch {} };
@@ -59,6 +69,18 @@ export function EInvoicePage() {
   const statusColors: Record<string, string> = {
     Queued: 'var(--warning)', Dispatched: 'var(--success)', Failed: 'var(--danger)',
   };
+
+  const filteredLogs = useMemo(() => {
+    let result = logs;
+    if (statusFilter !== 'All') result = result.filter(l => l.status === statusFilter);
+    if (jurisdictionFilter !== 'All') result = result.filter(l => l.jurisdiction === jurisdictionFilter);
+    return result;
+  }, [logs, statusFilter, jurisdictionFilter]);
+
+  const jurisdictions = useMemo(() => {
+    const s = new Set(logs.map(l => l.jurisdiction));
+    return ['All', ...Array.from(s)];
+  }, [logs]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: sp['2xl'] }}>
@@ -72,37 +94,79 @@ export function EInvoicePage() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: sp.md }}>
+      <div style={{ display: 'flex', gap: sp.md, flexWrap: 'wrap', alignItems: 'center' }}>
         <UIButton variant={tab === 'einvoice' ? 'default' : 'outline'} size="sm" onClick={() => setTab('einvoice')}>E-Invoices</UIButton>
         <UIButton variant={tab === 'forex' ? 'default' : 'outline'} size="sm" onClick={() => setTab('forex')}>Forex</UIButton>
+        {tab === 'einvoice' && (
+          <>
+            <Filter size={14} style={{ color: 'var(--text-muted)', marginLeft: sp.md }} />
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
+              style={{ ...controlStyle, padding: `${sp.xs}px ${sp.sm}px`, fontSize: fs.sm }}>
+              <option value="All">All Status</option>
+              <option value="Queued">Queued</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Failed">Failed</option>
+            </select>
+            <select value={jurisdictionFilter} onChange={e => setJurisdictionFilter(e.target.value)}
+              style={{ ...controlStyle, padding: `${sp.xs}px ${sp.sm}px`, fontSize: fs.sm }}>
+              {jurisdictions.map(j => <option key={j} value={j}>{j === 'All' ? 'All Jurisdictions' : j}</option>)}
+            </select>
+            <UIButton size="sm" variant="ghost" onClick={loadLogs}><RefreshCw size={12} /></UIButton>
+          </>
+        )}
       </div>
 
       {tab === 'einvoice' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: sp.md }}>
           {loading && <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>Loading invoices...</div>}
-          {!loading && logs.length === 0 && (
+          {!loading && filteredLogs.length === 0 && (
             <div style={{ textAlign: 'center', padding: sp['3xl'], color: 'var(--text-muted)' }}>
-              No e-invoice logs found. Queue an invoice to get started.
+              {logs.length === 0 ? 'No e-invoice logs found. Queue an invoice to get started.' : 'No logs match the selected filters.'}
             </div>
           )}
-          {logs.map(l => (
+          {filteredLogs.map(l => (
             <div key={l.id} style={{ padding: sp.xl, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: br.lg }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: sp.md }}>
-                <div>
-                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{l.referenceId} ({l.jurisdiction})</div>
-                  <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', marginTop: sp.xs }}>Type: {l.referenceType} | Format: {l.format}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>
+                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{l.referenceId}</span>
+                    <Badge tone={l.status === 'Failed' ? 'danger' : l.status === 'Dispatched' ? 'success' : 'warning'}>{l.status}</Badge>
+                    <span style={{ fontSize: fs.xs, color: 'var(--text-muted)' }}>({l.jurisdiction})</span>
+                  </div>
+                  <div style={{ fontSize: fs.sm, color: 'var(--text-muted)', marginTop: sp.xs }}>
+                    Type: {l.referenceType} | Format: {l.format} | {new Date(l.createdAt).toLocaleString()}
+                  </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: sp.sm }}>
-                  <span style={{ padding: `${sp.xs}px ${sp.sm}px`, borderRadius: br.sm, fontSize: fs.xs, fontWeight: 600,
-                    background: `color-mix(in srgb, ${statusColors[l.status] || 'var(--text-muted)'} 15%, transparent)`,
-                    color: statusColors[l.status] || 'var(--text-muted)' }}>{l.status}</span>
                   {l.status === 'Queued' && (
                     <><UIButton size="sm" onClick={() => handleDispatch(l.id)}><Send size={12} /></UIButton>
                     <UIButton size="sm" variant="outline" onClick={() => handleFail(l.id)}>Fail</UIButton></>
                   )}
+                  {l.status === 'Failed' && (
+                    <UIButton size="sm" variant="outline" onClick={() => handleRetry(l)}><RotateCcw size={12} /> Retry</UIButton>
+                  )}
+                  <UIButton size="sm" variant="ghost" onClick={() => setExpandedId(expandedId === l.id ? null : l.id)}>
+                    {expandedId === l.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                  </UIButton>
                 </div>
               </div>
               {l.errorMessage && <div style={{ fontSize: fs.xs, color: 'var(--danger)', marginTop: sp.xs }}>{l.errorMessage}</div>}
+              {expandedId === l.id && (
+                <div style={{ marginTop: sp.md, display: 'flex', flexDirection: 'column', gap: sp.sm }}>
+                  <div style={{ fontSize: fs.xs, fontWeight: 600, color: 'var(--text-muted)' }}>Payload:</div>
+                  <pre style={{ fontSize: fs.xs, background: 'var(--bg-muted)', padding: sp.md, borderRadius: br.md, overflow: 'auto', maxHeight: 200, whiteSpace: 'pre-wrap' }}>
+                    {JSON.stringify(l.payload, null, 2)}
+                  </pre>
+                  {l.gatewayResponse && (
+                    <>
+                      <div style={{ fontSize: fs.xs, fontWeight: 600, color: 'var(--text-muted)', marginTop: sp.sm }}>Gateway Response:</div>
+                      <pre style={{ fontSize: fs.xs, background: 'var(--bg-muted)', padding: sp.md, borderRadius: br.md, overflow: 'auto', maxHeight: 200, whiteSpace: 'pre-wrap' }}>
+                        {l.gatewayResponse}
+                      </pre>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>

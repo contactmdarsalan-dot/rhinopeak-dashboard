@@ -104,7 +104,7 @@ def require_permission(user, permission):
 
 ```python
 from rest_framework.permissions import BasePermission
-from apps.rhinopeak.permissions import require_permission
+from apps.rhinokhata.permissions import require_permission
 
 class HasPermission(BasePermission):
     def __init__(self, permission):

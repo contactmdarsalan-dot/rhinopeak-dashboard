@@ -22,6 +22,7 @@ class _AssistantChatSheetState extends ConsumerState<AssistantChatSheet> {
   bool _loading = false;
   Map<String, dynamic>? _pendingCommand;
   bool _voiceListening = false;
+  Timer? _voiceTimer;
 
   void _startVoiceAssistant() {
     setState(() {
@@ -37,7 +38,11 @@ class _AssistantChatSheetState extends ConsumerState<AssistantChatSheet> {
       _loading = true;
     });
 
-    Timer.periodic(const Duration(milliseconds: 30), (timer) {
+    _voiceTimer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       if (index < targetText.length) {
         _controller.text = targetText.substring(0, index + 1);
         _controller.selection = TextSelection.fromPosition(
@@ -47,6 +52,7 @@ class _AssistantChatSheetState extends ConsumerState<AssistantChatSheet> {
       } else {
         timer.cancel();
         Future.delayed(const Duration(milliseconds: 250), () {
+          if (!mounted) return;
           _sendMessage(targetText);
         });
       }
@@ -69,6 +75,7 @@ class _AssistantChatSheetState extends ConsumerState<AssistantChatSheet> {
 
   @override
   void dispose() {
+    _voiceTimer?.cancel();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();

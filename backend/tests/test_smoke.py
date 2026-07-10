@@ -62,7 +62,7 @@ class TestAuth:
             {
                 "businessName": f"Org {suffix}",
                 "name": "Test User",
-                "email": f"user_{suffix}@rhinopeak.test",
+                "email": f"user_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -136,7 +136,7 @@ class TestAuth:
 
     def test_register_duplicate_email(self, api_client):
         suffix = uuid.uuid4().hex[:8]
-        email = f"dup_{suffix}@rhinopeak.test"
+        email = f"dup_{suffix}@rhinokhata.test"
         payload = {
             "businessName": f"Dup Org {suffix}",
             "name": "Dup User",
@@ -165,7 +165,7 @@ class TestAuth:
             {
                 "businessName": f"Weak Org {suffix}",
                 "name": "Weak User",
-                "email": f"weak_{suffix}@rhinopeak.test",
+                "email": f"weak_{suffix}@rhinokhata.test",
                 "password": "Ab1!",
             },
             content_type="application/json",

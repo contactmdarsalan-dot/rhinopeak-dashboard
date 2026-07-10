@@ -39,13 +39,16 @@ export function Panel({
   children,
   style,
   className,
+  header,
 }: {
   children: ReactNode;
   style?: CSSProperties;
   className?: string;
+  header?: string;
 }) {
   return (
     <Card className={cn('shadow-[var(--shadow-soft)]', className)} style={style}>
+      {header && <PanelHeader title={header} />}
       <CardContent className="p-0! last:pb-0!">{children}</CardContent>
     </Card>
   );
@@ -56,10 +59,12 @@ export function PanelHeader({
   title,
   subtitle,
   action,
+  icon,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  icon?: ReactNode;
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
@@ -193,15 +198,18 @@ const toneClass: Record<string, string> = {
 export function Badge({
   children,
   tone = 'neutral',
+  style,
 }: {
   children: ReactNode;
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
+  style?: CSSProperties;
 }) {
   const language = useAppStore((state) => state.settings.language);
   return (
     <ShadcnBadge
       variant={toneMap[tone] ?? 'outline'}
       className={toneClass[tone] ?? ''}
+      style={style}
     >
       {translateNode(language, children)}
     </ShadcnBadge>

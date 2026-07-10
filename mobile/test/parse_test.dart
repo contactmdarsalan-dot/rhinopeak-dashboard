@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rhinopeak_mobile/shared/models/rhino_models.dart';
+import 'package:rhinokhata_mobile/shared/models/rhino_models.dart';
 
 /// Minimal valid bootstrap payload for testing.
 const _sampleBootstrapJson = '''

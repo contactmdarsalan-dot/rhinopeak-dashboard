@@ -1,0 +1,196 @@
+industry: E-commerce
+slug: ecommerce
+icon: ShoppingCart
+color: "#8B5CF6"
+description: Online stores, e-commerce businesses, and digital retailers
+
+core_modules:
+  - accounting
+  - inventory
+  - sales
+  - customers
+  - suppliers
+  - shipping
+  - orders
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - orders
+  - products
+  - customers
+  - suppliers
+  - inventory
+  - shipping
+  - returns
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_orders
+      title: Today's Orders
+      size: small
+    - component: revenue
+      title: Revenue
+      size: small
+    - component: pending_shipments
+      title: Pending Shipments
+      size: small
+    - component: abandoned_carts
+      title: Abandoned Carts
+      size: small
+    - component: sales_trend
+      title: Sales Trend
+      size: medium
+    - component: top_products
+      title: Top Products
+      size: medium
+
+roles:
+  - name: Customer Support
+    description: Order inquiries, returns, customer communication
+    permissions:
+      - dashboard.view
+      - orders.view
+      - customers.view
+      - customers.manage
+      - returns.view
+      - returns.manage
+      - shipping.view
+  - name: Fulfillment
+    description: Order processing, packing, shipping
+    permissions:
+      - dashboard.view
+      - orders.view
+      - orders.manage
+      - inventory.view
+      - inventory.manage
+      - shipping.view
+      - shipping.manage
+  - name: E-commerce Manager
+    description: Full online store management
+    permissions:
+      - dashboard.view
+      - orders.view
+      - orders.manage
+      - products.view
+      - products.manage
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - inventory.view
+      - inventory.manage
+      - shipping.view
+      - shipping.manage
+      - returns.view
+      - returns.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+
+workflows:
+  - key: order_fulfillment
+    name: Order Fulfillment
+    description: End-to-end online order processing
+    steps:
+      - name: Receive Order
+        action: confirm_order
+        fields: [order_id, payment_status]
+      - name: Pick Items
+        action: create_picking_list
+        fields: [order_id, items, quantities]
+      - name: Pack Order
+        action: mark_packed
+        fields: [order_id, package_weight, dimensions]
+      - name: Generate Label
+        action: create_shipping_label
+        fields: [order_id, carrier, address]
+      - name: Ship Order
+        action: mark_shipped
+        fields: [order_id, tracking_number]
+      - name: Confirm Delivery
+        action: mark_delivered
+        fields: [order_id, signature, date]
+
+inventory_categories:
+  - Electronics
+  - Clothing & Fashion
+  - Home & Living
+  - Beauty & Personal Care
+  - Books & Media
+  - Sports & Outdoors
+  - Toys & Games
+  - Food & Grocery
+
+recommended_plugins:
+  - slug: crm
+    priority: 1
+  - slug: email_marketing
+    priority: 2
+  - slug: whatsapp
+    priority: 3
+  - slug: loyalty
+    priority: 4
+  - slug: analytics
+    priority: 5
+  - slug: shipping_integration
+    priority: 6
+  - slug: payment_gateway
+    priority: 7
+  - slug: review_management
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: ECO-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: daily_orders
+    name: Daily Orders Report
+    type: daily
+  - key: sales_by_channel
+    name: Sales by Channel
+    type: weekly
+  - key: inventory_report
+    name: Inventory Report
+    type: weekly
+  - key: customer_acquisition
+    name: Customer Acquisition
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - Order Management
+  - Product Catalog
+  - Inventory Sync
+  - Shipping Integration
+  - Returns Management
+  - Payment Gateway

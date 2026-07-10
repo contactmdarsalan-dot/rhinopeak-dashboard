@@ -1,0 +1,77 @@
+  recordCreditNote: (saleId, amount, reason) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'sales.create')) {
+      set({ lastNotice: 'You need Create sales permission to issue credit notes.' });
+      return false;
+    }
+    const sale = state.sales.find((s) => s.id === saleId);
+    if (!sale || amount <= 0) return false;
+    const ratio = amount / Math.max(1, sale.amount);
+    const returnItems = sale.items.map((i) => ({
+      productId: i.productId,
+      qty: Math.round(i.quantity * ratio * 100) / 100,
+      costPrice: i.costPrice ?? 0,
+    }));
+    const entries = [
+      {
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Sale',
+        sourceId: saleId,
+        memo: `Credit Note: ${sale.invoiceNo ?? saleId} - ${reason} (${amount})`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-sales-return', accountName: 'Sales Returns', debit: amount, credit: 0 },
+          { accountId: 'acct-ar', accountName: 'Accounts Receivable', debit: 0, credit: amount },
+        ],
+      },
+    ];
+    const totalCOGS = returnItems.reduce((s, i) => s + i.qty * i.costPrice, 0);
+    if (totalCOGS > 0) {
+      entries.push({
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Sale',
+        sourceId: saleId,
+        memo: `COGS Reversal: Credit Note ${sale.invoiceNo ?? saleId}`,
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: totalCOGS, credit: 0 },
+          { accountId: 'acct-cogs', accountName: 'Cost of Sales', debit: 0, credit: totalCOGS },
+        ],
+      });
+    }
+    let inventory = state.inventory;
+    let inventoryMovements = state.inventoryMovements;
+    returnItems.forEach((ri) => {
+      if (ri.productId) {
+        inventory = inventory.map((p) =>
+          p.id === ri.productId
+            ? { ...p, stock: Math.max(0, p.stock + ri.qty), status: p.stock + ri.qty <= p.reorderLevel ? 'Low Stock' as const : p.stock + ri.qty <= 0 ? 'Out of Stock' as const : 'In Stock' as const }
+            : p
+        );
+        inventoryMovements = [{
+          id: makeId('MOV'),
+          productId: ri.productId,
+          productName: ri.productId,
+          delta: ri.qty,
+          reason: 'Return',
+          note: `Credit Note: ${sale.invoiceNo ?? saleId}`,
+          user: state.currentUser.name,
+          createdAt: nowStamp(),
+        }, ...inventoryMovements];
+      }
+    });
+    set((current) => ({
+      journalEntries: [...entries, ...current.journalEntries],
+      inventory,
+      inventoryMovements,
+      auditLogs: addAudit(current, 'Issued credit note', 'Sales', `${sale.invoiceNo ?? saleId}: ${amount} credited. Inventory returned.`, { amount, referenceNo: sale.invoiceNo, entityType: 'Sale', entityId: saleId }),
+      lastNotice: `Credit note issued. Inventory returned.`,
+    }));
+    return true;
+  },

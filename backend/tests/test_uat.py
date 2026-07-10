@@ -20,7 +20,7 @@ def _auth_header(token: str) -> dict:
 def _register(suffix: str | None = None) -> dict:
     if suffix is None:
         suffix = uuid.uuid4().hex[:8]
-    email = f"uat_{suffix}@rhinopeak.test"
+    email = f"uat_{suffix}@rhinokhata.test"
     r = client.post(
         f"{_BASE}/auth/register",
         {"businessName": f"UAT Org {suffix}", "name": "UAT Owner",
@@ -336,7 +336,7 @@ class TestFlowPartyTypeChange:
 class TestFlowPlatformAdmin:
     def test_flow_platform_admin(self):
         suffix = uuid.uuid4().hex[:8]
-        email = f"platadmin_{suffix}@rhinopeak.test"
+        email = f"platadmin_{suffix}@rhinokhata.test"
         r = client.post(
             f"{_BASE}/platform/auth/setup-owner",
             {"setupToken": "test-setup-token", "name": "Platform Admin",
@@ -373,7 +373,7 @@ class TestFlowSchemaAudit:
 class TestFlowFullAuthLifecycle:
     def test_flow_full_auth_lifecycle(self):
         suffix = uuid.uuid4().hex[:8]
-        email = f"lifecycle_{suffix}@rhinopeak.test"
+        email = f"lifecycle_{suffix}@rhinokhata.test"
         r = client.post(
             f"{_BASE}/auth/register",
             {"businessName": f"Lifecycle {suffix}", "name": "Cycle",
@@ -438,15 +438,15 @@ class TestFlowCustomRolePermissions:
         assert r.status_code in (200, 201)
         role = r.json().get("role", r.json())
         role_id = role.get("id") if isinstance(role, dict) else None
-        invited_email = f"viewonly_{suffix}@rhinopeak.test"
+        invited_email = f"viewonly_{suffix}@rhinokhata.test"
         r2 = client.post(
             f"{_BASE}/users/invite",
             {"email": invited_email, "name": "View Only", "role": f"View Only {suffix}"},
             content_type="application/json", **_auth_header(owner_token),
         )
         if r2.status_code in (200, 201):
-            from apps.rhinopeak.domain.security import hash_password
-            from apps.rhinopeak.data.mongo import collection
+            from apps.rhinokhata.domain.security import hash_password
+            from apps.rhinokhata.data.mongo import collection
             invited_id = f"usr-view-{suffix}"
             salt, digest = hash_password("QaPass12345!")
             collection("users").update_one(

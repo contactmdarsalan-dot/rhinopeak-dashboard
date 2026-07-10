@@ -2221,7 +2221,7 @@ function AdvancedTab() {
     finally { setLoading(false); }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { load(activeSub); }, [activeSub, load]);
 
   const subs = [

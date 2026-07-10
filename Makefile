@@ -45,7 +45,7 @@ test-regression: ## Run full regression suite
 # ── Existing app tests ────────────────────────────────────────────────────────
 
 test-app: ## Run existing app test suite
-	cd $(BACKEND_DIR) && python manage.py test apps.rhinopeak.tests --verbosity=2
+	cd $(BACKEND_DIR) && python manage.py test apps.rhinokhata.tests --verbosity=2
 
 test-all: test test-app ## Run both pytest and Django test suites
 

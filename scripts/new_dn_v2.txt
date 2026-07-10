@@ -1,0 +1,77 @@
+  recordDebitNote: (purchaseId, amount, reason) => {
+    const state = get();
+    if (!roleCan(state.roleDefinitions, state.currentUser.role, 'purchases.manage')) {
+      set({ lastNotice: 'You need Manage purchases permission to issue debit notes.' });
+      return false;
+    }
+    const purchase = state.purchases.find((p) => p.id === purchaseId);
+    if (!purchase || amount <= 0) return false;
+    const ratio = amount / Math.max(1, purchase.amount);
+    const returnItems = purchase.items.map((i) => ({
+      productId: i.productId,
+      qty: Math.round(i.quantity * ratio * 100) / 100,
+      costPrice: i.unitCost,
+    }));
+    const entries = [
+      {
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Purchase',
+        sourceId: purchaseId,
+        memo: 'Debit Note: ' + (purchase.billNo ?? purchaseId) + ' - ' + reason + ' (' + amount + ')',
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-ap', accountName: 'Accounts Payable', debit: amount, credit: 0 },
+          { accountId: 'acct-purchase-return', accountName: 'Purchase Returns', debit: 0, credit: amount },
+        ],
+      },
+    ];
+    const totalCOGS = returnItems.reduce((s, i) => s + i.qty * i.costPrice, 0);
+    if (totalCOGS > 0) {
+      entries.push({
+        id: makeId('JRN'),
+        date: today(),
+        source: 'Purchase',
+        sourceId: purchaseId,
+        memo: 'Inventory Return: Debit Note ' + (purchase.billNo ?? purchaseId) + ' (' + totalCOGS + ')',
+        locked: false,
+        createdBy: state.currentUser.name,
+        createdAt: nowStamp(),
+        lines: [
+          { accountId: 'acct-purchase-return', accountName: 'Purchase Returns', debit: totalCOGS, credit: 0 },
+          { accountId: 'acct-inventory', accountName: 'Inventory', debit: 0, credit: totalCOGS },
+        ],
+      });
+    }
+    let inventory = state.inventory;
+    let inventoryMovements = state.inventoryMovements;
+    returnItems.forEach((ri) => {
+      if (ri.productId) {
+        inventory = inventory.map((p) =>
+          p.id === ri.productId
+            ? { ...p, stock: Math.max(0, p.stock - ri.qty), status: (p.stock - ri.qty) <= p.reorderLevel ? 'Low Stock' as const : (p.stock - ri.qty) <= 0 ? 'Out of Stock' as const : 'In Stock' as const }
+            : p
+        );
+        inventoryMovements = [{
+          id: makeId('MOV'),
+          productId: ri.productId,
+          productName: ri.productId,
+          delta: -ri.qty,
+          reason: 'Return',
+          note: 'Debit Note: ' + (purchase.billNo ?? purchaseId),
+          user: state.currentUser.name,
+          createdAt: nowStamp(),
+        }, ...inventoryMovements];
+      }
+    });
+    set((current) => ({
+      journalEntries: [...entries, ...current.journalEntries],
+      inventory,
+      inventoryMovements,
+      auditLogs: addAudit(current, 'Issued debit note', 'Purchases', (purchase.billNo ?? purchaseId) + ': ' + amount + ' debited. Inventory returned.', { amount, referenceNo: purchase.billNo, entityType: 'Purchase', entityId: purchaseId }),
+      lastNotice: 'Debit note issued. Inventory returned.',
+    }));
+    return true;
+  },

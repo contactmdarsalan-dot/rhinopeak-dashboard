@@ -40,6 +40,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next-build",
+  outputFileTracingRoot: __dirname,
   output: "standalone",
   devIndicators: false,
   allowedDevOrigins: ["127.0.0.1"],

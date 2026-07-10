@@ -1709,24 +1709,18 @@ class _TextField extends ConsumerWidget {
     required this.controller,
     required this.label,
     required this.icon,
-    this.requiredField = true,
     this.isHighlighted = false,
   });
 
   final TextEditingController controller;
   final String label;
   final IconData icon;
-  final bool requiredField;
   final bool isHighlighted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return TextFormField(
       controller: controller,
-      validator: requiredField
-          ? (value) =>
-              value == null || value.trim().isEmpty ? tr(ref, 'required') : null
-          : null,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),

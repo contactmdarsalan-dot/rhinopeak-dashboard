@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
+# Schedule daily backup via crontab:
+# 0 2 * * * /path/to/scripts/disaster-recovery.sh full >> /var/log/rhinokhata-backup.log 2>&1
 set -euo pipefail
 
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-30}"
-MONGO_URI="${RHINOPEAK_MONGO_URI:-mongodb://localhost:27017/rhinopeak_dashboard}"
-REDIS_URL="${RHINOPEAK_REDIS_URL:-redis://localhost:6379/0}"
-S3_BUCKET="${RHINOPEAK_BACKUP_S3_BUCKET:-}"
+MONGO_URI="${RHINOKHATA_MONGO_URI:-mongodb://localhost:27017/rhinokhata_dashboard}"
+REDIS_URL="${RHINOKHATA_REDIS_URL:-redis://localhost:6379/0}"
+S3_BUCKET="${RHINOKHATA_BACKUP_S3_BUCKET:-}"
 STAMP="$(date -u +%Y%m%d_%H%M%S)"
 
 need() {

@@ -119,7 +119,7 @@ function PendingApprovalsTab({ tx }: { tx: (v: string) => string }) {
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { fetchPendingApprovals(); }, [fetchPendingApprovals]);
 
   const openActionModal = (approval: PendingApproval, action: 'approve' | 'reject') => {
@@ -310,7 +310,7 @@ function ApprovalConfigTab({ tx }: { tx: (v: string) => string }) {
     }
   }, [selectedDocType]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { fetchApprovalData(); }, [fetchApprovalData]);
 
   const toggleEnabled = (docType: string) => {

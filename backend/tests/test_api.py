@@ -201,7 +201,7 @@ class TestEndpoints:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"user_{suffix}@rhinopeak.test",
+                "email": f"user_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -628,7 +628,7 @@ class TestSearchFilter:
 
     def test_search_by_email(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email =f"search.user.{suffix}@rhinopeak.test"
+        email =f"search.user.{suffix}@rhinokhata.test"
         api_client.post(
             "/api/auth/register",
             {
@@ -971,7 +971,7 @@ class TestErrorHandling:
             {
                 "businessName": "Other Workspace",
                 "name": "Other Owner",
-                "email": f"other.{uuid.uuid4().hex[:8]}@rhinopeak.test",
+                "email": f"other.{uuid.uuid4().hex[:8]}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -1332,7 +1332,7 @@ class TestVersioning:
             {
                 "businessName": f"V1 Org {suffix}",
                 "name": "V1 User",
-                "email": f"v1_{suffix}@rhinopeak.test",
+                "email": f"v1_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",

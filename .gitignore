@@ -32,6 +32,12 @@ out/
 
 # production
 build/
+dist-electron/
+
+# electron
+frontend/dist-electron/
+frontend/electron/icons/*.ico
+frontend/electron/icons/*.icns
 
 # misc
 .DS_Store
@@ -74,8 +80,9 @@ __pycache__/
 venv/
 /backend/data/*.sqlite3
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — NEVER commit real secrets
+.env
+.env.*
 !.env.example
 !.env.coolify.example
 !*.env.example
@@ -88,6 +95,16 @@ venv/
 nul
 NUL
 Nul
+
+# Root-level scratch / temp artifacts
+/scratch/
+/backups/
+*.log
+
+# Google OAuth / credential artifacts
+*.json
+credentials/
+*.p12
 
 # vercel
 .vercel

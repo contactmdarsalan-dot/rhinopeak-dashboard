@@ -56,6 +56,10 @@ export type ActivePage =
   | 'order-to-cash'
   | 'procure-to-pay'
   | 'org-structure'
+  | 'pos'
+  | 'notifications'
+  | 'advisor'
+  | 'plugins-marketplace'
   | 'settings';
 
 export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
@@ -103,6 +107,10 @@ export const pagePermissionMap: Record<ActivePage, PermissionKey> = {
   'order-to-cash': 'sales.view',
   'procure-to-pay': 'inventory.manage',
   'org-structure': 'settings.manage',
+  pos: 'sales.create',
+  notifications: 'dashboard.view',
+  advisor: 'analytics.view',
+  'plugins-marketplace': 'settings.manage',
   settings: 'settings.manage',
 };
 
@@ -120,6 +128,15 @@ function permissionsForRole(roleDefinitions: WorkspaceRole[], roleName: UserRole
 function roleCan(roleDefinitions: WorkspaceRole[], roleName: UserRole, permission: PermissionKey): boolean {
   if (roleName === 'Owner') return true;
   return permissionsForRole(roleDefinitions, roleName).includes(permission);
+}
+
+export type ToastType = 'success' | 'error' | 'info' | 'warning' | 'loading';
+
+export interface ToastItem {
+  id: string;
+  type: ToastType;
+  message: string;
+  duration?: number;
 }
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -141,6 +158,14 @@ export interface UiSlice {
   setTheme: (theme: Theme) => void;
   pdfGenerating: boolean;
   setPdfGenerating: (generating: boolean) => void;
+  unreadCount: number;
+  setUnreadCount: (count: number) => void;
+  notifications: any[];
+  addNotification: (notification: any) => void;
+  toasts: ToastItem[];
+  addToast: (toast: Omit<ToastItem, 'id'> & { id?: string }) => string;
+  removeToast: (id: string) => void;
+  clearToasts: () => void;
 }
 
 export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get) => ({
@@ -165,9 +190,31 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
   markBackendOnline: () => set({ backendStatus: 'online', backendMessage: '' }),
   theme: 'light',
   setTheme: (theme) => {
-    localStorage.setItem('rhinopeak-theme', theme);
+    localStorage.setItem('rhinokhata-theme', theme);
     set({ theme });
   },
   pdfGenerating: false,
   setPdfGenerating: (generating) => set({ pdfGenerating: generating }),
+  unreadCount: 0,
+  setUnreadCount: (count) => set({ unreadCount: count }),
+  notifications: [],
+  addNotification: (notification) => set((state) => ({
+    notifications: [notification, ...state.notifications].slice(0, 50),
+    unreadCount: state.unreadCount + 1,
+  })),
+  toasts: [],
+  addToast: (toast) => {
+    const id = toast.id || (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 10));
+    const item: ToastItem = { ...toast, id };
+    set((state) => ({ toasts: [...state.toasts, item] }));
+    if (toast.type !== 'loading' && (toast.duration ?? 4000) > 0) {
+      setTimeout(() => {
+        const state = get();
+        state.removeToast(id);
+      }, toast.duration ?? 4000);
+    }
+    return id;
+  },
+  removeToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
+  clearToasts: () => set({ toasts: [] }),
 });

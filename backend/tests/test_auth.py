@@ -20,7 +20,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "Test User",
-                "email": f"user_{suffix}@rhinopeak.test",
+                "email": f"user_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -32,7 +32,7 @@ class TestRegister:
 
     def test_register_duplicate_email(self, api_client):
         suffix = uuid.uuid4().hex[:8]
-        email = f"dup_{suffix}@rhinopeak.test"
+        email = f"dup_{suffix}@rhinokhata.test"
         payload = {
             "businessName": f"Dup Org {suffix}",
             "name": "Dup User",
@@ -61,7 +61,7 @@ class TestRegister:
             {
                 "businessName": f"Weak Org {suffix}",
                 "name": "Weak User",
-                "email": f"weak_{suffix}@rhinopeak.test",
+                "email": f"weak_{suffix}@rhinokhata.test",
                 "password": "Ab1!",
             },
             content_type="application/json",
@@ -76,7 +76,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"noupper_{suffix}@rhinopeak.test",
+                "email": f"noupper_{suffix}@rhinokhata.test",
                 "password": "lowercase1!",
             },
             content_type="application/json",
@@ -91,7 +91,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"nolower_{suffix}@rhinopeak.test",
+                "email": f"nolower_{suffix}@rhinokhata.test",
                 "password": "UPPERCASE1!",
             },
             content_type="application/json",
@@ -106,7 +106,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"nodigit_{suffix}@rhinopeak.test",
+                "email": f"nodigit_{suffix}@rhinokhata.test",
                 "password": "NoDigitPass!",
             },
             content_type="application/json",
@@ -121,7 +121,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"nospecial_{suffix}@rhinopeak.test",
+                "email": f"nospecial_{suffix}@rhinokhata.test",
                 "password": "NoSpecial1",
             },
             content_type="application/json",
@@ -135,7 +135,7 @@ class TestRegister:
             "/api/auth/register",
             {
                 "name": "User",
-                "email": f"missing_{suffix}@rhinopeak.test",
+                "email": f"missing_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -149,7 +149,7 @@ class TestRegister:
             "/api/auth/register",
             {
                 "businessName": f"Org {suffix}",
-                "email": f"missing_{suffix}@rhinopeak.test",
+                "email": f"missing_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -178,7 +178,7 @@ class TestRegister:
             {
                 "businessName": f"Org {suffix}",
                 "name": "User",
-                "email": f"missing_{suffix}@rhinopeak.test",
+                "email": f"missing_{suffix}@rhinokhata.test",
             },
             content_type="application/json",
             **{"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"},
@@ -192,7 +192,7 @@ class TestRegister:
             {
                 "businessName": f"Norm Org {suffix}",
                 "name": "Norm User",
-                "email": f"UpperUser_{suffix}@Rhinopeak.Test",
+                "email": f"UpperUser_{suffix}@RhinoKhata.Test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -209,7 +209,7 @@ class TestRegister:
             {
                 "businessName": f"Spec Org {suffix}",
                 "name": "Spec User",
-                "email": f"user+tag_{suffix}@rhinopeak.test",
+                "email": f"user+tag_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -246,7 +246,7 @@ class TestLogin:
     def test_login_nonexistent_email(self, api_client):
         resp = api_client.post(
             "/api/auth/login",
-            {"email": "nonexistent@rhinopeak.test", "password": "QaPass12345!"},
+            {"email": "nonexistent@rhinokhata.test", "password": "QaPass12345!"},
             content_type="application/json",
             **{"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"},
         )
@@ -397,7 +397,7 @@ class TestPlatform:
             {
                 "setupToken": "bad-token",
                 "name": "Intruder",
-                "email": "intruder@rhinopeak.test",
+                "email": "intruder@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -467,7 +467,7 @@ class TestJWTClaims:
             {
                 "businessName": f"JWT Sub {suffix}",
                 "name": "JWT User",
-                "email": f"jwt_sub_{suffix}@rhinopeak.test",
+                "email": f"jwt_sub_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -485,7 +485,7 @@ class TestJWTClaims:
             {
                 "businessName": f"JWT Exp {suffix}",
                 "name": "JWT Exp User",
-                "email": f"jwt_exp_{suffix}@rhinopeak.test",
+                "email": f"jwt_exp_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -580,7 +580,7 @@ class TestRegistrationEdgeCases:
             {
                 "businessName": f"Trim Test {suffix}",
                 "name": "Trim User",
-                "email": f"  trim_{suffix}@rhinopeak.test  ",
+                "email": f"  trim_{suffix}@rhinokhata.test  ",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -595,7 +595,7 @@ class TestRegistrationEdgeCases:
             {
                 "businessName": f"Acme & Sons Pvt. Ltd. {suffix}",
                 "name": "Special User",
-                "email": f"special_{suffix}@rhinopeak.test",
+                "email": f"special_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",
@@ -610,7 +610,7 @@ class TestRegistrationEdgeCases:
             {
                 "businessName": f"Plus Test {suffix}",
                 "name": "Plus User",
-                "email": f"plus+tag_{suffix}@rhinopeak.test",
+                "email": f"plus+tag_{suffix}@rhinokhata.test",
                 "password": "QaPass12345!",
             },
             content_type="application/json",

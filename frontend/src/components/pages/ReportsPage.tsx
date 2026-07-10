@@ -261,7 +261,7 @@ export function ReportsPage() {
               <Button variant="secondary" onClick={() => plan === 'pro' ? printReport(report) : setActivePage('billing')}>
                 <Printer size={13} /> PDF
               </Button>
-              <Button variant="secondary" onClick={() => plan === 'pro' ? navigator.clipboard?.writeText(`https://reports.rhinopeak.local/${report.id}`) : setActivePage('billing')}>
+              <Button variant="secondary" onClick={() => plan === 'pro' ? navigator.clipboard?.writeText(`https://reports.rhinokhata.local/${report.id}`) : setActivePage('billing')}>
                 <Link2 size={13} /> Share
               </Button>
               <Button variant="secondary" disabled={!canGenerateReports} onClick={() => updateReport(report.id, { status: report.status === 'Ready' ? 'Scheduled' : 'Ready' })}>

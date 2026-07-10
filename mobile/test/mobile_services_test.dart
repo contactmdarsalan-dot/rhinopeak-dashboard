@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rhinopeak_mobile/services/offline_service.dart';
-import 'package:rhinopeak_mobile/services/push_notification_service.dart';
+import 'package:rhinokhata_mobile/services/offline_service.dart';
+import 'package:rhinokhata_mobile/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

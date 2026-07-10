@@ -10,7 +10,7 @@ from django.test import Client
 from django.conf import settings
 from pymongo.errors import DuplicateKeyError
 
-from apps.rhinopeak.data.mongo import mongo_client, mongo_db, collection, COLLECTION_NAMES
+from apps.rhinokhata.data.mongo import mongo_client, mongo_db, collection, COLLECTION_NAMES
 
 pytestmark = [pytest.mark.database]
 
@@ -28,7 +28,7 @@ REQUIRED_WORKSPACE_FIELDS = ["name", "plan", "status", "trialEndsAt"]
 
 @pytest.fixture(scope="module")
 def db():
-    from apps.rhinopeak.data.mongo import mongo_db as _db
+    from apps.rhinokhata.data.mongo import mongo_db as _db
     return _db()
 
 

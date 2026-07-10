@@ -18,7 +18,7 @@ class TestInvite:
         resp = api_client.post(
             "/api/users/invite",
             {
-                "email": f"invitee_{suffix}@rhinopeak.test",
+                "email": f"invitee_{suffix}@rhinokhata.test",
                 "name": "Invited User",
                 "role": "staff",
             },
@@ -33,7 +33,7 @@ class TestInvite:
         resp = api_client.post(
             "/api/users/invite",
             {
-                "email": f"noname_{suffix}@rhinopeak.test",
+                "email": f"noname_{suffix}@rhinokhata.test",
                 "role": "viewer",
             },
             content_type="application/json",
@@ -48,7 +48,7 @@ class TestInvite:
 
     def test_invite_duplicate_email(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"dup_invite_{suffix}@rhinopeak.test"
+        email = f"dup_invite_{suffix}@rhinokhata.test"
         resp1 = api_client.post(
             "/api/users/invite",
             {
@@ -77,7 +77,7 @@ class TestInvite:
     def test_invite_without_permission(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
         invite_suffix = uuid.uuid4().hex[:8]
-        staff_email = f"staff_{suffix}@rhinopeak.test"
+        staff_email = f"staff_{suffix}@rhinokhata.test"
         register_resp = api_client.post(
             "/api/auth/register",
             {
@@ -96,7 +96,7 @@ class TestInvite:
         resp = api_client.post(
             "/api/users/invite",
             {
-                "email": f"no_perm_{invite_suffix}@rhinopeak.test",
+                "email": f"no_perm_{invite_suffix}@rhinokhata.test",
                 "name": "No Perm",
                 "role": "staff",
             },
@@ -111,7 +111,7 @@ class TestInvite:
         resp = api_client.post(
             "/api/users/invite",
             {
-                "email": f"custom_role_{suffix}@rhinopeak.test",
+                "email": f"custom_role_{suffix}@rhinokhata.test",
                 "name": "Custom Role User",
                 "role": "manager",
                 "permissions": ["sales.read", "sales.write"],
@@ -127,7 +127,7 @@ class TestInvite:
         resp = api_client.post(
             "/api/users/invite",
             {
-                "email": f"bad_role_{suffix}@rhinopeak.test",
+                "email": f"bad_role_{suffix}@rhinokhata.test",
                 "name": "Bad Role",
                 "role": "nonexistent_role_xyz",
             },
@@ -139,7 +139,7 @@ class TestInvite:
 
     def test_resend_invite(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"resend_{suffix}@rhinopeak.test"
+        email = f"resend_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -168,7 +168,7 @@ class TestInvite:
 class TestAcceptInvite:
     def test_accept_invite_valid(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"accept_{suffix}@rhinopeak.test"
+        email = f"accept_{suffix}@rhinokhata.test"
         invite_resp = api_client.post(
             "/api/users/invite",
             {
@@ -223,7 +223,7 @@ class TestAcceptInvite:
 
     def test_accept_invite_sets_active(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"active_{suffix}@rhinopeak.test"
+        email = f"active_{suffix}@rhinokhata.test"
         invite_resp = api_client.post(
             "/api/users/invite",
             {
@@ -261,7 +261,7 @@ class TestAcceptInvite:
 class TestUserCRUD:
     def test_activate_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"activate_{suffix}@rhinopeak.test"
+        email = f"activate_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -284,7 +284,7 @@ class TestUserCRUD:
 
     def test_deactivate_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"deactivate_{suffix}@rhinopeak.test"
+        email = f"deactivate_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -307,7 +307,7 @@ class TestUserCRUD:
 
     def test_update_user_role(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"role_{suffix}@rhinopeak.test"
+        email = f"role_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -330,7 +330,7 @@ class TestUserCRUD:
 
     def test_update_user_profile(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"profile_{suffix}@rhinopeak.test"
+        email = f"profile_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -353,7 +353,7 @@ class TestUserCRUD:
 
     def test_delete_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"delete_{suffix}@rhinopeak.test"
+        email = f"delete_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -385,7 +385,7 @@ class TestUserCRUD:
     def test_search_users_by_name(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
         name = f"UniqueName{suffix}"
-        email = f"search_{suffix}@rhinopeak.test"
+        email = f"search_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -406,7 +406,7 @@ class TestUserCRUD:
 
     def test_search_users_by_email(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"search_email_{suffix}@rhinopeak.test"
+        email = f"search_email_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -427,7 +427,7 @@ class TestUserCRUD:
 
     def test_get_user_details(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"details_{suffix}@rhinopeak.test"
+        email = f"details_{suffix}@rhinokhata.test"
         invite_resp = api_client.post(
             "/api/users/invite",
             {
@@ -530,7 +530,7 @@ class TestRoles:
 
     def test_assign_role_to_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"assign_role_{suffix}@rhinopeak.test"
+        email = f"assign_role_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -575,7 +575,7 @@ class TestTeam:
 
     def test_remove_team_member(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"remove_team_{suffix}@rhinopeak.test"
+        email = f"remove_team_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -598,7 +598,7 @@ class TestTeam:
 
     def test_transfer_ownership(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"new_owner_{suffix}@rhinopeak.test"
+        email = f"new_owner_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {
@@ -761,7 +761,7 @@ class TestRoleCRUD:
 class TestUserActivation:
     def test_deactivate_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"deact_{suffix}@rhinopeak.test"
+        email = f"deact_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {"email": email, "name": "Deact User", "role": "staff"},
@@ -780,7 +780,7 @@ class TestUserActivation:
 
     def test_activate_user(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        email = f"act_{suffix}@rhinopeak.test"
+        email = f"act_{suffix}@rhinokhata.test"
         api_client.post(
             "/api/users/invite",
             {"email": email, "name": "Act User", "role": "staff"},
@@ -824,7 +824,7 @@ class TestBulkInvite:
         suffix = uuid.uuid4().hex[:8]
         resp = api_client.post(
             "/api/users/invite/bulk",
-            {"invites": [{"email": f"bulk1_{suffix}@rhinopeak.test", "name": "Bulk One", "role": "staff"}]},
+            {"invites": [{"email": f"bulk1_{suffix}@rhinokhata.test", "name": "Bulk One", "role": "staff"}]},
             content_type="application/json",
             HTTP_AUTHORIZATION=f"Bearer {owner_context['token']}",
             **{"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"},
@@ -833,7 +833,7 @@ class TestBulkInvite:
 
     def test_bulk_invite_exceed_max(self, api_client, owner_context):
         suffix = uuid.uuid4().hex[:8]
-        invites = [{"email": f"bulk{i}_{suffix}@rhinopeak.test", "name": f"User {i}", "role": "staff"} for i in range(101)]
+        invites = [{"email": f"bulk{i}_{suffix}@rhinokhata.test", "name": f"User {i}", "role": "staff"} for i in range(101)]
         resp = api_client.post(
             "/api/users/invite/bulk",
             {"invites": invites},

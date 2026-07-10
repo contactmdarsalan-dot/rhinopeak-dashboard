@@ -1,4 +1,4 @@
-export type PlanType = 'free' | 'starter' | 'professional' | 'enterprise' | 'pro';
+export type PlanType = 'free' | 'professional' | 'enterprise' | 'pro';
 
 /** Map deprecated 'pro' to 'professional' for backward compatibility */
 export function resolvePlan(plan: PlanType): PlanType {
@@ -27,7 +27,6 @@ export const VAT_RATE_LABEL = '13%';
  */
 export const planLimits: Record<PlanType, PlanLimits> = {
   free: { salesEntries: 100, customerProfiles: 50, products: 20, teamSeats: 1, branches: 1, monthlySales: 100 },
-  starter: { salesEntries: 500, customerProfiles: 200, products: 100, teamSeats: 3, branches: 1, monthlySales: 500 },
   professional: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: 10, branches: 3, monthlySales: -1 },
   enterprise: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: -1, branches: -1, monthlySales: -1 },
   pro: { salesEntries: -1, customerProfiles: -1, products: -1, teamSeats: 10, branches: 3, monthlySales: -1 },
@@ -36,7 +35,6 @@ export const planLimits: Record<PlanType, PlanLimits> = {
 /** Human-readable plan labels used throughout the UI */
 export const planLabels: Record<PlanType, string> = {
   free: 'Free',
-  starter: 'Starter',
   professional: 'Professional',
   enterprise: 'Enterprise',
   pro: 'Pro',
@@ -44,22 +42,75 @@ export const planLabels: Record<PlanType, string> = {
 
 /** Whether a plan is a paid (non-free) tier */
 export function isPaidPlan(plan: PlanType): boolean {
-  return plan === 'starter' || plan === 'professional' || plan === 'enterprise' || plan === 'pro';
+  return plan === 'professional' || plan === 'enterprise' || plan === 'pro';
 }
 export type UserRole = string;
 
 export const BUSINESS_INDUSTRIES = [
-  'Manufacturing & Production',
+  // Core industries
   'Retail & Wholesale',
-  'Dairy & Agriculture',
-  'Food & Beverage',
-  'Pharmaceuticals',
-  'Hospitality & Hotels',
-  'Trading & Distribution',
-  'SMEs & Startups',
+  'Restaurant',
+  'Hotel',
+  'Pharmacy',
+  'Manufacturing & Production',
+  'Construction',
+  // Service industries
+  'Hospital & Clinic',
+  'NGO',
+  'Travel Agency & Tours',
+  'E-commerce',
+  'Logistics & Fleet',
+  'Real Estate',
+  'Agriculture',
+  'Education',
+  'Automobile',
+  'Salon & Spa',
+  'Gym & Fitness',
+  'Coworking Space',
+  // General
+  'Service Company',
+  'Consultancy',
+  'Freelancer',
+  'Startup',
+  'Other',
 ] as const;
 
 export type BusinessIndustry = (typeof BUSINESS_INDUSTRIES)[number];
+
+export const INDUSTRY_SLUGS: Record<string, string> = {
+  'Retail & Wholesale': 'retail',
+  'Restaurant': 'restaurant',
+  'Hotel': 'hotel',
+  'Pharmacy': 'pharmacy',
+  'Manufacturing & Production': 'manufacturing',
+  'Construction': 'construction',
+  'Hospital & Clinic': 'hospital',
+  'NGO': 'ngo',
+  'Travel Agency & Tours': 'travel',
+  'E-commerce': 'ecommerce',
+  'Logistics & Fleet': 'logistics',
+  'Real Estate': 'real-estate',
+  'Agriculture': 'agriculture',
+  'Education': 'education',
+  'Automobile': 'automobile',
+  'Salon & Spa': 'salon',
+  'Gym & Fitness': 'gym',
+  'Coworking Space': 'coworking',
+  'Service Company': 'service-company',
+  'Consultancy': 'consultancy',
+  'Freelancer': 'freelancer',
+  'Startup': 'startup',
+  'Other': 'other',
+};
+
+export function getIndustryDisplayName(slug: string): string {
+  const found = Object.entries(INDUSTRY_SLUGS).find(([, s]) => s === slug);
+  return found?.[0] ?? slug;
+}
+
+export function getIndustrySlug(displayName: string): string {
+  return INDUSTRY_SLUGS[displayName] ?? displayName.toLowerCase().replace(/ & /g, '-');
+}
 export type SaleStatus = 'Completed' | 'Pending' | 'Refunded';
 export type PaymentMethod = 'Cash' | 'Card' | 'eSewa' | 'FonePay' | 'Khalti' | 'Bank' | 'Credit';
 export type Currency = 'NPR' | 'USD' | 'EUR' | 'GBP' | 'INR' | 'AUD' | 'CAD' | 'BDT' | 'LKR' | 'AED';
@@ -70,58 +121,8 @@ export type StockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock';
 export type MovementReason = 'Stock In' | 'Sale' | 'Purchase' | 'Damage' | 'Theft' | 'Return' | 'Correction' | 'Transfer';
 export type ReportTemplate = 'Minimal' | 'Detailed' | 'Executive' | 'Accounting';
 export type AppLanguage = 'en' | 'ne';
-export type PermissionArea =
-  | 'Dashboard'
-  | 'Sales'
-  | 'Parties'
-  | 'Customers'
-  | 'Purchases'
-  | 'Expenses'
-  | 'Inventory'
-  | 'Cash & Bank'
-  | 'Accounting'
-  | 'Documents'
-  | 'Reminders'
-  | 'Reports'
-  | 'Team'
-  | 'Billing'
-  | 'Settings'
-  | 'Manufacturing';
-export type PermissionKey =
-  | 'dashboard.view'
-  | 'sales.view'
-  | 'sales.create'
-  | 'sales.update'
-  | 'sales.delete'
-  | 'parties.view'
-  | 'parties.manage'
-  | 'purchases.view'
-  | 'purchases.manage'
-  | 'expenses.view'
-  | 'expenses.manage'
-  | 'customers.view'
-  | 'customers.manage'
-  | 'inventory.view'
-  | 'inventory.manage'
-  | 'cashbank.view'
-  | 'cashbank.manage'
-  | 'accounting.view'
-  | 'analytics.view'
-  | 'reports.view'
-  | 'reports.generate'
-  | 'documents.view'
-  | 'documents.manage'
-  | 'reminders.manage'
-  | 'sync.manage'
-  | 'team.view'
-  | 'users.invite'
-  | 'users.manage'
-  | 'roles.manage'
-  | 'billing.manage'
-  | 'settings.manage'
-  | 'manufacturing.view'
-  | 'manufacturing.manage'
-  | 'account.delete';
+export type PermissionArea = string;
+export type PermissionKey = string;
 
 export interface PermissionDefinition {
   key: PermissionKey;
@@ -1023,6 +1024,60 @@ export const permissionCatalog: PermissionDefinition[] = [
   { key: 'settings.manage', label: 'Manage settings', area: 'Settings', description: 'Edit workspace settings, notifications, and security controls.' },
   { key: 'manufacturing.view', label: 'View manufacturing', area: 'Manufacturing', description: 'Read BOMs, routings, work orders, batch records, cost cards, GRNs, GDNs, and OEE dashboards.' },
   { key: 'manufacturing.manage', label: 'Manage manufacturing', area: 'Manufacturing', description: 'Create and edit BOMs, routings, work orders, batch records, cost cards, GRNs, GDNs, approve workflow.' },
+  // Hotel
+  { key: 'bookings.view', label: 'View bookings', area: 'Hotel', description: 'Read booking records and reservation history.' },
+  { key: 'bookings.manage', label: 'Manage bookings', area: 'Hotel', description: 'Create, update, and cancel bookings and reservations.' },
+  { key: 'rooms.view', label: 'View rooms', area: 'Hotel', description: 'Read room inventory, status, and availability.' },
+  { key: 'rooms.manage', label: 'Manage rooms', area: 'Hotel', description: 'Assign rooms, update room status, and manage room types.' },
+  { key: 'housekeeping.view', label: 'View housekeeping', area: 'Hotel', description: 'Read housekeeping schedules and room status.' },
+  { key: 'housekeeping.manage', label: 'Manage housekeeping', area: 'Hotel', description: 'Update housekeeping status and assign cleaning tasks.' },
+  // Restaurant
+  { key: 'kitchen.view', label: 'View kitchen', area: 'Restaurant', description: 'Read kitchen orders and preparation queue.' },
+  { key: 'kitchen.manage', label: 'Manage kitchen', area: 'Restaurant', description: 'Update order status and manage kitchen operations.' },
+  { key: 'tables.view', label: 'View tables', area: 'Restaurant', description: 'Read table layout and occupancy status.' },
+  { key: 'delivery.view', label: 'View delivery', area: 'Restaurant', description: 'Read delivery orders and rider status.' },
+  { key: 'delivery.manage', label: 'Manage delivery', area: 'Restaurant', description: 'Assign riders and manage delivery operations.' },
+  { key: 'pos.view', label: 'View POS', area: 'Restaurant', description: 'Read POS transactions and order history.' },
+  { key: 'pos.manage', label: 'Manage POS', area: 'Restaurant', description: 'Process POS transactions and manage POS settings.' },
+  // Pharmacy
+  { key: 'prescriptions.view', label: 'View prescriptions', area: 'Pharmacy', description: 'Read prescription records and history.' },
+  { key: 'prescriptions.manage', label: 'Manage prescriptions', area: 'Pharmacy', description: 'Create, fill, and manage prescriptions.' },
+  { key: 'batch.view', label: 'View batch', area: 'Pharmacy', description: 'Read batch and lot number records.' },
+  { key: 'batch.manage', label: 'Manage batch', area: 'Pharmacy', description: 'Create and manage batch/lot tracking records.' },
+  { key: 'expiry.view', label: 'View expiry', area: 'Pharmacy', description: 'Read expiry date records and alerts.' },
+  { key: 'expiry.manage', label: 'Manage expiry', area: 'Pharmacy', description: 'Manage expiry tracking and disposition.' },
+  // Manufacturing
+  { key: 'bom.view', label: 'View BOM', area: 'Manufacturing', description: 'Read bill of materials and product structures.' },
+  { key: 'bom.manage', label: 'Manage BOM', area: 'Manufacturing', description: 'Create and edit bills of materials.' },
+  { key: 'work_orders.view', label: 'View work orders', area: 'Manufacturing', description: 'Read work order records and status.' },
+  { key: 'work_orders.manage', label: 'Manage work orders', area: 'Manufacturing', description: 'Create, schedule, and close work orders.' },
+  { key: 'routing.view', label: 'View routing', area: 'Manufacturing', description: 'Read production routing and process flows.' },
+  { key: 'routing.manage', label: 'Manage routing', area: 'Manufacturing', description: 'Create and edit production routings.' },
+  { key: 'work_centers.view', label: 'View work centers', area: 'Manufacturing', description: 'Read work center definitions and capacity.' },
+  { key: 'work_centers.manage', label: 'Manage work centers', area: 'Manufacturing', description: 'Create and manage work centers.' },
+  { key: 'costing.view', label: 'View costing', area: 'Manufacturing', description: 'Read cost cards and production cost data.' },
+  { key: 'costing.manage', label: 'Manage costing', area: 'Manufacturing', description: 'Create and update cost cards and costing data.' },
+  { key: 'procurement.view', label: 'View procurement', area: 'Manufacturing', description: 'Read procurement requests and supplier quotes.' },
+  { key: 'procurement.manage', label: 'Manage procurement', area: 'Manufacturing', description: 'Create purchase requests and manage procurement.' },
+  { key: 'labor_tracking.view', label: 'View labor tracking', area: 'Manufacturing', description: 'Read labor hours and attendance records.' },
+  { key: 'labor_tracking.manage', label: 'Manage labor tracking', area: 'Manufacturing', description: 'Record and manage labor time tracking.' },
+  { key: 'quality_control.view', label: 'View quality control', area: 'Manufacturing', description: 'Read QC inspection records and results.' },
+  { key: 'quality_control.manage', label: 'Manage quality control', area: 'Manufacturing', description: 'Create QC inspections and manage quality records.' },
+  { key: 'batch_records.view', label: 'View batch records', area: 'Manufacturing', description: 'Read batch production records.' },
+  { key: 'batch_records.manage', label: 'Manage batch records', area: 'Manufacturing', description: 'Create and manage batch production records.' },
+  // Construction
+  { key: 'projects.view', label: 'View projects', area: 'Construction', description: 'Read project records and status.' },
+  { key: 'projects.manage', label: 'Manage projects', area: 'Construction', description: 'Create and manage construction projects.' },
+  { key: 'boq.view', label: 'View BOQ', area: 'Construction', description: 'Read bill of quantities and estimates.' },
+  { key: 'boq.manage', label: 'Manage BOQ', area: 'Construction', description: 'Create and edit bills of quantities.' },
+  { key: 'project_planning.view', label: 'View project planning', area: 'Construction', description: 'Read project plans, timelines, and milestones.' },
+  { key: 'project_planning.manage', label: 'Manage project planning', area: 'Construction', description: 'Create and update project plans and schedules.' },
+  { key: 'site_photos.view', label: 'View site photos', area: 'Construction', description: 'Read site photos and visual progress records.' },
+  { key: 'site_photos.manage', label: 'Manage site photos', area: 'Construction', description: 'Upload and manage site photos.' },
+  { key: 'equipment.view', label: 'View equipment', area: 'Construction', description: 'Read equipment inventory and status.' },
+  { key: 'equipment.manage', label: 'Manage equipment', area: 'Construction', description: 'Manage equipment assignment and maintenance.' },
+  { key: 'attendance.view', label: 'View attendance', area: 'Construction', description: 'Read site attendance records.' },
+  { key: 'attendance.manage', label: 'Manage attendance', area: 'Construction', description: 'Record and manage site attendance.' },
   { key: 'account.delete', label: 'Delete account', area: 'Settings', description: 'Export and clear account data.' },
 ];
 
@@ -1483,6 +1538,136 @@ export interface TaxLiabilityResponse {
   totalTaxLiability: number;
   vatCompliance: string;
   tdsCompliance: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IRD Nepal Annex 5 & 6 Compliance Types
+// ═══════════════════════════════════════════════════════════════════════
+
+export interface Annex5Entry {
+  invoiceNo: string;
+  memo: string;
+  taxableAmount: number;
+  vatAmount: number;
+  totalAmount: number;
+}
+
+export interface Annex5Schedule {
+  entries: Annex5Entry[];
+  count: number;
+  totalTaxable: number;
+  totalVAT: number;
+  totalAmount: number;
+}
+
+export interface Annex5Summary {
+  outputVAT: number;
+  inputVAT: number;
+  netVATPayable: number;
+  totalSales: number;
+  totalPurchases: number;
+  vatRatio: number;
+}
+
+export interface Annex5Response {
+  reportType: string;
+  fiscalYear: string;
+  month: number;
+  monthName: string;
+  nepaliMonth: string;
+  generatedAt: string;
+  pan: string;
+  scheduleA: Annex5Schedule;
+  scheduleB: Annex5Schedule;
+  summary: Annex5Summary;
+  isBalanced: boolean;
+}
+
+export interface Annex6Part1 {
+  businessName: string;
+  pan: string;
+  vatRegNo: string;
+  companyRegNo: string;
+  address: string;
+  phone: string;
+  email: string;
+  businessType: string;
+}
+
+export interface Annex6Part2 {
+  totalRevenue: number;
+  totalExpenses: number;
+  grossProfit: number;
+  netProfit: number;
+  totalAssets: number;
+  totalLiabilities: number;
+  totalEquity: number;
+  isBalanced: boolean;
+}
+
+export interface Annex6Part3Entry {
+  category: string;
+  count: number;
+  totalDebit: number;
+  totalCredit: number;
+}
+
+export interface Annex6Part4Entry {
+  partyName: string;
+  pan: string;
+  totalTransactionAmount: number;
+  relationship: string;
+}
+
+export interface Annex6Part5 {
+  totalRevenue: number;
+  taxableIncome: number;
+  applicableTaxRate: number;
+  estimatedTaxLiability: number;
+  notes: string;
+}
+
+export interface Annex6Response {
+  reportType: string;
+  fiscalYear: string;
+  nepaliFiscalYear: string;
+  generatedAt: string;
+  pan: string;
+  part1: Annex6Part1;
+  part2: Annex6Part2;
+  part3: Annex6Part3Entry[];
+  part4: Annex6Part4Entry[];
+  part5: Annex6Part5;
+  totalTransactions: number;
+  status: string;
+}
+
+export interface ControlAccountValidationResult {
+  accountName: string;
+  subLedgerTotal: number;
+  glBalance: number;
+  difference: number;
+}
+
+export interface ControlAccountValidationResponse {
+  valid: boolean;
+  results: ControlAccountValidationResult[];
+  errors: string[];
+}
+
+export interface ExpiringBatchInfo {
+  productId: string;
+  productName: string;
+  batchNo: string;
+  batchId: string;
+  expiryDate: string;
+  quantity: number;
+  daysUntilExpiry: number;
+}
+
+export interface ExpiringBatchesResponse {
+  expiringBatches: ExpiringBatchInfo[];
+  total: number;
 }
 
 // ═══════════════════════════════════════════════════════════════════════

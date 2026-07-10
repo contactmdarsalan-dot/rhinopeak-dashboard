@@ -2,18 +2,22 @@
 import { AuthPage } from '@/components/pages/AuthPage';
 import { useAppStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function LoginPage() {
   const { isAuthenticated } = useAppStore();
   const router = useRouter();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => { setReady(true); }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (ready && isAuthenticated) {
       router.push('/dashboard');
     }
-  }, [isAuthenticated, router]);
+  }, [ready, isAuthenticated, router]);
 
-  if (isAuthenticated) return null;
+  if (!ready) return <div className="min-h-screen" />;
+  if (isAuthenticated) return <div className="min-h-screen" />;
   return <AuthPage />;
 }

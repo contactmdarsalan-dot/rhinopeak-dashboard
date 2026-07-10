@@ -34,7 +34,7 @@ export function CostingAdvancedPage() {
     } catch {} finally { setLoading(false); }
   };
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => { if (productId) loadData(productId); }, [productId]);
 
   return (

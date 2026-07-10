@@ -30,7 +30,7 @@ export function BillingSection({
   const metrics = bootstrap.metrics ?? { mrr: 0, arr: 0, tenants: 0, expiredTenants: 0 };
 
   const planSummary = useMemo(() => {
-    const planTypes: PlanType[] = ['free', 'starter', 'professional', 'enterprise'];
+    const planTypes: PlanType[] = ['free', 'professional', 'enterprise'];
     return planTypes.map((plan) => {
       const tenants = organizations.filter((org) => org.plan === plan);
       return {

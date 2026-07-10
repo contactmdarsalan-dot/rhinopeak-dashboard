@@ -1,4 +1,4 @@
-const CACHE = 'rhinopeak-v1';
+const CACHE = 'rhinokhata-v1';
 
 const PRECACHE_URLS = [
   '/',

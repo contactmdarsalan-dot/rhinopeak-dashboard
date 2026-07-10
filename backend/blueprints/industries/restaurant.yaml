@@ -1,0 +1,233 @@
+industry: Restaurant
+slug: restaurant
+icon: UtensilsCrossed
+color: "#EF4444"
+description: Restaurants, cafes, bars, fast food, and food service businesses
+
+core_modules:
+  - accounting
+  - inventory
+  - pos
+  - menu_management
+  - kitchen_display
+  - customers
+  - suppliers
+  - hr
+  - reports
+  - dashboard
+
+pages:
+  - dashboard
+  - sales
+  - pos
+  - customers
+  - suppliers
+  - purchases
+  - inventory
+  - menu
+  - kitchen_display
+  - tables
+  - delivery
+  - billing
+  - accounting
+  - expenses
+  - cash-bank
+  - reports
+  - ai-chat
+  - team
+  - settings
+  - plugins-marketplace
+
+default_dashboard:
+  widgets:
+    - component: today_sales
+      title: Today's Sales
+      size: small
+    - component: active_orders
+      title: Active Orders
+      size: small
+    - component: table_occupancy
+      title: Table Occupancy
+      size: small
+    - component: kitchen_queue
+      title: Kitchen Queue
+      size: medium
+    - component: top_items
+      title: Top Selling Items
+      size: medium
+    - component: sales_trend
+      title: Sales Trend
+      size: medium
+
+roles:
+  - name: Cashier
+    description: POS operations, order entry, payment collection
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - customers.view
+      - pos.view
+      - pos.manage
+      - billing.create
+  - name: Chef
+    description: Kitchen operations, order preparation, inventory management
+    permissions:
+      - dashboard.view
+      - kitchen.view
+      - kitchen.manage
+      - inventory.view
+      - inventory.manage
+      - menu.view
+  - name: Waiter
+    description: Table service, order taking, guest management
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - tables.view
+      - customers.view
+  - name: Restaurant Manager
+    description: Full operational access
+    permissions:
+      - dashboard.view
+      - sales.view
+      - sales.create
+      - sales.update
+      - sales.delete
+      - customers.view
+      - customers.manage
+      - suppliers.view
+      - suppliers.manage
+      - purchases.view
+      - purchases.manage
+      - inventory.view
+      - inventory.manage
+      - menu.view
+      - menu.manage
+      - kitchen.view
+      - kitchen.manage
+      - pos.view
+      - pos.manage
+      - accounting.view
+      - expenses.view
+      - expenses.manage
+      - cashbank.view
+      - cashbank.manage
+      - analytics.view
+      - reports.view
+      - reports.generate
+      - team.view
+      - users.invite
+      - billing.manage
+      - settings.manage
+  - name: Delivery Rider
+    description: Delivery order management
+    permissions:
+      - dashboard.view
+      - delivery.view
+      - delivery.manage
+
+workflows:
+  - key: dine_in_order
+    name: Dine-in Order
+    description: Guest order from seating to payment
+    steps:
+      - name: Seat Guest
+        action: assign_table
+        fields: [table_number, guest_count]
+      - name: Take Order
+        action: create_order
+        fields: [items, quantities, modifiers]
+      - name: Send to Kitchen
+        action: send_kitchen
+        fields: [order_id, table_number]
+      - name: Serve Food
+        action: mark_served
+        fields: [order_id, items]
+      - name: Process Payment
+        action: settle_bill
+        fields: [amount, method, split]
+  - key: delivery_order
+    name: Delivery Order
+    description: Online delivery order processing
+    steps:
+      - name: Receive Order
+        action: accept_order
+        fields: [order_id, customer, address]
+      - name: Prepare Food
+        action: send_kitchen
+        fields: [order_id, items]
+      - name: Pack Order
+        action: mark_packed
+        fields: [order_id]
+      - name: Assign Rider
+        action: assign_delivery
+        fields: [rider_id, order_id]
+      - name: Mark Delivered
+        action: confirm_delivery
+        fields: [order_id, signature]
+
+inventory_categories:
+  - Produce
+  - Meat & Seafood
+  - Dairy
+  - Dry Goods
+  - Beverages
+  - Condiments & Spices
+  - Cleaning Supplies
+  - Disposables & Packaging
+
+recommended_plugins:
+  - slug: online_ordering
+    priority: 1
+  - slug: crm
+    priority: 2
+  - slug: loyalty
+    priority: 3
+  - slug: whatsapp
+    priority: 4
+  - slug: kitchen_display
+    priority: 5
+  - slug: qr_menu
+    priority: 6
+  - slug: delivery
+    priority: 7
+  - slug: reservation
+    priority: 8
+
+default_settings:
+  currency: NPR
+  timezone: Asia/Kathmandu
+  fiscal_year_start: April
+  date_format: YYYY-MM-DD
+  tax_rate: 13
+  invoice_prefix: RST-
+
+chart_of_accounts:
+  template: nepal-standard
+
+reports:
+  - key: daily_sales
+    name: Daily Sales Report
+    type: daily
+  - key: popular_items
+    name: Popular Items
+    type: weekly
+  - key: food_cost
+    name: Food Cost Analysis
+    type: weekly
+  - key: labor_cost
+    name: Labor Cost Report
+    type: monthly
+  - key: financial_summary
+    name: Financial Summary
+    type: monthly
+
+features:
+  - POS Billing
+  - Table Management
+  - Kitchen Display
+  - Menu Management
+  - Online Ordering
+  - Delivery Management

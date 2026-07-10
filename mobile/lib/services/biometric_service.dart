@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
 class BiometricService {
-  static const _channel = MethodChannel('com.rhinopeak.mobile/biometric');
+  static const _channel = MethodChannel('com.rhinokhata.mobile/biometric');
 
   Future<BiometricCapability> checkCapability() async {
     try {

@@ -556,8 +556,8 @@ class TestExpenseAuthorization:
             HTTP_AUTHORIZATION=f"Bearer {owner_context['token']}",
             **{"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"},
         )
-        from apps.rhinopeak.domain.security import hash_password
-        from apps.rhinopeak.data.mongo import collection
+        from apps.rhinokhata.domain.security import hash_password
+        from apps.rhinokhata.data.mongo import collection
         salt, digest = hash_password("QaPass12345!")
         collection("users").update_one(
             {"id": invited_id},
